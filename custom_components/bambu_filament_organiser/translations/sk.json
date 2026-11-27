@@ -1,0 +1,397 @@
+{
+  "config": {
+    "step": {
+      "no_printer": {
+        "title": "Tlačiareň Bambu Lab sa nenašla",
+        "description": "Integrácia Bambu Lab (ha-bambulab) sa nenašla alebo ešte nemá tlačiareň. Najprv ju nainštaluj z HACS, alebo pokračuj a vyber entity tlačiarne ručne."
+      },
+      "pick": {
+        "title": "Vyber tlačiareň",
+        "description": "Našlo sa viac tlačiarní Bambu Lab. Vyber tú, ktorej filament sa má odpočítavať.",
+        "data": {
+          "printer": "Tlačiareň"
+        }
+      },
+      "confirm": {
+        "title": "Tlačiareň nájdená",
+        "description": "**{printer}** sa našla automaticky.\n\nStav tlače: `{status}`\nVáha tlače: `{weight}`\nSloty AMS ({count}):\n{trays}\n\nGramy z každej tlače sa odpočítajú z cievky v slote, z ktorého sa tlačilo.",
+        "data": {
+          "use_found": "Použiť nájdené entity"
+        },
+        "data_description": {
+          "use_found": "Vypni, ak chceš entity vybrať ručne."
+        }
+      },
+      "manual": {
+        "title": "Vyber entity tlačiarne",
+        "description": "Vyber senzory integrácie Bambu Lab. Stav tlače a váha tlače sú povinné, k tomu aspoň jeden slot AMS.",
+        "data": {
+          "printer_name": "Názov tlačiarne",
+          "print_status": "Stav tlače",
+          "print_weight": "Váha tlače",
+          "print_progress": "Priebeh tlače",
+          "subtask_name": "Názov úlohy",
+          "active_tray": "Aktívny zásobník",
+          "tray_1": "Slot AMS 1",
+          "tray_2": "Slot AMS 2",
+          "tray_3": "Slot AMS 3",
+          "tray_4": "Slot AMS 4",
+          "tray_ext": "Vonkajšia cievka"
+        }
+      }
+    },
+    "error": {
+      "no_trays": "Vyber aspoň jeden slot AMS alebo vonkajšiu cievku."
+    },
+    "abort": {
+      "already_configured": "Táto tlačiareň je už nastavená.",
+      "single_instance_allowed": "Zatiaľ je podporovaná len jedna tlačiareň."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Nastavenia Filament Organiser",
+        "data": {
+          "low_threshold": "Upozorniť, keď farba klesne na (g)",
+          "notify_targets": "Upozornenia do mobilu",
+          "persistent_notification": "Upozornenia v Home Assistant",
+          "auto_assign": "Priraďovať cievky automaticky",
+          "count_failed": "Počítať zlyhané a zrušené tlače"
+        },
+        "data_description": {
+          "low_threshold": "Súčet gramov jednej farby (všetky cievky rovnakého materiálu, farby a povrchu), pri ktorom príde upozornenie.",
+          "notify_targets": "Notify služby aplikácie Home Assistant v telefóne, napr. mobile_app_iphone.",
+          "persistent_notification": "Zobraziť upozornenia v zozname oznámení Home Assistant.",
+          "auto_assign": "Keď AMS hlási filament, ktorý jasne zodpovedá jednej cievke zo skladu, vloží ju do slotu sám.",
+          "count_failed": "Odpočíta tú časť filamentu, ktorá sa vytlačila pred zastavením."
+        }
+      }
+    }
+  },
+  "selector": {
+    "printer": {
+      "options": {
+        "manual": "Vybrať entity ručne"
+      }
+    },
+    "finish": {
+      "options": {
+        "matte": "Matný",
+        "silk": "Lesklý (silk)",
+        "wood": "Drevo",
+        "marble": "Mramor",
+        "galaxy": "Galaxy",
+        "rainbow": "Dúha",
+        "neon": "Neón",
+        "clear": "Priehľadný"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "slot": {
+        "name": "Slot {slot}"
+      },
+      "slot_ext": {
+        "name": "Vonkajšia cievka {n}"
+      },
+      "stock": {
+        "name": "Filament na sklade"
+      },
+      "low": {
+        "name": "Dochádzajúce farby"
+      },
+      "last_print": {
+        "name": "Posledná tlač"
+      },
+      "print_count": {
+        "name": "Zaznamenané tlače"
+      },
+      "unassigned": {
+        "name": "Filament bez slotu"
+      }
+    },
+    "select": {
+      "spool": {
+        "name": "Cievka v slote {slot}"
+      },
+      "spool_ext": {
+        "name": "Cievka na vonkajšom držiaku {n}"
+      }
+    },
+    "binary_sensor": {
+      "mismatch": {
+        "name": "Kontrola slotu {slot}"
+      },
+      "mismatch_ext": {
+        "name": "Kontrola vonkajšej cievky {n}"
+      }
+    }
+  },
+  "exceptions": {
+    "not_loaded": {
+      "message": "Bambu Auto Filament Organiser nie je nastavený."
+    },
+    "spool_not_found": {
+      "message": "Cievka {spool} sa v sklade nenašla."
+    },
+    "bad_number": {
+      "message": "{field} musí byť číslo 0 alebo viac."
+    },
+    "brand_required": {
+      "message": "Zadaj výrobcu."
+    },
+    "slot_empty": {
+      "message": "Slot {slot} je prázdny alebo AMS nehlási jeho filament."
+    },
+    "unknown_slot": {
+      "message": "Neznámy slot {slot}. Dostupné: {slots}."
+    },
+    "print_not_found": {
+      "message": "Nenašla sa tlač, ktorú by bolo možné vrátiť."
+    }
+  },
+  "services": {
+    "add_spool": {
+      "name": "Pridať cievku",
+      "description": "Pridá cievku do skladu filamentu. Kód sa vytvorí sám, ak ho nevyplníš.",
+      "fields": {
+        "code": {
+          "name": "Kód",
+          "description": "Krátky kód cievky, napr. A-CIE. Ak je prázdny, vytvorí sa sám."
+        },
+        "brand": {
+          "name": "Výrobca",
+          "description": "Napr. Bambu Lab, Sunlu, Prusament."
+        },
+        "material": {
+          "name": "Materiál",
+          "description": "PLA, PETG, ASA…"
+        },
+        "color_name": {
+          "name": "Názov farby",
+          "description": "Napr. Čierna."
+        },
+        "color": {
+          "name": "Farba",
+          "description": "Farba filamentu."
+        },
+        "finish": {
+          "name": "Povrch",
+          "description": "Povrch filamentu."
+        },
+        "net_g": {
+          "name": "Čistá váha",
+          "description": "Váha filamentu na plnej cievke."
+        },
+        "remaining_g": {
+          "name": "Zostáva",
+          "description": "Koľko filamentu zostáva na cievke."
+        },
+        "gross_g": {
+          "name": "Váha na váhe",
+          "description": "Cievka s filamentom na váhe. Váha prázdnej cievky sa odpočíta."
+        },
+        "tare_g": {
+          "name": "Váha prázdnej cievky",
+          "description": "Váha prázdnej cievky. Ak je prázdne: známa hodnota výrobcu alebo 200 g."
+        },
+        "price": {
+          "name": "Cena",
+          "description": "Cena cievky."
+        },
+        "location": {
+          "name": "Umiestnenie",
+          "description": "Kde je cievka uložená."
+        },
+        "low_g": {
+          "name": "Vlastný limit upozornenia",
+          "description": "Limit pre túto farbu namiesto všeobecného."
+        },
+        "note": {
+          "name": "Poznámka",
+          "description": "Ľubovoľná poznámka."
+        },
+        "slot": {
+          "name": "Slot",
+          "description": "Slot AMS: 1–4, 2-1 pre AMS 2, ext pre vonkajšiu cievku. Prázdne slot uvoľní."
+        }
+      }
+    },
+    "update_spool": {
+      "name": "Upraviť cievku",
+      "description": "Zmení údaje cievky v sklade.",
+      "fields": {
+        "spool": {
+          "name": "Cievka",
+          "description": "Kód cievky (napr. A-CIE) alebo id."
+        },
+        "code": {
+          "name": "Kód",
+          "description": "Krátky kód cievky, napr. A-CIE. Ak je prázdny, vytvorí sa sám."
+        },
+        "brand": {
+          "name": "Výrobca",
+          "description": "Napr. Bambu Lab, Sunlu, Prusament."
+        },
+        "material": {
+          "name": "Materiál",
+          "description": "PLA, PETG, ASA…"
+        },
+        "color_name": {
+          "name": "Názov farby",
+          "description": "Napr. Čierna."
+        },
+        "color": {
+          "name": "Farba",
+          "description": "Farba filamentu."
+        },
+        "finish": {
+          "name": "Povrch",
+          "description": "Povrch filamentu."
+        },
+        "net_g": {
+          "name": "Čistá váha",
+          "description": "Váha filamentu na plnej cievke."
+        },
+        "remaining_g": {
+          "name": "Zostáva",
+          "description": "Koľko filamentu zostáva na cievke."
+        },
+        "gross_g": {
+          "name": "Váha na váhe",
+          "description": "Cievka s filamentom na váhe. Váha prázdnej cievky sa odpočíta."
+        },
+        "tare_g": {
+          "name": "Váha prázdnej cievky",
+          "description": "Váha prázdnej cievky. Ak je prázdne: známa hodnota výrobcu alebo 200 g."
+        },
+        "price": {
+          "name": "Cena",
+          "description": "Cena cievky."
+        },
+        "location": {
+          "name": "Umiestnenie",
+          "description": "Kde je cievka uložená."
+        },
+        "low_g": {
+          "name": "Vlastný limit upozornenia",
+          "description": "Limit pre túto farbu namiesto všeobecného."
+        },
+        "note": {
+          "name": "Poznámka",
+          "description": "Ľubovoľná poznámka."
+        },
+        "slot": {
+          "name": "Slot",
+          "description": "Slot AMS: 1–4, 2-1 pre AMS 2, ext pre vonkajšiu cievku. Prázdne slot uvoľní."
+        },
+        "empty": {
+          "name": "Prázdna",
+          "description": "Cievka je minutá."
+        },
+        "archived": {
+          "name": "Archivovaná",
+          "description": "Skryť cievku zo skladu."
+        }
+      }
+    },
+    "remove_spool": {
+      "name": "Odstrániť cievku",
+      "description": "Archivuje cievku (alebo ju natrvalo zmaže).",
+      "fields": {
+        "spool": {
+          "name": "Cievka",
+          "description": "Kód cievky (napr. A-CIE) alebo id."
+        },
+        "delete": {
+          "name": "Zmazať natrvalo",
+          "description": "Zmazať namiesto archivovania."
+        }
+      }
+    },
+    "assign_slot": {
+      "name": "Priradiť cievku do slotu",
+      "description": "Určí, ktorá cievka zo skladu je v slote AMS. Bez cievky sa slot vyprázdni.",
+      "fields": {
+        "slot": {
+          "name": "Slot",
+          "description": "Slot AMS: 1–4, 2-1 pre AMS 2, ext pre vonkajšiu cievku. Prázdne slot uvoľní."
+        },
+        "spool": {
+          "name": "Cievka",
+          "description": "Kód cievky (napr. A-CIE) alebo id."
+        }
+      }
+    },
+    "weigh_spool": {
+      "name": "Odvážiť cievku",
+      "description": "Nastaví zostatok podľa váhy cievky na váhe mínus prázdna cievka.",
+      "fields": {
+        "spool": {
+          "name": "Cievka",
+          "description": "Kód cievky (napr. A-CIE) alebo id."
+        },
+        "gross_g": {
+          "name": "Váha na váhe",
+          "description": "Cievka s filamentom na váhe. Váha prázdnej cievky sa odpočíta."
+        },
+        "tare_g": {
+          "name": "Váha prázdnej cievky",
+          "description": "Váha prázdnej cievky. Ak je prázdne: známa hodnota výrobcu alebo 200 g."
+        },
+        "remember_tare": {
+          "name": "Zapamätať pre výrobcu",
+          "description": "Použiť túto váhu prázdnej cievky pre všetky cievky výrobcu."
+        }
+      }
+    },
+    "set_empty_spool_weight": {
+      "name": "Nastaviť váhu prázdnej cievky",
+      "description": "Zapamätá si, koľko váži prázdna cievka daného výrobcu.",
+      "fields": {
+        "brand": {
+          "name": "Výrobca",
+          "description": "Napr. Bambu Lab, Sunlu, Prusament."
+        },
+        "tare_g": {
+          "name": "Váha prázdnej cievky",
+          "description": "Váha prázdnej cievky. Ak je prázdne: známa hodnota výrobcu alebo 200 g."
+        }
+      }
+    },
+    "add_spool_from_slot": {
+      "name": "Pridať cievku zo slotu AMS",
+      "description": "Pridá do skladu cievku, ktorú AMS hlási v slote, a priradí ju.",
+      "fields": {
+        "slot": {
+          "name": "Slot",
+          "description": "Slot AMS: 1–4, 2-1 pre AMS 2, ext pre vonkajšiu cievku. Prázdne slot uvoľní."
+        },
+        "remaining_g": {
+          "name": "Zostáva",
+          "description": "Koľko filamentu zostáva na cievke."
+        },
+        "brand": {
+          "name": "Výrobca",
+          "description": "Napr. Bambu Lab, Sunlu, Prusament."
+        }
+      }
+    },
+    "revert_print": {
+      "name": "Vrátiť tlač",
+      "description": "Vráti filament odpočítaný tlačou (bez id poslednú tlač).",
+      "fields": {
+        "print_id": {
+          "name": "Id tlače",
+          "description": "Id zo senzora poslednej tlače. Prázdne: posledná tlač."
+        }
+      }
+    },
+    "get_inventory": {
+      "name": "Načítať sklad",
+      "description": "Vráti všetky cievky, sloty a posledné tlače."
+    }
+  }
+}

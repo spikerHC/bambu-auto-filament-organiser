@@ -1,0 +1,231 @@
+"""Bambu Auto Filament Organiser: filament inventory that counts down grams after every print."""
+
+from __future__ import annotations
+
+import logging
+from pathlib import Path
+from typing import Any
+
+import voluptuous as vol
+
+from homeassistant.components import frontend, panel_custom, websocket_api
+from homeassistant.components.http import StaticPathConfig
+from homeassistant.config_entries import ConfigEntry
+from homeassistant.core import HomeAssistant, ServiceCall, ServiceResponse, SupportsResponse, callback
+from homeassistant.exceptions import ServiceValidationError
+from homeassistant.helpers import config_validation as cv
+from homeassistant.helpers.dispatcher import async_dispatcher_connect
+from homeassistant.helpers.typing import ConfigType
+from homeassistant.loader import async_get_integration
+
+from .const import (
+    CONF_BAMBU_ENTRY,
+    CONF_ENTITIES,
+    DOMAIN,
+    PANEL_URL,
+    PLATFORMS,
+    REQUIRED_ROLES,
+    SIGNAL_UPDATE,
+    STATIC_URL,
+)
+from .discovery import discover
+from .manager import FilamentManager
+
+_LOGGER = logging.getLogger(__name__)
+CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
+
+type FilamentConfigEntry = ConfigEntry[FilamentManager]
+
+_SPOOL_SCHEMA = {
+    vol.Optional("code"): cv.string,
+    vol.Optional("brand"): cv.string,
+    vol.Optional("material"): cv.string,
+    vol.Optional("color_name"): cv.string,
+    vol.Optional("color"): vol.Any(cv.string, [vol.Coerce(int)]),
+    vol.Optional("finish"): cv.string,
+    vol.Optional("net_g"): vol.Coerce(float),
+    vol.Optional("remaining_g"): vol.Coerce(float),
+    vol.Optional("gross_g"): vol.Coerce(float),
+    vol.Optional("tare_g"): vol.Any(None, vol.Coerce(float)),
+    vol.Optional("price"): vol.Any(None, vol.Coerce(float)),
+    vol.Optional("location"): cv.string,
+    vol.Optional("low_g"): vol.Any(None, vol.Coerce(float)),
+    vol.Optional("note"): cv.string,
+    vol.Optional("slot"): vol.Any(None, cv.string),
+    vol.Optional("empty"): cv.boolean,
+    vol.Optional("estimate"): cv.boolean,
+}
+
+
+def _manager(hass: HomeAssistant) -> FilamentManager:
+    entries = [e for e in hass.config_entries.async_loaded_entries(DOMAIN)]
+    if not entries:
+        raise ServiceValidationError(translation_domain=DOMAIN, translation_key="not_loaded")
+    return entries[0].runtime_data
+
+
+def _rgb_to_hex(value: Any) -> Any:
+    if isinstance(value, list) and len(value) >= 3:
+        return "#" + "".join(f"{max(0, min(255, int(c))):02X}" for c in value[:3])
+    return value
+
+
+async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
+    """Services and websocket commands, registered once."""
+
+    async def add_spool(call: ServiceCall) -> ServiceResponse:
+        data = dict(call.data)
+        data["color"] = _rgb_to_hex(data.get("color"))
+        spool = await _manager(hass).async_add_spool(data)
+        return {"spool": spool}
+
+    async def update_spool(call: ServiceCall) -> ServiceResponse:
+        data = dict(call.data)
+        ident = data.pop("spool")
+        if "color" in data:
+            data["color"] = _rgb_to_hex(data["color"])
+        spool = await _manager(hass).async_update_spool(ident, data)
+        return {"spool": spool}
+
+    async def remove_spool(call: ServiceCall) -> None:
+        await _manager(hass).async_remove_spool(call.data["spool"], call.data.get("delete", False))
+
+    async def assign_slot(call: ServiceCall) -> None:
+        await _manager(hass).async_assign(call.data["slot"], call.data.get("spool") or None)
+
+    async def weigh_spool(call: ServiceCall) -> ServiceResponse:
+        mgr = _manager(hass)
+        data: dict[str, Any] = {"gross_g": call.data["gross_g"]}
+        if call.data.get("tare_g") is not None:
+            data["tare_g"] = call.data["tare_g"]
+        spool = await mgr.async_update_spool(call.data["spool"], data)
+        if call.data.get("remember_tare") and call.data.get("tare_g") is not None:
+            if spool.get("brand"):
+                await mgr.async_set_tare(spool["brand"], call.data["tare_g"])
+        return {"spool": spool}
+
+    async def set_tare(call: ServiceCall) -> None:
+        await _manager(hass).async_set_tare(call.data["brand"], call.data["tare_g"])
+
+    async def add_from_slot(call: ServiceCall) -> ServiceResponse:
+        spool = await _manager(hass).async_add_from_slot(
+            call.data["slot"], call.data.get("remaining_g"), call.data.get("brand")
+        )
+        return {"spool": spool}
+
+    async def revert_print(call: ServiceCall) -> ServiceResponse:
+        rec = await _manager(hass).async_revert_print(call.data.get("print_id"))
+        return {"print": rec}
+
+    async def get_inventory(call: ServiceCall) -> ServiceResponse:
+        return _manager(hass).snapshot_for_panel()
+
+    ident = vol.All(cv.string, vol.Length(min=1))
+    opt = SupportsResponse.OPTIONAL
+    reg = hass.services.async_register
+    reg(DOMAIN, "add_spool", add_spool, vol.Schema(_SPOOL_SCHEMA), supports_response=opt)
+    reg(DOMAIN, "update_spool", update_spool, vol.Schema({vol.Required("spool"): ident, **_SPOOL_SCHEMA, vol.Optional("archived"): cv.boolean}), supports_response=opt)
+    reg(DOMAIN, "remove_spool", remove_spool, vol.Schema({vol.Required("spool"): ident, vol.Optional("delete", default=False): cv.boolean}))
+    reg(DOMAIN, "assign_slot", assign_slot, vol.Schema({vol.Required("slot"): cv.string, vol.Optional("spool"): vol.Any(None, cv.string)}))
+    reg(
+        DOMAIN,
+        "weigh_spool",
+        weigh_spool,
+        vol.Schema(
+            {
+                vol.Required("spool"): ident,
+                vol.Required("gross_g"): vol.Coerce(float),
+                vol.Optional("tare_g"): vol.Any(None, vol.Coerce(float)),
+                vol.Optional("remember_tare", default=False): cv.boolean,
+            }
+        ),
+        supports_response=opt,
+    )
+    reg(DOMAIN, "set_empty_spool_weight", set_tare, vol.Schema({vol.Required("brand"): cv.string, vol.Required("tare_g"): vol.Coerce(float)}))
+    reg(
+        DOMAIN,
+        "add_spool_from_slot",
+        add_from_slot,
+        vol.Schema({vol.Required("slot"): cv.string, vol.Optional("remaining_g"): vol.Coerce(float), vol.Optional("brand"): cv.string}),
+        supports_response=opt,
+    )
+    reg(DOMAIN, "revert_print", revert_print, vol.Schema({vol.Optional("print_id"): cv.string}), supports_response=opt)
+    reg(DOMAIN, "get_inventory", get_inventory, vol.Schema({}), supports_response=SupportsResponse.ONLY)
+
+    websocket_api.async_register_command(hass, ws_subscribe)
+    return True
+
+
+@websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/subscribe"})
+@websocket_api.async_response
+async def ws_subscribe(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict) -> None:
+    """Send the inventory now and again after every change (used by the panel)."""
+    try:
+        mgr = _manager(hass)
+    except ServiceValidationError:
+        connection.send_error(msg["id"], "not_loaded", "Bambu Auto Filament Organiser is not set up")
+        return
+
+    @callback
+    def push() -> None:
+        connection.send_message(websocket_api.event_message(msg["id"], mgr.snapshot_for_panel()))
+
+    connection.subscriptions[msg["id"]] = async_dispatcher_connect(hass, SIGNAL_UPDATE, push)
+    connection.send_result(msg["id"])
+    push()
+
+
+async def async_setup_entry(hass: HomeAssistant, entry: FilamentConfigEntry) -> bool:
+    # entity ids may have been renamed since set-up: discover again by unique id
+    bambu_id = entry.data.get(CONF_BAMBU_ENTRY)
+    bambu_entry = hass.config_entries.async_get_entry(bambu_id) if bambu_id else None
+    if bambu_entry is not None:
+        fresh = discover(hass, bambu_id, bambu_entry.data.get("serial"))
+        if all(fresh.get(r) for r in REQUIRED_ROLES):
+            merged = {**entry.data.get(CONF_ENTITIES, {}), **fresh}
+            if merged != entry.data.get(CONF_ENTITIES):
+                hass.config_entries.async_update_entry(entry, data={**entry.data, CONF_ENTITIES: merged})
+
+    manager = FilamentManager(hass, entry)
+    await manager.async_load()
+    entry.runtime_data = manager
+
+    await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
+    await _register_panel(hass)
+    await manager.async_start()
+    entry.async_on_unload(entry.add_update_listener(_reload))
+    return True
+
+
+async def _reload(hass: HomeAssistant, entry: FilamentConfigEntry) -> None:
+    await hass.config_entries.async_reload(entry.entry_id)
+
+
+async def async_unload_entry(hass: HomeAssistant, entry: FilamentConfigEntry) -> bool:
+    ok = await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
+    if ok:
+        await entry.runtime_data.async_unload()
+        frontend.async_remove_panel(hass, PANEL_URL, warn_if_unknown=False)
+    return ok
+
+
+async def _register_panel(hass: HomeAssistant) -> None:
+    data = hass.data.setdefault(DOMAIN, {})
+    if not data.get("static"):
+        await hass.http.async_register_static_paths(
+            [StaticPathConfig(STATIC_URL, str(Path(__file__).parent / "frontend"), False)]
+        )
+        data["static"] = True
+    if PANEL_URL in hass.data.get(frontend.DATA_PANELS, {}):
+        return
+    integration = await async_get_integration(hass, DOMAIN)
+    await panel_custom.async_register_panel(
+        hass,
+        frontend_url_path=PANEL_URL,
+        webcomponent_name="bambu-filament-organiser-panel",
+        sidebar_title="Filament",
+        sidebar_icon="mdi:printer-3d-nozzle",
+        module_url=f"{STATIC_URL}/panel.js?v={integration.version}",
+        require_admin=False,
+        config={"domain": DOMAIN},
+    )

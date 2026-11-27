@@ -1,0 +1,741 @@
+"""Inventory, print tracking and notifications."""
+
+from __future__ import annotations
+
+from copy import deepcopy
+import logging
+import time
+from typing import Any
+import uuid
+
+from homeassistant.components import persistent_notification
+from homeassistant.config_entries import ConfigEntry
+from homeassistant.const import STATE_UNAVAILABLE, STATE_UNKNOWN
+from homeassistant.core import Event, EventStateChangedData, HomeAssistant, State, callback
+from homeassistant.exceptions import ServiceValidationError
+from homeassistant.helpers.dispatcher import async_dispatcher_send
+from homeassistant.helpers.event import async_track_state_change_event
+from homeassistant.helpers.storage import Store
+
+from . import logic
+from .const import (
+    CONF_AUTO_ASSIGN,
+    CONF_COUNT_FAILED,
+    CONF_ENTITIES,
+    CONF_LOW_THRESHOLD,
+    CONF_NOTIFY_TARGETS,
+    CONF_PERSISTENT,
+    DEFAULT_AUTO_ASSIGN,
+    DEFAULT_COUNT_FAILED,
+    DEFAULT_LOW_THRESHOLD,
+    DEFAULT_PERSISTENT,
+    DOMAIN,
+    DONE_STATES,
+    EXT,
+    FINISHES,
+    ROLE_ACTIVE_TRAY,
+    ROLE_PROGRESS,
+    ROLE_STATUS,
+    ROLE_TASK,
+    ROLE_WEIGHT,
+    RUNNING_STATES,
+    SIGNAL_UPDATE,
+    STORAGE_KEY,
+    STORAGE_VERSION,
+    TRAY_PREFIX,
+    UNASSIGNED,
+)
+from .messages import slot_label, text
+
+_LOGGER = logging.getLogger(__name__)
+
+MAX_PRINTS = 300
+EVENT_PRINT_RECORDED = f"{DOMAIN}_print_recorded"
+EVENT_LOW = f"{DOMAIN}_low_filament"
+
+SPOOL_FIELDS = {
+    "code": str,
+    "brand": str,
+    "material": str,
+    "color_name": str,
+    "color": str,
+    "finish": str,
+    "net_g": float,
+    "remaining_g": float,
+    "tare_g": float,
+    "price": float,
+    "location": str,
+    "low_g": float,
+    "note": str,
+    "estimate": bool,
+    "empty": bool,
+    "archived": bool,
+}
+
+
+def _empty_data() -> dict[str, Any]:
+    return {
+        "spools": {},
+        "slots": {},
+        "prints": [],
+        "tares": {},
+        "low_notified": [],
+        "notices": {},
+        "job": None,
+        "unassigned_g": 0.0,
+        "print_count": 0,
+    }
+
+
+def _usable(state: State | None) -> bool:
+    return state is not None and state.state not in (STATE_UNAVAILABLE, STATE_UNKNOWN)
+
+
+class FilamentManager:
+    """Holds the inventory and turns printer events into grams per spool."""
+
+    def __init__(self, hass: HomeAssistant, entry: ConfigEntry) -> None:
+        self.hass = hass
+        self.entry = entry
+        self._store: Store = Store(hass, STORAGE_VERSION, STORAGE_KEY)
+        self.data: dict[str, Any] = _empty_data()
+        self.mismatch: dict[str, dict] = {}
+        self._unsubs: list = []
+        entities: dict[str, str] = dict(entry.data.get(CONF_ENTITIES, {}))
+        self.entities = {k: v for k, v in entities.items() if not k.startswith(TRAY_PREFIX) and v}
+        self.trays: dict[str, str] = {
+            k[len(TRAY_PREFIX):]: v for k, v in entities.items() if k.startswith(TRAY_PREFIX) and v
+        }
+
+    # ------------------------------------------------------------ setup
+
+    @property
+    def options(self) -> dict[str, Any]:
+        return self.entry.options
+
+    @property
+    def threshold(self) -> float:
+        return float(self.options.get(CONF_LOW_THRESHOLD, DEFAULT_LOW_THRESHOLD))
+
+    @property
+    def language(self) -> str:
+        return self.hass.config.language or "en"
+
+    @property
+    def slots(self) -> list[str]:
+        """Slots in display order: AMS 1 trays, other AMS units, external spools."""
+        def order(s: str) -> tuple:
+            if s.startswith(EXT):
+                return (9, s)
+            if "-" in s:
+                a, t = s.split("-", 1)
+                return (int(a), int(t))
+            return (1, int(s)) if s.isdigit() else (8, s)
+
+        return sorted(self.trays, key=order)
+
+    async def async_load(self) -> None:
+        stored = await self._store.async_load()
+        data = _empty_data()
+        if isinstance(stored, dict):
+            data.update(stored)
+        self.data = data
+
+    async def async_start(self) -> None:
+        watched = [e for e in self.entities.values() if e] + list(self.trays.values())
+        self._unsubs.append(async_track_state_change_event(self.hass, watched, self._on_change))
+        # catch up with what happened while Home Assistant was off
+        status = self.hass.states.get(self.entities.get(ROLE_STATUS, ""))
+        if _usable(status):
+            state = status.state.lower()
+            if state in RUNNING_STATES and self.data["job"] is None:
+                self._start_job()
+            elif state in DONE_STATES and self.data["job"] is not None:
+                await self._finish_job(state)
+        for slot in self.slots:
+            self._check_tray(slot, notify=False)
+        self._update()
+
+    async def async_unload(self) -> None:
+        for unsub in self._unsubs:
+            unsub()
+        self._unsubs.clear()
+        await self._store.async_save(self.data)
+
+    def _save(self) -> None:
+        self._store.async_delay_save(lambda: self.data, 1)
+
+    @callback
+    def _update(self) -> None:
+        async_dispatcher_send(self.hass, SIGNAL_UPDATE)
+
+    # ------------------------------------------------------------ state changes
+
+    async def _on_change(self, event: Event[EventStateChangedData]) -> None:
+        entity_id = event.data["entity_id"]
+        new: State | None = event.data["new_state"]
+        old: State | None = event.data["old_state"]
+        role = next((r for r, e in self.entities.items() if e == entity_id), None)
+
+        if role == ROLE_STATUS:
+            await self._on_status(old, new)
+        elif role in (ROLE_WEIGHT, ROLE_PROGRESS, ROLE_TASK, ROLE_ACTIVE_TRAY):
+            self._snapshot()
+        slot = next((s for s, e in self.trays.items() if e == entity_id), None)
+        if slot is not None:
+            if self.data["job"] is not None:
+                self._snapshot()
+            if not (_usable(old) and _usable(new) and old.state == new.state and old.attributes == new.attributes):
+                self._check_tray(slot, notify=True)
+                self._update()
+
+    async def _on_status(self, old: State | None, new: State | None) -> None:
+        if not _usable(new):
+            return
+        state = new.state.lower()
+        if state in RUNNING_STATES:
+            if self.data["job"] is None:
+                self._start_job()
+            self._snapshot()
+        elif state in DONE_STATES and self.data["job"] is not None:
+            await self._finish_job(state)
+        elif state == "idle" and self.data["job"] is not None and _usable(old) and old.state.lower() in RUNNING_STATES:
+            # stopped without passing through finish/failed: count what was printed
+            await self._finish_job("failed")
+
+    def _start_job(self) -> None:
+        self.data["job"] = {
+            "started": time.time(),
+            "name": None,
+            "total": 0.0,
+            "weights": {},
+            "mapping": [],
+            "progress": 0.0,
+            "active": [],
+            "swaps": [],
+        }
+        self._snapshot()
+        self._save()
+        self._update()
+
+    def _state(self, role: str) -> State | None:
+        entity_id = self.entities.get(role)
+        return self.hass.states.get(entity_id) if entity_id else None
+
+    def _snapshot(self) -> None:
+        """Keep the last useful values of the running job; they are often reset at the end."""
+        job = self.data["job"]
+        if job is None:
+            return
+        changed = False
+        weight = self._state(ROLE_WEIGHT)
+        if _usable(weight):
+            total = logic.num(weight.state) or 0.0
+            breakdown = logic.weights_by_slot(dict(weight.attributes))
+            if total > 0 and total != job["total"]:
+                job["total"], changed = total, True
+            if breakdown and breakdown != job["weights"]:
+                job["weights"], changed = breakdown, True
+        progress = self._state(ROLE_PROGRESS)
+        if _usable(progress):
+            p = logic.num(progress.state)
+            if p is not None and p > job["progress"]:
+                job["progress"], changed = min(100.0, p), True
+        task = self._state(ROLE_TASK)
+        if _usable(task):
+            if task.state and task.state != job["name"]:
+                job["name"], changed = task.state, True
+            mapping = task.attributes.get("ams_mapping")
+            if isinstance(mapping, list) and mapping and mapping != job["mapping"]:
+                job["mapping"], changed = list(mapping), True
+        active = set(job["active"])
+        for slot, entity_id in self.trays.items():
+            st = self.hass.states.get(entity_id)
+            if _usable(st) and st.attributes.get("active") is True:
+                active.add(slot)
+        tray = self._state(ROLE_ACTIVE_TRAY)
+        if _usable(tray) and tray.state != "none":
+            ams, idx = logic.num(tray.attributes.get("ams_index")), logic.num(tray.attributes.get("tray_index"))
+            if ams is not None and idx is not None:
+                s = EXT if ams >= 254 else logic.slot_id(int(ams) + 1, int(idx) + 1)
+                if s in self.trays:
+                    active.add(s)
+        if active != set(job["active"]):
+            job["active"], changed = sorted(active), True
+        if changed:
+            self._save()
+
+    async def _finish_job(self, final_state: str) -> None:
+        self._snapshot()
+        job = self.data["job"]
+        self.data["job"] = None
+        if job is None:
+            return
+        if final_state == "finish":
+            factor = 1.0
+        elif self.options.get(CONF_COUNT_FAILED, DEFAULT_COUNT_FAILED):
+            factor = max(0.0, min(1.0, (job.get("progress") or 0) / 100))
+        else:
+            factor = 0.0
+        split = logic.split_print(job.get("total"), job.get("weights") or {}, job.get("mapping"), job.get("active"), factor)
+        record = self._apply_usage(split, job.get("swaps") or [])
+        record.update(
+            {
+                "id": uuid.uuid4().hex[:10],
+                "name": job.get("name") or "",
+                "started": job.get("started"),
+                "ended": time.time(),
+                "state": final_state,
+                "factor": round(factor, 3),
+                "total_g": round(sum(split.values()), 2),
+            }
+        )
+        if record["total_g"] > 0:
+            self.data["prints"].insert(0, record)
+            del self.data["prints"][MAX_PRINTS:]
+            self.data["print_count"] += 1
+            self.hass.bus.async_fire(EVENT_PRINT_RECORDED, deepcopy(record))
+            if record["unassigned_g"] > 0:
+                self._notify(
+                    "unassigned",
+                    text(self.language, "unassigned_title"),
+                    text(self.language, "unassigned_body", job=record["name"] or "?", grams=_g(record["unassigned_g"])),
+                )
+            self._check_low()
+        self._save()
+        self._update()
+
+    def _apply_usage(self, split: dict[str, float], swaps: list[dict]) -> dict[str, Any]:
+        parts: list[dict] = []
+        unassigned = 0.0
+        for slot, grams in split.items():
+            if slot == UNASSIGNED:
+                unassigned += grams
+                continue
+            slot_swaps = [s for s in swaps if s.get("slot") == slot]
+            for spool_id, g in logic.split_by_swaps(grams, slot_swaps, self.data["slots"].get(slot)):
+                spool = self.data["spools"].get(spool_id) if spool_id else None
+                if spool is None:
+                    unassigned += g
+                    parts.append({"slot": slot, "spool_id": None, "code": None, "grams": g})
+                    continue
+                before = logic.num(spool.get("remaining_g")) or 0.0
+                spool["remaining_g"] = round(max(0.0, before - g), 1)
+                parts.append({"slot": slot, "spool_id": spool_id, "code": spool.get("code"), "grams": g})
+                if before > 0 and spool["remaining_g"] <= 0:
+                    self._notify(
+                        f"empty_{spool_id}",
+                        text(self.language, "empty_title"),
+                        text(self.language, "empty_body", spool=_spool_name(spool), slot=slot_label(self.language, slot)),
+                    )
+        self.data["unassigned_g"] = round(self.data.get("unassigned_g", 0.0) + unassigned, 2)
+        return {"parts": parts, "unassigned_g": round(unassigned, 2)}
+
+    # ------------------------------------------------------------ AMS checks
+
+    def tray_info(self, slot: str) -> dict[str, Any] | None:
+        st = self.hass.states.get(self.trays.get(slot, ""))
+        if not _usable(st):
+            return None
+        a = st.attributes
+        return {
+            "type": a.get("type") or None,
+            "color": logic.hex_color(a.get("color")),
+            "name": st.state,
+            "empty": bool(a.get("empty")),
+            "active": bool(a.get("active")),
+            "remain": a.get("remain"),
+        }
+
+    def _check_tray(self, slot: str, notify: bool) -> None:
+        info = self.tray_info(slot)
+        if info is None:
+            return
+        assigned_id = self.data["slots"].get(slot)
+        spool = self.data["spools"].get(assigned_id) if assigned_id else None
+        if info["empty"]:
+            self.mismatch.pop(slot, None)
+            self.data["notices"].pop(slot, None)
+            if spool is not None:
+                self._set_slot(slot, None)
+                self._save()
+            return
+        if not info["type"]:
+            return
+        if slot.startswith(EXT) and not info["active"] and spool is None:
+            # the external spool setting is often stale, only care while it is used
+            self.mismatch.pop(slot, None)
+            return
+        if logic.tray_matches(spool, info["type"], info["color"]):
+            self.mismatch.pop(slot, None)
+            self.data["notices"].pop(slot, None)
+            return
+        taken = {sid for s, sid in self.data["slots"].items() if s != slot and sid}
+        cands = logic.candidates(list(self.data["spools"].values()), info["type"], info["color"], taken)
+        signature = f"{info['type']}|{info['color']}|{assigned_id}"
+        color_txt = info["color"] or ""
+        if self.options.get(CONF_AUTO_ASSIGN, DEFAULT_AUTO_ASSIGN):
+            pick = logic.pick_auto(cands, info["color"])
+            if pick is not None:
+                self._set_slot(slot, pick["id"])
+                self.mismatch.pop(slot, None)
+                self.data["notices"].pop(slot, None)
+                self._save()
+                if notify:
+                    self._notify(
+                        f"slot_{slot}",
+                        text(self.language, "auto_title"),
+                        text(
+                            self.language,
+                            "auto_body",
+                            slot=slot_label(self.language, slot),
+                            type=info["type"],
+                            color=color_txt,
+                            spool=_spool_name(pick),
+                            grams=_g(pick.get("remaining_g")),
+                        ),
+                    )
+                return
+        self.mismatch[slot] = {
+            "type": info["type"],
+            "color": info["color"],
+            "assigned": spool.get("code") if spool else None,
+            "candidates": [c.get("code") for c in cands[:5]],
+        }
+        if notify and self.data["notices"].get(slot) != signature:
+            self.data["notices"][slot] = signature
+            self._save()
+            key = "changed_body" if spool else "unknown_body"
+            body = text(
+                self.language,
+                key,
+                slot=slot_label(self.language, slot),
+                type=info["type"],
+                color=color_txt,
+                spool=_spool_name(spool) if spool else "",
+            )
+            if cands:
+                body += " " + text(self.language, "maybe", list=", ".join(_spool_name(c) for c in cands[:3]))
+            self._notify(f"slot_{slot}", text(self.language, "unknown_title"), body)
+
+    def _check_low(self) -> None:
+        groups = logic.low_groups(list(self.data["spools"].values()), self.threshold)
+        keys = [g["key"] for g in groups]
+        before = set(self.data.get("low_notified") or [])
+        # colours that have run out completely (no active spool) stay quiet
+        for g in groups:
+            if g["key"] in before:
+                continue
+            name = " ".join(x for x in (g.get("color_name"), g.get("material")) if x)
+            self._notify(
+                f"low_{logic.code_key(g['key'])}",
+                text(self.language, "low_title"),
+                text(self.language, "low_body", name=name, code=g.get("code") or "-", grams=_g(g["total_g"]), limit=_g(g["limit_g"])),
+            )
+            self.hass.bus.async_fire(EVENT_LOW, deepcopy(g))
+        self.data["low_notified"] = keys
+
+    def low(self) -> list[dict]:
+        return logic.low_groups(list(self.data["spools"].values()), self.threshold)
+
+    def _notify(self, notice_id: str, title: str, message: str) -> None:
+        if self.options.get(CONF_PERSISTENT, DEFAULT_PERSISTENT):
+            persistent_notification.async_create(
+                self.hass, message, title=title, notification_id=f"{DOMAIN}_{notice_id}"
+            )
+        for target in self.options.get(CONF_NOTIFY_TARGETS, []) or []:
+            service = target.split(".", 1)[-1]
+            if not self.hass.services.has_service("notify", service):
+                _LOGGER.warning("Notify service notify.%s not found", service)
+                continue
+            self.hass.async_create_task(
+                self.hass.services.async_call(
+                    "notify", service, {"title": title, "message": message}, blocking=False
+                )
+            )
+
+    # ------------------------------------------------------------ inventory API
+
+    def spools(self, include_archived: bool = False) -> list[dict]:
+        out = [s for s in self.data["spools"].values() if include_archived or not s.get("archived")]
+        return sorted(out, key=lambda s: (str(s.get("material")), str(s.get("color_name")), str(s.get("code"))))
+
+    def find(self, ident: str | None) -> dict | None:
+        if not ident:
+            return None
+        if ident in self.data["spools"]:
+            return self.data["spools"][ident]
+        key = logic.code_key(ident)
+        hits = [s for s in self.data["spools"].values() if logic.code_key(s.get("code")) == key]
+        for test in (logic.is_active, lambda s: not s.get("archived"), lambda s: True):
+            for s in hits:
+                if test(s):
+                    return s
+        return None
+
+    def _require(self, ident: str | None) -> dict:
+        spool = self.find(ident)
+        if spool is None:
+            raise ServiceValidationError(
+                translation_domain=DOMAIN, translation_key="spool_not_found", translation_placeholders={"spool": str(ident)}
+            )
+        return spool
+
+    def spool_in_slot(self, slot: str) -> dict | None:
+        sid = self.data["slots"].get(slot)
+        return self.data["spools"].get(sid) if sid else None
+
+    def slot_of(self, spool_id: str) -> str | None:
+        return next((s for s, sid in self.data["slots"].items() if sid == spool_id), None)
+
+    def _clean(self, fields: dict[str, Any]) -> dict[str, Any]:
+        out: dict[str, Any] = {}
+        for key, kind in SPOOL_FIELDS.items():
+            if key not in fields:
+                continue
+            value = fields[key]
+            if value is None or value == "":
+                out[key] = None if kind is float else ("" if kind is str else False)
+            elif kind is float:
+                v = logic.num(value)
+                if v is None or v < 0:
+                    raise ServiceValidationError(
+                        translation_domain=DOMAIN, translation_key="bad_number", translation_placeholders={"field": key}
+                    )
+                out[key] = round(v, 1)
+            elif kind is bool:
+                out[key] = bool(value)
+            else:
+                out[key] = str(value).strip()
+        if "color" in out and out["color"]:
+            out["color"] = logic.hex_color(out["color"]) or "#888888"
+        if "finish" in out and out["finish"] not in FINISHES:
+            out["finish"] = ""
+        return out
+
+    async def async_add_spool(self, fields: dict[str, Any]) -> dict:
+        clean = self._clean(fields)
+        spool: dict[str, Any] = {
+            "id": uuid.uuid4().hex[:12],
+            "brand": "",
+            "material": "PLA",
+            "color_name": "",
+            "color": "#888888",
+            "finish": "",
+            "net_g": 1000.0,
+            "tare_g": None,
+            "price": None,
+            "location": "",
+            "low_g": None,
+            "note": "",
+            "estimate": False,
+            "empty": False,
+            "archived": False,
+            "added_at": time.time(),
+        }
+        spool.update({k: v for k, v in clean.items() if v is not None or k in ("tare_g", "price", "low_g")})
+        if spool.get("remaining_g") is None:
+            spool["remaining_g"] = spool["net_g"] or 1000.0
+        if fields.get("gross_g") not in (None, ""):
+            spool["remaining_g"] = self._net_from_gross(spool, fields["gross_g"], None)
+        if not spool.get("code"):
+            spool["code"] = logic.next_code(spool, list(self.data["spools"].values()))
+        self.data["spools"][spool["id"]] = spool
+        if fields.get("slot"):
+            self._set_slot(self._valid_slot(fields["slot"]), spool["id"])
+        self._after_inventory_change()
+        return spool
+
+    async def async_update_spool(self, ident: str, fields: dict[str, Any]) -> dict:
+        spool = self._require(ident)
+        clean = self._clean(fields)
+        for key in ("net_g", "remaining_g"):
+            if key in clean and clean[key] is None:
+                clean.pop(key)
+        spool.update(clean)
+        if fields.get("gross_g") not in (None, ""):
+            spool["remaining_g"] = self._net_from_gross(spool, fields["gross_g"], fields.get("tare_g"))
+            spool["estimate"] = False
+            if spool["remaining_g"] > 0:
+                spool["empty"] = False
+        if "code" in clean and not clean["code"]:
+            spool["code"] = logic.next_code(spool, list(self.data["spools"].values()), spool["id"])
+        if (spool.get("empty") or spool.get("archived")) and self.slot_of(spool["id"]):
+            self._set_slot(self.slot_of(spool["id"]), None)
+        if "slot" in fields:
+            slot = fields["slot"]
+            current = self.slot_of(spool["id"])
+            if slot in (None, "", "none"):
+                if current:
+                    self._set_slot(current, None)
+            else:
+                self._set_slot(self._valid_slot(slot), spool["id"])
+        self._after_inventory_change()
+        return spool
+
+    async def async_remove_spool(self, ident: str, delete: bool = False) -> None:
+        spool = self._require(ident)
+        slot = self.slot_of(spool["id"])
+        if slot:
+            self._set_slot(slot, None)
+        if delete:
+            self.data["spools"].pop(spool["id"], None)
+        else:
+            spool["archived"] = True
+        self._after_inventory_change()
+
+    async def async_assign(self, slot: str, ident: str | None) -> None:
+        slot = self._valid_slot(slot)
+        spool = self._require(ident) if ident else None
+        self._set_slot(slot, spool["id"] if spool else None)
+        self.data["notices"].pop(slot, None)
+        self._check_tray(slot, notify=False)
+        self._after_inventory_change()
+
+    async def async_set_tare(self, brand: str, grams: float) -> None:
+        brand = (brand or "").strip()
+        if not brand:
+            raise ServiceValidationError(translation_domain=DOMAIN, translation_key="brand_required")
+        self.data["tares"] = {k: v for k, v in self.data["tares"].items() if k.lower() != brand.lower()}
+        self.data["tares"][brand] = round(float(grams), 1)
+        self._save()
+        self._update()
+
+    async def async_add_from_slot(self, slot: str, remaining_g: float | None, brand: str | None) -> dict:
+        slot = self._valid_slot(slot)
+        info = self.tray_info(slot)
+        if not info or info["empty"] or not info["type"]:
+            raise ServiceValidationError(
+                translation_domain=DOMAIN, translation_key="slot_empty", translation_placeholders={"slot": slot}
+            )
+        color = info["color"] or "#888888"
+        return await self.async_add_spool(
+            {
+                "brand": brand or "",
+                "material": logic.material_from_tray(info["type"]),
+                "color_name": logic.guess_color_name(color, self.language),
+                "color": color,
+                "remaining_g": remaining_g if remaining_g is not None else 1000,
+                "estimate": remaining_g is None,
+                "location": "AMS",
+                "slot": slot,
+            }
+        )
+
+    async def async_revert_print(self, print_id: str | None) -> dict:
+        prints = self.data["prints"]
+        rec = next((p for p in prints if (print_id is None or p["id"] == print_id) and not p.get("reverted")), None)
+        if rec is None:
+            raise ServiceValidationError(translation_domain=DOMAIN, translation_key="print_not_found")
+        for part in rec.get("parts", []):
+            spool = self.data["spools"].get(part.get("spool_id") or "")
+            if spool is not None:
+                spool["remaining_g"] = round((logic.num(spool.get("remaining_g")) or 0) + part["grams"], 1)
+        self.data["unassigned_g"] = round(max(0.0, self.data["unassigned_g"] - (rec.get("unassigned_g") or 0)), 2)
+        rec["reverted"] = True
+        self._after_inventory_change()
+        return rec
+
+    def _net_from_gross(self, spool: dict, gross: Any, tare: Any) -> float:
+        g = logic.num(gross)
+        if g is None or g < 0:
+            raise ServiceValidationError(
+                translation_domain=DOMAIN, translation_key="bad_number", translation_placeholders={"field": "gross_g"}
+            )
+        t = logic.num(tare)
+        if t is None:
+            t, _src = logic.tare_for(spool, self.data["tares"])
+        return round(max(0.0, g - t), 1)
+
+    def _valid_slot(self, slot: Any) -> str:
+        s = str(slot).strip().lower()
+        if s in ("external", "ext1", "vt"):
+            s = EXT
+        if s not in self.trays:
+            raise ServiceValidationError(
+                translation_domain=DOMAIN,
+                translation_key="unknown_slot",
+                translation_placeholders={"slot": str(slot), "slots": ", ".join(self.slots)},
+            )
+        return s
+
+    def _set_slot(self, slot: str, spool_id: str | None) -> None:
+        old = self.data["slots"].get(slot)
+        if old == spool_id:
+            return
+        # a spool can only sit in one slot
+        if spool_id:
+            for s, sid in list(self.data["slots"].items()):
+                if sid == spool_id and s != slot:
+                    self._record_swap(s, sid, None)
+                    self.data["slots"].pop(s, None)
+        self._record_swap(slot, old, spool_id)
+        if spool_id:
+            self.data["slots"][slot] = spool_id
+        else:
+            self.data["slots"].pop(slot, None)
+
+    def _record_swap(self, slot: str, old: str | None, new: str | None) -> None:
+        job = self.data["job"]
+        if job is None or old == new:
+            return
+        self._snapshot()
+        job["swaps"].append({"slot": slot, "progress": job.get("progress") or 0, "old": old, "new": new})
+
+    def _after_inventory_change(self) -> None:
+        self._check_low()
+        self._save()
+        self._update()
+
+    # ------------------------------------------------------------ views
+
+    def summary(self) -> dict[str, Any]:
+        active = [s for s in self.data["spools"].values() if logic.is_active(s)]
+        value = 0.0
+        for s in active:
+            price, net = logic.num(s.get("price")), logic.num(s.get("net_g")) or 1000
+            if price:
+                value += price * (logic.num(s.get("remaining_g")) or 0) / net
+        return {
+            "spools": len(active),
+            "total_g": round(sum(logic.num(s.get("remaining_g")) or 0 for s in active), 1),
+            "value": round(value, 2),
+        }
+
+    def snapshot_for_panel(self) -> dict[str, Any]:
+        spools = []
+        for sp in self.spools(include_archived=True):
+            tare, src = logic.tare_for(sp, self.data["tares"])
+            spools.append({**sp, "tare_eff": tare, "tare_src": src, "slot": self.slot_of(sp["id"])})
+        return {
+            "spools": spools,
+            "slots": {
+                slot: {
+                    "spool_id": self.data["slots"].get(slot),
+                    "tray": self.tray_info(slot),
+                    "mismatch": self.mismatch.get(slot),
+                    "label": slot_label(self.language, slot),
+                }
+                for slot in self.slots
+            },
+            "prints": self.data["prints"][:50],
+            "tares": self.data["tares"],
+            "low": self.low(),
+            "threshold": self.threshold,
+            "unassigned_g": self.data["unassigned_g"],
+            "print_count": self.data["print_count"],
+            "job": self.data["job"],
+            "summary": self.summary(),
+        }
+
+
+def _g(value: Any) -> str:
+    v = logic.num(value) or 0
+    return f"{v:.0f}"
+
+
+def _spool_name(spool: dict | None) -> str:
+    if not spool:
+        return "-"
+    name = " ".join(x for x in (spool.get("color_name"), spool.get("material")) if x)
+    return f"{spool.get('code')} {name}".strip()

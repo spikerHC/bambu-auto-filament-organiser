@@ -1,0 +1,395 @@
+"""Pure logic without Home Assistant imports, so it can be unit tested on its own."""
+
+from __future__ import annotations
+
+import math
+import re
+import unicodedata
+from typing import Any
+
+from .const import COLOR_MATCH, DEFAULT_TARES, EXT, GENERIC_TARE, UNASSIGNED
+
+# ---------------------------------------------------------------- numbers / colours
+
+
+def num(value: Any) -> float | None:
+    """Float or None for anything that is not a finite number."""
+    try:
+        out = float(value)
+    except (TypeError, ValueError):
+        return None
+    return out if math.isfinite(out) else None
+
+
+def hex_color(value: Any) -> str | None:
+    """'#RRGGBB' from '#RRGGBBAA', 'RRGGBB' and similar, else None."""
+    if not isinstance(value, str):
+        return None
+    v = value.strip().lstrip("#")
+    if len(v) >= 6 and re.fullmatch(r"[0-9a-fA-F]{6,8}", v):
+        return "#" + v[:6].upper()
+    return None
+
+
+def _rgb(h: str) -> tuple[int, int, int]:
+    h = h.lstrip("#")
+    return int(h[0:2], 16), int(h[2:4], 16), int(h[4:6], 16)
+
+
+def color_distance(a: Any, b: Any) -> float:
+    """Weighted RGB distance (same formula as the web app). 999 when a colour is unknown."""
+    ha, hb = hex_color(a), hex_color(b)
+    if not ha or not hb:
+        return 999.0
+    x, y = _rgb(ha), _rgb(hb)
+    return math.sqrt((x[0] - y[0]) ** 2 * 0.3 + (x[1] - y[1]) ** 2 * 0.59 + (x[2] - y[2]) ** 2 * 0.11)
+
+
+def mat_base(material: Any) -> str:
+    """'PLA Matte' -> 'PLA', 'PETG-CF' -> 'PETG', 'PLA+' -> 'PLA'."""
+    return re.split(r"[\s+\-]", str(material or "").upper().strip())[0] if material else ""
+
+
+def deacc(value: Any) -> str:
+    """Upper case without diacritics."""
+    text = unicodedata.normalize("NFD", str(value or ""))
+    return "".join(c for c in text if unicodedata.category(c) != "Mn").upper()
+
+
+def code_key(value: Any) -> str:
+    return re.sub(r"[^A-Z0-9]", "", deacc(value))
+
+
+# ---------------------------------------------------------------- slots
+
+
+def slot_from_weight_key(key: str) -> str | None:
+    """Slot id from a key of the print_weight attributes of the Bambu Lab integration.
+
+    'AMS 1 Tray 3' -> '3', 'AMS 2 Tray 1' -> '2-1', 'External Spool' -> 'ext',
+    'External Spool 2' -> 'ext2', 'AMS HT 1' -> 'ht1'. Other keys return None.
+    """
+    k = str(key).strip()
+    low = k.lower()
+    if low.startswith("external spool"):
+        return EXT + ("2" if low.rstrip().endswith("2") else "")
+    m = re.fullmatch(r"ams\s+ht\s+(\d+)", low)
+    if m:
+        return f"ht{m.group(1)}"
+    m = re.fullmatch(r"ams\s+(\d+)\s+tray\s+(\d+)", low)
+    if m:
+        return slot_id(int(m.group(1)), int(m.group(2)))
+    return None
+
+
+def slot_id(ams_number: int, tray_number: int) -> str:
+    """1-based AMS and tray numbers to a slot id. AMS 1 uses plain '1'..'4'."""
+    return str(tray_number) if ams_number == 1 else f"{ams_number}-{tray_number}"
+
+
+def slot_from_mapping(entry: Any) -> str | None:
+    """Slot id from one ams_mapping entry (dict {'ams':0,'tray':2} or a flat int)."""
+    if isinstance(entry, dict):
+        ams, tray = num(entry.get("ams")), num(entry.get("tray"))
+        if ams is None:
+            return None
+        if ams in (254, 255):
+            return EXT
+        if tray is None or ams > 127:
+            return None
+        return slot_id(int(ams) + 1, int(tray) + 1)
+    value = num(entry)
+    if value is None or value < 0:
+        return None
+    value = int(value)
+    if value in (254, 255):
+        return EXT
+    if value >= 128:
+        return None
+    return slot_id(value // 4 + 1, value % 4 + 1)
+
+
+def weights_by_slot(attributes: dict | None) -> dict[str, float]:
+    """Grams per slot from the print_weight attributes."""
+    out: dict[str, float] = {}
+    for key, value in (attributes or {}).items():
+        grams = num(value)
+        if grams is None or grams <= 0:
+            continue
+        slot = slot_from_weight_key(key)
+        if slot is None:
+            continue
+        out[slot] = out.get(slot, 0.0) + grams
+    return out
+
+
+def split_print(
+    total: float | None,
+    breakdown: dict[str, float],
+    mapping: list | None,
+    active_slots: list[str] | None,
+    factor: float,
+) -> dict[str, float]:
+    """Decide how many grams each slot used.
+
+    1. per slot breakdown from the slicer (print_weight attributes),
+    2. the only slot named in ams_mapping,
+    3. the only slot that was active during the print,
+    4. otherwise everything goes to 'unassigned'.
+    """
+    if breakdown:
+        return {s: round(g * factor, 2) for s, g in breakdown.items() if g * factor > 0}
+    total = num(total) or 0.0
+    if total <= 0:
+        return {}
+    used = {s for s in (slot_from_mapping(m) for m in (mapping or [])) if s}
+    if len(used) == 1:
+        return {used.pop(): round(total * factor, 2)}
+    active = {s for s in (active_slots or []) if s}
+    if len(active) == 1:
+        return {active.pop(): round(total * factor, 2)}
+    return {UNASSIGNED: round(total * factor, 2)}
+
+
+def split_by_swaps(grams: float, swaps: list[dict], end_spool: str | None) -> list[tuple[str | None, float]]:
+    """Split one slot's grams between spools that were swapped during the print.
+
+    swaps: [{'progress': 40, 'old': id, 'new': id}, ...] in time order. Grams are
+    shared in proportion to print progress, the slicer weight is spread evenly.
+    """
+    if not swaps:
+        return [(end_spool, grams)]
+    parts: list[tuple[str | None, float]] = []
+    last = 0.0
+    for sw in sorted(swaps, key=lambda s: num(s.get("progress")) or 0):
+        p = max(last, min(100.0, num(sw.get("progress")) or 0.0))
+        if p > last:
+            parts.append((sw.get("old"), grams * (p - last) / 100))
+        last = p
+    if last < 100:
+        parts.append((end_spool, grams * (100 - last) / 100))
+    merged: dict[Any, float] = {}
+    for sp, g in parts:
+        merged[sp] = merged.get(sp, 0.0) + g
+    return [(sp, round(g, 2)) for sp, g in merged.items() if g > 0]
+
+
+# ---------------------------------------------------------------- spools
+
+
+def is_active(spool: dict) -> bool:
+    return not spool.get("archived") and not spool.get("empty")
+
+
+def line_key(spool: dict) -> str:
+    """Same material, colour name and finish = the same filament line (colour group)."""
+    return "|".join([deacc(spool.get("material")), deacc(spool.get("color_name")).strip(), spool.get("finish") or ""])
+
+
+CODE_LETTER = {"PLA": "A", "PETG": "G", "ABS": "B", "ASA": "S", "TPU": "T", "PA": "N", "PC": "C", "PVA": "V"}
+FIN_LETTER = {"silk": "S", "matte": "M", "wood": "W", "marble": "R", "galaxy": "G", "rainbow": "D", "neon": "N", "clear": "C"}
+MAT_FINISH = {"PLA WOOD": "wood", "PLA MARBLE": "marble", "PLA SILK": "silk", "PLA MATTE": "matte"}
+_SHADE = re.compile(r"^(TMAVO|SVETLO|TMAVA|SVETLA|TMAVY|SVETLY|DARK|LIGHT|DUNKEL|HELL)\s*(.*)$")
+_FIN_WORDS = re.compile(
+    r"\b(GALAXY|MARBLE|MATNA|MATNY|MATTE|MATT|SILK|LESKLA|LESKLY|NEON|RAINBOW)\b"
+)
+
+
+def code_prefix(material: Any, finish: Any) -> str:
+    u = str(material or "").upper()
+    if "+" in u:
+        variant = "P"
+    elif "CF" in u:
+        variant = "K"
+    elif re.search(r"\bHF\b", u):
+        variant = "H"
+    else:
+        variant = FIN_LETTER.get(finish or "") or FIN_LETTER.get(MAT_FINISH.get(u.strip(), ""), "")
+    return CODE_LETTER.get(mat_base(material), "X") + variant
+
+
+def color_abbr(name: Any) -> str:
+    t = re.sub(r"[^A-Z ]", "", deacc(name))
+    t = re.sub(r"\s+", " ", _FIN_WORDS.sub("", t)).strip()
+    m = _SHADE.match(t)
+    if m and m.group(2):
+        return m.group(1)[0] + m.group(2).replace(" ", "")[:2]
+    return (t.replace(" ", "") + "XXX")[:3]
+
+
+def code_base(code: Any) -> str:
+    return re.sub(r"-\d+$", "", str(code or ""))
+
+
+def next_code(spool: dict, spools: list[dict], self_id: str | None = None) -> str:
+    """Spool code like the web app: PLA black = 'A-CIE', a second full spool 'A-CIE-2'."""
+    lk = line_key(spool)
+    others = [o for o in spools if o.get("id") != self_id and o.get("code")]
+    base = next((code_base(o["code"]) for o in others if line_key(o) == lk), None)
+    if not base:
+        ab = code_prefix(spool.get("material"), spool.get("finish")) + "-" + color_abbr(spool.get("color_name"))
+        base, n = ab, 2
+        while any(code_key(code_base(o["code"])) == code_key(base) and line_key(o) != lk for o in others):
+            base, n = f"{ab}{n}", n + 1
+    if not is_active(spool):
+        return base
+    taken = {code_key(o["code"]) for o in others if is_active(o)}
+    if code_key(base) not in taken:
+        return base
+    for n in range(2, 100):
+        cand = f"{base}-{n}"
+        if code_key(cand) not in taken:
+            return cand
+    return base
+
+
+def tare_for(spool: dict, tares: dict[str, float]) -> tuple[float, str]:
+    """Empty spool weight and where it came from: spool, brand, web or generic."""
+    own = num(spool.get("tare_g"))
+    if own is not None:
+        return own, "spool"
+    brand = str(spool.get("brand") or "").strip().lower()
+    for k, v in (tares or {}).items():
+        if brand and k.lower() == brand and num(v) is not None:
+            return float(v), "brand"
+    if brand in DEFAULT_TARES:
+        return float(DEFAULT_TARES[brand]), "web"
+    return float(GENERIC_TARE), "generic"
+
+
+def low_groups(spools: list[dict], threshold: float) -> list[dict]:
+    """Colour groups whose total remaining grams are at or under the limit."""
+    groups: dict[str, dict] = {}
+    for sp in spools:
+        if not is_active(sp):
+            continue
+        g = groups.setdefault(
+            line_key(sp),
+            {
+                "key": line_key(sp),
+                "material": sp.get("material"),
+                "color_name": sp.get("color_name"),
+                "color": sp.get("color"),
+                "finish": sp.get("finish") or "",
+                "code": code_base(sp.get("code")),
+                "total_g": 0.0,
+                "limit_g": None,
+                "spools": 0,
+            },
+        )
+        g["total_g"] += max(0.0, num(sp.get("remaining_g")) or 0.0)
+        g["spools"] += 1
+        own = num(sp.get("low_g"))
+        if own is not None:
+            g["limit_g"] = own if g["limit_g"] is None else min(g["limit_g"], own)
+    out = []
+    for g in groups.values():
+        limit = g["limit_g"] if g["limit_g"] is not None else threshold
+        g["limit_g"] = limit
+        g["total_g"] = round(g["total_g"], 1)
+        if g["total_g"] <= limit:
+            out.append(g)
+    return sorted(out, key=lambda g: g["total_g"])
+
+
+def tray_matches(spool: dict | None, tray_type: Any, tray_color: Any) -> bool:
+    """Does the spool in the inventory look like what the AMS reports?"""
+    if not spool:
+        return False
+    if tray_type and spool.get("material") and mat_base(spool["material"]) != mat_base(tray_type):
+        return False
+    if hex_color(tray_color) and hex_color(spool.get("color")):
+        return color_distance(tray_color, spool.get("color")) <= COLOR_MATCH
+    return True
+
+
+def candidates(spools: list[dict], tray_type: Any, tray_color: Any, exclude: set[str]) -> list[dict]:
+    """Inventory spools that could be the one the AMS reports, best first."""
+    out = []
+    for sp in spools:
+        if not is_active(sp) or sp.get("id") in exclude:
+            continue
+        if tray_type and mat_base(sp.get("material")) != mat_base(tray_type):
+            continue
+        d = color_distance(tray_color, sp.get("color"))
+        if hex_color(tray_color) and d > COLOR_MATCH:
+            continue
+        out.append((d, -(num(sp.get("remaining_g")) or 0), sp))
+    out.sort(key=lambda x: (x[0], x[1]))
+    return [x[2] for x in out]
+
+
+def pick_auto(cands: list[dict], tray_color: Any) -> dict | None:
+    """Pick a candidate only when it is clearly the one: a single colour line, closest first.
+
+    Several spools of the same line (same code base) are fine, the open one with less
+    filament is taken first (people finish an open spool before opening a new one).
+    """
+    if not cands:
+        return None
+    best_line = line_key(cands[0])
+    same = [c for c in cands if line_key(c) == best_line]
+    if len(same) != len(cands):
+        d0 = color_distance(tray_color, cands[0].get("color"))
+        other = next(c for c in cands if line_key(c) != best_line)
+        if color_distance(tray_color, other.get("color")) - d0 < 20:
+            return None
+    same.sort(key=lambda c: num(c.get("remaining_g")) or 0)
+    return same[0]
+
+
+_COLOR_NAMES = {
+    # (white, black, grey light, grey, hue names...) per language, used for spools added from the AMS
+    "en": ["White", "Black", "Light grey", "Grey", "Red", "Orange", "Yellow", "Green", "Turquoise", "Blue", "Purple", "Pink", "Light"],
+    "sk": ["Biela", "Čierna", "Svetlosivá", "Sivá", "Červená", "Oranžová", "Žltá", "Zelená", "Tyrkysová", "Modrá", "Fialová", "Ružová", "Svetlá"],
+    "cs": ["Bílá", "Černá", "Světle šedá", "Šedá", "Červená", "Oranžová", "Žlutá", "Zelená", "Tyrkysová", "Modrá", "Fialová", "Růžová", "Světlá"],
+    "de": ["Weiß", "Schwarz", "Hellgrau", "Grau", "Rot", "Orange", "Gelb", "Grün", "Türkis", "Blau", "Lila", "Rosa", "Hell"],
+    "fr": ["Blanc", "Noir", "Gris clair", "Gris", "Rouge", "Orange", "Jaune", "Vert", "Turquoise", "Bleu", "Violet", "Rose", "Clair"],
+    "pl": ["Biały", "Czarny", "Jasnoszary", "Szary", "Czerwony", "Pomarańczowy", "Żółty", "Zielony", "Turkusowy", "Niebieski", "Fioletowy", "Różowy", "Jasny"],
+    "ru": ["Белый", "Чёрный", "Светло-серый", "Серый", "Красный", "Оранжевый", "Жёлтый", "Зелёный", "Бирюзовый", "Синий", "Фиолетовый", "Розовый", "Светлый"],
+    "es": ["Blanco", "Negro", "Gris claro", "Gris", "Rojo", "Naranja", "Amarillo", "Verde", "Turquesa", "Azul", "Morado", "Rosa", "Claro"],
+}
+
+
+def guess_color_name(hex_value: Any, language: str = "en") -> str:
+    names = _COLOR_NAMES.get((language or "en").split("-")[0].lower(), _COLOR_NAMES["en"])
+    h = hex_color(hex_value)
+    if not h:
+        return "?"
+    r, g, b = _rgb(h)
+    mx, mn = max(r, g, b), min(r, g, b)
+    light = (mx + mn) / 510
+    sat = 0 if mx == mn else (mx - mn) / (255 - abs(mx + mn - 255))
+    if light > 0.9:
+        return names[0]
+    if light < 0.12:
+        return names[1]
+    if sat < 0.15:
+        return names[2] if light > 0.5 else names[3]
+    d = mx - mn
+    if mx == r:
+        hue = ((g - b) / d) % 6
+    elif mx == g:
+        hue = (b - r) / d + 2
+    else:
+        hue = (r - g) / d + 4
+    hue = (hue * 60 + 360) % 360
+    bounds = [(15, 4), (40, 5), (65, 6), (160, 7), (200, 8), (255, 9), (290, 10), (335, 11), (360, 4)]
+    idx = next(i for limit, i in bounds if hue < limit)
+    name = names[idx]
+    if light > 0.65 and idx != 6:
+        name = f"{names[12]} {name[0].lower()}{name[1:]}"
+    return name
+
+
+def material_from_tray(tray_type: Any) -> str:
+    from .const import MATERIALS
+
+    t = str(tray_type or "PLA").upper().strip()
+    for m in MATERIALS:
+        if m.upper() == t:
+            return m
+    for m in MATERIALS:
+        if mat_base(m) == mat_base(t):
+            return m
+    return "Other"

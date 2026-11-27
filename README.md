@@ -1,0 +1,88 @@
+# Bambu Auto Filament Organiser
+
+[![hacs_badge](https://img.shields.io/badge/HACS-Custom-41BDF5.svg)](https://hacs.xyz/docs/faq/custom_repositories)
+[![Validate](https://github.com/spikerHC/bambu-auto-filament-organiser/actions/workflows/validate.yml/badge.svg)](https://github.com/spikerHC/bambu-auto-filament-organiser/actions/workflows/validate.yml)
+
+A filament inventory for Home Assistant that **counts down the grams after every print** on a Bambu Lab printer with AMS, warns you when a colour is running low and notices when somebody puts a spool into the AMS without adding it to the inventory.
+
+No helpers, no automations, no YAML: install it, pick your printer, add your spools.
+
+Languages: English, Deutsch, Français, Slovenčina, Čeština, Polski, Русский, Español.
+
+## What it does
+
+- **Finds your printer by itself.** It reads the entities of the [Bambu Lab integration (ha-bambulab)](https://github.com/greghesp/ha-bambulab): print status, print weight and every AMS slot. Entity names in any language work, because it matches them by their internal ids. If it cannot find them, you can pick the entities by hand.
+- **Counts the grams per slot.** When a print finishes, the weight from the slicer is split per AMS slot and subtracted from the spool that is in that slot. Failed or cancelled prints subtract only the part that was printed. Home Assistant restarts during a print are handled.
+- **Spool swapped during a print?** Change the spool of the slot while printing and the grams are split between the old and the new spool by print progress.
+- **Inventory in Home Assistant.** A *Filament* panel in the sidebar lists your spools (brand, material, colour, finish, net weight, remaining, empty spool weight, price, location, note) with short codes like `A-BLA` (PLA black) or `G-RED-2` (second full spool of red PETG).
+- **Weigh a spool.** Put it on a kitchen scale, type the weight, the empty spool weight is subtracted (known values for Bambu Lab 250 g, Sunlu 200 g, Prusament 193 g, eSun 220 g, otherwise 200 g; you can save your own per brand).
+- **Spool put into the AMS without the inventory?** If the AMS reports a filament that does not match the spool in the inventory, you get a notification and a problem sensor turns on. When exactly one spool in stock matches (material and colour), it is assigned automatically.
+- **Low filament warnings** when the total of one colour (all spools of the same material, colour and finish) drops to 200 g (configurable), as a Home Assistant notification and on your phone through the Home Assistant app.
+
+## Requirements
+
+- Home Assistant 2025.1 or newer
+- A Bambu Lab printer added with the [Bambu Lab integration](https://github.com/greghesp/ha-bambulab) (cloud or LAN mode). Works with read-only access to the printer: nothing is ever sent to the printer.
+- Only Bambu Lab printers are supported.
+
+## Installation
+
+### HACS (recommended)
+
+1. Open HACS → ⋮ (top right) → **Custom repositories**.
+2. Repository: `https://github.com/spikerHC/bambu-auto-filament-organiser`, type **Integration**, **Add**.
+3. Search for **Bambu Auto Filament Organiser**, **Download**, then restart Home Assistant.
+4. **Settings → Devices & services → Add integration → Bambu Auto Filament Organiser.**
+
+### Manual
+
+Copy `custom_components/bambu_filament_organiser` into `config/custom_components/` and restart Home Assistant.
+
+## Setup
+
+1. Add the integration. It shows the printer and AMS slots it found; confirm.
+2. Open **Filament** in the sidebar and add your spools (or press *Add as new spool* on a slot the AMS reports).
+3. Choose which spool is in which slot (panel, or the `select.filament_slot_N_spool` entities).
+4. **Configure** the integration to set the warning limit and pick your phone (`mobile_app_…`) for notifications.
+
+## Entities
+
+| Entity | Meaning |
+|---|---|
+| `sensor.filament_slot_1` … `_4`, `sensor.filament_slot_ext` | grams left on the spool in the slot, attributes: code, material, colour, brand, AMS report |
+| `select.filament_slot_N_spool` | which spool from the inventory is in the slot |
+| `binary_sensor.filament_slot_N_check` | on when the AMS reports a different filament than the inventory |
+| `sensor.filament_stock` | grams in stock, all spools in the attributes |
+| `sensor.filament_low` | number of colours at or under the limit, list in the attributes |
+| `sensor.filament_last_print` | grams of the last print, split per spool |
+| `sensor.filament_print_count`, `sensor.filament_unassigned` | recorded prints, grams that could not be matched to a slot |
+
+An example dashboard card is in [`examples/dashboard-card.yaml`](examples/dashboard-card.yaml).
+
+## Services
+
+`add_spool`, `update_spool`, `remove_spool`, `assign_slot`, `weigh_spool`, `set_empty_spool_weight`, `add_spool_from_slot`, `revert_print`, `get_inventory` (all under `bambu_filament_organiser.`). They are described in **Developer tools → Actions**.
+
+## Events
+
+- `bambu_filament_organiser_print_recorded` after every counted print
+- `bambu_filament_organiser_low_filament` when a colour drops under the limit
+
+## How the grams are found
+
+1. the per-slot weights the Bambu Lab integration publishes on the *print weight* sensor (from the slicer),
+2. otherwise the single slot in the AMS mapping of the job,
+3. otherwise the single slot that was active during the print,
+4. otherwise the grams are recorded as *without slot* and you get a notification.
+
+The slicer weight is an estimate, so weigh a spool now and then to correct it.
+
+## Limitations
+
+- One printer for now.
+- Bambu Lab printers only.
+- The printer is never controlled; AMS slot settings (type, colour) are still set in Bambu Studio / Handy.
+
+## License
+
+MIT

@@ -1,0 +1,397 @@
+{
+  "config": {
+    "step": {
+      "no_printer": {
+        "title": "Kein Bambu-Lab-Drucker gefunden",
+        "description": "Die Bambu-Lab-Integration (ha-bambulab) wurde nicht gefunden oder hat noch keinen Drucker. Installiere sie zuerst über HACS oder fahre fort und wähle die Druckerentitäten von Hand."
+      },
+      "pick": {
+        "title": "Drucker wählen",
+        "description": "Es wurden mehrere Bambu-Lab-Drucker gefunden. Wähle den, dessen Filament gezählt werden soll.",
+        "data": {
+          "printer": "Drucker"
+        }
+      },
+      "confirm": {
+        "title": "Drucker gefunden",
+        "description": "**{printer}** wurde automatisch gefunden.\n\nDruckstatus: `{status}`\nDruckgewicht: `{weight}`\nAMS-Slots ({count}):\n{trays}\n\nDie Gramm jedes Drucks werden von der Spule in dem Slot abgezogen, aus dem gedruckt wurde.",
+        "data": {
+          "use_found": "Gefundene Entitäten verwenden"
+        },
+        "data_description": {
+          "use_found": "Ausschalten, um die Entitäten von Hand zu wählen."
+        }
+      },
+      "manual": {
+        "title": "Druckerentitäten wählen",
+        "description": "Wähle die Sensoren der Bambu-Lab-Integration. Druckstatus und Druckgewicht sind Pflicht, dazu mindestens ein AMS-Slot.",
+        "data": {
+          "printer_name": "Druckername",
+          "print_status": "Druckstatus",
+          "print_weight": "Druckgewicht",
+          "print_progress": "Druckfortschritt",
+          "subtask_name": "Auftragsname",
+          "active_tray": "Aktiver Slot",
+          "tray_1": "AMS-Slot 1",
+          "tray_2": "AMS-Slot 2",
+          "tray_3": "AMS-Slot 3",
+          "tray_4": "AMS-Slot 4",
+          "tray_ext": "Externe Spule"
+        }
+      }
+    },
+    "error": {
+      "no_trays": "Wähle mindestens einen AMS-Slot oder die externe Spule."
+    },
+    "abort": {
+      "already_configured": "Dieser Drucker ist bereits eingerichtet.",
+      "single_instance_allowed": "Derzeit wird nur ein Drucker unterstützt."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Einstellungen Filament Organiser",
+        "data": {
+          "low_threshold": "Warnen, wenn eine Farbe sinkt auf (g)",
+          "notify_targets": "Benachrichtigungen aufs Handy",
+          "persistent_notification": "Benachrichtigungen in Home Assistant",
+          "auto_assign": "Spulen automatisch zuordnen",
+          "count_failed": "Fehlgeschlagene und abgebrochene Drucke zählen"
+        },
+        "data_description": {
+          "low_threshold": "Gesamtgramm einer Farbe (alle Spulen mit gleichem Material, Farbe und Oberfläche), ab der gewarnt wird.",
+          "notify_targets": "Notify-Dienste der Home-Assistant-App auf dem Handy, z. B. mobile_app_iphone.",
+          "persistent_notification": "Warnungen in der Benachrichtigungsliste von Home Assistant anzeigen.",
+          "auto_assign": "Wenn das AMS ein Filament meldet, das eindeutig zu einer Spule im Lager passt, wird diese Spule selbst in den Slot gesetzt.",
+          "count_failed": "Zieht den Teil des Filaments ab, der vor dem Abbruch gedruckt wurde."
+        }
+      }
+    }
+  },
+  "selector": {
+    "printer": {
+      "options": {
+        "manual": "Entitäten von Hand wählen"
+      }
+    },
+    "finish": {
+      "options": {
+        "matte": "Matt",
+        "silk": "Seide (Silk)",
+        "wood": "Holz",
+        "marble": "Marmor",
+        "galaxy": "Galaxy",
+        "rainbow": "Regenbogen",
+        "neon": "Neon",
+        "clear": "Transparent"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "slot": {
+        "name": "Slot {slot}"
+      },
+      "slot_ext": {
+        "name": "Externe Spule {n}"
+      },
+      "stock": {
+        "name": "Filament auf Lager"
+      },
+      "low": {
+        "name": "Knappe Farben"
+      },
+      "last_print": {
+        "name": "Letzter Druck"
+      },
+      "print_count": {
+        "name": "Erfasste Drucke"
+      },
+      "unassigned": {
+        "name": "Filament ohne Slot"
+      }
+    },
+    "select": {
+      "spool": {
+        "name": "Spule in Slot {slot}"
+      },
+      "spool_ext": {
+        "name": "Spule am externen Halter {n}"
+      }
+    },
+    "binary_sensor": {
+      "mismatch": {
+        "name": "Prüfung Slot {slot}"
+      },
+      "mismatch_ext": {
+        "name": "Prüfung externe Spule {n}"
+      }
+    }
+  },
+  "exceptions": {
+    "not_loaded": {
+      "message": "Bambu Auto Filament Organiser ist nicht eingerichtet."
+    },
+    "spool_not_found": {
+      "message": "Spule {spool} wurde im Lager nicht gefunden."
+    },
+    "bad_number": {
+      "message": "{field} muss eine Zahl von 0 oder mehr sein."
+    },
+    "brand_required": {
+      "message": "Gib den Hersteller ein."
+    },
+    "slot_empty": {
+      "message": "Slot {slot} ist leer oder das AMS meldet kein Filament."
+    },
+    "unknown_slot": {
+      "message": "Unbekannter Slot {slot}. Verfügbar: {slots}."
+    },
+    "print_not_found": {
+      "message": "Kein Druck zum Zurücknehmen gefunden."
+    }
+  },
+  "services": {
+    "add_spool": {
+      "name": "Spule hinzufügen",
+      "description": "Fügt eine Spule zum Filamentlager hinzu. Der Code wird automatisch erstellt, wenn er leer bleibt.",
+      "fields": {
+        "code": {
+          "name": "Code",
+          "description": "Kurzer Spulencode wie A-SCH. Wird automatisch erstellt, wenn leer."
+        },
+        "brand": {
+          "name": "Hersteller",
+          "description": "z. B. Bambu Lab, Sunlu, Prusament."
+        },
+        "material": {
+          "name": "Material",
+          "description": "PLA, PETG, ASA…"
+        },
+        "color_name": {
+          "name": "Farbname",
+          "description": "z. B. Schwarz."
+        },
+        "color": {
+          "name": "Farbe",
+          "description": "Farbe des Filaments."
+        },
+        "finish": {
+          "name": "Oberfläche",
+          "description": "Oberfläche des Filaments."
+        },
+        "net_g": {
+          "name": "Nettogewicht",
+          "description": "Filamentgewicht einer vollen Spule."
+        },
+        "remaining_g": {
+          "name": "Rest",
+          "description": "Verbleibendes Filament auf der Spule."
+        },
+        "gross_g": {
+          "name": "Gewicht auf der Waage",
+          "description": "Spule mit Filament auf der Waage. Das Leergewicht wird abgezogen."
+        },
+        "tare_g": {
+          "name": "Leergewicht der Spule",
+          "description": "Gewicht der leeren Spule. Leer: bekannter Wert des Herstellers oder 200 g."
+        },
+        "price": {
+          "name": "Preis",
+          "description": "Preis der Spule."
+        },
+        "location": {
+          "name": "Lagerort",
+          "description": "Wo die Spule liegt."
+        },
+        "low_g": {
+          "name": "Eigene Warngrenze",
+          "description": "Warngrenze für diese Farbe statt der allgemeinen."
+        },
+        "note": {
+          "name": "Notiz",
+          "description": "Beliebige Notiz."
+        },
+        "slot": {
+          "name": "Slot",
+          "description": "AMS-Slot: 1–4, 2-1 für AMS 2, ext für die externe Spule. Leer gibt ihn frei."
+        }
+      }
+    },
+    "update_spool": {
+      "name": "Spule ändern",
+      "description": "Ändert die Daten einer Spule im Lager.",
+      "fields": {
+        "spool": {
+          "name": "Spule",
+          "description": "Spulencode (z. B. A-SCH) oder Id."
+        },
+        "code": {
+          "name": "Code",
+          "description": "Kurzer Spulencode wie A-SCH. Wird automatisch erstellt, wenn leer."
+        },
+        "brand": {
+          "name": "Hersteller",
+          "description": "z. B. Bambu Lab, Sunlu, Prusament."
+        },
+        "material": {
+          "name": "Material",
+          "description": "PLA, PETG, ASA…"
+        },
+        "color_name": {
+          "name": "Farbname",
+          "description": "z. B. Schwarz."
+        },
+        "color": {
+          "name": "Farbe",
+          "description": "Farbe des Filaments."
+        },
+        "finish": {
+          "name": "Oberfläche",
+          "description": "Oberfläche des Filaments."
+        },
+        "net_g": {
+          "name": "Nettogewicht",
+          "description": "Filamentgewicht einer vollen Spule."
+        },
+        "remaining_g": {
+          "name": "Rest",
+          "description": "Verbleibendes Filament auf der Spule."
+        },
+        "gross_g": {
+          "name": "Gewicht auf der Waage",
+          "description": "Spule mit Filament auf der Waage. Das Leergewicht wird abgezogen."
+        },
+        "tare_g": {
+          "name": "Leergewicht der Spule",
+          "description": "Gewicht der leeren Spule. Leer: bekannter Wert des Herstellers oder 200 g."
+        },
+        "price": {
+          "name": "Preis",
+          "description": "Preis der Spule."
+        },
+        "location": {
+          "name": "Lagerort",
+          "description": "Wo die Spule liegt."
+        },
+        "low_g": {
+          "name": "Eigene Warngrenze",
+          "description": "Warngrenze für diese Farbe statt der allgemeinen."
+        },
+        "note": {
+          "name": "Notiz",
+          "description": "Beliebige Notiz."
+        },
+        "slot": {
+          "name": "Slot",
+          "description": "AMS-Slot: 1–4, 2-1 für AMS 2, ext für die externe Spule. Leer gibt ihn frei."
+        },
+        "empty": {
+          "name": "Leer",
+          "description": "Die Spule ist aufgebraucht."
+        },
+        "archived": {
+          "name": "Archiviert",
+          "description": "Spule im Lager ausblenden."
+        }
+      }
+    },
+    "remove_spool": {
+      "name": "Spule entfernen",
+      "description": "Archiviert eine Spule (oder löscht sie endgültig).",
+      "fields": {
+        "spool": {
+          "name": "Spule",
+          "description": "Spulencode (z. B. A-SCH) oder Id."
+        },
+        "delete": {
+          "name": "Endgültig löschen",
+          "description": "Löschen statt archivieren."
+        }
+      }
+    },
+    "assign_slot": {
+      "name": "Spule einem Slot zuordnen",
+      "description": "Legt fest, welche Spule aus dem Lager in einem AMS-Slot ist. Ohne Spule wird der Slot geleert.",
+      "fields": {
+        "slot": {
+          "name": "Slot",
+          "description": "AMS-Slot: 1–4, 2-1 für AMS 2, ext für die externe Spule. Leer gibt ihn frei."
+        },
+        "spool": {
+          "name": "Spule",
+          "description": "Spulencode (z. B. A-SCH) oder Id."
+        }
+      }
+    },
+    "weigh_spool": {
+      "name": "Spule wiegen",
+      "description": "Setzt den Rest aus dem Gewicht der Spule auf der Waage minus leere Spule.",
+      "fields": {
+        "spool": {
+          "name": "Spule",
+          "description": "Spulencode (z. B. A-SCH) oder Id."
+        },
+        "gross_g": {
+          "name": "Gewicht auf der Waage",
+          "description": "Spule mit Filament auf der Waage. Das Leergewicht wird abgezogen."
+        },
+        "tare_g": {
+          "name": "Leergewicht der Spule",
+          "description": "Gewicht der leeren Spule. Leer: bekannter Wert des Herstellers oder 200 g."
+        },
+        "remember_tare": {
+          "name": "Für Hersteller merken",
+          "description": "Dieses Leergewicht für alle Spulen des Herstellers verwenden."
+        }
+      }
+    },
+    "set_empty_spool_weight": {
+      "name": "Leergewicht der Spule festlegen",
+      "description": "Merkt sich, wie viel eine leere Spule eines Herstellers wiegt.",
+      "fields": {
+        "brand": {
+          "name": "Hersteller",
+          "description": "z. B. Bambu Lab, Sunlu, Prusament."
+        },
+        "tare_g": {
+          "name": "Leergewicht der Spule",
+          "description": "Gewicht der leeren Spule. Leer: bekannter Wert des Herstellers oder 200 g."
+        }
+      }
+    },
+    "add_spool_from_slot": {
+      "name": "Spule aus AMS-Slot hinzufügen",
+      "description": "Fügt die Spule, die das AMS in einem Slot meldet, dem Lager hinzu und ordnet sie zu.",
+      "fields": {
+        "slot": {
+          "name": "Slot",
+          "description": "AMS-Slot: 1–4, 2-1 für AMS 2, ext für die externe Spule. Leer gibt ihn frei."
+        },
+        "remaining_g": {
+          "name": "Rest",
+          "description": "Verbleibendes Filament auf der Spule."
+        },
+        "brand": {
+          "name": "Hersteller",
+          "description": "z. B. Bambu Lab, Sunlu, Prusament."
+        }
+      }
+    },
+    "revert_print": {
+      "name": "Druck zurücknehmen",
+      "description": "Gibt das von einem Druck abgezogene Filament zurück (ohne Id den letzten Druck).",
+      "fields": {
+        "print_id": {
+          "name": "Druck-Id",
+          "description": "Id aus dem Sensor letzter Druck. Leer: der letzte Druck."
+        }
+      }
+    },
+    "get_inventory": {
+      "name": "Lager abrufen",
+      "description": "Gibt alle Spulen, Slots und letzten Drucke zurück."
+    }
+  }
+}

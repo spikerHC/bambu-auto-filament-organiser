@@ -1,0 +1,251 @@
+"""End to end: config flow finds the printer, prints count grams down, AMS checks, notifications."""
+
+from __future__ import annotations
+
+from homeassistant import config_entries
+from homeassistant.core import HomeAssistant
+from homeassistant.data_entry_flow import FlowResultType
+
+from custom_components.bambu_filament_organiser.const import DOMAIN
+
+from .conftest import P, set_tray
+
+D = DOMAIN
+
+
+async def setup(hass: HomeAssistant, bambu, options=None):
+    result = await hass.config_entries.flow.async_init(D, context={"source": config_entries.SOURCE_USER})
+    assert result["type"] is FlowResultType.FORM and result["step_id"] == "confirm", result
+    assert result["description_placeholders"]["count"] == "5"
+    result = await hass.config_entries.flow.async_configure(result["flow_id"], {"use_found": True})
+    assert result["type"] is FlowResultType.CREATE_ENTRY, result
+    entry = result["result"]
+    await hass.async_block_till_done()
+    if options:
+        hass.config_entries.async_update_entry(entry, options={**entry.options, **options})
+        await hass.async_block_till_done()
+    return entry
+
+
+async def svc(hass, name, data=None, response=False):
+    return await hass.services.async_call(D, name, data or {}, blocking=True, return_response=response)
+
+
+def notes(hass):
+    from homeassistant.components.persistent_notification import _async_get_or_create_notifications
+
+    return _async_get_or_create_notifications(hass)
+
+
+async def test_discovery_and_entities(hass: HomeAssistant, bambu) -> None:
+    entry = await setup(hass, bambu)
+    ents = entry.data["entities"]
+    assert ents["print_status"] == P + "stav_tlace"
+    assert ents["tray:1"] == P + "ams_1_zasobnik_1"
+    assert ents["tray:4"] == P + "ams_1_zasobnik_4"
+    assert ents["tray:ext"] == P + "externalspool_vonkajsia_cievka"
+    for eid in ["sensor.filament_slot_1", "sensor.filament_slot_ext", "select.filament_slot_2_spool",
+                "binary_sensor.filament_slot_3_check", "sensor.filament_stock", "sensor.filament_low",
+                "sensor.filament_last_print", "sensor.filament_print_count"]:
+        assert hass.states.get(eid) is not None, eid
+    # second set-up is refused
+    result = await hass.config_entries.flow.async_init(D, context={"source": config_entries.SOURCE_USER})
+    assert result["type"] is FlowResultType.ABORT
+
+
+async def test_print_counts_down(hass: HomeAssistant, bambu) -> None:
+    await setup(hass, bambu)
+    black = (await svc(hass, "add_spool", {"brand": "Bambu Lab", "material": "PLA", "color_name": "Čierna", "color": [0, 0, 0], "remaining_g": 800, "slot": "1"}, True))["spool"]
+    white = (await svc(hass, "add_spool", {"brand": "Sunlu", "material": "PLA", "color_name": "Biela", "color": "#FFFFFF", "remaining_g": 500, "slot": "2"}, True))["spool"]
+    assert black["code"] == "A-CIE" and white["code"] == "A-BIE"
+    assert hass.states.get("sensor.filament_slot_1").state == "800.0"
+    assert "Čierna" in hass.states.get("select.filament_slot_1_spool").state
+
+    hass.states.async_set(P + "stav_tlace", "prepare")
+    await hass.async_block_till_done()
+    hass.states.async_set(P + "nazov_ulohy", "Benchy", {"ams_mapping": [{"ams": 0, "tray": 0}, {"ams": 0, "tray": 1}]})
+    hass.states.async_set(P + "stav_tlace", "running")
+    hass.states.async_set(P + "vaha_tlace", "30.5", {"AMS 1 Tray 1": 20.5, "AMS 1 Tray 2": 10.0, "unit_of_measurement": "g"})
+    hass.states.async_set(P + "priebeh_tlace", "57")
+    await hass.async_block_till_done()
+    # at the end the printer resets weight and progress before finish arrives
+    hass.states.async_set(P + "vaha_tlace", "0", {"unit_of_measurement": "g"})
+    hass.states.async_set(P + "priebeh_tlace", "100")
+    hass.states.async_set(P + "stav_tlace", "finish")
+    await hass.async_block_till_done()
+
+    assert float(hass.states.get("sensor.filament_slot_1").state) == 779.5
+    assert float(hass.states.get("sensor.filament_slot_2").state) == 490.0
+    last = hass.states.get("sensor.filament_last_print")
+    assert float(last.state) == 30.5 and last.attributes["name"] == "Benchy"
+    assert hass.states.get("sensor.filament_print_count").state == "1"
+
+    # finish -> idle -> finish must not count twice
+    hass.states.async_set(P + "stav_tlace", "idle")
+    hass.states.async_set(P + "stav_tlace", "finish")
+    await hass.async_block_till_done()
+    assert hass.states.get("sensor.filament_print_count").state == "1"
+
+    # revert gives the grams back
+    await svc(hass, "revert_print")
+    await hass.async_block_till_done()
+    assert float(hass.states.get("sensor.filament_slot_1").state) == 800.0
+
+
+async def test_failed_print_and_fallback(hass: HomeAssistant, bambu) -> None:
+    await setup(hass, bambu)
+    await svc(hass, "add_spool", {"material": "PETG", "color_name": "Červená", "color": "#FF0000", "remaining_g": 1000, "slot": "3"})
+    hass.states.async_set(P + "stav_tlace", "running")
+    # no per slot breakdown, only the mapping says slot 3
+    hass.states.async_set(P + "nazov_ulohy", "Box", {"ams_mapping": [{"ams": 0, "tray": 2}]})
+    hass.states.async_set(P + "vaha_tlace", "100", {"unit_of_measurement": "g"})
+    hass.states.async_set(P + "priebeh_tlace", "40")
+    await hass.async_block_till_done()
+    hass.states.async_set(P + "stav_tlace", "failed")
+    await hass.async_block_till_done()
+    assert float(hass.states.get("sensor.filament_slot_3").state) == 960.0
+
+
+async def test_low_warning_and_mobile(hass: HomeAssistant, bambu) -> None:
+    calls = []
+
+    async def fake_notify(call):
+        calls.append(call.data)
+
+    hass.services.async_register("notify", "mobile_app_iphone", fake_notify)
+    await setup(hass, bambu, {"notify_targets": ["mobile_app_iphone"]})
+    await svc(hass, "add_spool", {"material": "PLA", "color_name": "Čierna", "color": "#000000", "remaining_g": 230, "slot": "1"})
+    hass.states.async_set(P + "stav_tlace", "running")
+    hass.states.async_set(P + "vaha_tlace", "40", {"AMS 1 Tray 1": 40})
+    await hass.async_block_till_done()
+    hass.states.async_set(P + "stav_tlace", "finish")
+    await hass.async_block_till_done()
+    assert hass.states.get("sensor.filament_low").state == "1"
+    assert any("190" in n["message"] for n in notes(hass).values())
+    assert any("190" in c["message"] for c in calls)
+    n = len(calls)
+    # a second print below the limit does not warn again
+    hass.states.async_set(P + "stav_tlace", "running")
+    hass.states.async_set(P + "vaha_tlace", "5", {"AMS 1 Tray 1": 5})
+    await hass.async_block_till_done()
+    hass.states.async_set(P + "stav_tlace", "finish")
+    await hass.async_block_till_done()
+    assert len(calls) == n
+
+
+async def test_spool_inserted_without_inventory(hass: HomeAssistant, bambu) -> None:
+    await setup(hass, bambu)
+    # slot 3 reports red PETG and nothing is in stock: problem + notification
+    assert not any("PETG" in n["message"] for n in notes(hass).values())  # no notice at start-up
+    set_tray(hass, 3, "PETG", "#FE0101FF")
+    await hass.async_block_till_done()
+    assert hass.states.get("binary_sensor.filament_slot_3_check").state == "on"
+    assert any("PETG" in n["message"] for n in notes(hass).values())
+
+    # a matching spool is added: inserting it again assigns it automatically
+    await svc(hass, "add_spool", {"material": "PETG", "color_name": "Červená", "color": "#FF0000", "remaining_g": 700})
+    set_tray(hass, 3, "", "#00000000", empty=True)
+    await hass.async_block_till_done()
+    set_tray(hass, 3, "PETG", "#FF0000FF")
+    await hass.async_block_till_done()
+    assert hass.states.get("binary_sensor.filament_slot_3_check").state == "off"
+    assert float(hass.states.get("sensor.filament_slot_3").state) == 700.0
+
+    # wife swaps the black spool for a blue one that is not in stock
+    await svc(hass, "add_spool", {"material": "PLA", "color_name": "Čierna", "color": "#000000", "remaining_g": 600, "slot": "1"})
+    set_tray(hass, 1, "PLA", "#0000FFFF")
+    await hass.async_block_till_done()
+    assert hass.states.get("binary_sensor.filament_slot_1_check").state == "on"
+
+
+async def test_weigh_and_tare(hass: HomeAssistant, bambu) -> None:
+    await setup(hass, bambu)
+    sp = (await svc(hass, "add_spool", {"brand": "Bambu Lab", "material": "PLA", "color_name": "Biela", "color": "#FFFFFF"}, True))["spool"]
+    out = await svc(hass, "weigh_spool", {"spool": sp["code"], "gross_g": 900}, True)
+    assert out["spool"]["remaining_g"] == 650.0  # Bambu empty spool 250 g
+    await svc(hass, "set_empty_spool_weight", {"brand": "bambu lab", "tare_g": 240})
+    out = await svc(hass, "weigh_spool", {"spool": sp["id"], "gross_g": 900}, True)
+    assert out["spool"]["remaining_g"] == 660.0
+    inv = await svc(hass, "get_inventory", {}, True)
+    assert inv["summary"]["spools"] == 1
+
+
+async def test_swap_during_print(hass: HomeAssistant, bambu) -> None:
+    await setup(hass, bambu)
+    a = (await svc(hass, "add_spool", {"material": "PLA", "color_name": "Čierna", "color": "#000000", "remaining_g": 100, "slot": "1"}, True))["spool"]
+    b = (await svc(hass, "add_spool", {"material": "PLA", "color_name": "Čierna", "color": "#000000", "remaining_g": 1000}, True))["spool"]
+    assert b["code"] == "A-CIE-2"
+    hass.states.async_set(P + "stav_tlace", "running")
+    hass.states.async_set(P + "vaha_tlace", "200", {"AMS 1 Tray 1": 200})
+    hass.states.async_set(P + "priebeh_tlace", "25")
+    await hass.async_block_till_done()
+    await svc(hass, "assign_slot", {"slot": "1", "spool": b["id"]})
+    hass.states.async_set(P + "stav_tlace", "finish")
+    await hass.async_block_till_done()
+    inv = await svc(hass, "get_inventory", {}, True)
+    by = {s["id"]: s for s in inv["spools"]}
+    assert by[a["id"]]["remaining_g"] == 50.0
+    assert by[b["id"]]["remaining_g"] == 850.0
+
+
+async def test_restart_mid_print(hass: HomeAssistant, bambu) -> None:
+    entry = await setup(hass, bambu)
+    await svc(hass, "add_spool", {"material": "PLA", "color_name": "Čierna", "color": "#000000", "remaining_g": 500, "slot": "1"})
+    hass.states.async_set(P + "stav_tlace", "running")
+    hass.states.async_set(P + "vaha_tlace", "50", {"AMS 1 Tray 1": 50})
+    await hass.async_block_till_done()
+    await hass.config_entries.async_reload(entry.entry_id)
+    await hass.async_block_till_done()
+    hass.states.async_set(P + "stav_tlace", "finish")
+    await hass.async_block_till_done()
+    assert float(hass.states.get("sensor.filament_slot_1").state) == 450.0
+
+
+async def test_manual_flow(hass: HomeAssistant) -> None:
+    hass.states.async_set("sensor.x_status", "idle")
+    hass.states.async_set("sensor.x_weight", "0")
+    hass.states.async_set("sensor.x_tray", "PLA", {"type": "PLA", "color": "#000000FF", "empty": False})
+    result = await hass.config_entries.flow.async_init(D, context={"source": config_entries.SOURCE_USER})
+    assert result["step_id"] == "no_printer"
+    result = await hass.config_entries.flow.async_configure(result["flow_id"], {})
+    assert result["step_id"] == "manual"
+    result = await hass.config_entries.flow.async_configure(result["flow_id"], {"print_status": "sensor.x_status", "print_weight": "sensor.x_weight"})
+    assert result["errors"] == {"base": "no_trays"}
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"], {"print_status": "sensor.x_status", "print_weight": "sensor.x_weight", "tray_1": "sensor.x_tray"}
+    )
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    await hass.async_block_till_done()
+    assert hass.states.get("sensor.filament_slot_1") is not None
+
+
+async def test_options_flow(hass: HomeAssistant, bambu) -> None:
+    entry = await setup(hass, bambu)
+    result = await hass.config_entries.options.async_init(entry.entry_id)
+    assert result["type"] is FlowResultType.FORM
+    result = await hass.config_entries.options.async_configure(
+        result["flow_id"],
+        {"low_threshold": 300, "notify_targets": [], "persistent_notification": True, "auto_assign": False, "count_failed": True},
+    )
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    await hass.async_block_till_done()
+    assert hass.states.get("sensor.filament_low").attributes["limit_g"] == 300
+
+
+async def test_panel_websocket_and_names(hass: HomeAssistant, bambu, hass_ws_client) -> None:
+    await setup(hass, bambu)
+    await svc(hass, "add_spool", {"material": "PLA", "color_name": "Čierna", "color": "#000000", "slot": "1"})
+    assert "filament-organiser" in hass.data["frontend_panels"]
+    client = await hass_ws_client(hass)
+    await client.send_json({"id": 1, "type": f"{D}/subscribe"})
+    msg = await client.receive_json()
+    assert msg["success"]
+    msg = await client.receive_json()
+    data = msg["event"]
+    assert data["spools"][0]["tare_eff"] == 200
+    assert data["slots"]["1"]["tray"]["type"] == "PLA"
+    await svc(hass, "update_spool", {"spool": "A-CIE", "remaining_g": 333})
+    msg = await client.receive_json()
+    assert msg["event"]["spools"][0]["remaining_g"] == 333
+    assert hass.states.get("sensor.filament_slot_1").attributes["friendly_name"] == "Bambu Auto Filament Organiser Slot 1"
+    assert hass.states.get("sensor.filament_slot_ext").attributes["friendly_name"].startswith("Bambu Auto Filament Organiser External spool")

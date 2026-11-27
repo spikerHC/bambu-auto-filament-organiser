@@ -1,0 +1,19 @@
+# Example dashboard card. Add it with "Edit dashboard → Add card → Manual".
+type: vertical-stack
+cards:
+  - type: markdown
+    title: Filament in AMS
+    content: >-
+      {%- for e in ['sensor.filament_slot_1','sensor.filament_slot_2','sensor.filament_slot_3','sensor.filament_slot_4','sensor.filament_slot_ext'] if states(e) not in ['unknown','unavailable'] or state_attr(e,'ams_type') -%}
+      {%- set c = state_attr(e,'color') or state_attr(e,'ams_color') or '#888888' -%}
+      <ha-icon icon="mdi:circle" style="color:{{ c }}"></ha-icon> **{{ state_attr(e,'friendly_name').split('Organiser ')[-1] }}** · {{ state_attr(e,'code') or '–' }} {{ state_attr(e,'color_name') or '' }} {{ state_attr(e,'material') or state_attr(e,'ams_type') or '' }}{% if state_attr(e,'printing') %} · *printing*{% endif %} · **{{ states(e) | float(0) | round(0) }} g**{% if state_attr(e,'mismatch') %} ⚠️{% endif %}
+
+      {% endfor -%}
+      Low colours: **{{ states('sensor.filament_low') }}** · In stock: **{{ (states('sensor.filament_stock') | float(0) / 1000) | round(2) }} kg**
+  - type: entities
+    entities:
+      - select.filament_slot_1_spool
+      - select.filament_slot_2_spool
+      - select.filament_slot_3_spool
+      - select.filament_slot_4_spool
+      - sensor.filament_last_print

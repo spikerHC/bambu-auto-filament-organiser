@@ -1,0 +1,52 @@
+"""Unit tests of the pure logic."""
+
+from custom_components.bambu_filament_organiser import logic
+
+
+def test_slots():
+    assert logic.slot_from_weight_key("AMS 1 Tray 3") == "3"
+    assert logic.slot_from_weight_key("AMS 2 Tray 1") == "2-1"
+    assert logic.slot_from_weight_key("External Spool") == "ext"
+    assert logic.slot_from_weight_key("External Spool 2") == "ext2"
+    assert logic.slot_from_weight_key("unit_of_measurement") is None
+    assert logic.slot_from_mapping({"ams": 0, "tray": 2}) == "3"
+    assert logic.slot_from_mapping({"ams": 254, "tray": 0}) == "ext"
+    assert logic.slot_from_mapping(5) == "2-2"
+    assert logic.slot_from_mapping(None) is None
+
+
+def test_split():
+    assert logic.split_print(30, {"1": 20, "2": 10}, None, None, 0.5) == {"1": 10.0, "2": 5.0}
+    assert logic.split_print(30, {}, [{"ams": 0, "tray": 1}, None], None, 1) == {"2": 30.0}
+    assert logic.split_print(30, {}, [0, 1], ["3"], 1) == {"3": 30.0}
+    assert logic.split_print(30, {}, [0, 1], ["1", "2"], 1) == {"unassigned": 30.0}
+    assert logic.split_by_swaps(100, [{"progress": 30, "old": "a", "new": "b"}], "b") == [("a", 30.0), ("b", 70.0)]
+
+
+def test_codes():
+    spools = []
+    s1 = {"id": "1", "material": "PLA", "color_name": "Čierna"}
+    s1["code"] = logic.next_code(s1, spools)
+    spools.append(s1)
+    assert s1["code"] == "A-CIE"
+    s2 = {"id": "2", "material": "PLA", "color_name": "Čierna"}
+    assert logic.next_code(s2, spools) == "A-CIE-2"
+    assert logic.next_code({"material": "PETG", "color_name": "Tmavo modrá"}, spools) == "G-TMO"
+    assert logic.next_code({"material": "PLA Matte", "color_name": "Sivá"}, spools) == "AM-SIV"
+    assert logic.next_code({"material": "PLA+", "color_name": "Oranžová"}, spools) == "AP-ORA"
+
+
+def test_low_and_match():
+    spools = [
+        {"id": "a", "material": "PLA", "color_name": "Biela", "color": "#FFFFFF", "remaining_g": 120},
+        {"id": "b", "material": "PLA", "color_name": "Biela", "color": "#FFFFFF", "remaining_g": 60},
+        {"id": "c", "material": "PLA", "color_name": "Čierna", "color": "#000000", "remaining_g": 900},
+    ]
+    low = logic.low_groups(spools, 200)
+    assert len(low) == 1 and low[0]["total_g"] == 180
+    assert logic.tray_matches(spools[0], "PLA", "#FAFAFAFF")
+    assert not logic.tray_matches(spools[0], "PETG", "#FFFFFFFF")
+    cands = logic.candidates(spools, "PLA", "#FFFFFF", set())
+    assert [c["id"] for c in cands][:2] in (["b", "a"], ["a", "b"])
+    assert logic.pick_auto(cands, "#FFFFFF")["id"] == "b"  # open spool with less first
+    assert logic.guess_color_name("#FF0000", "sk") == "Červená"
