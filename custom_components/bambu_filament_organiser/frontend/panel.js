@@ -11,7 +11,7 @@ class FilamentOrganiserPanel extends HTMLElement {
       header{display:flex;align-items:center;gap:12px;padding:0 16px;height:56px;background:var(--app-header-background-color,var(--primary-color));color:var(--app-header-text-color,#fff)}
       header h1{font-size:20px;font-weight:400;margin:0}
       button{background:none;border:0;color:inherit;font-size:22px;cursor:pointer;display:none}
-      .wrap{max-width:1200px;margin:0 auto;padding:16px}
+      .wrap{max-width:1800px;margin:0 auto;padding:16px}
       @media (max-width:600px){.wrap{padding:8px}}
     </style><header><button id="menu" aria-label="menu">☰</button><h1>Filament Organiser</h1></header><div class="wrap"></div>`;
     customElements.whenDefined("bambu-filament-organiser-card").then(() => {

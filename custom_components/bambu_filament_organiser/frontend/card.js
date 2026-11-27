@@ -159,8 +159,16 @@ function reel(s, size = 96, opts = {}) {
 
 const STYLE = `
   :host{--bfo-flange:var(--secondary-background-color,#f3f3f3);--bfo-hub:#e8e8e8;--bfo-hole:#9a9a9a;--bfo-accent:#d9541e;display:block}
-  ha-card{padding:16px;overflow:hidden}
+  ha-card{display:block;padding:16px;overflow:hidden;container-type:inline-size}
   .sec{margin-bottom:22px}.sec:last-child{margin-bottom:0}
+  .lay{display:flex;flex-direction:column;gap:22px}.lay .sec{margin:0}.lay .col{display:contents}
+  @container (min-width:1200px){
+    .lay:not(.one){display:grid;grid-template-columns:minmax(0,2fr) minmax(300px,1fr);gap:26px 28px;align-items:start}
+    .lay:not(.one) .ams .slots{grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}
+    .lay:not(.one) .col{display:flex;flex-direction:column;gap:22px;min-width:0}
+    .lay:not(.one) .side{border-left:1px solid var(--divider-color);padding-left:28px}
+    .lay:not(.one) .full{grid-column:1/-1}
+  }
   h2{font-size:16px;font-weight:600;margin:0 0 12px;display:flex;align-items:center;gap:8px}
   h2 .n{font-weight:400;color:var(--secondary-text-color);font-size:13px}
   h2 .sp{flex:1}
@@ -264,6 +272,7 @@ class FilamentOrganiserCard extends HTMLElement {
     this.render();
   }
   getCardSize() { return 4 + 3 * (this._sections || ALL_SECTIONS).length; }
+  getGridOptions() { return {columns: "full", min_columns: 6}; }
   set hass(hass) {
     const first = !this._hass;
     this._hass = hass;
@@ -305,7 +314,14 @@ class FilamentOrganiserCard extends HTMLElement {
     let body = "";
     if (this._err) body += `<div class="err">${esc(this._err)}</div>`;
     if (!d) body += `<div class="muted">…</div>`;
-    else for (const s of this._sections) body += this["sec_" + s]();
+    else {
+      // Narrow: one column in the configured order. Wide: printer and AMS on the left,
+      // code, low colours and prints on the right, the shelf across the whole width below.
+      const cell = (s, cls = "") => `<div class="cell ${cls}" style="order:${this._sections.indexOf(s)}">${this["sec_" + s]()}</div>`;
+      const pick = (group, cls) => this._sections.filter(s => group.includes(s)).map(s => cell(s, cls)).join("");
+      const main = pick(["printer", "ams"]), side = pick(["code", "low", "history"]), full = pick(["shelf"], "full");
+      body += `<div class="lay${main && side ? "" : " one"}"><div class="col">${main}</div><div class="col side">${side}</div>${full}</div>`;
+    }
     const title = this._config.title;
     this.shadowRoot.innerHTML = `<style>${STYLE}</style><ha-card>${title ? `<h2 style="font-size:20px">${esc(title)}</h2>` : ""}${body}</ha-card><dialog id="dlg"></dialog>`;
     this.bind();

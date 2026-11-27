@@ -65,6 +65,8 @@ sections: [printer, ams, code, low, shelf, history]   # pick and order what you 
 
 The *Filament* side panel shows the same card with every section.
 
+On a wide screen (card wider than about 1200 px) the card splits into two columns: printer and AMS on the left, spool code, low colours and prints on the right, and the shelf across the whole width below. To give the card the whole page on a dashboard, put it in its own view with the view type **Panel (single card)**. In a Sections view it takes the full width of its section.
+
 ### Spool codes
 
 `<material><variant>-<colour>[-n]`: material A = PLA, G = PETG, S = ASA, B = ABS, T = TPU, N = PA, C = PC, V = PVA; variant P = PLA+, K = carbon, H = HF, M = matte, S = silk, W = wood, R = marble, G = galaxy, D = rainbow, N = neon, C = clear; colour = first three letters of the colour name. A second full spool of the same colour gets `-2`.
