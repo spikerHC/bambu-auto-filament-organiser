@@ -41,7 +41,7 @@ class SlotSensor(FilamentEntity, SensorEntity):
         self.slot = slot
         if slot.startswith("ext"):
             self._attr_translation_key = "slot_ext"
-            self._attr_translation_placeholders = {"n": slot[3:]}
+            self._attr_translation_placeholders = {"n": f" {slot[3:]}" if slot[3:] else ""}
         else:
             self._attr_translation_key = "slot"
             self._attr_translation_placeholders = _slot_placeholder(slot)
@@ -73,7 +73,8 @@ class SlotSensor(FilamentEntity, SensorEntity):
             "ams_color": tray.get("color"),
             "ams_empty": tray.get("empty"),
             "printing": tray.get("active"),
-            "mismatch": self.slot in self.manager.mismatch,
+            "mismatch": bool((self.manager.mismatch.get(self.slot) or {}).get("problem")),
+            "not_in_stock": self.slot in self.manager.mismatch and self.manager.spool_in_slot(self.slot) is None,
         }
 
 

@@ -136,7 +136,10 @@ async def test_low_warning_and_mobile(hass: HomeAssistant, bambu) -> None:
 async def test_spool_inserted_without_inventory(hass: HomeAssistant, bambu) -> None:
     await setup(hass, bambu)
     # slot 3 reports red PETG and nothing is in stock: problem + notification
-    assert not any("PETG" in n["message"] for n in notes(hass).values())  # no notice at start-up
+    # right after installing, slots without an entered spool are not a problem
+    assert hass.states.get("binary_sensor.filament_slot_3_check").state == "off"
+    assert hass.states.get("sensor.filament_slot_3").attributes["not_in_stock"] is True
+    assert not any("PETG" in n["message"] for n in notes(hass).values())
     set_tray(hass, 3, "PETG", "#FE0101FF")
     await hass.async_block_till_done()
     assert hass.states.get("binary_sensor.filament_slot_3_check").state == "on"
@@ -248,4 +251,4 @@ async def test_panel_websocket_and_names(hass: HomeAssistant, bambu, hass_ws_cli
     msg = await client.receive_json()
     assert msg["event"]["spools"][0]["remaining_g"] == 333
     assert hass.states.get("sensor.filament_slot_1").attributes["friendly_name"] == "Bambu Auto Filament Organiser Slot 1"
-    assert hass.states.get("sensor.filament_slot_ext").attributes["friendly_name"].startswith("Bambu Auto Filament Organiser External spool")
+    assert hass.states.get("sensor.filament_slot_ext").attributes["friendly_name"] == "Bambu Auto Filament Organiser External spool"

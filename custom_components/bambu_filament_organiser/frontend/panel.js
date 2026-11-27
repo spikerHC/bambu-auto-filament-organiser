@@ -86,6 +86,7 @@ class FilamentOrganiserPanel extends HTMLElement {
       .muted{color:var(--secondary-text-color);font-size:13px}
       .big{font-size:22px;font-weight:500}
       .warn{margin-top:10px;padding:8px 10px;border-radius:8px;background:rgba(255,152,0,.14);font-size:13px}
+      .info{margin-top:10px;padding:8px 10px;border-radius:8px;background:rgba(3,169,244,.10);font-size:13px}
       .err{margin-bottom:12px;padding:10px;border-radius:8px;background:rgba(219,68,55,.14);color:var(--error-color)}
       .low{margin-bottom:16px;display:flex;gap:8px;flex-wrap:wrap}
       .chip{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:14px;background:rgba(219,68,55,.12);font-size:13px}
@@ -155,7 +156,7 @@ class FilamentOrganiserPanel extends HTMLElement {
         <div class="row">${this.reel(sp)}<div>${sp ? `<div class="big">${g0(sp.remaining_g)}</div><div class="muted">${esc(this.label(sp))}${sp.estimate ? ` · ${t.estimate}` : ""}</div>` : `<div class="muted">${t.none}</div>`}</div></div>
         <div class="muted" style="margin:10px 0 6px">${t.reports}: ${tray.empty ? t.empty : esc([tray.type, tray.name].filter(Boolean).join(" · ") || "—")}</div>
         <select data-assign="${esc(slot)}">${opts}</select>
-        ${mm ? `<div class="warn">⚠ ${sp ? t.changed : t.unknown}: ${esc(mm.type || "")} <span class="dot" style="background:${hex(mm.color)}"></span>
+        ${mm ? `<div class="${mm.problem ? "warn" : "info"}">${mm.problem ? "⚠ " : ""}${sp ? t.changed : t.unknown}: ${esc(mm.type || "")} <span class="dot" style="background:${hex(mm.color)}"></span>
           <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">${cands.map(c => `<button class="b s" data-pick="${esc(slot)}" data-id="${esc(c.id)}">${t.use} ${esc(c.code)}</button>`).join("")}
           <button class="b" data-fromams="${esc(slot)}">${t.addAms}</button></div></div>` : ""}
       </div>`;

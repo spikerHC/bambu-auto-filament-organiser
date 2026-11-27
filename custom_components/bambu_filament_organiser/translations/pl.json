@@ -94,7 +94,7 @@
         "name": "Slot {slot}"
       },
       "slot_ext": {
-        "name": "Szpula zewnętrzna {n}"
+        "name": "Szpula zewnętrzna{n}"
       },
       "stock": {
         "name": "Filament w magazynie"
@@ -117,7 +117,7 @@
         "name": "Szpula w slocie {slot}"
       },
       "spool_ext": {
-        "name": "Szpula na uchwycie zewnętrznym {n}"
+        "name": "Szpula na uchwycie zewnętrznym{n}"
       }
     },
     "binary_sensor": {
@@ -125,7 +125,7 @@
         "name": "Kontrola slotu {slot}"
       },
       "mismatch_ext": {
-        "name": "Kontrola szpuli zewnętrznej {n}"
+        "name": "Kontrola szpuli zewnętrznej{n}"
       }
     }
   },

@@ -94,7 +94,7 @@
         "name": "Emplacement {slot}"
       },
       "slot_ext": {
-        "name": "Bobine externe {n}"
+        "name": "Bobine externe{n}"
       },
       "stock": {
         "name": "Filament en stock"
@@ -117,7 +117,7 @@
         "name": "Bobine de l'emplacement {slot}"
       },
       "spool_ext": {
-        "name": "Bobine du support externe {n}"
+        "name": "Bobine du support externe{n}"
       }
     },
     "binary_sensor": {
@@ -125,7 +125,7 @@
         "name": "Contrôle emplacement {slot}"
       },
       "mismatch_ext": {
-        "name": "Contrôle bobine externe {n}"
+        "name": "Contrôle bobine externe{n}"
       }
     }
   },

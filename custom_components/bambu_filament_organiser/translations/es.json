@@ -94,7 +94,7 @@
         "name": "Ranura {slot}"
       },
       "slot_ext": {
-        "name": "Bobina externa {n}"
+        "name": "Bobina externa{n}"
       },
       "stock": {
         "name": "Filamento en inventario"
@@ -117,7 +117,7 @@
         "name": "Bobina en ranura {slot}"
       },
       "spool_ext": {
-        "name": "Bobina en soporte externo {n}"
+        "name": "Bobina en soporte externo{n}"
       }
     },
     "binary_sensor": {
@@ -125,7 +125,7 @@
         "name": "Comprobación ranura {slot}"
       },
       "mismatch_ext": {
-        "name": "Comprobación bobina externa {n}"
+        "name": "Comprobación bobina externa{n}"
       }
     }
   },

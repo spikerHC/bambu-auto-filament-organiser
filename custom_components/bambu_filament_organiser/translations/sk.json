@@ -94,7 +94,7 @@
         "name": "Slot {slot}"
       },
       "slot_ext": {
-        "name": "Vonkajšia cievka {n}"
+        "name": "Vonkajšia cievka{n}"
       },
       "stock": {
         "name": "Filament na sklade"
@@ -117,7 +117,7 @@
         "name": "Cievka v slote {slot}"
       },
       "spool_ext": {
-        "name": "Cievka na vonkajšom držiaku {n}"
+        "name": "Cievka na vonkajšom držiaku{n}"
       }
     },
     "binary_sensor": {
@@ -125,7 +125,7 @@
         "name": "Kontrola slotu {slot}"
       },
       "mismatch_ext": {
-        "name": "Kontrola vonkajšej cievky {n}"
+        "name": "Kontrola vonkajšej cievky{n}"
       }
     }
   },

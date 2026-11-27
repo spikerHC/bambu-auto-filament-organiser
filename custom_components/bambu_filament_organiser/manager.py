@@ -396,11 +396,16 @@ class FilamentManager:
                         ),
                     )
                 return
+        # A slot whose spool is simply not entered yet is no problem (e.g. right after installing).
+        # It becomes one when the AMS reports something else than the assigned spool, or when a
+        # spool is put into the AMS while the integration is running and it is not in stock.
+        problem = spool is not None or notify or self.data["notices"].get(slot) == signature
         self.mismatch[slot] = {
             "type": info["type"],
             "color": info["color"],
             "assigned": spool.get("code") if spool else None,
             "candidates": [c.get("code") for c in cands[:5]],
+            "problem": bool(problem),
         }
         if notify and self.data["notices"].get(slot) != signature:
             self.data["notices"][slot] = signature

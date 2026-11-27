@@ -36,7 +36,7 @@ class SlotSelect(FilamentEntity, SelectEntity):
         self.slot = slot
         if slot.startswith("ext"):
             self._attr_translation_key = "spool_ext"
-            self._attr_translation_placeholders = {"n": slot[3:]}
+            self._attr_translation_placeholders = {"n": f" {slot[3:]}" if slot[3:] else ""}
         else:
             self._attr_translation_key = "spool"
             self._attr_translation_placeholders = {"slot": slot}

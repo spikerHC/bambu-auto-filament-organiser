@@ -94,7 +94,7 @@
         "name": "Slot {slot}"
       },
       "slot_ext": {
-        "name": "Externí cívka {n}"
+        "name": "Externí cívka{n}"
       },
       "stock": {
         "name": "Filament na skladě"
@@ -117,7 +117,7 @@
         "name": "Cívka ve slotu {slot}"
       },
       "spool_ext": {
-        "name": "Cívka na externím držáku {n}"
+        "name": "Cívka na externím držáku{n}"
       }
     },
     "binary_sensor": {
@@ -125,7 +125,7 @@
         "name": "Kontrola slotu {slot}"
       },
       "mismatch_ext": {
-        "name": "Kontrola externí cívky {n}"
+        "name": "Kontrola externí cívky{n}"
       }
     }
   },

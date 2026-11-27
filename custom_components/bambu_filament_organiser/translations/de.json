@@ -94,7 +94,7 @@
         "name": "Slot {slot}"
       },
       "slot_ext": {
-        "name": "Externe Spule {n}"
+        "name": "Externe Spule{n}"
       },
       "stock": {
         "name": "Filament auf Lager"
@@ -117,7 +117,7 @@
         "name": "Spule in Slot {slot}"
       },
       "spool_ext": {
-        "name": "Spule am externen Halter {n}"
+        "name": "Spule am externen Halter{n}"
       }
     },
     "binary_sensor": {
@@ -125,7 +125,7 @@
         "name": "Prüfung Slot {slot}"
       },
       "mismatch_ext": {
-        "name": "Prüfung externe Spule {n}"
+        "name": "Prüfung externe Spule{n}"
       }
     }
   },
