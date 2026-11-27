@@ -257,7 +257,7 @@ class FilamentOrganiserCard extends HTMLElement {
     this.attachShadow({mode: "open"});
     this._data = null; this._q = ""; this._mat = ""; this._showEmpty = false; this._dlg = null; this._err = ""; this._code = ""; this._codeRes = null;
   }
-  static getStubConfig() { return {sections: ["printer", "ams", "code", "low"]}; }
+  static getStubConfig() { return {sections: [...ALL_SECTIONS]}; }
   setConfig(config) {
     this._config = {sections: ALL_SECTIONS, ...(config || {})};
     this._sections = (this._config.sections || ALL_SECTIONS).filter(s => ALL_SECTIONS.includes(s));
