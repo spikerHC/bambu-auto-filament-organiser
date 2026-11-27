@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from copy import deepcopy
 import logging
+import re
 import time
 from typing import Any
 import uuid
@@ -13,6 +14,7 @@ from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import STATE_UNAVAILABLE, STATE_UNKNOWN
 from homeassistant.core import Event, EventStateChangedData, HomeAssistant, State, callback
 from homeassistant.exceptions import ServiceValidationError
+from homeassistant.helpers import device_registry as dr, entity_registry as er
 from homeassistant.helpers.dispatcher import async_dispatcher_send
 from homeassistant.helpers.event import async_track_state_change_event, async_track_time_change
 from homeassistant.util import dt as dt_util
@@ -43,6 +45,8 @@ from .const import (
     DONE_STATES,
     EXT,
     FINISHES,
+    MATERIAL_GROUPS,
+    MATERIALS,
     ROLE_ACTIVE_TRAY,
     ROLE_PROGRESS,
     ROLE_STATUS,
@@ -98,6 +102,7 @@ def _empty_data() -> dict[str, Any]:
         "unassigned_g": 0.0,
         "print_count": 0,
         "brands": {},
+        "materials": {},
         "codes_v": CODES_VERSION,
         "months": {},
     }
@@ -139,6 +144,25 @@ class FilamentManager:
     @property
     def language(self) -> str:
         return self.hass.config.language or "en"
+
+    @property
+    def printer_name(self) -> str:
+        """Name shown on the card: the printer's own name, not its serial number."""
+        name = str(self.entry.data.get("printer_name") or "").strip()
+        if name and not re.fullmatch(r"[0-9A-F]{10,}", name, re.I):
+            return name
+        ent_reg, dev_reg = er.async_get(self.hass), dr.async_get(self.hass)
+        for entity_id in self.entities.values():
+            entry = ent_reg.async_get(entity_id) if entity_id else None
+            device = dev_reg.async_get(entry.device_id) if entry and entry.device_id else None
+            if device is None:
+                continue
+            if device.name_by_user:
+                return device.name_by_user
+            if device.model:
+                maker = device.manufacturer or "Bambu Lab"
+                return device.model if device.model.startswith(maker) else f"{maker} {device.model}"
+        return name or "Bambu Lab"
 
     @property
     def currency(self) -> str:
@@ -721,7 +745,9 @@ class FilamentManager:
         if fields.get("gross_g") not in (None, ""):
             spool["remaining_g"] = self._net_from_gross(spool, fields["gross_g"], None)
         if not spool.get("code"):
-            spool["code"] = logic.next_code(spool, list(self.data["spools"].values()), custom=self.data["brands"])
+            spool["code"] = logic.next_code(
+                spool, list(self.data["spools"].values()), custom=self.data["brands"], mats=self.data["materials"]
+            )
         self.data["spools"][spool["id"]] = spool
         if fields.get("slot"):
             self._set_slot(self._valid_slot(fields["slot"]), spool["id"])
@@ -730,6 +756,7 @@ class FilamentManager:
 
     async def async_update_spool(self, ident: str, fields: dict[str, Any]) -> dict:
         spool = self._require(ident)
+        before = dict(spool)
         clean = self._clean(fields)
         for key in ("net_g", "remaining_g"):
             if key in clean and clean[key] is None:
@@ -740,8 +767,23 @@ class FilamentManager:
             spool["estimate"] = False
             if spool["remaining_g"] > 0:
                 spool["empty"] = False
+        brands, mats = self.data["brands"], self.data["materials"]
+        old_code = before.get("code") or ""
+        old_abbr = logic.brand_abbr(before.get("brand"), brands)
         if "code" in clean and not clean["code"]:
-            spool["code"] = logic.next_code(spool, list(self.data["spools"].values()), spool["id"], self.data["brands"])
+            spool["code"] = logic.next_code(spool, list(self.data["spools"].values()), spool["id"], brands, mats)
+        elif (
+            old_code
+            and logic.code_key(clean.get("code", old_code)) == logic.code_key(old_code)
+            and logic.brand_abbr(spool.get("brand"), brands) != old_abbr
+            and logic.is_auto_code(old_code, before, old_abbr, mats)
+        ):
+            # a new brand changes an automatic code: A-ORA -> A-ORA-ALZ
+            spool["code"] = logic.next_code(spool, list(self.data["spools"].values()), spool["id"], brands, mats)
+        if old_code and spool.get("code") and logic.code_key(spool["code"]) != logic.code_key(old_code):
+            # the code printed on a label keeps finding the spool
+            keep = [c for c in spool.get("old_codes", []) if logic.code_key(c) not in (logic.code_key(old_code), logic.code_key(spool["code"]))]
+            spool["old_codes"] = keep + [old_code]
         if (spool.get("empty") or spool.get("archived")) and self.slot_of(spool["id"]):
             self._set_slot(self.slot_of(spool["id"]), None)
         if "slot" in fields:
@@ -836,6 +878,56 @@ class FilamentManager:
         self._save()
         self._update()
         return {"brand": name, "abbreviation": abbr}
+
+    async def async_set_material(self, material: str, prefix: str | None, remove: bool = False) -> dict:
+        """Add a material of your own with its code prefix, change the prefix, or remove it."""
+        name = (material or "").strip()
+        if not name:
+            raise ServiceValidationError(translation_domain=DOMAIN, translation_key="material_required")
+        if any(m.lower() == name.lower() for m in MATERIALS):
+            raise ServiceValidationError(
+                translation_domain=DOMAIN, translation_key="material_builtin", translation_placeholders={"material": name}
+            )
+        mats = {k: v for k, v in self.data["materials"].items() if k.lower() != name.lower()}
+        if remove:
+            self.data["materials"] = mats
+            self._save()
+            self._update()
+            return {"material": name, "removed": True}
+        taken = logic.builtin_prefixes() | set(mats.values())
+        if prefix in (None, ""):
+            code = logic.own_material_prefix(name, self.data["materials"]) or logic.material_prefix_auto(name, taken)
+        else:
+            code = logic.valid_abbr(prefix)
+            if not code:
+                raise ServiceValidationError(
+                    translation_domain=DOMAIN, translation_key="bad_abbr", translation_placeholders={"abbr": str(prefix)}
+                )
+        if code in taken:
+            owner = next((k for k, v in mats.items() if v == code), None) or next(
+                (m for m in MATERIALS if logic.code_prefix(m, "") == code), code
+            )
+            raise ServiceValidationError(
+                translation_domain=DOMAIN,
+                translation_key="abbr_taken",
+                translation_placeholders={"abbr": code, "brand": owner},
+            )
+        mats[name] = code
+        self.data["materials"] = mats
+        self._save()
+        self._update()
+        return {"material": name, "code_prefix": code}
+
+    def materials(self) -> list[dict[str, Any]]:
+        """Built-in materials by group and materials of your own, with the start of their codes."""
+        out = [
+            {"name": m, "prefix": logic.code_prefix(m, ""), "group": group}
+            for group, names in MATERIAL_GROUPS.items()
+            for m in names
+        ]
+        out += [{"name": k, "prefix": v, "group": "own"} for k, v in sorted(self.data["materials"].items(), key=lambda x: x[0].lower())]
+        out.append({"name": "Other", "prefix": "X", "group": "other"})
+        return out
 
     def brands(self) -> list[dict[str, Any]]:
         """Known brands, brands of your own and brands of spools in stock, with code abbreviation and empty spool weight."""
@@ -988,6 +1080,7 @@ class FilamentManager:
             "prints": self.data["prints"][:50],
             "tares": self.data["tares"],
             "brands": self.brands(),
+            "materials": self.materials(),
             "low": self.low(),
             "threshold": self.threshold,
             "unassigned_g": self.data["unassigned_g"],
@@ -998,7 +1091,7 @@ class FilamentManager:
             "currency": self.currency,
             "summary": self.summary(),
             "printer": {
-                "name": self.entry.data.get("printer_name"),
+                "name": self.printer_name,
                 "entities": {**self.display, **self.entities},
                 "trays": self.trays,
             },

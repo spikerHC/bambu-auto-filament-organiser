@@ -173,6 +173,12 @@
     },
     "abbr_taken": {
       "message": "Skratku {abbr} už používa {brand}."
+    },
+    "material_required": {
+      "message": "Zadaj materiál."
+    },
+    "material_builtin": {
+      "message": "{material} už je v zozname materiálov."
     }
   },
   "services": {
@@ -182,7 +188,7 @@
       "fields": {
         "code": {
           "name": "Kód",
-          "description": "Krátky kód cievky, napr. A-CIE-BL. Ak je prázdny, vytvorí sa sám."
+          "description": "Krátky kód cievky, napr. A-CIE-BL. Ak je prázdny, vytvorí sa sám. Automatický kód sa pri zmene výrobcu prepíše (z A-CIE bude A-CIE-BL), starý kód cievku stále nájde."
         },
         "brand": {
           "name": "Výrobca",
@@ -252,7 +258,7 @@
         },
         "code": {
           "name": "Kód",
-          "description": "Krátky kód cievky, napr. A-CIE-BL. Ak je prázdny, vytvorí sa sám."
+          "description": "Krátky kód cievky, napr. A-CIE-BL. Ak je prázdny, vytvorí sa sám. Automatický kód sa pri zmene výrobcu prepíše (z A-CIE bude A-CIE-BL), starý kód cievku stále nájde."
         },
         "brand": {
           "name": "Výrobca",
@@ -413,6 +419,24 @@
         "tare_g": {
           "name": "Váha prázdnej cievky",
           "description": "Váha prázdnej cievky. Ak je prázdne: známa hodnota výrobcu alebo 200 g."
+        }
+      }
+    },
+    "set_material": {
+      "name": "Nastaviť materiál",
+      "description": "Pridá vlastný materiál so začiatkom kódu cievky, zmení tento začiatok kódu alebo materiál odstráni.",
+      "fields": {
+        "material": {
+          "name": "Materiál",
+          "description": "PLA, PETG, ASA…"
+        },
+        "code_prefix": {
+          "name": "Začiatok kódu",
+          "description": "Prvá časť kódu cievky pre tento materiál, 1 až 4 písmená alebo číslice, napr. PEB v PEB-CIE-BL. Prázdne: vytvorí sa z názvu."
+        },
+        "remove": {
+          "name": "Odstrániť",
+          "description": "Odstrániť tento vlastný materiál zo zoznamu. Cievky si materiál aj kód ponechajú."
         }
       }
     },

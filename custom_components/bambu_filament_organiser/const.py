@@ -58,10 +58,22 @@ UNASSIGNED = "unassigned"
 EXT = "ext"
 
 # spool data
-MATERIALS = [
-    "PLA", "PLA+", "PLA Matte", "PLA Silk", "PLA Wood", "PLA Marble", "PLA-CF",
-    "PETG", "PETG HF", "PETG-CF", "ABS", "ASA", "ASA-CF", "TPU", "PA", "PC", "PVA", "Other",
-]
+# materials by group: everyday, engineering (best in an enclosed printer), high temperature
+# (needs a printer for 350 °C and more), support
+MATERIAL_GROUPS: dict[str, list[str]] = {
+    "basic": [
+        "PLA", "PLA+", "PLA Matte", "PLA Silk", "PLA Wood", "PLA Marble", "PLA-CF", "PLA HF",
+        "PETG", "PETG HF", "PETG-CF", "PCTG", "TPU",
+    ],
+    "tech": [
+        "ABS", "ABS-GF", "ASA", "ASA-CF", "PC", "PC-CF", "PC-ABS",
+        "PA", "PA-CF", "PA6-CF", "PA6-GF", "PA12-CF", "PAHT-CF", "PPA-CF",
+        "PET-CF", "PPS", "PPS-CF", "PP", "PP-GF", "POM",
+    ],
+    "hot": ["PEEK", "PEKK", "PEI"],
+    "support": ["PVA", "BVOH", "HIPS"],
+}
+MATERIALS = [m for group in MATERIAL_GROUPS.values() for m in group] + ["Other"]
 FINISHES = ["", "matte", "silk", "wood", "marble", "galaxy", "rainbow", "neon", "clear"]
 
 # well known filament brands: abbreviation used in spool codes, empty spool weight in g when known

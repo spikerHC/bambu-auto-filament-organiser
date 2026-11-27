@@ -173,6 +173,12 @@
     },
     "abbr_taken": {
       "message": "Das Kürzel {abbr} verwendet bereits {brand}."
+    },
+    "material_required": {
+      "message": "Gib das Material ein."
+    },
+    "material_builtin": {
+      "message": "{material} ist bereits in der Materialliste."
     }
   },
   "services": {
@@ -182,7 +188,7 @@
       "fields": {
         "code": {
           "name": "Code",
-          "description": "Kurzer Spulencode wie A-SCH-BL. Wird automatisch erstellt, wenn leer."
+          "description": "Kurzer Spulencode wie A-SCH-BL. Wird automatisch erstellt, wenn leer. Ein automatischer Code folgt einem Wechsel der Marke (aus A-SCH wird A-SCH-BL); der alte Code findet die Spule weiterhin."
         },
         "brand": {
           "name": "Hersteller",
@@ -252,7 +258,7 @@
         },
         "code": {
           "name": "Code",
-          "description": "Kurzer Spulencode wie A-SCH-BL. Wird automatisch erstellt, wenn leer."
+          "description": "Kurzer Spulencode wie A-SCH-BL. Wird automatisch erstellt, wenn leer. Ein automatischer Code folgt einem Wechsel der Marke (aus A-SCH wird A-SCH-BL); der alte Code findet die Spule weiterhin."
         },
         "brand": {
           "name": "Hersteller",
@@ -413,6 +419,24 @@
         "tare_g": {
           "name": "Leergewicht der Spule",
           "description": "Gewicht der leeren Spule. Leer: bekannter Wert des Herstellers oder 200 g."
+        }
+      }
+    },
+    "set_material": {
+      "name": "Material festlegen",
+      "description": "Fügt ein eigenes Material mit dem Anfang seines Spulencodes hinzu, ändert diesen Codeanfang oder entfernt das Material.",
+      "fields": {
+        "material": {
+          "name": "Material",
+          "description": "PLA, PETG, ASA…"
+        },
+        "code_prefix": {
+          "name": "Codeanfang",
+          "description": "Erster Teil des Spulencodes für dieses Material, 1–4 Buchstaben oder Ziffern, z. B. PEB in PEB-SCH-BL. Leer: aus dem Namen gebildet."
+        },
+        "remove": {
+          "name": "Entfernen",
+          "description": "Dieses eigene Material aus der Liste entfernen. Spulen behalten Material und Code."
         }
       }
     },

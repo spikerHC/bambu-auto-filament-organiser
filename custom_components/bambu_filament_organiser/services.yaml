@@ -12,7 +12,7 @@ add_spool:
       selector:
         select:
           custom_value: true
-          options: [PLA, PLA+, PLA Matte, PLA Silk, PLA Wood, PLA Marble, PLA-CF, PETG, PETG HF, PETG-CF, ABS, ASA, ASA-CF, TPU, PA, PC, PVA, Other]
+          options: [PLA, PLA+, PLA Matte, PLA Silk, PLA Wood, PLA Marble, PLA-CF, PLA HF, PETG, PETG HF, PETG-CF, PCTG, TPU, ABS, ABS-GF, ASA, ASA-CF, PC, PC-CF, PC-ABS, PA, PA-CF, PA6-CF, PA6-GF, PA12-CF, PAHT-CF, PPA-CF, PET-CF, PPS, PPS-CF, PP, PP-GF, POM, PEEK, PEKK, PEI, PVA, BVOH, HIPS, Other]
     color_name: &color_name
       example: Black
       selector:
@@ -149,6 +149,21 @@ set_brand:
     tare_g:
       selector:
         number: {min: 0, max: 2000, step: 1, unit_of_measurement: g, mode: box}
+set_material:
+  fields:
+    material:
+      required: true
+      example: PEBA
+      selector:
+        text:
+    code_prefix:
+      example: PEB
+      selector:
+        text:
+    remove:
+      default: false
+      selector:
+        boolean:
 add_spool_from_slot:
   fields:
     slot:

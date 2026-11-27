@@ -173,6 +173,12 @@
     },
     "abbr_taken": {
       "message": "Abbreviation {abbr} is already used by {brand}."
+    },
+    "material_required": {
+      "message": "Enter the material."
+    },
+    "material_builtin": {
+      "message": "{material} is already in the list of materials."
     }
   },
   "services": {
@@ -182,7 +188,7 @@
       "fields": {
         "code": {
           "name": "Code",
-          "description": "Short spool code like A-CIE-BL. Created automatically when empty."
+          "description": "Short spool code like A-CIE-BL. Created automatically when empty. An automatic code follows a change of the brand (A-CIE becomes A-CIE-BL); the old code keeps finding the spool."
         },
         "brand": {
           "name": "Brand",
@@ -252,7 +258,7 @@
         },
         "code": {
           "name": "Code",
-          "description": "Short spool code like A-CIE-BL. Created automatically when empty."
+          "description": "Short spool code like A-CIE-BL. Created automatically when empty. An automatic code follows a change of the brand (A-CIE becomes A-CIE-BL); the old code keeps finding the spool."
         },
         "brand": {
           "name": "Brand",
@@ -413,6 +419,24 @@
         "tare_g": {
           "name": "Empty spool weight",
           "description": "Weight of the empty spool. Left empty: known value for the brand, or 200 g."
+        }
+      }
+    },
+    "set_material": {
+      "name": "Set material",
+      "description": "Adds a material of your own with the start of its spool code, changes that code start or removes the material.",
+      "fields": {
+        "material": {
+          "name": "Material",
+          "description": "PLA, PETG, ASA…"
+        },
+        "code_prefix": {
+          "name": "Code start",
+          "description": "First part of the spool code for this material, 1–4 letters or digits, e.g. PEB in PEB-BLA-BL. Empty: made from the name."
+        },
+        "remove": {
+          "name": "Remove",
+          "description": "Remove this material of your own from the list. Spools keep their material and code."
         }
       }
     },

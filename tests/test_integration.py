@@ -374,3 +374,53 @@ async def test_import_spools(hass: HomeAssistant, bambu) -> None:
     by_code = {s["code"]: s for s in inv["spools"]}
     assert by_code["A-CIE-BL"]["remaining_g"] == 321 and by_code["A-CIE-BL"]["location"] == "Regál"
     assert by_code["G-MOD-POL"]["price"] == 22.5 and by_code["G-MOD-POL"]["empty"] is False
+
+
+async def test_brand_change_code_printer_name_and_materials(hass: HomeAssistant, bambu) -> None:
+    from homeassistant.helpers import device_registry as dr
+
+    entry = await setup(hass, bambu)
+    orange = (await svc(hass, "add_spool", {"material": "PLA", "color_name": "Oranžová", "color": "#FF8800"}, True))["spool"]
+    assert orange["code"] == "A-ORA"
+    # picking a brand turns an automatic code into one with the brand, the old code still finds the spool
+    await svc(hass, "update_spool", {"spool": "A-ORA", "brand": "Alzament", "code": "A-ORA"})
+    inv = await svc(hass, "get_inventory", {}, True)
+    sp = next(s for s in inv["spools"] if s["id"] == orange["id"])
+    assert sp["code"] == "A-ORA-ALZ" and sp["old_codes"] == ["A-ORA"]
+    await svc(hass, "assign_slot", {"slot": "2", "spool": "A-ORA"})
+    await hass.async_block_till_done()
+    assert hass.states.get("sensor.filament_slot_2").attributes["code"] == "A-ORA-ALZ"
+    # a hand made code stays
+    own = (await svc(hass, "add_spool", {"code": "MOJA-1", "material": "PLA", "color_name": "Modrá", "color": "#0000FF"}, True))["spool"]
+    await svc(hass, "update_spool", {"spool": "MOJA-1", "brand": "Sunlu"})
+    inv = await svc(hass, "get_inventory", {}, True)
+    assert next(s for s in inv["spools"] if s["id"] == own["id"])["code"] == "MOJA-1"
+
+    # technical materials and a material of your own
+    pa = (await svc(hass, "add_spool", {"brand": "Bambu Lab", "material": "PA6-CF", "color_name": "Čierna", "color": "#000000"}, True))["spool"]
+    assert pa["code"] == "N6K-CIE-BL"
+    res = await svc(hass, "set_material", {"material": "PEBA"}, True)
+    assert res == {"material": "PEBA", "code_prefix": "PEB"}
+    peba = (await svc(hass, "add_spool", {"brand": "Bambu Lab", "material": "PEBA", "color_name": "Biela", "color": "#FFFFFF"}, True))["spool"]
+    assert peba["code"] == "PEB-BIE-BL"
+    import pytest
+    from homeassistant.exceptions import ServiceValidationError
+
+    with pytest.raises(ServiceValidationError):
+        await svc(hass, "set_material", {"material": "PETG"})
+    with pytest.raises(ServiceValidationError):
+        await svc(hass, "set_material", {"material": "Moje", "code_prefix": "AP"})  # PLA+ uses AP
+    mats = entry.runtime_data.materials()
+    assert {"name": "PEBA", "prefix": "PEB", "group": "own"} in mats
+    assert {"name": "PEEK", "prefix": "K", "group": "hot"} in mats
+    await svc(hass, "set_material", {"material": "PEBA", "remove": True}, True)
+    assert not any(m["name"] == "PEBA" for m in entry.runtime_data.materials())
+
+    # the card shows the printer model instead of a serial number
+    hass.config_entries.async_update_entry(entry, data={**entry.data, "printer_name": "03919C431400319"})
+    dev = dr.async_get(hass)
+    printer = next(d for d in dev.devices.values() if d.name == "A1_03919C431400319")
+    dev.async_update_device(printer.id, manufacturer="Bambu Lab", model="A1")
+    assert entry.runtime_data.printer_name == "Bambu Lab A1"
+    dev.async_update_device(printer.id, name_by_user="Dielňa")
+    assert entry.runtime_data.printer_name == "Dielňa"

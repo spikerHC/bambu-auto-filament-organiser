@@ -92,3 +92,18 @@ def test_brand_codes_and_migration():
     ]
     new = {sp["id"]: code for sp, code in logic.migrate_codes(old)}
     assert new == {"1": "A-CIE-ALZ", "2": "A-CIE-ALZ-2", "3": "A-CIE-SUN", "4": "A-OLI-PLB", "5": "A-OLI-SUN", "7": "MOJ-1X-SUN"}
+
+
+def test_technical_material_codes() -> None:
+    from custom_components.bambu_filament_organiser.const import MATERIALS
+
+    prefixes = [logic.code_prefix(m, "") for m in MATERIALS]
+    assert len(prefixes) == len(set(prefixes))
+    assert logic.code_prefix("PA6-GF", "") == "N6F"
+    assert logic.code_prefix("PC-ABS", "") == "CB"
+    assert logic.code_prefix("PLA", "galaxy") == "AG"
+    assert logic.code_prefix("PEBA", "", {"peba": "PEB"}) == "PEB"
+    assert logic.is_auto_code("A-ORA", {"material": "PLA", "color_name": "Oranžová"}, "")
+    assert logic.is_auto_code("A-ORA2-ALZ-3", {"material": "PLA", "color_name": "Oranžová"}, "ALZ")
+    assert not logic.is_auto_code("MOJA-1", {"material": "PLA", "color_name": "Modrá"}, "")
+    assert logic.material_prefix_auto("PEBA", logic.builtin_prefixes()) == "PEB"

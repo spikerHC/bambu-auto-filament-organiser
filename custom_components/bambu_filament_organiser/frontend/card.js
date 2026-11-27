@@ -3,7 +3,19 @@
 // sections: [printer, ams, code, low, shelf, history]   (default: all)
 const DOMAIN = "bambu_filament_organiser";
 const TAG = "bambu-filament-organiser-card";
-const MATERIALS = ["PLA","PLA+","PLA Matte","PLA Silk","PLA Wood","PLA Marble","PLA-CF","PETG","PETG HF","PETG-CF","ABS","ASA","ASA-CF","TPU","PA","PC","PVA","Other"];
+const MATERIALS = ["PLA","PLA+","PLA Matte","PLA Silk","PLA Wood","PLA Marble","PLA-CF","PLA HF","PETG","PETG HF","PETG-CF","PCTG","TPU",
+  "ABS","ABS-GF","ASA","ASA-CF","PC","PC-CF","PC-ABS","PA","PA-CF","PA6-CF","PA6-GF","PA12-CF","PAHT-CF","PPA-CF","PET-CF","PPS","PPS-CF","PP","PP-GF","POM",
+  "PEEK","PEKK","PEI","PVA","BVOH","HIPS","Other"];
+const MAT_GROUPS = ["basic","tech","hot","support","own","other"];
+const SCHEMES = ["default","bambu","bambu_light"];
+// what a material needs: enclosure, hardened nozzle, drying, a high temperature printer
+function matNeeds(m) {
+  const n = String(m?.name || "").toUpperCase(), out = [];
+  if (m?.group === "hot") out.push("hot"); else if (m?.group === "tech") out.push("enclosure");
+  if (/CF|GF/.test(n)) out.push("hardened");
+  if (/^(PA|PPA|PC(?!TG)|PVA|BVOH|TPU|PET-CF|PEEK|PEKK|PEI)/.test(n)) out.push("dry");
+  return out;
+}
 const FINISHES = ["","matte","silk","wood","marble","galaxy","rainbow","neon","clear"];
 const ALL_SECTIONS = ["printer","ams","code","low","shelf","history"];
 const RUNNING = ["running","pause","prepare","slicing","init"];
@@ -23,7 +35,7 @@ const L = {
     all:"All", slot:"Slot", nothing:"Nothing printed yet.", ext:"External",
     st:{running:"Printing", pause:"Paused", prepare:"Preparing", slicing:"Slicing", init:"Starting", finish:"Finished", failed:"Failed", idle:"Idle", offline:"Offline", unknown:"Unknown"},
     left:"left", doneAt:"done at", perJob:"grams for the job", needs:"still needed", nozzle:"nozzle", bed:"bed", target:"target", layer:"layer",
-    notEnough:"Not enough: about {g} g missing", feeds:"feeds {s}",
+    notEnough:"Not enough: about {g} g missing", feeds:"feeds {s}", materials:"Materials", newMaterial:"+ New material", matName:"Material name", codeStart:"Code start", codeStartHint:"Codes of this material start with {p}, e.g. {p}-BLA-BL", matsHint:"Built-in materials and materials of your own. Click a material of your own to change the start of its code.", removeMat:"Remove", grp:{basic:"Everyday", tech:"Engineering (enclosed printer)", hot:"High temperature", support:"Support", own:"Your own", other:"Other"}, need:{enclosure:"best in an enclosed printer", hardened:"hardened nozzle", dry:"dry before printing", hot:"needs a high-temperature printer"}, scheme:"Colour scheme", schemes:{default:"Home Assistant", bambu:"Bambu dark", bambu_light:"Bambu light"}, sectionsL:"Sections", cardTitle:"Title", bySlot:"By slot · on spool / still needed",
     codePh:"Spool code, e.g. A-BLA-BL-2", codeHint:"Type the code from the spool label to find it and put it into a slot.", notFound:"Spool {c} is not in stock.",
     newWithCode:"Add new spool {c}", toSlot:"Into slot", inSlot:"in {s}", allAbove:"All colours are above {g}.", spool1:"spool", spoolsN:"spools", fromAms:"Load from AMS"},
   sk: {title:"Filament Organiser", printer:"Tlačiareň", ams:"AMS a vonkajšia cievka", low:"Dochádza", shelf:"Polica cievok", history:"Tlače", code:"Kód cievky",
@@ -40,7 +52,7 @@ const L = {
     all:"Všetky", slot:"Slot", nothing:"Zatiaľ žiadna tlač.", ext:"Vonkajšia",
     st:{running:"Tlačí", pause:"Pozastavené", prepare:"Pripravuje", slicing:"Slicuje", init:"Spúšťa", finish:"Dokončené", failed:"Zlyhalo", idle:"Nečinná", offline:"Offline", unknown:"Neznámy"},
     left:"zostáva", doneAt:"hotové o", perJob:"gramov na úlohu", needs:"ešte spotrebuje", nozzle:"tryska", bed:"podložka", target:"cieľ", layer:"vrstva",
-    notEnough:"Nevystačí: chýba asi {g} g", feeds:"podáva {s}",
+    notEnough:"Nevystačí: chýba asi {g} g", feeds:"podáva {s}", materials:"Materiály", newMaterial:"+ Nový materiál", matName:"Názov materiálu", codeStart:"Začiatok kódu", codeStartHint:"Kódy tohto materiálu začínajú {p}, napr. {p}-CIE-BL", matsHint:"Vstavané materiály a tvoje vlastné. Klikni na vlastný materiál a zmeníš začiatok jeho kódu.", removeMat:"Odstrániť", grp:{basic:"Bežné", tech:"Technické (uzavretá tlačiareň)", hot:"Vysokoteplotné", support:"Podporné", own:"Vlastné", other:"Iné"}, need:{enclosure:"najlepšie v uzavretej tlačiarni", hardened:"kalená tryska", dry:"pred tlačou vysušiť", hot:"potrebuje vysokoteplotnú tlačiareň"}, scheme:"Farebná schéma", schemes:{default:"Home Assistant", bambu:"Bambu tmavá", bambu_light:"Bambu svetlá"}, sectionsL:"Sekcie", cardTitle:"Nadpis", bySlot:"Podľa slotov · na cievke / ešte treba",
     codePh:"Kód cievky, napr. A-CIE-BL-2", codeHint:"Zadaj kód zo štítku cievky, nájdeš ju a vložíš do slotu.", notFound:"Cievka {c} nie je v sklade.",
     newWithCode:"Pridať novú cievku {c}", toSlot:"Do slotu", inSlot:"v {s}", allAbove:"Všetky farby sú nad limitom {g}.", spool1:"cievka", spoolsN:"cievok", fromAms:"Načítať z AMS"},
   cs: {title:"Filament Organiser", printer:"Tiskárna", ams:"AMS a externí cívka", low:"Dochází", shelf:"Police cívek", history:"Tisky", code:"Kód cívky",
@@ -57,7 +69,7 @@ const L = {
     all:"Všechny", slot:"Slot", nothing:"Zatím žádný tisk.", ext:"Externí",
     st:{running:"Tiskne", pause:"Pozastaveno", prepare:"Připravuje", slicing:"Sliceuje", init:"Spouští", finish:"Dokončeno", failed:"Selhalo", idle:"Nečinná", offline:"Offline", unknown:"Neznámý"},
     left:"zbývá", doneAt:"hotovo v", perJob:"gramů na úlohu", needs:"ještě spotřebuje", nozzle:"tryska", bed:"podložka", target:"cíl", layer:"vrstva",
-    notEnough:"Nevystačí: chybí asi {g} g", feeds:"podává {s}",
+    notEnough:"Nevystačí: chybí asi {g} g", feeds:"podává {s}", materials:"Materiály", newMaterial:"+ Nový materiál", matName:"Název materiálu", codeStart:"Začátek kódu", codeStartHint:"Kódy tohoto materiálu začínají {p}, např. {p}-CER-BL", matsHint:"Vestavěné materiály a tvoje vlastní. Klikni na vlastní materiál a změníš začátek jeho kódu.", removeMat:"Odstranit", grp:{basic:"Běžné", tech:"Technické (uzavřená tiskárna)", hot:"Vysokoteplotní", support:"Podpůrné", own:"Vlastní", other:"Jiné"}, need:{enclosure:"nejlépe v uzavřené tiskárně", hardened:"kalená tryska", dry:"před tiskem vysušit", hot:"potřebuje vysokoteplotní tiskárnu"}, scheme:"Barevné schéma", schemes:{default:"Home Assistant", bambu:"Bambu tmavé", bambu_light:"Bambu světlé"}, sectionsL:"Sekce", cardTitle:"Nadpis", bySlot:"Podle slotů · na cívce / ještě potřeba",
     codePh:"Kód cívky, např. A-CER-BL-2", codeHint:"Zadejte kód ze štítku cívky, najdete ji a vložíte do slotu.", notFound:"Cívka {c} není na skladě.",
     newWithCode:"Přidat novou cívku {c}", toSlot:"Do slotu", inSlot:"v {s}", allAbove:"Všechny barvy jsou nad limitem {g}.", spool1:"cívka", spoolsN:"cívek", fromAms:"Načíst z AMS"},
   de: {title:"Filament Organiser", printer:"Drucker", ams:"AMS und externe Spule", low:"Wird knapp", shelf:"Spulenregal", history:"Drucke", code:"Spulencode",
@@ -74,7 +86,7 @@ const L = {
     all:"Alle", slot:"Slot", nothing:"Noch nichts gedruckt.", ext:"Extern",
     st:{running:"Druckt", pause:"Pausiert", prepare:"Bereitet vor", slicing:"Slicing", init:"Startet", finish:"Fertig", failed:"Fehlgeschlagen", idle:"Bereit", offline:"Offline", unknown:"Unbekannt"},
     left:"verbleibend", doneAt:"fertig um", perJob:"Gramm für den Auftrag", needs:"noch benötigt", nozzle:"Düse", bed:"Bett", target:"Ziel", layer:"Schicht",
-    notEnough:"Reicht nicht: es fehlen etwa {g} g", feeds:"fördert {s}",
+    notEnough:"Reicht nicht: es fehlen etwa {g} g", feeds:"fördert {s}", materials:"Materialien", newMaterial:"+ Neues Material", matName:"Materialname", codeStart:"Codeanfang", codeStartHint:"Codes dieses Materials beginnen mit {p}, z. B. {p}-SCH-BL", matsHint:"Eingebaute und eigene Materialien. Klicke auf ein eigenes Material, um seinen Codeanfang zu ändern.", removeMat:"Entfernen", grp:{basic:"Alltag", tech:"Technisch (geschlossener Drucker)", hot:"Hochtemperatur", support:"Stützmaterial", own:"Eigene", other:"Sonstiges"}, need:{enclosure:"am besten im geschlossenen Drucker", hardened:"gehärtete Düse", dry:"vor dem Druck trocknen", hot:"braucht einen Hochtemperaturdrucker"}, scheme:"Farbschema", schemes:{default:"Home Assistant", bambu:"Bambu dunkel", bambu_light:"Bambu hell"}, sectionsL:"Bereiche", cardTitle:"Titel", bySlot:"Nach Slot · auf der Spule / noch nötig",
     codePh:"Spulencode, z. B. A-SCH-BL-2", codeHint:"Gib den Code vom Spulenetikett ein, um sie zu finden und in einen Slot zu setzen.", notFound:"Spule {c} ist nicht im Lager.",
     newWithCode:"Neue Spule {c} anlegen", toSlot:"In Slot", inSlot:"in {s}", allAbove:"Alle Farben liegen über {g}.", spool1:"Spule", spoolsN:"Spulen", fromAms:"Aus AMS laden"},
   fr: {title:"Filament Organiser", printer:"Imprimante", ams:"AMS et bobine externe", low:"Bientôt épuisé", shelf:"Étagère de bobines", history:"Impressions", code:"Code de bobine",
@@ -91,7 +103,7 @@ const L = {
     all:"Toutes", slot:"Emplacement", nothing:"Aucune impression pour l'instant.", ext:"Externe",
     st:{running:"Impression", pause:"En pause", prepare:"Préparation", slicing:"Découpage", init:"Démarrage", finish:"Terminée", failed:"Échec", idle:"Inactive", offline:"Hors ligne", unknown:"Inconnu"},
     left:"restant", doneAt:"fini à", perJob:"grammes pour la tâche", needs:"encore nécessaires", nozzle:"buse", bed:"plateau", target:"cible", layer:"couche",
-    notEnough:"Insuffisant : il manque environ {g} g", feeds:"alimente {s}",
+    notEnough:"Insuffisant : il manque environ {g} g", feeds:"alimente {s}", materials:"Matériaux", newMaterial:"+ Nouveau matériau", matName:"Nom du matériau", codeStart:"Début du code", codeStartHint:"Les codes de ce matériau commencent par {p}, p. ex. {p}-NOI-BL", matsHint:"Matériaux intégrés et matériaux personnalisés. Cliquez sur un matériau personnalisé pour changer le début de son code.", removeMat:"Supprimer", grp:{basic:"Courants", tech:"Techniques (imprimante fermée)", hot:"Haute température", support:"Support", own:"Personnalisés", other:"Autre"}, need:{enclosure:"idéal en imprimante fermée", hardened:"buse trempée", dry:"sécher avant impression", hot:"nécessite une imprimante haute température"}, scheme:"Jeu de couleurs", schemes:{default:"Home Assistant", bambu:"Bambu sombre", bambu_light:"Bambu clair"}, sectionsL:"Sections", cardTitle:"Titre", bySlot:"Par emplacement · sur la bobine / encore nécessaire",
     codePh:"Code de bobine, p. ex. A-NOI-BL-2", codeHint:"Saisissez le code de l'étiquette pour trouver la bobine et la placer dans un emplacement.", notFound:"La bobine {c} n'est pas en stock.",
     newWithCode:"Ajouter la nouvelle bobine {c}", toSlot:"Dans l'emplacement", inSlot:"dans {s}", allAbove:"Toutes les couleurs sont au-dessus de {g}.", spool1:"bobine", spoolsN:"bobines", fromAms:"Charger depuis l'AMS"},
   pl: {title:"Filament Organiser", printer:"Drukarka", ams:"AMS i szpula zewnętrzna", low:"Kończy się", shelf:"Półka ze szpulami", history:"Wydruki", code:"Kod szpuli",
@@ -108,7 +120,7 @@ const L = {
     all:"Wszystkie", slot:"Slot", nothing:"Jeszcze nic nie wydrukowano.", ext:"Zewnętrzna",
     st:{running:"Drukuje", pause:"Wstrzymano", prepare:"Przygotowuje", slicing:"Slicing", init:"Uruchamia", finish:"Zakończono", failed:"Błąd", idle:"Bezczynna", offline:"Offline", unknown:"Nieznany"},
     left:"zostało", doneAt:"gotowe o", perJob:"gramów na zadanie", needs:"jeszcze zużyje", nozzle:"dysza", bed:"stół", target:"cel", layer:"warstwa",
-    notEnough:"Nie wystarczy: brakuje ok. {g} g", feeds:"podaje {s}",
+    notEnough:"Nie wystarczy: brakuje ok. {g} g", feeds:"podaje {s}", materials:"Materiały", newMaterial:"+ Nowy materiał", matName:"Nazwa materiału", codeStart:"Początek kodu", codeStartHint:"Kody tego materiału zaczynają się od {p}, np. {p}-CZA-BL", matsHint:"Materiały wbudowane i własne. Kliknij własny materiał, aby zmienić początek jego kodu.", removeMat:"Usuń", grp:{basic:"Codzienne", tech:"Techniczne (drukarka zamknięta)", hot:"Wysokotemperaturowe", support:"Podporowe", own:"Własne", other:"Inne"}, need:{enclosure:"najlepiej w zamkniętej drukarce", hardened:"hartowana dysza", dry:"wysuszyć przed drukiem", hot:"wymaga drukarki wysokotemperaturowej"}, scheme:"Schemat kolorów", schemes:{default:"Home Assistant", bambu:"Bambu ciemny", bambu_light:"Bambu jasny"}, sectionsL:"Sekcje", cardTitle:"Tytuł", bySlot:"Według slotów · na szpuli / jeszcze potrzeba",
     codePh:"Kod szpuli, np. A-CZA-BL-2", codeHint:"Wpisz kod z etykiety szpuli, aby ją znaleźć i włożyć do slotu.", notFound:"Szpuli {c} nie ma w magazynie.",
     newWithCode:"Dodaj nową szpulę {c}", toSlot:"Do slotu", inSlot:"w {s}", allAbove:"Wszystkie kolory są powyżej {g}.", spool1:"szpula", spoolsN:"szpul", fromAms:"Wczytaj z AMS"},
   ru: {title:"Filament Organiser", printer:"Принтер", ams:"AMS и внешняя катушка", low:"Заканчивается", shelf:"Полка катушек", history:"Печати", code:"Код катушки",
@@ -125,7 +137,7 @@ const L = {
     all:"Все", slot:"Слот", nothing:"Печатей пока нет.", ext:"Внешняя",
     st:{running:"Печать", pause:"Пауза", prepare:"Подготовка", slicing:"Нарезка", init:"Запуск", finish:"Готово", failed:"Ошибка", idle:"Простой", offline:"Не в сети", unknown:"Неизвестно"},
     left:"осталось", doneAt:"готово в", perJob:"грамм на задание", needs:"ещё потребуется", nozzle:"сопло", bed:"стол", target:"цель", layer:"слой",
-    notEnough:"Не хватит: нужно ещё около {g} г", feeds:"подаёт {s}",
+    notEnough:"Не хватит: нужно ещё около {g} г", feeds:"подаёт {s}", materials:"Материалы", newMaterial:"+ Новый материал", matName:"Название материала", codeStart:"Начало кода", codeStartHint:"Коды этого материала начинаются с {p}, например {p}-CHE-BL", matsHint:"Встроенные и свои материалы. Нажмите на свой материал, чтобы изменить начало его кода.", removeMat:"Удалить", grp:{basic:"Повседневные", tech:"Инженерные (закрытый принтер)", hot:"Высокотемпературные", support:"Поддержки", own:"Свои", other:"Другое"}, need:{enclosure:"лучше в закрытом принтере", hardened:"закалённое сопло", dry:"высушить перед печатью", hot:"нужен высокотемпературный принтер"}, scheme:"Цветовая схема", schemes:{default:"Home Assistant", bambu:"Bambu тёмная", bambu_light:"Bambu светлая"}, sectionsL:"Разделы", cardTitle:"Заголовок", bySlot:"По слотам · на катушке / ещё нужно",
     codePh:"Код катушки, например A-CHE-BL-2", codeHint:"Введите код с этикетки катушки, чтобы найти её и поставить в слот.", notFound:"Катушки {c} нет на складе.",
     newWithCode:"Добавить новую катушку {c}", toSlot:"В слот", inSlot:"в {s}", allAbove:"Все цвета выше {g}.", spool1:"катушка", spoolsN:"катушек", fromAms:"Загрузить из AMS"},
   es: {title:"Filament Organiser", printer:"Impresora", ams:"AMS y bobina externa", low:"Se acaba", shelf:"Estante de bobinas", history:"Impresiones", code:"Código de bobina",
@@ -142,7 +154,7 @@ const L = {
     all:"Todas", slot:"Ranura", nothing:"Todavía no hay impresiones.", ext:"Externa",
     st:{running:"Imprimiendo", pause:"En pausa", prepare:"Preparando", slicing:"Laminando", init:"Iniciando", finish:"Terminada", failed:"Fallida", idle:"Inactiva", offline:"Sin conexión", unknown:"Desconocido"},
     left:"restante", doneAt:"lista a las", perJob:"gramos para el trabajo", needs:"aún necesita", nozzle:"boquilla", bed:"cama", target:"objetivo", layer:"capa",
-    notEnough:"No alcanza: faltan unos {g} g", feeds:"alimenta {s}",
+    notEnough:"No alcanza: faltan unos {g} g", feeds:"alimenta {s}", materials:"Materiales", newMaterial:"+ Material nuevo", matName:"Nombre del material", codeStart:"Inicio del código", codeStartHint:"Los códigos de este material empiezan por {p}, p. ej. {p}-NEG-BL", matsHint:"Materiales integrados y materiales propios. Pulsa un material propio para cambiar el inicio de su código.", removeMat:"Eliminar", grp:{basic:"Habituales", tech:"Técnicos (impresora cerrada)", hot:"Alta temperatura", support:"Soporte", own:"Propios", other:"Otro"}, need:{enclosure:"mejor en impresora cerrada", hardened:"boquilla endurecida", dry:"secar antes de imprimir", hot:"necesita una impresora de alta temperatura"}, scheme:"Esquema de colores", schemes:{default:"Home Assistant", bambu:"Bambu oscuro", bambu_light:"Bambu claro"}, sectionsL:"Secciones", cardTitle:"Título", bySlot:"Por ranura · en la bobina / aún necesario",
     codePh:"Código de bobina, p. ej. A-NEG-BL-2", codeHint:"Escribe el código de la etiqueta para encontrar la bobina y ponerla en una ranura.", notFound:"La bobina {c} no está en el inventario.",
     newWithCode:"Añadir bobina nueva {c}", toSlot:"A la ranura", inSlot:"en {s}", allAbove:"Todos los colores están por encima de {g}.", spool1:"bobina", spoolsN:"bobinas", fromAms:"Cargar desde el AMS"},
 };
@@ -190,9 +202,12 @@ const isActive = s => !s.archived && !s.empty;
 const light = h => { const x = hex(h); const r = parseInt(x.slice(1,3),16), g = parseInt(x.slice(3,5),16), b = parseInt(x.slice(5,7),16); return (r*299 + g*587 + b*114) / 1000 > 200; };
 
 // material and finish from the first letters of a code (A = PLA, G = PETG, AP = PLA+, AM = PLA matte, …)
-function fromCode(code) {
-  const c = codeKey(code), base = {A:"PLA", G:"PETG", B:"ABS", S:"ASA", T:"TPU", N:"PA", C:"PC", V:"PVA"}[c[0]] || "PLA";
-  const head = String(code || "").toUpperCase().split("-")[0], v = head.length > 1 ? head[1] : "";
+function fromCode(code, mats) {
+  const head = String(code || "").toUpperCase().split("-")[0];
+  const known = (mats || []).filter(m => m.prefix && m.prefix === head).sort((a, b) => (b.group === "own") - (a.group === "own"))[0];
+  if (known) return {material: known.name, finish: ""};
+  const c = codeKey(code), base = {A:"PLA", G:"PETG", B:"ABS", S:"ASA", T:"TPU", N:"PA", C:"PC", V:"PVA", E:"PET", L:"PCTG", Q:"PPA", F:"PPS", Y:"PP", M:"POM", K:"PEEK", J:"PEKK", I:"PEI", H:"HIPS", O:"BVOH"}[c[0]] || "PLA";
+  const v = head.length > 1 ? head[1] : "";
   const out = {material: base, finish: ""};
   if (v === "P") out.material = base + "+";
   else if (v === "K") out.material = base + "-CF";
@@ -206,24 +221,69 @@ function fromCode(code) {
 }
 
 // SVG spool: coloured filament ring that shrinks with the remaining grams
+// finish pattern on top of the wound filament (galaxy, wood, marble, silk, matte, rainbow, neon, clear)
+function seeded(str) { let h = 2166136261; for (const c of String(str)) { h ^= c.codePointAt(0); h = Math.imul(h, 16777619); } return () => { h += 0x6D2B79F5; let t = h; t = Math.imul(t ^ t >>> 15, t | 1); t ^= t + Math.imul(t ^ t >>> 7, t | 61); return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+const MAT_FINISH = {"PLA WOOD": "wood", "PLA MARBLE": "marble", "PLA SILK": "silk", "PLA MATTE": "matte"};
+function finishLayer(kind, rCore, rFil, seed, uid) {
+  if (!kind || rFil <= rCore + 1) return "";
+  // ids depend only on the spool and size, so the same spool always draws the same html
+  const id = "fx" + uid, rnd = seeded(seed || kind), clip = `<clipPath id="${id}c"><circle cx="50" cy="50" r="${rFil.toFixed(1)}"/></clipPath>`;
+  const pt = (r, a) => `${(50 + r * Math.cos(a)).toFixed(1)} ${(50 + r * Math.sin(a)).toFixed(1)}`;
+  let body = "", defs = clip;
+  if (kind === "silk") {
+    defs += `<linearGradient id="${id}g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".7"/><stop offset=".35" stop-color="#fff" stop-opacity="0"/><stop offset=".55" stop-color="#fff" stop-opacity=".45"/><stop offset=".7" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".25"/></linearGradient>`;
+    body = `<circle cx="50" cy="50" r="${rFil.toFixed(1)}" fill="url(#${id}g)"/>`;
+  } else if (kind === "matte") {
+    body = `<circle cx="50" cy="50" r="${rFil.toFixed(1)}" fill="#808080" opacity=".22"/>`;
+  } else if (kind === "wood") {
+    for (let r = rCore + 2; r < rFil; r += 2 + rnd() * 2.5) body += `<circle cx="50" cy="50" r="${r.toFixed(1)}" fill="none" stroke="#3b2208" stroke-opacity="${(.18 + rnd() * .25).toFixed(2)}" stroke-width="${(.5 + rnd() * 1.3).toFixed(1)}"/>`;
+  } else if (kind === "marble") {
+    for (let i = 0; i < 5; i++) { const a = rnd() * 6.28, b = a + 1 + rnd() * 2, r1 = rCore + rnd() * (rFil - rCore), r2 = rCore + rnd() * (rFil - rCore);
+      body += `<path d="M${pt(r1, a)} Q ${pt(rFil * (.6 + rnd() * .6), (a + b) / 2)} ${pt(r2, b)}" fill="none" stroke="${i % 2 ? "#fff" : "#3a3a3a"}" stroke-opacity="${i % 2 ? .75 : .45}" stroke-width="${(.6 + rnd() * 1.6).toFixed(1)}" stroke-linecap="round"/>`; }
+  } else if (kind === "galaxy") {
+    for (let i = 0; i < 26; i++) { const r = rCore + 1 + rnd() * (rFil - rCore - 1), a = rnd() * 6.28, [x, y] = pt(r, a).split(" "); body += `<circle cx="${x}" cy="${y}" r="${(.35 + rnd() * .9).toFixed(2)}" fill="#fff" opacity="${(.5 + rnd() * .5).toFixed(2)}"/>`; }
+  } else if (kind === "rainbow") {
+    ["#e53935","#fb8c00","#fdd835","#43a047","#1e88e5","#8e24aa"].forEach((h, i) => { const a1 = i / 6 * 6.283, a2 = (i + 1) / 6 * 6.283; body += `<path d="M50 50 L${pt(rFil + 1, a1)} A ${rFil + 1} ${rFil + 1} 0 0 1 ${pt(rFil + 1, a2)} Z" fill="${h}"/>`; });
+  } else if (kind === "neon") {
+    defs += `<radialGradient id="${id}n"><stop offset=".55" stop-color="#fff" stop-opacity="0"/><stop offset=".9" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>`;
+    body = `<circle cx="50" cy="50" r="${rFil.toFixed(1)}" fill="url(#${id}n)"/>`;
+  } else if (kind === "clear") {
+    body = `<circle cx="50" cy="50" r="${rFil.toFixed(1)}" fill="#fff" opacity=".45"/>` + [.35, .65, .9].map(f => `<circle cx="50" cy="50" r="${(rCore + (rFil - rCore) * f).toFixed(1)}" fill="none" stroke="#fff" stroke-opacity=".8" stroke-width=".7"/>`).join("");
+  } else return "";
+  return `<defs>${defs}</defs><g clip-path="url(#${id}c)">${body}</g>`;
+}
+
+// SVG spool: coloured filament ring that shrinks with the remaining grams, with the finish drawn on it
 function reel(s, size = 96, opts = {}) {
   const pct = s ? Math.max(0, Math.min(1, (num(s.remaining_g) || 0) / (num(s.net_g) || 1000))) : 0;
   const c = s ? hex(s.color) : (opts.ams ? hex(opts.ams) : null);
   const R = 48, hub = 15, fil = s ? hub + 4 + (R - 6 - hub - 4) * Math.max(0.06, pct) : (c ? R - 6 : 0);
   const stroke = c && light(c) ? "rgba(0,0,0,.25)" : "rgba(0,0,0,.15)";
+  const fin = s ? (opts.finish || s.finish || MAT_FINISH[String(s.material || "").toUpperCase()] || "") : "";
+  const uid = `${String(s?.id || "x").replace(/[^A-Za-z0-9_-]/g, "")}-${size}`;
   const holes = [0, 60, 120, 180, 240, 300].map(a => { const r = 9, x = 50 + r * Math.cos(a * Math.PI / 180), y = 50 + r * Math.sin(a * Math.PI / 180); return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="2" fill="var(--bfo-hole)"/>`; }).join("");
-  return `<svg class="reel" width="${size}" height="${size}" viewBox="0 0 100 100" aria-hidden="true">
+  return `<svg class="reel ${opts.spin ? "spin" : ""}" width="${size}" height="${size}" viewBox="0 0 100 100" aria-hidden="true"><g class="rot">
     <circle cx="50" cy="50" r="${R}" fill="var(--bfo-flange)" stroke="var(--divider-color)" stroke-width="1.5"/>
+    ${c && fin === "neon" ? `<circle cx="50" cy="50" r="${fil.toFixed(1)}" fill="none" stroke="${c}" stroke-width="4" opacity=".7" style="filter:blur(2.5px)"/>` : ""}
     ${c ? `<circle cx="50" cy="50" r="${fil.toFixed(1)}" fill="${c}" stroke="${stroke}" stroke-width="1" ${s ? "" : `opacity=".35"`}/>` : ""}
-    ${c && opts.finish === "silk" ? `<circle cx="50" cy="50" r="${(fil - 4).toFixed(1)}" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="2"/>` : ""}
+    ${c && s ? finishLayer(fin, hub + 2, fil, s.id, uid) : ""}
+    ${c && s && fin !== "matte" ? `<circle cx="50" cy="50" r="${Math.max(hub + 3, fil - 5).toFixed(1)}" fill="none" stroke="rgba(255,255,255,.28)" stroke-width="2" stroke-dasharray="18 70"/>` : ""}
     <circle cx="50" cy="50" r="${hub}" fill="var(--bfo-hub)" stroke="rgba(0,0,0,.2)" stroke-width="1"/>
     <circle cx="50" cy="50" r="4" fill="var(--bfo-hole)"/>${holes}
-  </svg>`;
+  </g></svg>`;
 }
 
 const STYLE = `
   :host{--bfo-flange:var(--secondary-background-color,#f3f3f3);--bfo-hub:#e8e8e8;--bfo-hole:#9a9a9a;--bfo-accent:#d9541e;display:block}
   ha-card{display:block;padding:16px;overflow:hidden;container-type:inline-size}
+  @media (prefers-reduced-motion:no-preference){.reel.spin .rot{animation:bfo-spin 7s linear infinite;transform-origin:50% 50%;transform-box:fill-box}@keyframes bfo-spin{to{transform:rotate(360deg)}}}
+  /* colour schemes in the style of Bambu Studio: green accent, dark or light */
+  :host([scheme=bambu]){--bfo-accent:#00ae42;--primary-color:#00ae42;--card-background-color:#242428;--ha-card-background:#242428;--secondary-background-color:#2f2f35;
+    --primary-text-color:#efeff0;--secondary-text-color:#a3a3ab;--divider-color:#3e3e45;--bfo-flange:#2f2f35;--bfo-hub:#45454c;--bfo-hole:#77777f;color-scheme:dark}
+  :host([scheme=bambu_light]){--bfo-accent:#00ae42;--primary-color:#00ae42;--card-background-color:#ffffff;--ha-card-background:#ffffff;--secondary-background-color:#f2f3f5;
+    --primary-text-color:#262e30;--secondary-text-color:#6b7075;--divider-color:#dcdee2;--bfo-flange:#eef0f2;--bfo-hub:#e2e4e8;--bfo-hole:#9a9ea4;color-scheme:light}
+  :host([scheme]) ha-card{background:var(--card-background-color);color:var(--primary-text-color)}
+  :host([scheme=bambu]) .badge{filter:brightness(1.7) saturate(.9)}
   .sec{margin-bottom:22px}.sec:last-child{margin-bottom:0}
   .lay{display:flex;flex-direction:column;gap:22px}.lay .sec{margin:0}.lay .col{display:contents}
   @container (min-width:1200px){
@@ -239,8 +299,14 @@ const STYLE = `
   .muted{color:var(--secondary-text-color);font-size:13px}
   .mono{font-family:var(--code-font-family,ui-monospace,Menlo,monospace);font-variant-numeric:tabular-nums}
   .pill{display:inline-flex;align-items:center;gap:6px;font-size:12px;padding:3px 10px;border-radius:12px;background:var(--secondary-background-color)}
-  .pill.run{background:rgba(217,84,30,.14);color:var(--bfo-accent)} .pill.run:before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+  .pill.run{background:color-mix(in srgb,var(--bfo-accent) 14%,transparent);color:var(--bfo-accent)} .pill.run:before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
   .badge{font-size:11px;padding:1px 6px;border-radius:6px;background:rgba(76,175,80,.16);color:#2e7d32;font-weight:600}
+  .badge.PA,.badge.PA6,.badge.PA12,.badge.PAHT,.badge.PPA,.badge.PC,.badge.PET,.badge.PPS,.badge.PP,.badge.POM,.badge.PCTG{background:rgba(96,125,139,.2);color:#37474f}
+  .badge.PEEK,.badge.PEKK,.badge.PEI{background:rgba(121,85,72,.2);color:#5d4037}.badge.PVA,.badge.BVOH,.badge.HIPS{background:rgba(158,158,158,.22);color:#424242}
+  .needs{font-size:12px;margin-top:-4px}.needs:empty{display:none}
+  .mgrp{font-size:12px;font-weight:600;color:var(--secondary-text-color);margin:10px 0 4px;text-transform:uppercase;letter-spacing:.04em}
+  .brow.ro{cursor:default}
+  .brow.mrow{grid-template-columns:minmax(90px,130px) 52px 1fr 40px}
   .badge.PETG{background:rgba(33,150,243,.16);color:#1565c0}.badge.ASA,.badge.ABS{background:rgba(156,39,176,.14);color:#7b1fa2}.badge.TPU{background:rgba(255,152,0,.18);color:#e65100}
   button.b{border:0;border-radius:8px;padding:8px 12px;cursor:pointer;font:inherit;font-size:13px;background:var(--bfo-accent);color:#fff}
   button.s{background:var(--card-background-color);color:var(--primary-text-color);border:1px solid var(--divider-color)}
@@ -263,6 +329,11 @@ const STYLE = `
   .job{font-size:17px;font-weight:600;margin:6px 0 10px;word-break:break-word}
   .feed{margin-top:14px;padding:10px 12px;border-radius:10px;background:var(--secondary-background-color);border-left:3px solid var(--divider-color)}
   .feed.bad{border-left-color:var(--error-color,#db4437)}
+  .feed.now{border-left-color:var(--bfo-accent)}
+  .feed .on{color:var(--bfo-accent);font-weight:600;font-size:12px;margin-left:4px}
+  .feedh{margin-top:14px;font-size:12px}
+  .feedh + .feed{margin-top:6px}
+  .feed + .feed{margin-top:8px}
   .feed .row{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}
   .bar{height:6px;border-radius:3px;background:var(--divider-color);overflow:hidden;margin-top:8px}
   .bar i{display:block;height:100%;background:var(--c,#333)}
@@ -343,9 +414,13 @@ class FilamentOrganiserCard extends HTMLElement {
     this._data = null; this._q = ""; this._mat = ""; this._showEmpty = false; this._dlg = null; this._err = ""; this._code = ""; this._codeRes = null;
   }
   static getStubConfig() { return {sections: [...ALL_SECTIONS]}; }
+  static getConfigElement() { return document.createElement(TAG + "-editor"); }
+  static schemeNames(lang) { return (L[(lang || "en").split("-")[0]] || L.en).schemes; }
   setConfig(config) {
     this._config = {sections: ALL_SECTIONS, ...(config || {})};
     this._sections = (this._config.sections || ALL_SECTIONS).filter(s => ALL_SECTIONS.includes(s));
+    this._scheme = SCHEMES.includes(this._config.scheme) && this._config.scheme !== "default" ? this._config.scheme : "";
+    if (this._scheme) this.setAttribute("scheme", this._scheme); else this.removeAttribute("scheme");
     this.render();
   }
   getCardSize() { return 4 + 3 * (this._sections || ALL_SECTIONS).length; }
@@ -379,6 +454,15 @@ class FilamentOrganiserCard extends HTMLElement {
     } catch (e) { this._err = e.message || String(e); this.render(); return false; }
   }
   spool(id) { return (this._data?.spools || []).find(s => s.id === id); }
+  mats() { return this._data?.materials || MATERIALS.map(name => ({name, prefix: "", group: name === "Other" ? "other" : "basic"})); }
+  matInfo(name) { const n = String(name || "").trim().toLowerCase(); return this.mats().find(m => m.name.toLowerCase() === n); }
+  needsText(name) { const m = this.matInfo(name); return m ? matNeeds(m).map(k => this.t.need[k]).join(" · ") : ""; }
+  matOptions(cur) {
+    const t = this.t, list = this.mats().slice();
+    if (cur && !this.matInfo(cur)) list.push({name: cur, prefix: "", group: "own"});
+    return MAT_GROUPS.map(g => { const ms = list.filter(m => m.group === g); return ms.length ? `<optgroup label="${esc(t.grp[g])}">${ms.map(m => `<option value="${esc(m.name)}" ${m.name === cur ? "selected" : ""}>${esc(m.name)}</option>`).join("")}</optgroup>` : ""; }).join("")
+      + `<option value="__newmat">${esc(t.newMaterial)}</option>`;
+  }
   name(s) { return [s.color_name, s.material].filter(Boolean).join(" "); }
   label(s) { return [s.code, this.name(s), s.brand].filter(Boolean).join(" · "); }
   slotName(slot) { return (this._data?.slots?.[slot] || {}).label || slot; }
@@ -408,25 +492,46 @@ class FilamentOrganiserCard extends HTMLElement {
   // ---------------------------------------------------------------- render
   render() {
     if (!this._config || this._dlg) return;
-    const t = this.t, d = this._data;
-    let body = "";
-    if (this._err) body += `<div class="err">${esc(this._err)}</div>`;
-    if (!d) body += `<div class="muted">…</div>`;
+    const t = this.t, d = this._data, r = this.shadowRoot;
+    const title = this._config.title;
+    let head = "", cells = [], one = false;
+    if (this._err) head += `<div class="err">${esc(this._err)}</div>`;
+    if (!d) head += `<div class="muted">…</div>`;
     else {
       // Narrow: one column in the configured order. Wide: printer and AMS on the left,
       // code, low colours and prints on the right, the shelf across the whole width below.
-      const cell = (s, cls = "") => `<div class="cell ${cls}" style="order:${this._sections.indexOf(s)}">${this["sec_" + s]()}</div>`;
-      const pick = (group, cls) => this._sections.filter(s => group.includes(s)).map(s => cell(s, cls)).join("");
-      const main = pick(["printer", "ams"]), side = pick(["code", "low", "history"]), full = pick(["shelf"], "full");
-      body += `<div class="lay${main && side ? "" : " one"}"><div class="col">${main}</div><div class="col side">${side}</div>${full}</div>`;
+      const pick = (group, col, cls = "") => this._sections.filter(s => group.includes(s)).map(s => ({s, col, cls, html: this["sec_" + s]()}));
+      cells = [...pick(["printer", "ams"], "main"), ...pick(["code", "low", "history"], "side"), ...pick(["shelf"], "full", "full")];
+      one = !(cells.some(c => c.col === "main") && cells.some(c => c.col === "side"));
     }
-    const title = this._config.title;
-    this.shadowRoot.innerHTML = `<style>${STYLE}</style><ha-card>${title ? `<h2 style="font-size:20px">${esc(title)}</h2>` : ""}${body}</ha-card><dialog id="dlg"></dialog>`;
+    // Only the sections whose content changed are replaced, so the page does not jump
+    // while a print updates the printer and AMS every few seconds.
+    const skel = JSON.stringify([title, head, one, cells.map(c => c.s), this._scheme]);
+    const card = r.querySelector("ha-card");
+    if (card && skel === this._skel) {
+      for (const c of cells) {
+        const el = r.querySelector(`.cell[data-s="${c.s}"]`);
+        if (el && el._html !== c.html) { el.innerHTML = c.html; el._html = c.html; }
+      }
+    } else {
+      const h = card?.offsetHeight;
+      if (h) { this.style.minHeight = `${h}px`; requestAnimationFrame(() => { this.style.minHeight = ""; }); }
+      const cell = c => `<div class="cell ${c.cls}" data-s="${c.s}" style="order:${this._sections.indexOf(c.s)}">${c.html}</div>`;
+      const col = k => cells.filter(c => c.col === k).map(cell).join("");
+      const body = d ? `<div class="lay${one ? " one" : ""}"><div class="col">${col("main")}</div><div class="col side">${col("side")}</div>${col("full")}</div>` : "";
+      r.innerHTML = `<style>${STYLE}</style><ha-card>${title ? `<h2 style="font-size:20px">${esc(title)}</h2>` : ""}${head}${body}</ha-card><dialog id="dlg"></dialog>`;
+      for (const c of cells) { const el = r.querySelector(`.cell[data-s="${c.s}"]`); if (el) el._html = c.html; }
+      this._skel = skel;
+    }
     this.bind();
   }
   _renderLive() {
     const box = this.shadowRoot.getElementById("live");
-    if (box && !this._dlg) { box.outerHTML = this.liveHtml(); }
+    if (!box || this._dlg) return;
+    const html = this.liveHtml();
+    if (box.outerHTML === html) return;
+    box.outerHTML = html;
+    const pc = this.shadowRoot.querySelector('.cell[data-s="printer"]'); if (pc) pc._html = undefined;
   }
 
   sec_printer() { return `<div class="sec"><h2>${esc(this._data.printer?.name || this.t.printer)}</h2>${this.liveHtml()}</div>`; }
@@ -456,17 +561,23 @@ class FilamentOrganiserCard extends HTMLElement {
     const wa = S("print_weight")?.attributes || {};
     for (const [k, v] of Object.entries(wa)) { const m = k.match(/^AMS (\d+) Tray (\d+)$/i); const g = num(v); if (!g) continue; const sl = m ? (m[1] === "1" ? m[2] : `${m[1]}-${m[2]}`) : /^external/i.test(k) ? "ext" : null; if (sl) per[sl] = (per[sl] || 0) + g; }
     if (running) {
+      // every slot the print uses (slicer split per slot), plus the one feeding now
       const active = Object.entries(d.slots || {}).filter(([, v]) => v.tray?.active).map(([k]) => k);
-      for (const sl of active) {
-        const sp = this.spool(d.slots[sl].spool_id);
-        const need = (per[sl] ?? (active.length === 1 ? weight : 0)) * (1 - p / 100);
+      if (!Object.keys(per).length) for (const [k, v] of Object.entries(d.job?.weights || {})) { const g = num(v); if (g) per[k] = g; }
+      const order = Object.keys(d.slots || {});
+      const used = [...new Set([...Object.keys(per), ...active])].sort((a, b) => order.indexOf(a) - order.indexOf(b));
+      for (const sl of used) {
+        const slot = d.slots?.[sl] || {};
+        const sp = this.spool(slot.spool_id), on = active.includes(sl);
+        const need = (per[sl] ?? (used.length === 1 ? weight : 0)) * (1 - p / 100);
         const rem = sp ? num(sp.remaining_g) || 0 : null;
         const bad = rem != null && rem < need;
-        feed += `<div class="feed ${bad ? "bad" : ""}"><div class="row"><span><span class="dot" style="background:${hex(sp?.color || d.slots[sl].tray?.color)}"></span> <b>${esc(this.slotName(sl))}</b>${sp ? ` · ${esc(this.name(sp))}` : ""}</span>
+        feed += `<div class="feed ${bad ? "bad" : ""} ${on ? "now" : ""}"><div class="row"><span><span class="dot" style="background:${hex(sp?.color || slot.tray?.color)}"></span> <b>${esc(this.slotName(sl))}</b>${sp ? ` · ${esc(this.name(sp))}` : ""}${on && used.length > 1 ? ` <span class="on">${t.printing}</span>` : ""}</span>
           <span class="mono">${sp ? `${g0(rem)} / ${g0(need)}` : g0(need)}</span></div>
           ${sp ? `<div class="bar" style="--c:${hex(sp.color)}"><i style="width:${Math.min(100, rem / Math.max(1, num(sp.net_g) || 1000) * 100)}%"></i></div>` : ""}
           ${bad ? `<div class="bad-t">${esc(fmt(t.notEnough, {g: Math.ceil(need - rem)}))}</div>` : ""}</div>`;
       }
+      if (used.length > 1) feed = `<div class="feedh muted">${esc(t.bySlot)}</div>` + feed;
     }
     return `<div id="live"><div class="live">
       <div class="ring"><svg width="128" height="128" viewBox="0 0 128 128"><circle cx="64" cy="64" r="54" fill="none" stroke="var(--divider-color)" stroke-width="10"/>
@@ -497,7 +608,7 @@ class FilamentOrganiserCard extends HTMLElement {
     const ext = slot.startsWith("ext");
     return `<div class="slot ${tray.active ? "on" : ""}">
       <div class="hd"><span>${esc(ext ? t.ext : info.label)}</span>${tray.active ? `<span class="on">${t.printing}</span>` : `<span class="dot" style="background:${tray.empty ? "transparent" : hex(tray.color)}"></span>`}</div>
-      <div data-open="${esc(sp?.id || "")}" style="cursor:${sp ? "pointer" : "default"}">${reel(sp, 92, {ams: tray.empty ? null : tray.color, finish: sp?.finish})}</div>
+      <div data-open="${esc(sp?.id || "")}" style="cursor:${sp ? "pointer" : "default"}">${reel(sp, 92, {ams: tray.empty ? null : tray.color, finish: sp?.finish, spin: tray.active})}</div>
       ${sp ? `<div class="g mono">${g0(sp.remaining_g)}</div><div style="font-size:13px">${esc(sp.color_name || "")} <span class="badge ${esc(matBase(sp.material))}">${esc(sp.material)}</span></div><div class="muted mono" style="font-size:11px">${esc(sp.code || "")}</div>`
            : `<div class="muted" style="font-size:12px">${t.reports}: ${tray.empty ? t.empty : esc(tray.type || "–")}</div>`}
       ${mm ? `<div class="warn ${mm.problem ? "" : "info"}"><b>${esc(sp ? fmt(t.changed, {n: sp.color_name || sp.code}) : fmt(t.unknown, {t: mm.type || ""}))}</b>
@@ -566,7 +677,7 @@ class FilamentOrganiserCard extends HTMLElement {
       <div class="tools"><input type="search" id="q" placeholder="${esc(t.search)}" value="${esc(this._q)}">
         <button class="chip ${this._mat ? "" : "on"}" data-mat="">${t.all}</button>${mats.map(m => `<button class="chip ${this._mat === m ? "on" : ""}" data-mat="${esc(m)}">${esc(m)}</button>`).join("")}
         <label class="muted" style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="emp" style="width:auto" ${this._showEmpty ? "checked" : ""}>${t.showEmpty}</label>
-        <button class="b s" data-brands="1">${t.brands}</button><button class="b s" data-export="1">${t.exportCsv}</button><button class="b s" data-import="1">${t.importCsv}</button><button class="b" data-add="1">${t.add}</button></div>
+        <button class="b s" data-brands="1">${t.brands}</button><button class="b s" data-mats="1">${t.materials}</button><button class="b s" data-export="1">${t.exportCsv}</button><button class="b s" data-import="1">${t.importCsv}</button><button class="b" data-add="1">${t.add}</button></div>
       ${html || `<p class="muted">${t.noSpools}</p>`}</div>`;
   }
 
@@ -594,6 +705,7 @@ class FilamentOrganiserCard extends HTMLElement {
     $$("[data-weigh]").forEach(el => el.onclick = () => this.openWeigh(el.dataset.weigh));
     $$("[data-add]").forEach(el => el.onclick = () => this.openEdit(null));
     $$("[data-brands]").forEach(el => el.onclick = () => this.openBrands());
+    $$("[data-mats]").forEach(el => el.onclick = () => this.openMaterials());
     $$("[data-export]").forEach(el => el.onclick = () => this.exportCsv());
     $$("[data-import]").forEach(el => el.onclick = () => this.openImport());
     $$("[data-revert]").forEach(el => el.onclick = () => this.call("revert_print", {print_id: el.dataset.revert}));
@@ -606,7 +718,7 @@ class FilamentOrganiserCard extends HTMLElement {
       cf.onsubmit = ev => { ev.preventDefault(); const c = ci.value.trim(); if (!c) { this._codeRes = null; this.render(); return; } const s = this.findCode(c); this._codeRes = s ? {spool: s} : {code: c.toUpperCase()}; this.render(); };
     }
     $$("[data-codeslot]").forEach(el => el.onclick = async () => { const s = this._codeRes?.spool; if (s && await this.call("assign_slot", {slot: el.dataset.codeslot, spool: s.id})) { this._codeRes = null; this._code = ""; } });
-    $$("[data-newcode]").forEach(el => el.onclick = () => this.openEdit(null, {code: el.dataset.newcode, ...fromCode(el.dataset.newcode), ...this.brandFromCode(el.dataset.newcode)}));
+    $$("[data-newcode]").forEach(el => el.onclick = () => this.openEdit(null, {code: el.dataset.newcode, ...fromCode(el.dataset.newcode, this._data?.materials), ...this.brandFromCode(el.dataset.newcode)}));
   }
   refreshCode() { if (this._codeRes?.spool) this._codeRes.spool = this.spool(this._codeRes.spool.id) || this._codeRes.spool; }
 
@@ -648,13 +760,18 @@ class FilamentOrganiserCard extends HTMLElement {
       <form class="form" id="f">
         ${f("code", "text", `placeholder="auto" style="text-transform:uppercase"`)}
         <label>${esc(this.field("brand"))}<select name="brand"><option value="">—</option>${brands.map(b => `<option value="${esc(b.name)}" ${b.name === cur ? "selected" : ""}>${esc(b.name)}${b.abbr ? ` (${esc(b.abbr)})` : ""}</option>`).join("")}<option value="__new">${esc(t.newBrand)}</option></select></label>
-        <label>${esc(this.field("material"))}<select name="material">${MATERIALS.concat(MATERIALS.includes(s.material) || !s.material ? [] : [s.material]).map(m => `<option ${m === s.material ? "selected" : ""}>${esc(m)}</option>`).join("")}</select></label>
+        <label>${esc(this.field("material"))}<select name="material">${this.matOptions(s.material)}</select></label>
         <label>${esc(this.field("finish"))}<select name="finish">${FINISHES.map(x => `<option value="${x}" ${x === (s.finish || "") ? "selected" : ""}>${esc(this.finishName(x))}</option>`).join("")}</select></label>
         <div class="full nb" id="nb" hidden><div class="form3">
           <label>${esc(t.brandName)}<input name="nb_name" autocomplete="off"></label>
           <label>${esc(t.abbr)}<input name="nb_abbr" maxlength="4" style="text-transform:uppercase"></label>
           <label>${esc(t.tare)}<input name="nb_tare" type="number" min="0" step="1" placeholder="${GENERIC_TARE}"></label></div>
           <div class="muted" id="nbh"></div></div>
+        <div class="full nb" id="nm" hidden><div class="form3">
+          <label>${esc(t.matName)}<input name="nm_name" autocomplete="off"></label>
+          <label>${esc(t.codeStart)}<input name="nm_prefix" maxlength="4" style="text-transform:uppercase"></label></div>
+          <div class="muted" id="nmh"></div></div>
+        <div class="full muted needs" id="mh"></div>
         ${f("color_name")}
         <label>${esc(this.field("color"))}<input name="color" type="color" value="${hex(s.color)}" style="height:38px;padding:2px"></label>
         ${f("net_g", "number", `min="0" step="1"`)}${f("remaining_g", "number", `min="0" step="0.1"`)}
@@ -672,6 +789,17 @@ class FilamentOrganiserCard extends HTMLElement {
       const form = dlg.querySelector("#f");
       const E = form.elements, wres = dlg.querySelector("#wres"), nb = dlg.querySelector("#nb"), nbh = dlg.querySelector("#nbh");
       const isNew = () => E.brand.value === "__new";
+      const isNewMat = () => E.material.value === "__newmat";
+      const nm = dlg.querySelector("#nm"), nmh = dlg.querySelector("#nmh"), mh = dlg.querySelector("#mh");
+      const matUi = () => {
+        nm.hidden = !isNewMat();
+        const p = codeKey(E.nm_prefix.value) || codeKey(E.nm_name.value).slice(0, 3);
+        nmh.textContent = isNewMat() && p ? fmt(t.codeStartHint, {p}) : "";
+        mh.textContent = isNewMat() ? "" : this.needsText(E.material.value);
+      };
+      E.material.onchange = () => { matUi(); if (isNewMat()) E.nm_name.focus(); };
+      E.nm_name.oninput = E.nm_prefix.oninput = matUi;
+      matUi();
       let abbrTouched = false;
       const brandUi = () => {
         nb.hidden = !isNew();
@@ -705,6 +833,14 @@ class FilamentOrganiserCard extends HTMLElement {
           const nbt = fd.get("nb_tare");
           const made = data.brand && await this.call("set_brand", {brand: data.brand, ...(E.nb_abbr.value ? {abbreviation: E.nb_abbr.value} : {}), ...(nbt !== "" && nbt != null ? {tare_g: Number(nbt)} : {})}, true);
           if (!made) { dlg.querySelector(".dacts").insertAdjacentHTML("beforebegin", `<div class="err">${esc(this._err || t.brandName)}</div>`); return; }
+        }
+        if (isNewMat()) {
+          const name = (fd.get("nm_name") || "").toString().trim();
+          if (!name) { E.nm_name.focus(); return; }
+          const pre = (fd.get("nm_prefix") || "").toString().trim();
+          const made = this.matInfo(name) || await this.call("set_material", {material: name, ...(pre ? {code_prefix: pre} : {})}, true);
+          if (!made) { dlg.querySelector(".err")?.remove(); dlg.querySelector(".dacts").insertAdjacentHTML("beforebegin", `<div class="err">${esc(this._err)}</div>`); return; }
+          data.material = this.matInfo(name)?.name || name;
         }
         data.code = data.code.toUpperCase();
         for (const k of ["net_g","remaining_g","tare_g","price","low_g"]) { const v = fd.get(k); data[k] = v === "" || v == null ? null : Number(v); }
@@ -752,6 +888,33 @@ class FilamentOrganiserCard extends HTMLElement {
         const ok = await this.call("set_brand", {brand: bn.value.trim(), ...(ba.value ? {abbreviation: ba.value} : {}), ...(bt.value !== "" ? {tare_g: Number(bt.value)} : {})}, true);
         if (ok) dlg.close();
         else { dlg.querySelector(".err")?.remove(); dlg.querySelector(".dacts").insertAdjacentHTML("beforebegin", `<div class="err">${esc(this._err)}</div>`); }
+      };
+    });
+  }
+
+  openMaterials() {
+    const t = this.t, list = this.mats();
+    const used = {};
+    for (const sp of this._data?.spools || []) if (isActive(sp)) used[String(sp.material || "").toLowerCase()] = (used[String(sp.material || "").toLowerCase()] || 0) + 1;
+    const rows = MAT_GROUPS.map(g => { const ms = list.filter(m => m.group === g); return ms.length ? `<div class="mgrp">${esc(t.grp[g])}</div>` + ms.map(m => `<button class="brow mrow ${m.group === "own" ? "" : "ro"}" ${m.group === "own" ? `data-m="${esc(m.name)}"` : ""}><span>${esc(m.name)}</span><span class="mono">${esc(m.prefix)}</span>
+        <span class="muted">${esc(matNeeds(m).map(k => t.need[k]).join(" · "))}</span><span class="muted mono">${used[m.name.toLowerCase()] ? `${used[m.name.toLowerCase()]} ×` : ""}</span></button>`).join("") : ""; }).join("");
+    this.dialog(`<h3>${t.materials}</h3><div class="muted" style="margin-bottom:10px">${esc(t.matsHint)}</div>
+      <div class="blist">${rows}</div>
+      <div class="form3" style="margin-top:12px"><label>${esc(t.matName)}<input id="mn" autocomplete="off"></label>
+        <label>${esc(t.codeStart)}<input id="mp" maxlength="4" style="text-transform:uppercase"></label></div>
+      <div class="muted" id="mph" style="margin-top:6px"></div>
+      <div class="dacts"><span class="left"><button class="b d" id="mdel" hidden>${t.removeMat}</button></span><button class="b s" id="cancel">${t.close}</button><button class="b" id="save">${t.save}</button></div>`, dlg => {
+      const mn = dlg.querySelector("#mn"), mp = dlg.querySelector("#mp"), mph = dlg.querySelector("#mph"), del = dlg.querySelector("#mdel");
+      const own = () => { const m = this.matInfo(mn.value); return m && m.group === "own" ? m : null; };
+      const hint = () => { const p = codeKey(mp.value) || codeKey(mn.value).slice(0, 3); mph.textContent = mn.value.trim() && p ? fmt(t.codeStartHint, {p}) : ""; del.hidden = !own(); };
+      mn.oninput = mp.oninput = hint;
+      dlg.querySelectorAll("[data-m]").forEach(el => el.onclick = () => { const m = this.matInfo(el.dataset.m); if (!m) return; mn.value = m.name; mp.value = m.prefix; hint(); mp.focus(); });
+      const fail = () => { dlg.querySelector(".err")?.remove(); dlg.querySelector(".dacts").insertAdjacentHTML("beforebegin", `<div class="err">${esc(this._err)}</div>`); };
+      dlg.querySelector("#cancel").onclick = () => dlg.close();
+      del.onclick = async () => { const m = own(); if (m && await this.call("set_material", {material: m.name, remove: true}, true)) dlg.close(); else fail(); };
+      dlg.querySelector("#save").onclick = async () => {
+        if (!mn.value.trim()) { mn.focus(); return; }
+        if (await this.call("set_material", {material: mn.value.trim(), ...(mp.value ? {code_prefix: mp.value} : {})}, true)) dlg.close(); else fail();
       };
     });
   }
@@ -825,8 +988,36 @@ class FilamentOrganiserCard extends HTMLElement {
   }
 }
 
+// visual editor of the card: title, colour scheme and sections
+class FilamentOrganiserCardEditor extends HTMLElement {
+  setConfig(config) { this._config = {...(config || {})}; this.render(); }
+  set hass(hass) { this._hass = hass; this.render(); }
+  render() {
+    if (!this._hass || !this._config) return;
+    const t = L[(this._hass.language || "en").split("-")[0]] || L.en;
+    if (!this._form) { this._form = document.createElement("ha-form"); this._form.addEventListener("value-changed", e => this._changed(e.detail.value)); this.appendChild(this._form); }
+    this._form.hass = this._hass;
+    this._form.schema = [
+      {name: "title", selector: {text: {}}},
+      {name: "scheme", selector: {select: {mode: "dropdown", options: SCHEMES.map(v => ({value: v, label: t.schemes[v]}))}}},
+      {name: "sections", selector: {select: {multiple: true, mode: "list", options: ALL_SECTIONS.map(v => ({value: v, label: t[v] || v}))}}},
+    ];
+    this._form.data = {scheme: "default", sections: [...ALL_SECTIONS], ...this._config};
+    this._form.computeLabel = s => ({title: t.cardTitle, scheme: t.scheme, sections: t.sectionsL})[s.name] || s.name;
+  }
+  _changed(value) {
+    const config = {...this._config, ...value};
+    if (!config.title) delete config.title;
+    if (!config.scheme || config.scheme === "default") delete config.scheme;
+    if (Array.isArray(config.sections)) config.sections = ALL_SECTIONS.filter(x => config.sections.includes(x));
+    this._config = config;
+    this.dispatchEvent(new CustomEvent("config-changed", {detail: {config}, bubbles: true, composed: true}));
+  }
+}
+
 if (!customElements.get(TAG)) {
   customElements.define(TAG, FilamentOrganiserCard);
+  customElements.define(TAG + "-editor", FilamentOrganiserCardEditor);
   window.customCards = window.customCards || [];
   window.customCards.push({type: TAG, name: "Bambu Auto Filament Organiser", description: "Live print, AMS slots, spool codes, low colours and the spool shelf.", preview: false, documentationURL: "https://github.com/spikerHC/bambu-auto-filament-organiser"});
 }

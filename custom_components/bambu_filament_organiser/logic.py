@@ -186,7 +186,12 @@ def line_key(spool: dict) -> str:
     return "|".join([deacc(spool.get("material")), deacc(spool.get("color_name")).strip(), spool.get("finish") or ""])
 
 
-CODE_LETTER = {"PLA": "A", "PETG": "G", "ABS": "B", "ASA": "S", "TPU": "T", "PA": "N", "PC": "C", "PVA": "V"}
+CODE_LETTER = {
+    "PLA": "A", "PETG": "G", "ABS": "B", "ASA": "S", "TPU": "T", "PA": "N", "PC": "C", "PVA": "V",
+    # technical and support materials
+    "PA6": "N6", "PA11": "N11", "PA12": "N12", "PAHT": "NH", "NYLON": "N", "PET": "E", "PCTG": "L", "PPA": "Q",
+    "PPS": "F", "PP": "Y", "POM": "M", "PEEK": "K", "PEKK": "J", "PEI": "I", "HIPS": "H", "BVOH": "O",
+}
 FIN_LETTER = {"silk": "S", "matte": "M", "wood": "W", "marble": "R", "galaxy": "G", "rainbow": "D", "neon": "N", "clear": "C"}
 MAT_FINISH = {"PLA WOOD": "wood", "PLA MARBLE": "marble", "PLA SILK": "silk", "PLA MATTE": "matte"}
 _SHADE = re.compile(r"^(TMAVO|SVETLO|TMAVA|SVETLA|TMAVY|SVETLY|DARK|LIGHT|DUNKEL|HELL)\s*(.*)$")
@@ -195,17 +200,62 @@ _FIN_WORDS = re.compile(
 )
 
 
-def code_prefix(material: Any, finish: Any) -> str:
+def code_prefix(material: Any, finish: Any, mats: dict[str, str] | None = None) -> str:
+    """First part of the spool code: material letter and variant, e.g. A, AP (PLA+), NK (PA-CF).
+
+    Materials of your own use the prefix set for them.
+    """
+    own = own_material_prefix(material, mats)
+    if own:
+        return own
     u = str(material or "").upper()
     if "+" in u:
         variant = "P"
     elif "CF" in u:
         variant = "K"
+    elif re.search(r"\bGF\b", u):
+        variant = "F"
     elif re.search(r"\bHF\b", u):
         variant = "H"
+    elif mat_base(u) == "PC" and re.search(r"-ABS\b", u):
+        variant = "B"
     else:
         variant = FIN_LETTER.get(finish or "") or FIN_LETTER.get(MAT_FINISH.get(u.strip(), ""), "")
     return CODE_LETTER.get(mat_base(material), "X") + variant
+
+
+def own_material_prefix(material: Any, mats: dict[str, str] | None) -> str:
+    low = str(material or "").strip().lower()
+    if not low:
+        return ""
+    for name, prefix in (mats or {}).items():
+        if name.lower() == low and prefix:
+            return str(prefix)
+    return ""
+
+
+def builtin_prefixes() -> set[str]:
+    """Code prefixes the built-in materials use, also with a finish letter (AG = PLA galaxy)."""
+    from .const import MATERIALS
+
+    out = {code_prefix(m, "") for m in MATERIALS}
+    out |= {letter + v for letter in set(CODE_LETTER.values()) for v in [*FIN_LETTER.values(), "P", "K", "F", "H", "B"]}
+    return out | set(CODE_LETTER.values()) | {"X"}
+
+
+def material_prefix_auto(name: Any, taken: set[str]) -> str:
+    """Prefix for a material of your own: first letters of the name, made unique."""
+    key = code_key(name)
+    if not re.search(r"[A-Z]", key):
+        key = "M" + key
+    for cand in (key[:3], key[:4], key[:2]):
+        if cand and cand not in taken:
+            return cand
+    for n in range(2, 100):
+        cand = f"{key[:3 if n < 10 else 2]}{n}"
+        if cand not in taken:
+            return cand
+    return key[:4]
 
 
 def color_abbr(name: Any) -> str:
@@ -219,6 +269,16 @@ def color_abbr(name: Any) -> str:
 
 def code_base(code: Any) -> str:
     return re.sub(r"-\d+$", "", str(code or ""))
+
+
+def is_auto_code(code: Any, spool: dict, abbr: str, mats: dict[str, str] | None = None) -> bool:
+    """True when the code is the one made automatically for this spool and brand abbreviation.
+
+    'A-ORA' (no brand), 'A-ORA2-ALZ' or 'A-ORA-ALZ-2' are automatic, 'MOJA-ORANZ' is hand made.
+    """
+    core = code_prefix(spool.get("material"), spool.get("finish"), mats) + "-" + color_abbr(spool.get("color_name"))
+    tail = f"-{abbr}" if abbr else ""
+    return bool(re.fullmatch(re.escape(core) + r"\d*" + re.escape(tail), code_base(code), re.I))
 
 
 _BRANDS_LOWER = {name.lower(): abbr for name, (abbr, _tare) in BRANDS.items()}
@@ -256,7 +316,13 @@ def code_line(spool: dict, abbr: str) -> str:
     return f"{line_key(spool)}|{abbr}"
 
 
-def next_code(spool: dict, spools: list[dict], self_id: str | None = None, custom: dict[str, str] | None = None) -> str:
+def next_code(
+    spool: dict,
+    spools: list[dict],
+    self_id: str | None = None,
+    custom: dict[str, str] | None = None,
+    mats: dict[str, str] | None = None,
+) -> str:
     """Spool code: PLA black from Bambu Lab = 'A-CIE-BL', a second full spool 'A-CIE-BL-2'.
 
     Without a brand the brand part is left out ('A-CIE').
@@ -266,7 +332,7 @@ def next_code(spool: dict, spools: list[dict], self_id: str | None = None, custo
     others = [o for o in spools if o.get("id") != self_id and o.get("code")]
     base = next((code_base(o["code"]) for o in others if code_line(o, brand_abbr(o.get("brand"), custom)) == lk), None)
     if not base:
-        core = code_prefix(spool.get("material"), spool.get("finish")) + "-" + color_abbr(spool.get("color_name"))
+        core = code_prefix(spool.get("material"), spool.get("finish"), mats) + "-" + color_abbr(spool.get("color_name"))
         tail = f"-{abbr}" if abbr else ""
         base, n = core + tail, 2
         while any(

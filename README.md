@@ -60,7 +60,10 @@ type: custom:bambu-filament-organiser-card
 sections: [printer, ams, code, low, shelf, history]   # pick and order what you want
 # title: Filament
 # history_rows: 10
+# scheme: bambu          # colour scheme: default (Home Assistant), bambu (dark, green accent) or bambu_light
 ```
+
+The card also has a visual editor for the title, the colour scheme and the sections. The *Filament* panel has a scheme picker in its header.
 
 - **printer**: live progress, layer, time left and finish time, grams for the job and still needed, nozzle and bed temperature, and whether the spool that is printing has enough filament left.
 - **ams**: every AMS slot and the external spool with a spool drawing that empties as the filament runs out, what the AMS reports, warnings with "Is it …?" suggestions and *New spool from AMS*.
@@ -79,9 +82,13 @@ On a wide screen (card wider than about 1200 px) the card splits into two column
 
 ### Spool codes
 
-`<material><variant>-<colour>-<brand>[-n]`: material A = PLA, G = PETG, S = ASA, B = ABS, T = TPU, N = PA, C = PC, V = PVA; variant P = PLA+, K = carbon, H = HF, M = matte, S = silk, W = wood, R = marble, G = galaxy, D = rainbow, N = neon, C = clear; colour = first three letters of the colour name; brand = abbreviation of the brand (BL = Bambu Lab, PRU = Prusament, POL = Polymaker, SUN = Sunlu …), left out for spools without a brand. A second full spool of the same colour and brand gets `-2`.
+`<material><variant>-<colour>-<brand>[-n]`: material A = PLA, G = PETG, L = PCTG, T = TPU, B = ABS, S = ASA, C = PC, N = PA (N6 = PA6, N12 = PA12, NH = PAHT), Q = PPA, E = PET, F = PPS, Y = PP, M = POM, K = PEEK, J = PEKK, I = PEI, V = PVA, O = BVOH, H = HIPS; variant P = PLA+, K = carbon fibre, F = glass fibre, B = PC-ABS, H = HF, M = matte, S = silk, W = wood, R = marble, G = galaxy, D = rainbow, N = neon, C = clear; colour = first three letters of the colour name; brand = abbreviation of the brand (BL = Bambu Lab, PRU = Prusament, POL = Polymaker, SUN = Sunlu …), left out for spools without a brand. A second full spool of the same colour and brand gets `-2`.
 
-The code is created when you leave the code field empty. Brands of your own get an abbreviation made from the name (initials of several words, otherwise the first three letters), which you can change under **Brands** on the shelf or with the `set_brand` action. Codes made by version 0.3 and older got the brand added when you updated; the old code printed on a label still finds the spool.
+The code is created when you leave the code field empty. Brands of your own get an abbreviation made from the name (initials of several words, otherwise the first three letters), which you can change under **Brands** on the shelf or with the `set_brand` action. Codes made by version 0.3 and older got the brand added when you updated; the old code printed on a label still finds the spool. When you pick another brand for a spool with an automatic code, the code follows (`A-ORA` becomes `A-ORA-ALZ`) and the old code keeps working.
+
+### Materials
+
+Besides everyday materials (PLA, PETG, PCTG, TPU) the list has engineering materials that print best in an enclosed printer (ABS, ASA, PC, PC-ABS, PA, PA6/PA12/PAHT with carbon or glass fibre, PPA-CF, PET-CF, PPS, PP, POM), high-temperature materials (PEEK, PEKK, PEI) and support materials (PVA, BVOH, HIPS). The spool editor says when a material needs an enclosed printer, a hardened nozzle or drying. Add a material of your own with *+ New material* in the spool editor, under **Materials** on the shelf or with the `set_material` action; its codes start with the abbreviation you give it.
 
 ## Entities
 
@@ -101,7 +108,7 @@ An example dashboard card is in [`examples/dashboard-card.yaml`](examples/dashbo
 
 ## Services
 
-`add_spool`, `update_spool`, `remove_spool`, `assign_slot`, `weigh_spool`, `set_empty_spool_weight`, `set_brand`, `import_spools`, `add_spool_from_slot`, `revert_print`, `get_inventory` (all under `bambu_filament_organiser.`). They are described in **Developer tools → Actions**.
+`add_spool`, `update_spool`, `remove_spool`, `assign_slot`, `weigh_spool`, `set_empty_spool_weight`, `set_brand`, `set_material`, `import_spools`, `add_spool_from_slot`, `revert_print`, `get_inventory` (all under `bambu_filament_organiser.`). They are described in **Developer tools → Actions**.
 
 ## Events
 

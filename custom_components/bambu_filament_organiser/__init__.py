@@ -175,6 +175,24 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
         ),
         supports_response=SupportsResponse.OPTIONAL,
     )
+    async def set_material(call: ServiceCall) -> ServiceResponse:
+        return await _manager(hass).async_set_material(
+            call.data["material"], call.data.get("code_prefix"), call.data.get("remove", False)
+        )
+
+    reg(
+        DOMAIN,
+        "set_material",
+        set_material,
+        vol.Schema(
+            {
+                vol.Required("material"): cv.string,
+                vol.Optional("code_prefix"): cv.string,
+                vol.Optional("remove", default=False): cv.boolean,
+            }
+        ),
+        supports_response=SupportsResponse.OPTIONAL,
+    )
     reg(
         DOMAIN,
         "add_spool_from_slot",

@@ -173,6 +173,12 @@
     },
     "abbr_taken": {
       "message": "L'abréviation {abbr} est déjà utilisée par {brand}."
+    },
+    "material_required": {
+      "message": "Indiquez le matériau."
+    },
+    "material_builtin": {
+      "message": "{material} est déjà dans la liste des matériaux."
     }
   },
   "services": {
@@ -182,7 +188,7 @@
       "fields": {
         "code": {
           "name": "Code",
-          "description": "Code court de la bobine, p. ex. A-NOI-BL. Créé automatiquement s'il est vide."
+          "description": "Code court de la bobine, p. ex. A-NOI-BL. Créé automatiquement s'il est vide. Un code automatique suit un changement de marque (A-NOI devient A-NOI-BL) ; l'ancien code retrouve toujours la bobine."
         },
         "brand": {
           "name": "Marque",
@@ -252,7 +258,7 @@
         },
         "code": {
           "name": "Code",
-          "description": "Code court de la bobine, p. ex. A-NOI-BL. Créé automatiquement s'il est vide."
+          "description": "Code court de la bobine, p. ex. A-NOI-BL. Créé automatiquement s'il est vide. Un code automatique suit un changement de marque (A-NOI devient A-NOI-BL) ; l'ancien code retrouve toujours la bobine."
         },
         "brand": {
           "name": "Marque",
@@ -413,6 +419,24 @@
         "tare_g": {
           "name": "Poids de la bobine vide",
           "description": "Poids de la bobine vide. Vide : valeur connue de la marque ou 200 g."
+        }
+      }
+    },
+    "set_material": {
+      "name": "Définir un matériau",
+      "description": "Ajoute un matériau personnalisé avec le début de son code de bobine, change ce début de code ou supprime le matériau.",
+      "fields": {
+        "material": {
+          "name": "Matériau",
+          "description": "PLA, PETG, ASA…"
+        },
+        "code_prefix": {
+          "name": "Début du code",
+          "description": "Première partie du code de bobine pour ce matériau, 1 à 4 lettres ou chiffres, p. ex. PEB dans PEB-NOI-BL. Vide : formé à partir du nom."
+        },
+        "remove": {
+          "name": "Supprimer",
+          "description": "Retirer ce matériau personnalisé de la liste. Les bobines gardent leur matériau et leur code."
         }
       }
     },

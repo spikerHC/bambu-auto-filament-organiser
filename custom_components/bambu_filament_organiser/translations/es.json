@@ -173,6 +173,12 @@
     },
     "abbr_taken": {
       "message": "La abreviatura {abbr} ya la usa {brand}."
+    },
+    "material_required": {
+      "message": "Indica el material."
+    },
+    "material_builtin": {
+      "message": "{material} ya está en la lista de materiales."
     }
   },
   "services": {
@@ -182,7 +188,7 @@
       "fields": {
         "code": {
           "name": "Código",
-          "description": "Código corto de la bobina, p. ej. A-NEG-BL. Se crea solo si está vacío."
+          "description": "Código corto de la bobina, p. ej. A-NEG-BL. Se crea solo si está vacío. Un código automático cambia con la marca (A-NEG pasa a A-NEG-BL); el código antiguo sigue encontrando la bobina."
         },
         "brand": {
           "name": "Marca",
@@ -252,7 +258,7 @@
         },
         "code": {
           "name": "Código",
-          "description": "Código corto de la bobina, p. ej. A-NEG-BL. Se crea solo si está vacío."
+          "description": "Código corto de la bobina, p. ej. A-NEG-BL. Se crea solo si está vacío. Un código automático cambia con la marca (A-NEG pasa a A-NEG-BL); el código antiguo sigue encontrando la bobina."
         },
         "brand": {
           "name": "Marca",
@@ -413,6 +419,24 @@
         "tare_g": {
           "name": "Peso de bobina vacía",
           "description": "Peso de la bobina vacía. Vacío: valor conocido de la marca o 200 g."
+        }
+      }
+    },
+    "set_material": {
+      "name": "Definir material",
+      "description": "Añade un material propio con el inicio de su código de bobina, cambia ese inicio de código o elimina el material.",
+      "fields": {
+        "material": {
+          "name": "Material",
+          "description": "PLA, PETG, ASA…"
+        },
+        "code_prefix": {
+          "name": "Inicio del código",
+          "description": "Primera parte del código de bobina para este material, 1 a 4 letras o cifras, p. ej. PEB en PEB-NEG-BL. Vacío: se forma a partir del nombre."
+        },
+        "remove": {
+          "name": "Eliminar",
+          "description": "Quitar este material propio de la lista. Las bobinas conservan su material y su código."
         }
       }
     },

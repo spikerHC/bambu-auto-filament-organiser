@@ -173,6 +173,12 @@
     },
     "abbr_taken": {
       "message": "Skrót {abbr} jest już używany przez {brand}."
+    },
+    "material_required": {
+      "message": "Podaj materiał."
+    },
+    "material_builtin": {
+      "message": "{material} jest już na liście materiałów."
     }
   },
   "services": {
@@ -182,7 +188,7 @@
       "fields": {
         "code": {
           "name": "Kod",
-          "description": "Krótki kod szpuli, np. A-CZA-BL. Tworzony automatycznie, jeśli pusty."
+          "description": "Krótki kod szpuli, np. A-CZA-BL. Tworzony automatycznie, jeśli pusty. Automatyczny kod zmienia się razem z producentem (A-CZA staje się A-CZA-BL); stary kod nadal znajduje szpulę."
         },
         "brand": {
           "name": "Producent",
@@ -252,7 +258,7 @@
         },
         "code": {
           "name": "Kod",
-          "description": "Krótki kod szpuli, np. A-CZA-BL. Tworzony automatycznie, jeśli pusty."
+          "description": "Krótki kod szpuli, np. A-CZA-BL. Tworzony automatycznie, jeśli pusty. Automatyczny kod zmienia się razem z producentem (A-CZA staje się A-CZA-BL); stary kod nadal znajduje szpulę."
         },
         "brand": {
           "name": "Producent",
@@ -413,6 +419,24 @@
         "tare_g": {
           "name": "Waga pustej szpuli",
           "description": "Waga pustej szpuli. Puste: znana wartość producenta lub 200 g."
+        }
+      }
+    },
+    "set_material": {
+      "name": "Ustaw materiał",
+      "description": "Dodaje własny materiał z początkiem kodu szpuli, zmienia ten początek kodu albo usuwa materiał.",
+      "fields": {
+        "material": {
+          "name": "Materiał",
+          "description": "PLA, PETG, ASA…"
+        },
+        "code_prefix": {
+          "name": "Początek kodu",
+          "description": "Pierwsza część kodu szpuli dla tego materiału, 1–4 litery lub cyfry, np. PEB w PEB-CZA-BL. Puste: utworzony z nazwy."
+        },
+        "remove": {
+          "name": "Usuń",
+          "description": "Usuń ten własny materiał z listy. Szpule zachowują materiał i kod."
         }
       }
     },

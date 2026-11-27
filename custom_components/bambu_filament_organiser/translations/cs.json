@@ -173,6 +173,12 @@
     },
     "abbr_taken": {
       "message": "Zkratku {abbr} už používá {brand}."
+    },
+    "material_required": {
+      "message": "Zadejte materiál."
+    },
+    "material_builtin": {
+      "message": "{material} už je v seznamu materiálů."
     }
   },
   "services": {
@@ -182,7 +188,7 @@
       "fields": {
         "code": {
           "name": "Kód",
-          "description": "Krátký kód cívky, např. A-CER-BL. Pokud je prázdný, vytvoří se sám."
+          "description": "Krátký kód cívky, např. A-CER-BL. Pokud je prázdný, vytvoří se sám. Automatický kód se při změně výrobce přepíše (z A-CER bude A-CER-BL), starý kód cívku stále najde."
         },
         "brand": {
           "name": "Výrobce",
@@ -252,7 +258,7 @@
         },
         "code": {
           "name": "Kód",
-          "description": "Krátký kód cívky, např. A-CER-BL. Pokud je prázdný, vytvoří se sám."
+          "description": "Krátký kód cívky, např. A-CER-BL. Pokud je prázdný, vytvoří se sám. Automatický kód se při změně výrobce přepíše (z A-CER bude A-CER-BL), starý kód cívku stále najde."
         },
         "brand": {
           "name": "Výrobce",
@@ -413,6 +419,24 @@
         "tare_g": {
           "name": "Hmotnost prázdné cívky",
           "description": "Hmotnost prázdné cívky. Pokud je prázdné: známá hodnota výrobce nebo 200 g."
+        }
+      }
+    },
+    "set_material": {
+      "name": "Nastavit materiál",
+      "description": "Přidá vlastní materiál se začátkem kódu cívky, změní tento začátek kódu nebo materiál odstraní.",
+      "fields": {
+        "material": {
+          "name": "Materiál",
+          "description": "PLA, PETG, ASA…"
+        },
+        "code_prefix": {
+          "name": "Začátek kódu",
+          "description": "První část kódu cívky pro tento materiál, 1 až 4 písmena nebo číslice, např. PEB v PEB-CER-BL. Prázdné: vytvoří se z názvu."
+        },
+        "remove": {
+          "name": "Odstranit",
+          "description": "Odstranit tento vlastní materiál ze seznamu. Cívky si materiál i kód ponechají."
         }
       }
     },
