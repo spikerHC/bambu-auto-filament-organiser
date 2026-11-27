@@ -40,7 +40,8 @@ Copy `custom_components/bambu_filament_organiser` from the [latest release](http
 1. Add the integration. It finds the printer and the AMS slots by itself and shows what it found; confirm.
 2. Open **Filament** in the sidebar and add your spools, or press *New spool from AMS* on a slot the AMS reports.
 3. Choose which spool is in which slot (on the card, in the panel or with the `select.filament_slot_N_spool` entities). When the AMS reports a filament that clearly matches one spool in stock, it is assigned by itself.
-4. **Configure** the integration to set the warning limit, pick your phone (`mobile_app_…`) for notifications, and set the electricity price per kWh, the average printer power (about 100 W for an A1 or P1 with PLA) and, if the printer is on a smart plug, its energy sensor.
+4. Another printer? Add the integration again and pick it. It gets its own slots and entities (`sensor.filament_p1s_slot_1` …) and uses the same spools.
+5. **Configure** the integration to set the warning limit, pick your phone (`mobile_app_…`) for notifications, and set the electricity price per kWh, the average printer power (about 100 W for an A1 or P1 with PLA) and, if the printer is on a smart plug, its energy sensor.
 
 ## What it does
 
@@ -75,7 +76,7 @@ Every Bambu Lab printer that ha-bambulab supports, open or enclosed, with or wit
 - **AMS HT**: every unit is a slot of its own (`ht1`, `ht2` …).
 - **External spools**: the external spool holder, and on printers with two nozzles (H2D, H2C, X2D …) the second external spool too.
 - **AMS 3H (H3C, 9 slots) and AMS 3P (P3C, 7 slots)**: shown with all their slots. Counting the grams per slot on these units is not verified on a real printer yet; if you have one, a screenshot of the attributes of the *print weight* sensor after a multicolour print helps a lot ([open an issue](https://github.com/spikerHC/bambu-auto-filament-organiser/issues)).
-- One printer per Home Assistant for now (several printers are planned for 0.8).
+- **Several printers** in one Home Assistant: add the integration once per printer. All printers share one spool inventory; slots, prints, costs and monthly statistics are kept per printer. Prints running on several printers at the same time are counted separately.
 
 It is tested on an A1 with AMS Lite; reports from other printers are welcome.
 
@@ -91,6 +92,7 @@ sections: [printer, ams, code, low, shelf, history]   # pick and order what you 
 # title: Filament
 # history_rows: 10
 # scheme: bambu          # default (Home Assistant), bambu (dark, green accent) or bambu_light
+# printer: P1S           # with several printers: always show this one (otherwise the card has a printer switch)
 ```
 
 - **printer**: live progress, layer, time left and finish time, expected cost, the grams of the job per slot (on the spool / still needed), nozzle and bed temperature, and a warning when a spool will not have enough filament.
@@ -156,7 +158,7 @@ The code is created when you leave the code field empty. Brands of your own get 
 
 ## Actions
 
-`add_spool`, `update_spool`, `remove_spool`, `assign_slot`, `weigh_spool`, `set_empty_spool_weight`, `set_brand`, `set_material`, `import_spools`, `add_spool_from_slot`, `filament_manager_preview`, `filament_manager_import`, `filament_manager_undo`, `revert_print`, `get_inventory` (all under `bambu_filament_organiser.`). They are described in **Developer tools → Actions**.
+`add_spool`, `update_spool`, `remove_spool`, `assign_slot`, `weigh_spool`, `set_empty_spool_weight`, `set_brand`, `set_material`, `import_spools`, `add_spool_from_slot`, `filament_manager_preview`, `filament_manager_import`, `filament_manager_undo`, `revert_print`, `get_inventory` (all under `bambu_filament_organiser.`). With several printers, the slot actions take an optional `printer` (its name or serial number); without it the first printer is used. They are described in **Developer tools → Actions**.
 
 ## Events
 
@@ -175,7 +177,6 @@ The grams are an estimate: the slicer weight is calculated, not measured, and a 
 
 ## Limitations
 
-- One printer per Home Assistant for now (several printers are planned for 0.8).
 - Bambu Lab printers only.
 - The printer is never controlled. AMS slot settings (type, colour) are still set in Bambu Studio or Bambu Handy.
 

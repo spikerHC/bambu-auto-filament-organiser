@@ -44,7 +44,7 @@
       "no_trays": "请至少选择一个 AMS 槽位或外挂料盘。"
     },
     "abort": {
-      "already_configured": "这台打印机已经设置好了。",
+      "already_configured": "找到的所有打印机都已设置。每台打印机添加一次，所有打印机共用一个料盘库存。",
       "single_instance_allowed": "目前仅支持一台打印机。"
     }
   },
@@ -185,6 +185,9 @@
     },
     "fm_nothing_to_undo": {
       "message": "没有可撤销的导入。"
+    },
+    "printer_not_found": {
+      "message": "未找到打印机 {printer}。打印机：{printers}。"
     }
   },
   "services": {
@@ -192,6 +195,10 @@
       "name": "添加料盘",
       "description": "向耗材库存添加一个料盘。代码留空时会自动生成。",
       "fields": {
+        "printer": {
+          "name": "打印机",
+          "description": "仅在有多台打印机时使用：打印机名称、序列号或条目 ID。留空则使用第一台打印机。"
+        },
         "code": {
           "name": "代码",
           "description": "简短的料盘代码，例如 A-BLA-BL。留空时自动生成。自动代码会随品牌的更改而变化（A-BLA 变为 A-BLA-BL），旧代码仍能找到该料盘。"
@@ -258,6 +265,10 @@
       "name": "修改料盘",
       "description": "修改库存中料盘的信息。",
       "fields": {
+        "printer": {
+          "name": "打印机",
+          "description": "仅在有多台打印机时使用：打印机名称、序列号或条目 ID。留空则使用第一台打印机。"
+        },
         "spool": {
           "name": "料盘",
           "description": "料盘代码（例如 A-BLA-BL）或 id。"
@@ -350,6 +361,10 @@
       "name": "将料盘分配到槽位",
       "description": "指定库存中哪个料盘位于某个 AMS 槽位。料盘留空则清空该槽位。",
       "fields": {
+        "printer": {
+          "name": "打印机",
+          "description": "仅在有多台打印机时使用：打印机名称、序列号或条目 ID。留空则使用第一台打印机。"
+        },
         "slot": {
           "name": "槽位",
           "description": "AMS 槽位：1–4，AMS 2 用 2-1，外挂料盘用 ext。留空则清空。"
@@ -472,6 +487,10 @@
       "name": "从 AMS 槽位添加料盘",
       "description": "将 AMS 在槽位中报告的料盘加入库存并分配到该槽位。",
       "fields": {
+        "printer": {
+          "name": "打印机",
+          "description": "仅在有多台打印机时使用：打印机名称、序列号或条目 ID。留空则使用第一台打印机。"
+        },
         "slot": {
           "name": "槽位",
           "description": "AMS 槽位：1–4，AMS 2 用 2-1，外挂料盘用 ext。留空则清空。"
@@ -490,6 +509,10 @@
       "name": "撤销打印",
       "description": "退回某次打印扣除的耗材（未给出 id 时为最近一次）。",
       "fields": {
+        "printer": {
+          "name": "打印机",
+          "description": "仅在有多台打印机时使用：打印机名称、序列号或条目 ID。留空则使用第一台打印机。"
+        },
         "print_id": {
           "name": "打印 id",
           "description": "来自上次打印传感器的 id。留空：最近一次打印。"
@@ -498,7 +521,13 @@
     },
     "get_inventory": {
       "name": "获取库存",
-      "description": "返回所有料盘、槽位和最近的打印。"
+      "description": "返回所有料盘、槽位和最近的打印。",
+      "fields": {
+        "printer": {
+          "name": "打印机",
+          "description": "仅在有多台打印机时使用：打印机名称、序列号或条目 ID。留空则使用第一台打印机。"
+        }
+      }
     }
   }
 }

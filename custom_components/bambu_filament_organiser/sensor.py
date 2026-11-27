@@ -21,7 +21,10 @@ async def async_setup_entry(
 ) -> None:
     mgr = entry.runtime_data
     entities: list[SensorEntity] = [SlotSensor(mgr, slot) for slot in mgr.slots]
-    entities += [StockSensor(mgr), LowSensor(mgr), LastPrintSensor(mgr), PrintCountSensor(mgr), UnassignedSensor(mgr)]
+    if mgr.is_primary:
+        # the inventory is shared by all printers, its sensors exist once
+        entities += [StockSensor(mgr), LowSensor(mgr)]
+    entities += [LastPrintSensor(mgr), PrintCountSensor(mgr), UnassignedSensor(mgr)]
     entities += [PrintCostSensor(mgr), MonthUsageSensor(mgr), MonthCostSensor(mgr)]
     async_add_entities(entities)
 
@@ -48,7 +51,7 @@ class SlotSensor(FilamentEntity, SensorEntity):
         else:
             self._attr_translation_key = "slot"
             self._attr_translation_placeholders = _slot_placeholder(slot)
-        self.entity_id = f"sensor.filament_slot_{slot_key(slot)}"
+        self.entity_id = self.eid(f"sensor.filament_slot_{slot_key(slot)}")
 
     @property
     def native_value(self) -> float | None:
@@ -93,7 +96,7 @@ class StockSensor(FilamentEntity, SensorEntity):
 
     def __init__(self, manager) -> None:
         super().__init__(manager, "stock", "filament_stock")
-        self.entity_id = "sensor.filament_stock"
+        self.entity_id = self.eid("sensor.filament_stock")
 
     @property
     def native_value(self) -> float:
@@ -130,7 +133,7 @@ class LowSensor(FilamentEntity, SensorEntity):
 
     def __init__(self, manager) -> None:
         super().__init__(manager, "low", "filament_low")
-        self.entity_id = "sensor.filament_low"
+        self.entity_id = self.eid("sensor.filament_low")
 
     @property
     def native_value(self) -> int:
@@ -158,7 +161,7 @@ class LastPrintSensor(FilamentEntity, SensorEntity):
 
     def __init__(self, manager) -> None:
         super().__init__(manager, "last_print", "filament_last_print")
-        self.entity_id = "sensor.filament_last_print"
+        self.entity_id = self.eid("sensor.filament_last_print")
 
     def _last(self) -> dict | None:
         return next((p for p in self.manager.data["prints"] if not p.get("reverted")), None)
@@ -191,7 +194,7 @@ class PrintCountSensor(FilamentEntity, SensorEntity):
 
     def __init__(self, manager) -> None:
         super().__init__(manager, "print_count", "filament_print_count")
-        self.entity_id = "sensor.filament_print_count"
+        self.entity_id = self.eid("sensor.filament_print_count")
 
     @property
     def native_value(self) -> int:
@@ -208,7 +211,7 @@ class UnassignedSensor(FilamentEntity, SensorEntity):
 
     def __init__(self, manager) -> None:
         super().__init__(manager, "unassigned", "filament_unassigned")
-        self.entity_id = "sensor.filament_unassigned"
+        self.entity_id = self.eid("sensor.filament_unassigned")
 
     @property
     def native_value(self) -> float:
@@ -225,7 +228,7 @@ class PrintCostSensor(FilamentEntity, SensorEntity):
 
     def __init__(self, manager) -> None:
         super().__init__(manager, "print_cost", "filament_print_cost")
-        self.entity_id = "sensor.filament_print_cost"
+        self.entity_id = self.eid("sensor.filament_print_cost")
 
     def _cost(self) -> tuple[dict | None, dict]:
         live = self.manager.job_cost()
@@ -274,7 +277,7 @@ class MonthUsageSensor(FilamentEntity, SensorEntity):
 
     def __init__(self, manager) -> None:
         super().__init__(manager, "month_usage", "filament_month_usage")
-        self.entity_id = "sensor.filament_month_usage"
+        self.entity_id = self.eid("sensor.filament_month_usage")
 
     @property
     def last_reset(self) -> datetime:
@@ -304,7 +307,7 @@ class MonthCostSensor(FilamentEntity, SensorEntity):
 
     def __init__(self, manager) -> None:
         super().__init__(manager, "month_cost", "filament_month_cost")
-        self.entity_id = "sensor.filament_month_cost"
+        self.entity_id = self.eid("sensor.filament_month_cost")
 
     @property
     def native_unit_of_measurement(self) -> str:

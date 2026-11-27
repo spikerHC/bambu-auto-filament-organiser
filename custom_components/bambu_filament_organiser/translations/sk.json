@@ -44,7 +44,7 @@
       "no_trays": "Vyber aspoň jeden slot AMS alebo vonkajšiu cievku."
     },
     "abort": {
-      "already_configured": "Táto tlačiareň je už nastavená.",
+      "already_configured": "Všetky nájdené tlačiarne sú už nastavené. Každá tlačiareň sa pridáva raz a všetky majú spoločný sklad cievok.",
       "single_instance_allowed": "Zatiaľ je podporovaná len jedna tlačiareň."
     }
   },
@@ -185,6 +185,9 @@
     },
     "fm_nothing_to_undo": {
       "message": "Nie je čo vrátiť."
+    },
+    "printer_not_found": {
+      "message": "Tlačiareň {printer} sa nenašla. Tlačiarne: {printers}."
     }
   },
   "services": {
@@ -192,6 +195,10 @@
       "name": "Pridať cievku",
       "description": "Pridá cievku do skladu filamentu. Kód sa vytvorí sám, ak ho nevyplníš.",
       "fields": {
+        "printer": {
+          "name": "Tlačiareň",
+          "description": "Len pri viacerých tlačiarňach: názov tlačiarne, sériové číslo alebo id položky. Bez neho sa použije prvá tlačiareň."
+        },
         "code": {
           "name": "Kód",
           "description": "Krátky kód cievky, napr. A-CIE-BL. Ak je prázdny, vytvorí sa sám. Automatický kód sa pri zmene výrobcu prepíše (z A-CIE bude A-CIE-BL), starý kód cievku stále nájde."
@@ -258,6 +265,10 @@
       "name": "Upraviť cievku",
       "description": "Zmení údaje cievky v sklade.",
       "fields": {
+        "printer": {
+          "name": "Tlačiareň",
+          "description": "Len pri viacerých tlačiarňach: názov tlačiarne, sériové číslo alebo id položky. Bez neho sa použije prvá tlačiareň."
+        },
         "spool": {
           "name": "Cievka",
           "description": "Kód cievky (napr. A-CIE-BL) alebo id."
@@ -350,6 +361,10 @@
       "name": "Priradiť cievku do slotu",
       "description": "Určí, ktorá cievka zo skladu je v slote AMS. Bez cievky sa slot vyprázdni.",
       "fields": {
+        "printer": {
+          "name": "Tlačiareň",
+          "description": "Len pri viacerých tlačiarňach: názov tlačiarne, sériové číslo alebo id položky. Bez neho sa použije prvá tlačiareň."
+        },
         "slot": {
           "name": "Slot",
           "description": "Slot AMS: 1–4, 2-1 pre AMS 2, ext pre vonkajšiu cievku. Prázdne slot uvoľní."
@@ -472,6 +487,10 @@
       "name": "Pridať cievku zo slotu AMS",
       "description": "Pridá do skladu cievku, ktorú AMS hlási v slote, a priradí ju.",
       "fields": {
+        "printer": {
+          "name": "Tlačiareň",
+          "description": "Len pri viacerých tlačiarňach: názov tlačiarne, sériové číslo alebo id položky. Bez neho sa použije prvá tlačiareň."
+        },
         "slot": {
           "name": "Slot",
           "description": "Slot AMS: 1–4, 2-1 pre AMS 2, ext pre vonkajšiu cievku. Prázdne slot uvoľní."
@@ -490,6 +509,10 @@
       "name": "Vrátiť tlač",
       "description": "Vráti filament odpočítaný tlačou (bez id poslednú tlač).",
       "fields": {
+        "printer": {
+          "name": "Tlačiareň",
+          "description": "Len pri viacerých tlačiarňach: názov tlačiarne, sériové číslo alebo id položky. Bez neho sa použije prvá tlačiareň."
+        },
         "print_id": {
           "name": "Id tlače",
           "description": "Id zo senzora poslednej tlače. Prázdne: posledná tlač."
@@ -498,7 +521,13 @@
     },
     "get_inventory": {
       "name": "Načítať sklad",
-      "description": "Vráti všetky cievky, sloty a posledné tlače."
+      "description": "Vráti všetky cievky, sloty a posledné tlače.",
+      "fields": {
+        "printer": {
+          "name": "Tlačiareň",
+          "description": "Len pri viacerých tlačiarňach: názov tlačiarne, sériové číslo alebo id položky. Bez neho sa použije prvá tlačiareň."
+        }
+      }
     }
   }
 }

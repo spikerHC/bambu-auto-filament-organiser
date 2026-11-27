@@ -29,7 +29,7 @@ from .const import (
     STATIC_URL,
 )
 from .discovery import discover
-from .manager import FilamentManager
+from .manager import FilamentManager, get_inventory
 
 _LOGGER = logging.getLogger(__name__)
 CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
@@ -54,14 +54,34 @@ _SPOOL_SCHEMA = {
     vol.Optional("slot"): vol.Any(None, cv.string),
     vol.Optional("empty"): cv.boolean,
     vol.Optional("estimate"): cv.boolean,
+    vol.Optional("printer"): cv.string,
 }
 
 
-def _manager(hass: HomeAssistant) -> FilamentManager:
-    entries = [e for e in hass.config_entries.async_loaded_entries(DOMAIN)]
-    if not entries:
+def _manager(hass: HomeAssistant, printer: str | None = None) -> FilamentManager:
+    """The printer named in an action (entry id, name or serial number), else the first printer."""
+    printers = get_inventory(hass).printers()
+    if not printers:
         raise ServiceValidationError(translation_domain=DOMAIN, translation_key="not_loaded")
-    return entries[0].runtime_data
+    if not printer:
+        return printers[0]
+    want = str(printer).strip().lower()
+    for m in printers:
+        names = {m.entry.entry_id, str(m.entry.unique_id or ""), m.printer_name, m.entry.title, m.prefix}
+        if want in {n.lower() for n in names if n}:
+            return m
+    raise ServiceValidationError(
+        translation_domain=DOMAIN,
+        translation_key="printer_not_found",
+        translation_placeholders={"printer": str(printer), "printers": ", ".join(m.printer_name for m in printers)},
+    )
+
+
+def _for(hass: HomeAssistant, call: ServiceCall) -> FilamentManager:
+    return _manager(hass, call.data.get("printer"))
+
+
+_PRINTER = {vol.Optional("printer"): cv.string}
 
 
 def _rgb_to_hex(value: Any) -> Any:
@@ -75,23 +95,25 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
 
     async def add_spool(call: ServiceCall) -> ServiceResponse:
         data = dict(call.data)
+        data.pop("printer", None)
         data["color"] = _rgb_to_hex(data.get("color"))
-        spool = await _manager(hass).async_add_spool(data)
+        spool = await _for(hass, call).async_add_spool(data)
         return {"spool": spool}
 
     async def update_spool(call: ServiceCall) -> ServiceResponse:
         data = dict(call.data)
+        data.pop("printer", None)
         ident = data.pop("spool")
         if "color" in data:
             data["color"] = _rgb_to_hex(data["color"])
-        spool = await _manager(hass).async_update_spool(ident, data)
+        spool = await _for(hass, call).async_update_spool(ident, data)
         return {"spool": spool}
 
     async def remove_spool(call: ServiceCall) -> None:
         await _manager(hass).async_remove_spool(call.data["spool"], call.data.get("delete", False))
 
     async def assign_slot(call: ServiceCall) -> None:
-        await _manager(hass).async_assign(call.data["slot"], call.data.get("spool") or None)
+        await _for(hass, call).async_assign(call.data["slot"], call.data.get("spool") or None)
 
     async def weigh_spool(call: ServiceCall) -> ServiceResponse:
         mgr = _manager(hass)
@@ -108,17 +130,22 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
         await _manager(hass).async_set_tare(call.data["brand"], call.data["tare_g"])
 
     async def add_from_slot(call: ServiceCall) -> ServiceResponse:
-        spool = await _manager(hass).async_add_from_slot(
+        spool = await _for(hass, call).async_add_from_slot(
             call.data["slot"], call.data.get("remaining_g"), call.data.get("brand")
         )
         return {"spool": spool}
 
     async def revert_print(call: ServiceCall) -> ServiceResponse:
-        rec = await _manager(hass).async_revert_print(call.data.get("print_id"))
+        print_id = call.data.get("print_id")
+        mgr = _for(hass, call)
+        if print_id and not call.data.get("printer"):
+            # a print id is unique: find the printer that printed it
+            mgr = next((m for m in get_inventory(hass).printers() if any(r["id"] == print_id for r in m.data["prints"])), mgr)
+        rec = await mgr.async_revert_print(print_id)
         return {"print": rec}
 
-    async def get_inventory(call: ServiceCall) -> ServiceResponse:
-        return _manager(hass).snapshot_for_panel()
+    async def get_inventory_service(call: ServiceCall) -> ServiceResponse:
+        return _for(hass, call).snapshot_for_panel()
 
     ident = vol.All(cv.string, vol.Length(min=1))
     opt = SupportsResponse.OPTIONAL
@@ -126,7 +153,7 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
     reg(DOMAIN, "add_spool", add_spool, vol.Schema(_SPOOL_SCHEMA), supports_response=opt)
     reg(DOMAIN, "update_spool", update_spool, vol.Schema({vol.Required("spool"): ident, **_SPOOL_SCHEMA, vol.Optional("archived"): cv.boolean}), supports_response=opt)
     reg(DOMAIN, "remove_spool", remove_spool, vol.Schema({vol.Required("spool"): ident, vol.Optional("delete", default=False): cv.boolean}))
-    reg(DOMAIN, "assign_slot", assign_slot, vol.Schema({vol.Required("slot"): cv.string, vol.Optional("spool"): vol.Any(None, cv.string)}))
+    reg(DOMAIN, "assign_slot", assign_slot, vol.Schema({vol.Required("slot"): cv.string, vol.Optional("spool"): vol.Any(None, cv.string), **_PRINTER}))
     reg(
         DOMAIN,
         "weigh_spool",
@@ -218,22 +245,25 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
         DOMAIN,
         "add_spool_from_slot",
         add_from_slot,
-        vol.Schema({vol.Required("slot"): cv.string, vol.Optional("remaining_g"): vol.Coerce(float), vol.Optional("brand"): cv.string}),
+        vol.Schema({vol.Required("slot"): cv.string, vol.Optional("remaining_g"): vol.Coerce(float), vol.Optional("brand"): cv.string, **_PRINTER}),
         supports_response=opt,
     )
-    reg(DOMAIN, "revert_print", revert_print, vol.Schema({vol.Optional("print_id"): cv.string}), supports_response=opt)
-    reg(DOMAIN, "get_inventory", get_inventory, vol.Schema({}), supports_response=SupportsResponse.ONLY)
+    reg(DOMAIN, "revert_print", revert_print, vol.Schema({vol.Optional("print_id"): cv.string, **_PRINTER}), supports_response=opt)
+    reg(DOMAIN, "get_inventory", get_inventory_service, vol.Schema(_PRINTER), supports_response=SupportsResponse.ONLY)
 
     websocket_api.async_register_command(hass, ws_subscribe)
     return True
 
 
-@websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/subscribe"})
+@websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/subscribe", vol.Optional("printer"): cv.string})
 @websocket_api.async_response
 async def ws_subscribe(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict) -> None:
-    """Send the inventory now and again after every change (used by the panel)."""
+    """Send the inventory and one printer now and again after every change (used by the panel and the card)."""
     try:
-        mgr = _manager(hass)
+        try:
+            mgr = _manager(hass, msg.get("printer"))
+        except ServiceValidationError:
+            mgr = _manager(hass)
     except ServiceValidationError:
         connection.send_error(msg["id"], "not_loaded", "Bambu Auto Filament Organiser is not set up")
         return
@@ -277,7 +307,8 @@ async def async_unload_entry(hass: HomeAssistant, entry: FilamentConfigEntry) ->
     ok = await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
     if ok:
         await entry.runtime_data.async_unload()
-        frontend.async_remove_panel(hass, PANEL_URL, warn_if_unknown=False)
+        if not get_inventory(hass).managers:
+            frontend.async_remove_panel(hass, PANEL_URL, warn_if_unknown=False)
     return ok
 
 

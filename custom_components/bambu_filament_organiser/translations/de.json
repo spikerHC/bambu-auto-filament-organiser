@@ -44,7 +44,7 @@
       "no_trays": "Wähle mindestens einen AMS-Slot oder die externe Spule."
     },
     "abort": {
-      "already_configured": "Dieser Drucker ist bereits eingerichtet.",
+      "already_configured": "Alle gefundenen Drucker sind bereits eingerichtet. Jeder Drucker wird einmal hinzugefügt; alle teilen sich ein Spulenlager.",
       "single_instance_allowed": "Derzeit wird nur ein Drucker unterstützt."
     }
   },
@@ -185,6 +185,9 @@
     },
     "fm_nothing_to_undo": {
       "message": "Es gibt keinen Import zum Rückgängigmachen."
+    },
+    "printer_not_found": {
+      "message": "Drucker {printer} wurde nicht gefunden. Drucker: {printers}."
     }
   },
   "services": {
@@ -192,6 +195,10 @@
       "name": "Spule hinzufügen",
       "description": "Fügt eine Spule zum Filamentlager hinzu. Der Code wird automatisch erstellt, wenn er leer bleibt.",
       "fields": {
+        "printer": {
+          "name": "Drucker",
+          "description": "Nur bei mehreren Druckern: Name, Seriennummer oder Eintrags-ID des Druckers. Ohne Angabe wird der erste Drucker verwendet."
+        },
         "code": {
           "name": "Code",
           "description": "Kurzer Spulencode wie A-SCH-BL. Wird automatisch erstellt, wenn leer. Ein automatischer Code folgt einem Wechsel der Marke (aus A-SCH wird A-SCH-BL); der alte Code findet die Spule weiterhin."
@@ -258,6 +265,10 @@
       "name": "Spule ändern",
       "description": "Ändert die Daten einer Spule im Lager.",
       "fields": {
+        "printer": {
+          "name": "Drucker",
+          "description": "Nur bei mehreren Druckern: Name, Seriennummer oder Eintrags-ID des Druckers. Ohne Angabe wird der erste Drucker verwendet."
+        },
         "spool": {
           "name": "Spule",
           "description": "Spulencode (z. B. A-SCH-BL) oder Id."
@@ -350,6 +361,10 @@
       "name": "Spule einem Slot zuordnen",
       "description": "Legt fest, welche Spule aus dem Lager in einem AMS-Slot ist. Ohne Spule wird der Slot geleert.",
       "fields": {
+        "printer": {
+          "name": "Drucker",
+          "description": "Nur bei mehreren Druckern: Name, Seriennummer oder Eintrags-ID des Druckers. Ohne Angabe wird der erste Drucker verwendet."
+        },
         "slot": {
           "name": "Slot",
           "description": "AMS-Slot: 1–4, 2-1 für AMS 2, ext für die externe Spule. Leer gibt ihn frei."
@@ -472,6 +487,10 @@
       "name": "Spule aus AMS-Slot hinzufügen",
       "description": "Fügt die Spule, die das AMS in einem Slot meldet, dem Lager hinzu und ordnet sie zu.",
       "fields": {
+        "printer": {
+          "name": "Drucker",
+          "description": "Nur bei mehreren Druckern: Name, Seriennummer oder Eintrags-ID des Druckers. Ohne Angabe wird der erste Drucker verwendet."
+        },
         "slot": {
           "name": "Slot",
           "description": "AMS-Slot: 1–4, 2-1 für AMS 2, ext für die externe Spule. Leer gibt ihn frei."
@@ -490,6 +509,10 @@
       "name": "Druck zurücknehmen",
       "description": "Gibt das von einem Druck abgezogene Filament zurück (ohne Id den letzten Druck).",
       "fields": {
+        "printer": {
+          "name": "Drucker",
+          "description": "Nur bei mehreren Druckern: Name, Seriennummer oder Eintrags-ID des Druckers. Ohne Angabe wird der erste Drucker verwendet."
+        },
         "print_id": {
           "name": "Druck-Id",
           "description": "Id aus dem Sensor letzter Druck. Leer: der letzte Druck."
@@ -498,7 +521,13 @@
     },
     "get_inventory": {
       "name": "Lager abrufen",
-      "description": "Gibt alle Spulen, Slots und letzten Drucke zurück."
+      "description": "Gibt alle Spulen, Slots und letzten Drucke zurück.",
+      "fields": {
+        "printer": {
+          "name": "Drucker",
+          "description": "Nur bei mehreren Druckern: Name, Seriennummer oder Eintrags-ID des Druckers. Ohne Angabe wird der erste Drucker verwendet."
+        }
+      }
     }
   }
 }

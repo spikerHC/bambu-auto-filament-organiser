@@ -44,7 +44,7 @@
       "no_trays": "Choisissez au moins un emplacement AMS ou la bobine externe."
     },
     "abort": {
-      "already_configured": "Cette imprimante est déjà configurée.",
+      "already_configured": "Toutes les imprimantes trouvées sont déjà configurées. Chaque imprimante est ajoutée une fois ; toutes partagent un seul stock de bobines.",
       "single_instance_allowed": "Une seule imprimante est prise en charge pour le moment."
     }
   },
@@ -185,6 +185,9 @@
     },
     "fm_nothing_to_undo": {
       "message": "Il n'y a aucun import à annuler."
+    },
+    "printer_not_found": {
+      "message": "Imprimante {printer} introuvable. Imprimantes : {printers}."
     }
   },
   "services": {
@@ -192,6 +195,10 @@
       "name": "Ajouter une bobine",
       "description": "Ajoute une bobine au stock de filament. Le code est créé automatiquement s'il est vide.",
       "fields": {
+        "printer": {
+          "name": "Imprimante",
+          "description": "Seulement avec plusieurs imprimantes : nom, numéro de série ou identifiant d'entrée de l'imprimante. Sans valeur, la première imprimante est utilisée."
+        },
         "code": {
           "name": "Code",
           "description": "Code court de la bobine, p. ex. A-NOI-BL. Créé automatiquement s'il est vide. Un code automatique suit un changement de marque (A-NOI devient A-NOI-BL) ; l'ancien code retrouve toujours la bobine."
@@ -258,6 +265,10 @@
       "name": "Modifier une bobine",
       "description": "Modifie les données d'une bobine du stock.",
       "fields": {
+        "printer": {
+          "name": "Imprimante",
+          "description": "Seulement avec plusieurs imprimantes : nom, numéro de série ou identifiant d'entrée de l'imprimante. Sans valeur, la première imprimante est utilisée."
+        },
         "spool": {
           "name": "Bobine",
           "description": "Code de la bobine (p. ex. A-NOI-BL) ou id."
@@ -350,6 +361,10 @@
       "name": "Associer une bobine à un emplacement",
       "description": "Indique quelle bobine du stock est dans un emplacement AMS. Sans bobine, l'emplacement est vidé.",
       "fields": {
+        "printer": {
+          "name": "Imprimante",
+          "description": "Seulement avec plusieurs imprimantes : nom, numéro de série ou identifiant d'entrée de l'imprimante. Sans valeur, la première imprimante est utilisée."
+        },
         "slot": {
           "name": "Emplacement",
           "description": "Emplacement AMS : 1–4, 2-1 pour l'AMS 2, ext pour la bobine externe. Vide le libère."
@@ -472,6 +487,10 @@
       "name": "Ajouter la bobine d'un emplacement AMS",
       "description": "Ajoute au stock la bobine signalée par l'AMS dans un emplacement et l'y associe.",
       "fields": {
+        "printer": {
+          "name": "Imprimante",
+          "description": "Seulement avec plusieurs imprimantes : nom, numéro de série ou identifiant d'entrée de l'imprimante. Sans valeur, la première imprimante est utilisée."
+        },
         "slot": {
           "name": "Emplacement",
           "description": "Emplacement AMS : 1–4, 2-1 pour l'AMS 2, ext pour la bobine externe. Vide le libère."
@@ -490,6 +509,10 @@
       "name": "Annuler une impression",
       "description": "Rend le filament déduit par une impression (la dernière sans id).",
       "fields": {
+        "printer": {
+          "name": "Imprimante",
+          "description": "Seulement avec plusieurs imprimantes : nom, numéro de série ou identifiant d'entrée de l'imprimante. Sans valeur, la première imprimante est utilisée."
+        },
         "print_id": {
           "name": "Id d'impression",
           "description": "Id du capteur dernière impression. Vide : la dernière impression."
@@ -498,7 +521,13 @@
     },
     "get_inventory": {
       "name": "Lire le stock",
-      "description": "Renvoie toutes les bobines, emplacements et dernières impressions."
+      "description": "Renvoie toutes les bobines, emplacements et dernières impressions.",
+      "fields": {
+        "printer": {
+          "name": "Imprimante",
+          "description": "Seulement avec plusieurs imprimantes : nom, numéro de série ou identifiant d'entrée de l'imprimante. Sans valeur, la première imprimante est utilisée."
+        }
+      }
     }
   }
 }

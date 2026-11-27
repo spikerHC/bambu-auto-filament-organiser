@@ -44,7 +44,7 @@
       "no_trays": "Pick at least one AMS slot or the external spool."
     },
     "abort": {
-      "already_configured": "This printer is already set up.",
+      "already_configured": "Every printer that was found is already set up. Each printer is added once; all of them share one spool inventory.",
       "single_instance_allowed": "Only one printer is supported for now."
     }
   },
@@ -185,6 +185,9 @@
     },
     "fm_nothing_to_undo": {
       "message": "There is no import to undo."
+    },
+    "printer_not_found": {
+      "message": "Printer {printer} was not found. Printers: {printers}."
     }
   },
   "services": {
@@ -192,6 +195,10 @@
       "name": "Add spool",
       "description": "Adds a spool to the filament inventory. The code is created automatically when left empty.",
       "fields": {
+        "printer": {
+          "name": "Printer",
+          "description": "Only with several printers: the printer's name, serial number or entry id. Without it the first printer is used."
+        },
         "code": {
           "name": "Code",
           "description": "Short spool code like A-CIE-BL. Created automatically when empty. An automatic code follows a change of the brand (A-CIE becomes A-CIE-BL); the old code keeps finding the spool."
@@ -258,6 +265,10 @@
       "name": "Update spool",
       "description": "Changes the details of a spool in the inventory.",
       "fields": {
+        "printer": {
+          "name": "Printer",
+          "description": "Only with several printers: the printer's name, serial number or entry id. Without it the first printer is used."
+        },
         "spool": {
           "name": "Spool",
           "description": "Spool code (e.g. A-CIE-BL) or id."
@@ -350,6 +361,10 @@
       "name": "Assign spool to slot",
       "description": "Says which spool from the inventory is in an AMS slot. Leave the spool empty to clear the slot.",
       "fields": {
+        "printer": {
+          "name": "Printer",
+          "description": "Only with several printers: the printer's name, serial number or entry id. Without it the first printer is used."
+        },
         "slot": {
           "name": "Slot",
           "description": "AMS slot: 1–4, 2-1 for AMS 2, ext for the external spool. Empty clears it."
@@ -472,6 +487,10 @@
       "name": "Add spool from AMS slot",
       "description": "Adds the spool the AMS reports in a slot to the inventory and assigns it.",
       "fields": {
+        "printer": {
+          "name": "Printer",
+          "description": "Only with several printers: the printer's name, serial number or entry id. Without it the first printer is used."
+        },
         "slot": {
           "name": "Slot",
           "description": "AMS slot: 1–4, 2-1 for AMS 2, ext for the external spool. Empty clears it."
@@ -490,6 +509,10 @@
       "name": "Revert print",
       "description": "Gives back the filament subtracted by a print (the last one when no id is given).",
       "fields": {
+        "printer": {
+          "name": "Printer",
+          "description": "Only with several printers: the printer's name, serial number or entry id. Without it the first printer is used."
+        },
         "print_id": {
           "name": "Print id",
           "description": "Id from the last print sensor. Empty: the last print."
@@ -498,7 +521,13 @@
     },
     "get_inventory": {
       "name": "Get inventory",
-      "description": "Returns all spools, slots and recent prints."
+      "description": "Returns all spools, slots and recent prints.",
+      "fields": {
+        "printer": {
+          "name": "Printer",
+          "description": "Only with several printers: the printer's name, serial number or entry id. Without it the first printer is used."
+        }
+      }
     }
   }
 }

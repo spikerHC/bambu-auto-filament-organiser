@@ -31,7 +31,7 @@ class MismatchSensor(FilamentEntity, BinarySensorEntity):
         else:
             self._attr_translation_key = "mismatch"
             self._attr_translation_placeholders = {"slot": slot}
-        self.entity_id = f"binary_sensor.filament_slot_{slot_key(slot)}_check"
+        self.entity_id = self.eid(f"binary_sensor.filament_slot_{slot_key(slot)}_check")
 
     @property
     def is_on(self) -> bool:

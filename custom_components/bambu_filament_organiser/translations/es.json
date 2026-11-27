@@ -44,7 +44,7 @@
       "no_trays": "Elige al menos una ranura AMS o la bobina externa."
     },
     "abort": {
-      "already_configured": "Esta impresora ya está configurada.",
+      "already_configured": "Todas las impresoras encontradas ya están configuradas. Cada impresora se añade una vez; todas comparten un único stock de bobinas.",
       "single_instance_allowed": "Por ahora solo se admite una impresora."
     }
   },
@@ -185,6 +185,9 @@
     },
     "fm_nothing_to_undo": {
       "message": "No hay ninguna importación que deshacer."
+    },
+    "printer_not_found": {
+      "message": "No se encontró la impresora {printer}. Impresoras: {printers}."
     }
   },
   "services": {
@@ -192,6 +195,10 @@
       "name": "Añadir bobina",
       "description": "Añade una bobina al inventario de filamento. El código se crea solo si se deja vacío.",
       "fields": {
+        "printer": {
+          "name": "Impresora",
+          "description": "Solo con varias impresoras: nombre, número de serie o id de entrada de la impresora. Sin él se usa la primera impresora."
+        },
         "code": {
           "name": "Código",
           "description": "Código corto de la bobina, p. ej. A-NEG-BL. Se crea solo si está vacío. Un código automático cambia con la marca (A-NEG pasa a A-NEG-BL); el código antiguo sigue encontrando la bobina."
@@ -258,6 +265,10 @@
       "name": "Modificar bobina",
       "description": "Cambia los datos de una bobina del inventario.",
       "fields": {
+        "printer": {
+          "name": "Impresora",
+          "description": "Solo con varias impresoras: nombre, número de serie o id de entrada de la impresora. Sin él se usa la primera impresora."
+        },
         "spool": {
           "name": "Bobina",
           "description": "Código de la bobina (p. ej. A-NEG-BL) o id."
@@ -350,6 +361,10 @@
       "name": "Asignar bobina a ranura",
       "description": "Indica qué bobina del inventario está en una ranura AMS. Sin bobina, la ranura se vacía.",
       "fields": {
+        "printer": {
+          "name": "Impresora",
+          "description": "Solo con varias impresoras: nombre, número de serie o id de entrada de la impresora. Sin él se usa la primera impresora."
+        },
         "slot": {
           "name": "Ranura",
           "description": "Ranura AMS: 1–4, 2-1 para el AMS 2, ext para la bobina externa. Vacío la libera."
@@ -472,6 +487,10 @@
       "name": "Añadir bobina desde ranura AMS",
       "description": "Añade al inventario la bobina que el AMS indica en una ranura y la asigna.",
       "fields": {
+        "printer": {
+          "name": "Impresora",
+          "description": "Solo con varias impresoras: nombre, número de serie o id de entrada de la impresora. Sin él se usa la primera impresora."
+        },
         "slot": {
           "name": "Ranura",
           "description": "Ranura AMS: 1–4, 2-1 para el AMS 2, ext para la bobina externa. Vacío la libera."
@@ -490,6 +509,10 @@
       "name": "Deshacer impresión",
       "description": "Devuelve el filamento descontado por una impresión (sin id, la última).",
       "fields": {
+        "printer": {
+          "name": "Impresora",
+          "description": "Solo con varias impresoras: nombre, número de serie o id de entrada de la impresora. Sin él se usa la primera impresora."
+        },
         "print_id": {
           "name": "Id de impresión",
           "description": "Id del sensor última impresión. Vacío: la última impresión."
@@ -498,7 +521,13 @@
     },
     "get_inventory": {
       "name": "Leer inventario",
-      "description": "Devuelve todas las bobinas, ranuras e impresiones recientes."
+      "description": "Devuelve todas las bobinas, ranuras e impresiones recientes.",
+      "fields": {
+        "printer": {
+          "name": "Impresora",
+          "description": "Solo con varias impresoras: nombre, número de serie o id de entrada de la impresora. Sin él se usa la primera impresora."
+        }
+      }
     }
   }
 }

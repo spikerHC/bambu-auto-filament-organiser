@@ -71,7 +71,12 @@ class FilamentOrganiserConfigFlow(ConfigFlow, domain=DOMAIN):
         return FilamentOrganiserOptionsFlow()
 
     async def async_step_user(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
-        self._printers = [p for p in bambu_printers(self.hass) if p["complete"]]
+        done = {e.unique_id for e in self._async_current_entries(include_ignore=False)}
+        found = [p for p in bambu_printers(self.hass) if p["complete"]]
+        # every printer gets its own entry; they share one inventory
+        self._printers = [p for p in found if (p["serial"] or p["entry_id"]) not in done]
+        if found and not self._printers:
+            return self.async_abort(reason="already_configured")
         if not self._printers:
             return await self.async_step_no_printer()
         if len(self._printers) == 1:

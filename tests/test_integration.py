@@ -479,8 +479,8 @@ async def test_nfc_qr_label_asks_for_slot(hass: HomeAssistant, bambu) -> None:
     actions = calls[0]["data"]["actions"]
     assert 1 < len(actions) <= 6
     # slot 3 reports PETG and is free, so it comes first; the empty slot 4 next
-    assert actions[0]["action"] == f"BFO|{spool['id']}|3"
-    assert actions[1]["action"] == f"BFO|{spool['id']}|4"
+    assert actions[0]["action"] == f"BFO|{spool['id']}|3|{entry.entry_id}"
+    assert actions[1]["action"] == f"BFO|{spool['id']}|4|{entry.entry_id}"
     hass.bus.async_fire("mobile_app_notification_action", {"action": actions[0]["action"]})
     await hass.async_block_till_done()
     assert mgr.slot_of(spool["id"]) == "3"
@@ -556,3 +556,88 @@ async def test_filament_manager_import(hass: HomeAssistant, bambu) -> None:
     assert len(mgr.spools()) == 1 and not mgr.find(ours["id"]).get("fm_id")
     with pytest.raises(ServiceValidationError):
         await svc(hass, "filament_manager_undo")
+
+
+async def test_two_printers_share_the_inventory(hass: HomeAssistant, bambu) -> None:
+    from homeassistant.helpers import device_registry as dr, entity_registry as er
+
+    from pytest_homeassistant_custom_component.common import MockConfigEntry
+
+    first = await setup(hass, bambu)
+    # a second printer: P1S with one AMS
+    serial, q = "01P00A391800123", "sensor.p1s_01p00a391800123_"
+    entry = MockConfigEntry(domain="bambu_lab", title="P1S", data={"serial": serial, "device_type": "P1S"})
+    entry.add_to_hass(hass)
+    ent, dev = er.async_get(hass), dr.async_get(hass)
+    printer = dev.async_get_or_create(config_entry_id=entry.entry_id, identifiers={("bambu_lab", serial)}, name=f"P1S_{serial}", model="P1S", manufacturer="Bambu Lab")
+    ams = dev.async_get_or_create(config_entry_id=entry.entry_id, identifiers={("bambu_lab", "AMS0002")}, name=f"P1S_{serial}_AMS_1", via_device=("bambu_lab", serial))
+    for key in ("print_status", "print_weight", "print_progress", "subtask_name", "active_tray"):
+        ent.async_get_or_create("sensor", "bambu_lab", f"{serial}_{key}", config_entry=entry, device_id=printer.id, suggested_object_id=f"p1s_{serial.lower()}_{key}")
+    for n in range(1, 5):
+        ent.async_get_or_create("sensor", "bambu_lab", f"P1S_{serial}_AMS_AMS0002_tray_{n}", config_entry=entry, device_id=ams.id, suggested_object_id=f"p1s_{serial.lower()}_ams_1_tray_{n}")
+        hass.states.async_set(q + f"ams_1_tray_{n}", "Generic PLA", {"type": "PLA", "color": "#000000FF", "empty": False, "active": False, "remain": 100})
+    hass.states.async_set(q + "print_status", "idle")
+    hass.states.async_set(q + "print_weight", "0")
+    hass.states.async_set(q + "print_progress", "0")
+
+    # the flow offers only the printer that is not set up yet
+    result = await hass.config_entries.flow.async_init(D, context={"source": config_entries.SOURCE_USER})
+    assert result["step_id"] == "confirm" and result["description_placeholders"]["printer"].startswith("P1S")
+    result = await hass.config_entries.flow.async_configure(result["flow_id"], {"use_found": True})
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    second = result["result"]
+    await hass.async_block_till_done()
+    a, b = first.runtime_data, second.runtime_data
+    assert a.is_primary and not b.is_primary and b.prefix == "p1s"
+    # entities of the second printer carry its name; the inventory sensors exist once
+    assert hass.states.get("sensor.filament_p1s_slot_1") is not None
+    assert hass.states.get("sensor.filament_slot_1") is not None
+    assert hass.states.get("sensor.filament_p1s_stock") is None
+
+    # one shared inventory; a spool moved to the other printer leaves the first one
+    await svc(hass, "add_spool", {"material": "PLA", "color_name": "Čierna", "color": "#000000", "remaining_g": 800, "slot": "1"})
+    spool = next(iter(a.spools()))
+    assert b.find(spool["code"]) is spool
+    assert a.slot_of(spool["id"]) == "1"
+    await svc(hass, "assign_slot", {"slot": "2", "spool": spool["code"], "printer": "P1S"})
+    assert a.slot_of(spool["id"]) is None and b.slot_of(spool["id"]) == "2"
+    # a print on the second printer counts down the shared spool
+    hass.states.async_set(q + "print_status", "running")
+    hass.states.async_set(q + "print_weight", "30", {"AMS 1 Tray 2": 30})
+    await hass.async_block_till_done()
+    hass.states.async_set(q + "print_status", "finish")
+    await hass.async_block_till_done()
+    assert a.find(spool["id"])["remaining_g"] == 770
+    assert b.data["print_count"] == 1 and a.data["print_count"] == 0
+    hass.states.async_set(q + "print_status", "idle")
+    # both printers print at the same time, each counts down only its own spools
+    await svc(hass, "add_spool", {"material": "PLA", "color_name": "Biela", "color": "#FFFFFF", "remaining_g": 500, "slot": "2"})
+    white = next(s for s in a.spools() if s["color_name"] == "Biela")
+    hass.states.async_set(P + "stav_tlace", "running")
+    hass.states.async_set(P + "vaha_tlace", "12", {"AMS 1 Tray 2": 12})
+    hass.states.async_set(q + "print_status", "running")
+    hass.states.async_set(q + "print_weight", "50", {"AMS 1 Tray 2": 50})
+    await hass.async_block_till_done()
+    assert a.data["job"] is not None and b.data["job"] is not None
+    hass.states.async_set(q + "print_progress", "40")
+    hass.states.async_set(q + "print_status", "failed")  # the P1S print fails at 40 %
+    hass.states.async_set(P + "priebeh_tlace", "100")
+    hass.states.async_set(P + "stav_tlace", "finish")
+    await hass.async_block_till_done()
+    assert a.find(white["id"])["remaining_g"] == 488  # A1: 12 g from its slot 2
+    assert a.find(spool["id"])["remaining_g"] == 750  # P1S: 40 % of 50 g from its slot 2
+    assert a.data["print_count"] == 1 and b.data["print_count"] == 2
+    # the panel sees both printers
+    snap = a.snapshot_for_panel()
+    assert [p["name"] for p in snap["printers"]] == [a.printer_name, "P1S"]
+    assert next(s for s in snap["spools"] if s["id"] == spool["id"])["elsewhere"].startswith("P1S")
+    # unknown printer in an action
+    import pytest
+    from homeassistant.exceptions import ServiceValidationError
+
+    with pytest.raises(ServiceValidationError):
+        await svc(hass, "assign_slot", {"slot": "1", "printer": "X9"})
+    # unloading one printer keeps the other working
+    await hass.config_entries.async_unload(second.entry_id)
+    await svc(hass, "assign_slot", {"slot": "1", "spool": spool["code"]})
+    assert a.slot_of(spool["id"]) == "1"

@@ -44,7 +44,7 @@
       "no_trays": "Wybierz co najmniej jeden slot AMS lub szpulę zewnętrzną."
     },
     "abort": {
-      "already_configured": "Ta drukarka jest już skonfigurowana.",
+      "already_configured": "Wszystkie znalezione drukarki są już skonfigurowane. Każdą drukarkę dodaje się raz; wszystkie mają wspólny magazyn szpul.",
       "single_instance_allowed": "Na razie obsługiwana jest tylko jedna drukarka."
     }
   },
@@ -185,6 +185,9 @@
     },
     "fm_nothing_to_undo": {
       "message": "Nie ma importu do cofnięcia."
+    },
+    "printer_not_found": {
+      "message": "Nie znaleziono drukarki {printer}. Drukarki: {printers}."
     }
   },
   "services": {
@@ -192,6 +195,10 @@
       "name": "Dodaj szpulę",
       "description": "Dodaje szpulę do magazynu filamentu. Kod zostanie utworzony automatycznie, jeśli pozostanie pusty.",
       "fields": {
+        "printer": {
+          "name": "Drukarka",
+          "description": "Tylko przy kilku drukarkach: nazwa drukarki, numer seryjny lub id wpisu. Bez tego używana jest pierwsza drukarka."
+        },
         "code": {
           "name": "Kod",
           "description": "Krótki kod szpuli, np. A-CZA-BL. Tworzony automatycznie, jeśli pusty. Automatyczny kod zmienia się razem z producentem (A-CZA staje się A-CZA-BL); stary kod nadal znajduje szpulę."
@@ -258,6 +265,10 @@
       "name": "Zmień szpulę",
       "description": "Zmienia dane szpuli w magazynie.",
       "fields": {
+        "printer": {
+          "name": "Drukarka",
+          "description": "Tylko przy kilku drukarkach: nazwa drukarki, numer seryjny lub id wpisu. Bez tego używana jest pierwsza drukarka."
+        },
         "spool": {
           "name": "Szpula",
           "description": "Kod szpuli (np. A-CZA-BL) lub id."
@@ -350,6 +361,10 @@
       "name": "Przypisz szpulę do slotu",
       "description": "Określa, która szpula z magazynu jest w slocie AMS. Bez szpuli slot zostanie zwolniony.",
       "fields": {
+        "printer": {
+          "name": "Drukarka",
+          "description": "Tylko przy kilku drukarkach: nazwa drukarki, numer seryjny lub id wpisu. Bez tego używana jest pierwsza drukarka."
+        },
         "slot": {
           "name": "Slot",
           "description": "Slot AMS: 1–4, 2-1 dla AMS 2, ext dla szpuli zewnętrznej. Puste zwalnia slot."
@@ -472,6 +487,10 @@
       "name": "Dodaj szpulę ze slotu AMS",
       "description": "Dodaje do magazynu szpulę zgłaszaną przez AMS w slocie i ją przypisuje.",
       "fields": {
+        "printer": {
+          "name": "Drukarka",
+          "description": "Tylko przy kilku drukarkach: nazwa drukarki, numer seryjny lub id wpisu. Bez tego używana jest pierwsza drukarka."
+        },
         "slot": {
           "name": "Slot",
           "description": "Slot AMS: 1–4, 2-1 dla AMS 2, ext dla szpuli zewnętrznej. Puste zwalnia slot."
@@ -490,6 +509,10 @@
       "name": "Cofnij wydruk",
       "description": "Zwraca filament odjęty przez wydruk (bez id ostatni wydruk).",
       "fields": {
+        "printer": {
+          "name": "Drukarka",
+          "description": "Tylko przy kilku drukarkach: nazwa drukarki, numer seryjny lub id wpisu. Bez tego używana jest pierwsza drukarka."
+        },
         "print_id": {
           "name": "Id wydruku",
           "description": "Id z czujnika ostatniego wydruku. Puste: ostatni wydruk."
@@ -498,7 +521,13 @@
     },
     "get_inventory": {
       "name": "Pobierz magazyn",
-      "description": "Zwraca wszystkie szpule, sloty i ostatnie wydruki."
+      "description": "Zwraca wszystkie szpule, sloty i ostatnie wydruki.",
+      "fields": {
+        "printer": {
+          "name": "Drukarka",
+          "description": "Tylko przy kilku drukarkach: nazwa drukarki, numer seryjny lub id wpisu. Bez tego używana jest pierwsza drukarka."
+        }
+      }
     }
   }
 }

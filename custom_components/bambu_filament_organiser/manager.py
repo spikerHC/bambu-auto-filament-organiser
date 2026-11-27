@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 from copy import deepcopy
 import logging
 import re
@@ -115,6 +116,229 @@ def _empty_data() -> dict[str, Any]:
     }
 
 
+# kept once for all printers; everything else (slots, job, prints, months …) belongs to one printer
+SHARED_KEYS = ("spools", "tares", "low_notified", "brands", "materials", "codes_v", "fm_last")
+
+
+class PrinterData(dict):
+    """The data of one printer; the shared keys read and write the one inventory of all printers."""
+
+    def __init__(self, shared: dict[str, Any], own: dict[str, Any] | None = None) -> None:
+        super().__init__({k: v for k, v in (own or {}).items() if k not in SHARED_KEYS})
+        self.shared = shared
+
+    def own(self) -> dict[str, Any]:
+        return dict(super().items())
+
+    def __getitem__(self, key: str) -> Any:
+        return self.shared[key] if key in SHARED_KEYS else super().__getitem__(key)
+
+    def __setitem__(self, key: str, value: Any) -> None:
+        if key in SHARED_KEYS:
+            self.shared[key] = value
+        else:
+            super().__setitem__(key, value)
+
+    def __contains__(self, key: object) -> bool:
+        return key in self.shared if key in SHARED_KEYS else super().__contains__(key)
+
+    def get(self, key: str, default: Any = None) -> Any:
+        return self.shared.get(key, default) if key in SHARED_KEYS else super().get(key, default)
+
+    def pop(self, key: str, *default: Any) -> Any:
+        return self.shared.pop(key, *default) if key in SHARED_KEYS else super().pop(key, *default)
+
+    def setdefault(self, key: str, default: Any = None) -> Any:
+        return self.shared.setdefault(key, default) if key in SHARED_KEYS else super().setdefault(key, default)
+
+
+def _created(entry: ConfigEntry) -> tuple:
+    created = getattr(entry, "created_at", None)
+    return (created.timestamp() if created else 0, entry.entry_id)
+
+
+class Inventory:
+    """The spools, brands and materials shared by every printer, plus what concerns all printers at once."""
+
+    def __init__(self, hass: HomeAssistant) -> None:
+        self.hass = hass
+        self.store: Store = Store(hass, STORAGE_VERSION, STORAGE_KEY)
+        self.data: dict[str, Any] | None = None
+        self.legacy: dict[str, Any] | None = None  # printer data stored by 0.6 and older, taken by the first printer
+        self.managers: dict[str, FilamentManager] = {}
+        self._lock = asyncio.Lock()
+        self._unsubs: list = []
+
+    async def async_load(self) -> None:
+        async with self._lock:
+            if self.data is not None:
+                return
+            stored = await self.store.async_load()
+            base = _empty_data()
+            data = {k: base[k] for k in SHARED_KEYS if k in base}
+            data.setdefault("fm_last", {})
+            if isinstance(stored, dict):
+                data.update({k: v for k, v in stored.items() if k in SHARED_KEYS})
+                if "codes_v" not in stored:  # stored by 0.3 or older
+                    data["codes_v"] = 1
+                rest = {k: v for k, v in stored.items() if k not in SHARED_KEYS}
+                self.legacy = rest or None
+            self.data = data
+
+    def save(self) -> None:
+        self.store.async_delay_save(lambda: self.data, 1)
+
+    # ---- printers
+
+    def printers(self) -> list[FilamentManager]:
+        return sorted(self.managers.values(), key=lambda m: _created(m.entry))
+
+    def primary_id(self) -> str | None:
+        entries = self.hass.config_entries.async_entries(DOMAIN)
+        return min(entries, key=_created).entry_id if entries else None
+
+    def add(self, manager: FilamentManager) -> None:
+        self.managers[manager.entry.entry_id] = manager
+        if not self._unsubs:
+            # NFC/QR spool labels: a scan asks on the phone which slot the spool went into
+            self._unsubs.append(self.hass.bus.async_listen("tag_scanned", self._on_tag))
+            self._unsubs.append(self.hass.bus.async_listen("mobile_app_notification_action", self._on_tag_action))
+
+    def remove(self, manager: FilamentManager) -> None:
+        self.managers.pop(manager.entry.entry_id, None)
+        if not self.managers:
+            for unsub in self._unsubs:
+                unsub()
+            self._unsubs.clear()
+
+    def where(self, spool_id: str) -> tuple[FilamentManager, str] | None:
+        """The printer and slot a spool is in."""
+        for m in self.printers():
+            slot = m.slot_of(spool_id)
+            if slot:
+                return m, slot
+        return None
+
+    def release(self, spool_id: str, keep: tuple[FilamentManager, str] | None = None) -> None:
+        """Take a spool out of every slot of every printer (except keep)."""
+        for m in self.printers():
+            for slot, sid in list(m.data["slots"].items()):
+                if sid == spool_id and (m, slot) != keep:
+                    m._set_slot(slot, None, release=False)
+                    m._save_own()
+
+    def taken(self, skip: tuple[FilamentManager, str] | None = None) -> set[str]:
+        return {sid for m in self.printers() for s, sid in m.data["slots"].items() if sid and (m, s) != skip}
+
+    def used_spools(self) -> set[str]:
+        return {p.get("spool_id") for m in self.printers() for r in m.data["prints"] for p in r.get("parts", [])}
+
+    def changed(self, origin: FilamentManager) -> None:
+        """The inventory changed: recheck the slots of every printer, warn when low, save and update."""
+        for m in self.printers():
+            for slot in m.slots:
+                if slot in m.mismatch or slot in m.data["slots"]:
+                    m._check_tray(slot, notify=False)
+            m._save_own()
+        origin._check_low()
+        self.save()
+        origin._update()
+
+    # ---- NFC / QR labels
+
+    def spool_for_tag(self, tag_id: Any) -> dict | None:
+        tag = str(tag_id or "").strip()
+        if not tag or self.data is None:
+            return None
+        if tag.lower().startswith(TAG_PREFIX):
+            return self.data["spools"].get(tag[len(TAG_PREFIX):])
+        printers = self.printers()
+        return printers[0].find(tag) if printers else None
+
+    def tag_slots(self, spool: dict) -> list[tuple[FilamentManager, str]]:
+        """Slots to offer for a scanned spool: the AMS reports its material and nothing is assigned, then empty, then the rest."""
+        here = self.where(spool["id"])
+        base = logic.mat_base(spool.get("material"))
+        out = []
+        for n, m in enumerate(self.printers()):
+            for i, slot in enumerate(m.slots):
+                if here == (m, slot):
+                    continue
+                info = m.tray_info(slot) or {}
+                free = not m.data["slots"].get(slot)
+                same = bool(info.get("type")) and logic.mat_base(info["type"]) == base
+                empty = bool(info.get("empty")) or not info.get("type")
+                out.append(((not (same and free), not (free and empty), not free, n, i), m, slot))
+        out.sort(key=lambda x: x[0])
+        return [(m, slot) for _k, m, slot in out]
+
+    @callback
+    def _on_tag(self, event: Event) -> None:
+        spool = self.spool_for_tag(event.data.get("tag_id"))
+        printers = self.printers()
+        if spool is None or not printers:
+            return
+        lang = printers[0].language
+        many = len(printers) > 1
+        actions = [
+            {
+                "action": f"{TAG_ACTION}|{spool['id']}|{slot}|{m.entry.entry_id}",
+                "title": f"{m.printer_name} · {slot_label(lang, slot)}" if many else slot_label(lang, slot),
+            }
+            for m, slot in self.tag_slots(spool)[: TAG_MAX_ACTIONS - 1]
+        ]
+        if self.where(spool["id"]):
+            actions.append({"action": f"{TAG_ACTION}|{spool['id']}|-", "title": text(lang, "tag_out")})
+        title = text(lang, "tag_title")
+        message = text(lang, "tag_body", spool=_spool_name(spool))
+        data = {"title": title, "message": message, "data": {"actions": actions, "tag": f"{DOMAIN}_tag"}}
+        for service in self._tag_targets(event.data.get("device_id")):
+            self.hass.async_create_task(self.hass.services.async_call("notify", service, data, blocking=False))
+
+    def _tag_targets(self, device_id: str | None) -> list[str]:
+        """The phone that scanned the tag, otherwise the configured notify targets."""
+        if device_id:
+            device = dr.async_get(self.hass).async_get(device_id)
+            if device is not None:
+                service = "mobile_app_" + slugify(device.name_by_user or device.name or "")
+                if self.hass.services.has_service("notify", service):
+                    return [service]
+        out: list[str] = []
+        for m in self.printers():
+            for target in m.options.get(CONF_NOTIFY_TARGETS, []) or []:
+                service = target.split(".", 1)[-1]
+                if service not in out and self.hass.services.has_service("notify", service):
+                    out.append(service)
+        return out
+
+    async def _on_tag_action(self, event: Event) -> None:
+        parts = str(event.data.get("action") or "").split("|")
+        if len(parts) not in (3, 4) or parts[0] != TAG_ACTION or self.data is None:
+            return
+        spool = self.data["spools"].get(parts[1])
+        printers = self.printers()
+        if spool is None or not printers:
+            return
+        if parts[2] == "-":
+            here = self.where(spool["id"])
+            if here:
+                m, slot = here
+                m._set_slot(slot, None)
+                m._after_inventory_change()
+            return
+        m = self.managers.get(parts[3]) if len(parts) == 4 else printers[0]
+        if m is None or parts[2] not in m.slots:
+            return
+        await m.async_assign(parts[2], spool["id"])
+
+
+def get_inventory(hass: HomeAssistant) -> Inventory:
+    data = hass.data.setdefault(DOMAIN, {})
+    if "inventory" not in data:
+        data["inventory"] = Inventory(hass)
+    return data["inventory"]
+
+
 def _usable(state: State | None) -> bool:
     return state is not None and state.state not in (STATE_UNAVAILABLE, STATE_UNKNOWN)
 
@@ -125,8 +349,9 @@ class FilamentManager:
     def __init__(self, hass: HomeAssistant, entry: ConfigEntry) -> None:
         self.hass = hass
         self.entry = entry
-        self._store: Store = Store(hass, STORAGE_VERSION, STORAGE_KEY)
-        self.data: dict[str, Any] = _empty_data()
+        self.inv = get_inventory(hass)
+        self._store: Store = Store(hass, STORAGE_VERSION, f"{STORAGE_KEY}.{entry.entry_id}")
+        self.data: PrinterData = PrinterData({}, _empty_data())
         self.mismatch: dict[str, dict] = {}
         self._unsubs: list = []
         entities: dict[str, str] = dict(entry.data.get(CONF_ENTITIES, {}))
@@ -242,16 +467,33 @@ class FilamentManager:
 
         return sorted(self.trays, key=order)
 
+    @property
+    def is_primary(self) -> bool:
+        """The first printer set up: it keeps the entity ids without a printer name and the inventory sensors."""
+        return self.inv.primary_id() in (None, self.entry.entry_id)
+
+    @property
+    def prefix(self) -> str:
+        """Printer name put into the entity ids of the second and later printers."""
+        return "" if self.is_primary else slugify(self.printer_name) or self.entry.entry_id[:6]
+
     async def async_load(self) -> None:
+        await self.inv.async_load()
+        assert self.inv.data is not None
         stored = await self._store.async_load()
+        migrated = False
+        if not isinstance(stored, dict) and self.inv.legacy is not None:
+            # 0.6 and older kept everything in one file: this printer takes the slots, job and prints
+            stored, self.inv.legacy, migrated = self.inv.legacy, None, True
         data = _empty_data()
         if isinstance(stored, dict):
-            data.update(stored)
-            if "codes_v" not in stored:  # stored by 0.3 or older
-                data["codes_v"] = 1
-        self.data = data
+            data.update({k: v for k, v in stored.items() if k not in SHARED_KEYS})
+        self.data = PrinterData(self.inv.data, data)
+        self.inv.add(self)
         if self.data["codes_v"] < CODES_VERSION:
             self._migrate_codes()
+        if migrated:
+            self._save()
         if isinstance(stored, dict) and "months" not in stored:  # monthly totals came in 0.5
             for record in self.data["prints"]:
                 if not record.get("reverted") and record.get("ended"):
@@ -291,9 +533,6 @@ class FilamentManager:
         self._unsubs.append(async_track_state_change_event(self.hass, watched, self._on_change))
         # a new month starts the monthly sensors from zero
         self._unsubs.append(async_track_time_change(self.hass, self._on_midnight, hour=0, minute=0, second=5))
-        # NFC/QR spool labels: a scan asks on the phone which slot the spool went into
-        self._unsubs.append(self.hass.bus.async_listen("tag_scanned", self._on_tag))
-        self._unsubs.append(self.hass.bus.async_listen("mobile_app_notification_action", self._on_tag_action))
         # catch up with what happened while Home Assistant was off
         status = self.hass.states.get(self.entities.get(ROLE_STATUS, ""))
         if _usable(status):
@@ -314,10 +553,16 @@ class FilamentManager:
         for unsub in self._unsubs:
             unsub()
         self._unsubs.clear()
-        await self._store.async_save(self.data)
+        self.inv.remove(self)
+        await self._store.async_save(self.data.own())
+        await self.inv.store.async_save(self.inv.data)
+
+    def _save_own(self) -> None:
+        self._store.async_delay_save(self.data.own, 1)
 
     def _save(self) -> None:
-        self._store.async_delay_save(lambda: self.data, 1)
+        self._save_own()
+        self.inv.save()
 
     @callback
     def _update(self) -> None:
@@ -576,7 +821,7 @@ class FilamentManager:
             # the external spool setting is often stale, only care while it is used
             self.mismatch.pop(slot, None)
             return
-        taken = {sid for s, sid in self.data["slots"].items() if s != slot and sid}
+        taken = self.inv.taken(skip=(self, slot))
         exact = logic.exact_matches(list(self.data["spools"].values()), info["type"], info["color"], info.get("tag"), taken)
         remembered = spool is not None and (
             (info.get("tag") and spool.get("ams_tag") == info["tag"])
@@ -675,84 +920,6 @@ class FilamentManager:
                     "notify", service, {"title": title, "message": message}, blocking=False
                 )
             )
-
-    # ------------------------------------------------------------ NFC / QR labels
-
-    def spool_for_tag(self, tag_id: Any) -> dict | None:
-        tag = str(tag_id or "").strip()
-        if tag.lower().startswith(TAG_PREFIX):
-            return self.data["spools"].get(tag[len(TAG_PREFIX):])
-        return self.find(tag) if tag else None
-
-    def tag_slots(self, spool: dict) -> list[str]:
-        """Slots to offer for a scanned spool: the AMS reports its material and nothing is assigned, then empty, then the rest."""
-        here = self.slot_of(spool["id"])
-        base = logic.mat_base(spool.get("material"))
-
-        def rank(slot: str) -> tuple:
-            info = self.tray_info(slot) or {}
-            free = not self.data["slots"].get(slot)
-            same = bool(info.get("type")) and logic.mat_base(info["type"]) == base
-            empty = bool(info.get("empty")) or not info.get("type")
-            return (not (same and free), not (free and empty), not free, self.slots.index(slot))
-
-        return sorted((s for s in self.slots if s != here), key=rank)
-
-    @callback
-    def _on_tag(self, event: Event) -> None:
-        spool = self.spool_for_tag(event.data.get("tag_id"))
-        if spool is None:
-            return
-        lang = self.language
-        actions = [
-            {"action": f"{TAG_ACTION}|{spool['id']}|{slot}", "title": slot_label(lang, slot)}
-            for slot in self.tag_slots(spool)[: TAG_MAX_ACTIONS - 1]
-        ]
-        if self.slot_of(spool["id"]):
-            actions.append({"action": f"{TAG_ACTION}|{spool['id']}|-", "title": text(lang, "tag_out")})
-        title = text(lang, "tag_title")
-        message = text(lang, "tag_body", spool=_spool_name(spool))
-        data = {"title": title, "message": message, "data": {"actions": actions, "tag": f"{DOMAIN}_tag"}}
-        for service in self._tag_targets(event.data.get("device_id")):
-            self.hass.async_create_task(self.hass.services.async_call("notify", service, data, blocking=False))
-
-    def _tag_targets(self, device_id: str | None) -> list[str]:
-        """The phone that scanned the tag, otherwise the configured notify targets."""
-        if device_id:
-            device = dr.async_get(self.hass).async_get(device_id)
-            if device is not None:
-                service = "mobile_app_" + slugify(device.name_by_user or device.name or "")
-                if self.hass.services.has_service("notify", service):
-                    return [service]
-        out = []
-        for target in self.options.get(CONF_NOTIFY_TARGETS, []) or []:
-            service = target.split(".", 1)[-1]
-            if self.hass.services.has_service("notify", service):
-                out.append(service)
-        return out
-
-    async def _on_tag_action(self, event: Event) -> None:
-        parts = str(event.data.get("action") or "").split("|")
-        if len(parts) != 3 or parts[0] != TAG_ACTION:
-            return
-        spool = self.data["spools"].get(parts[1])
-        if spool is None:
-            return
-        lang = self.language
-        if parts[2] == "-":
-            slot = self.slot_of(spool["id"])
-            if slot:
-                self._set_slot(slot, None)
-                self._after_inventory_change()
-                done = text(lang, "tag_out_done", spool=_spool_name(spool), slot=slot_label(lang, slot))
-            else:
-                return
-        else:
-            if parts[2] not in self.slots:
-                return
-            await self.async_assign(parts[2], spool["id"])
-            done = text(lang, "tag_in_done", spool=_spool_name(spool), slot=slot_label(lang, parts[2]))
-        _LOGGER.info("%s", done)
 
     # ------------------------------------------------------------ inventory API
 
@@ -883,14 +1050,12 @@ class FilamentManager:
             # the code printed on a label keeps finding the spool
             keep = [c for c in spool.get("old_codes", []) if logic.code_key(c) not in (logic.code_key(old_code), logic.code_key(spool["code"]))]
             spool["old_codes"] = keep + [old_code]
-        if (spool.get("empty") or spool.get("archived")) and self.slot_of(spool["id"]):
-            self._set_slot(self.slot_of(spool["id"]), None)
+        if spool.get("empty") or spool.get("archived"):
+            self.inv.release(spool["id"])
         if "slot" in fields:
             slot = fields["slot"]
-            current = self.slot_of(spool["id"])
             if slot in (None, "", "none"):
-                if current:
-                    self._set_slot(current, None)
+                self.inv.release(spool["id"])
             else:
                 self._set_slot(self._valid_slot(slot), spool["id"])
         self._after_inventory_change()
@@ -898,9 +1063,7 @@ class FilamentManager:
 
     async def async_remove_spool(self, ident: str, delete: bool = False) -> None:
         spool = self._require(ident)
-        slot = self.slot_of(spool["id"])
-        if slot:
-            self._set_slot(slot, None)
+        self.inv.release(spool["id"])
         if delete:
             self.data["spools"].pop(spool["id"], None)
         else:
@@ -1154,13 +1317,13 @@ class FilamentManager:
         last = self.data.get("fm_last") or {}
         if not (last.get("added") or last.get("linked")):
             raise ServiceValidationError(translation_domain=DOMAIN, translation_key="fm_nothing_to_undo")
-        used = {p.get("spool_id") for r in self.data["prints"] for p in r.get("parts", [])}
+        used = self.inv.used_spools()
         removed = kept = 0
         for sid in last.get("added", []):
             spool = self.data["spools"].get(sid)
             if spool is None:
                 continue
-            if sid in used or self.slot_of(sid):
+            if sid in used or self.inv.where(sid):
                 spool.pop("fm_id", None)
                 kept += 1
                 continue
@@ -1213,11 +1376,13 @@ class FilamentManager:
             )
         return s
 
-    def _set_slot(self, slot: str, spool_id: str | None) -> None:
+    def _set_slot(self, slot: str, spool_id: str | None, release: bool = True) -> None:
         old = self.data["slots"].get(slot)
         if old == spool_id:
             return
-        # a spool can only sit in one slot
+        # a spool can only sit in one slot, also across printers
+        if spool_id and release and len(self.inv.managers) > 1:
+            self.inv.release(spool_id, keep=(self, slot))
         if spool_id:
             for s, sid in list(self.data["slots"].items()):
                 if sid == spool_id and s != slot:
@@ -1237,12 +1402,7 @@ class FilamentManager:
         job["swaps"].append({"slot": slot, "progress": job.get("progress") or 0, "old": old, "new": new})
 
     def _after_inventory_change(self) -> None:
-        for slot in self.slots:
-            if slot in self.mismatch or slot in self.data["slots"]:
-                self._check_tray(slot, notify=False)
-        self._check_low()
-        self._save()
-        self._update()
+        self.inv.changed(self)
 
     # ------------------------------------------------------------ views
 
@@ -1263,7 +1423,11 @@ class FilamentManager:
         spools = []
         for sp in self.spools(include_archived=True):
             tare, src = logic.tare_for(sp, self.data["tares"])
-            spools.append({**sp, "tare_eff": tare, "tare_src": src, "slot": self.slot_of(sp["id"]), "line": logic.line_key(sp)})
+            row = {**sp, "tare_eff": tare, "tare_src": src, "slot": self.slot_of(sp["id"]), "line": logic.line_key(sp)}
+            here = None if row["slot"] else self.inv.where(sp["id"])
+            if here:
+                row["elsewhere"] = f"{here[0].printer_name} · {slot_label(self.language, here[1])}"
+            spools.append(row)
         return {
             "spools": spools,
             "slots": {
@@ -1288,6 +1452,8 @@ class FilamentManager:
             "months": self.month_stats(),
             "currency": self.currency,
             "summary": self.summary(),
+            "entry_id": self.entry.entry_id,
+            "printers": [{"entry_id": m.entry.entry_id, "name": m.printer_name} for m in self.inv.printers()],
             "printer": {
                 "name": self.printer_name,
                 "entities": {**self.display, **self.entities},

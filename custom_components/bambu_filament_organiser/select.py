@@ -40,7 +40,7 @@ class SlotSelect(FilamentEntity, SelectEntity):
         else:
             self._attr_translation_key = "spool"
             self._attr_translation_placeholders = {"slot": slot}
-        self.entity_id = f"select.filament_slot_{slot_key(slot)}_spool"
+        self.entity_id = self.eid(f"select.filament_slot_{slot_key(slot)}_spool")
 
     def _choices(self) -> dict[str, str]:
         """label -> spool id; labels are made unique."""
