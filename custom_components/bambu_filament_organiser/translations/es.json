@@ -68,7 +68,7 @@
           "notify_targets": "Servicios notify de la app Home Assistant del móvil, p. ej. mobile_app_iphone.",
           "persistent_notification": "Mostrar los avisos en la lista de notificaciones de Home Assistant.",
           "auto_assign": "Cuando el AMS indica un filamento que coincide claramente con una bobina del inventario, la coloca sola en la ranura.",
-          "count_failed": "Descuenta la parte del filamento impresa antes de detenerse.",
+          "count_failed": "Resta la parte del filamento impresa antes de que se detuviera la impresión, según el progreso. Los gramos son una estimación; pese la bobina para un valor exacto.",
           "check_before_print": "Cuando empieza una impresión y una bobina tiene menos filamento del necesario, recibes un aviso al momento.",
           "energy_price": "Se usa para la parte de energía del coste de impresión, en la moneda de Home Assistant.",
           "printer_power": "Se usa cuando no hay un medidor de energía. Una Bambu Lab A1 o P1 consume de media unos 100 W con PLA.",

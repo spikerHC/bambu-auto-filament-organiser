@@ -68,7 +68,7 @@
           "notify_targets": "Notify služby aplikácie Home Assistant v telefóne, napr. mobile_app_iphone.",
           "persistent_notification": "Zobraziť upozornenia v zozname oznámení Home Assistant.",
           "auto_assign": "Keď AMS hlási filament, ktorý jasne zodpovedá jednej cievke zo skladu, vloží ju do slotu sám.",
-          "count_failed": "Odpočíta tú časť filamentu, ktorá sa vytlačila pred zastavením.",
+          "count_failed": "Odpočíta tú časť filamentu, ktorá sa vytlačila pred zastavením, podľa priebehu tlače. Gramy sú odhad; presnú hodnotu zistíte odvážením cievky.",
           "check_before_print": "Keď sa začne tlač a na cievke je menej filamentu, než tlač potrebuje, hneď príde upozornenie.",
           "energy_price": "Použije sa na energiu v cene tlače, v mene nastavenej v Home Assistante.",
           "printer_power": "Použije sa, keď nie je nastavené meranie energie. Bambu Lab A1 alebo P1 berie s PLA v priemere asi 100 W.",

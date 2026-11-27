@@ -68,7 +68,7 @@
           "notify_targets": "スマホの Home Assistant アプリの通知サービス。例：mobile_app_iphone。",
           "persistent_notification": "Home Assistant の通知一覧に警告を表示します。",
           "auto_assign": "AMS が報告したフィラメントが在庫のスプール 1 つと明確に一致する場合、そのスプールを自動でスロットに割り当てます。",
-          "count_failed": "印刷が止まるまでに使ったフィラメントを差し引きます。",
+          "count_failed": "停止までに印刷された分のフィラメントを印刷の進捗に応じて差し引きます。グラムは推定値です。正確な値はスプールを計量してください。",
           "check_before_print": "印刷開始時に、スプールのフィラメントが印刷に必要な量より少ない場合、すぐに通知します。",
           "energy_price": "印刷コストの電気代部分に使います。通貨は Home Assistant の設定に従います。",
           "printer_power": "電力量計を設定していない場合に使います。Bambu Lab A1 や P1 は PLA で平均約 100 W です。",

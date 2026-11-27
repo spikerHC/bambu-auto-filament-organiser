@@ -45,7 +45,7 @@ Copy `custom_components/bambu_filament_organiser` from the [latest release](http
 ## What it does
 
 - **Finds your printer by itself.** It reads the entities of ha-bambulab: print status, print weight and every AMS slot. Entity names in any language work, because it matches them by their internal ids. If it cannot find them, you can pick the entities by hand.
-- **Counts the grams per slot.** When a print finishes, the weight from the slicer is split per AMS slot and subtracted from the spool in that slot. A multicolour print subtracts from every spool it used. Failed or cancelled prints subtract only the part that was printed. Home Assistant restarts during a print are handled.
+- **Counts the grams per slot.** When a print finishes, the weight from the slicer is split per AMS slot and subtracted from the spool in that slot. A multicolour print subtracts from every spool it used. Failed, cancelled or stopped prints subtract only the part that was printed, by the print progress (40 % of a 50 g print subtracts about 20 g); you can turn this off in the options. Home Assistant restarts during a print are handled.
 - **Spool swapped during a print?** Change the spool of the slot while printing and the grams are split between the old and the new spool by print progress.
 - **Inventory in Home Assistant.** A *Filament* panel in the sidebar lists your spools (brand, material, colour, finish, net weight, remaining, empty spool weight, price, location, note) with short codes like `A-BLA-BL` (black PLA from Bambu Lab) or `G-RED-SUN-2` (second full spool of red PETG from Sunlu). About 50 well known brands are built in, and you can add your own.
 - **Every common material.** Everyday materials, engineering materials for enclosed printers, high-temperature and support materials, plus materials of your own. The spool editor tells you when a material needs an enclosed printer, a hardened nozzle or drying.
@@ -171,7 +171,7 @@ The code is created when you leave the code field empty. Brands of your own get 
 3. otherwise the single slot that was active during the print,
 4. otherwise the grams are recorded as *without slot* and you get a notification.
 
-The slicer weight is an estimate, so weigh a spool now and then to correct it.
+The grams are an estimate: the slicer weight is calculated, not measured, and a stopped print is counted by its progress (time, not filament). For an exact check, put the spool on a kitchen scale and use **Weigh** in the spool details; the empty spool weight is subtracted and the remaining grams are set to the real value. A wrong print can be taken back with the undo button in the print history.
 
 ## Limitations
 

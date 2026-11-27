@@ -68,7 +68,7 @@
           "notify_targets": "Notify services of the Home Assistant app on your phone, e.g. mobile_app_iphone.",
           "persistent_notification": "Show warnings in the Home Assistant notification list.",
           "auto_assign": "When the AMS reports a filament that clearly matches one spool in stock, put that spool into the slot by itself.",
-          "count_failed": "Subtract the part of the filament that was printed before the print stopped.",
+          "count_failed": "Subtract the part of the filament that was printed before the print stopped, by the print progress. The grams are an estimate; weigh the spool for an exact value.",
           "check_before_print": "When a print starts and a spool has less filament than the print needs, you get a notification right away.",
           "energy_price": "Used for the energy part of the print cost, in your Home Assistant currency.",
           "printer_power": "Used when no energy meter is set. A Bambu Lab A1 or P1 uses about 100 W on average with PLA.",

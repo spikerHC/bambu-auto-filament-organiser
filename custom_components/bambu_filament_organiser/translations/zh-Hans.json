@@ -68,7 +68,7 @@
           "notify_targets": "手机上 Home Assistant 应用的通知服务，例如 mobile_app_iphone。",
           "persistent_notification": "在 Home Assistant 通知列表中显示提醒。",
           "auto_assign": "当 AMS 报告的耗材与库存中的某个料盘明确匹配时，自动将该料盘放入槽位。",
-          "count_failed": "扣除打印停止前已打印部分的耗材。",
+          "count_failed": "按打印进度扣除停止前已打印的耗材。克数为估算值；如需准确数值，请称量料盘。",
           "check_before_print": "打印开始时，如果某个料盘的耗材少于打印所需，会立即收到通知。",
           "energy_price": "用于打印成本中的电费部分，货币为 Home Assistant 中设置的货币。",
           "printer_power": "未设置电能计量时使用。Bambu Lab A1 或 P1 打印 PLA 时平均约 100 W。",
