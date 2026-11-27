@@ -258,7 +258,44 @@ def material_prefix_auto(name: Any, taken: set[str]) -> str:
     return key[:4]
 
 
+# colour words of scripts without Latin letters, so their spool codes get letters too
+_CJK_COLORS = [
+    ("ターコイズ", "Turquoise"), ("オレンジ", "Orange"), ("ピンク", "Pink"), ("グレー", "Grey"), ("ブラック", "Black"),
+    ("ホワイト", "White"), ("レッド", "Red"), ("ブルー", "Blue"), ("グリーン", "Green"), ("イエロー", "Yellow"),
+    ("パープル", "Purple"), ("ブラウン", "Brown"), ("ゴールド", "Gold"), ("シルバー", "Silver"), ("ベージュ", "Beige"),
+    ("透明", "Clear"), ("クリア", "Clear"), ("咖啡", "Brown"), ("米色", "Beige"),
+    ("白", "White"), ("黑", "Black"), ("黒", "Black"), ("灰", "Grey"), ("红", "Red"), ("紅", "Red"), ("赤", "Red"),
+    ("橙", "Orange"), ("黄", "Yellow"), ("黃", "Yellow"), ("绿", "Green"), ("綠", "Green"), ("緑", "Green"),
+    ("蓝", "Blue"), ("藍", "Blue"), ("青", "Blue"), ("紫", "Purple"), ("粉", "Pink"), ("棕", "Brown"), ("茶", "Brown"),
+    ("褐", "Brown"), ("金", "Gold"), ("银", "Silver"), ("銀", "Silver"),
+]
+_CJK_SHADE = [("浅", "Light"), ("淡", "Light"), ("明るい", "Light"), ("ライト", "Light"), ("薄", "Light"),
+              ("深", "Dark"), ("暗", "Dark"), ("ダーク", "Dark"), ("濃", "Dark")]
+
+
+def _latin_color(name: Any) -> str:
+    """English colour name for a name written without Latin letters (Russian, Chinese, Japanese)."""
+    text = str(name or "").strip()
+    low = text.lower()
+    en = _COLOR_NAMES["en"]
+    for names in _COLOR_NAMES.values():
+        for i, word in enumerate(names[:12]):
+            if low == word.lower():
+                return en[i]
+        light = names[12].lower()
+        if low.startswith(light):
+            rest = low[len(light):].strip()
+            for i, word in enumerate(names[:12]):
+                if rest == word.lower():
+                    return f"Light {en[i]}"
+    shade = next((v for k, v in _CJK_SHADE if text.startswith(k)), "")
+    base = next((v for k, v in _CJK_COLORS if k in text), "")
+    return f"{shade} {base}".strip() if base else ""
+
+
 def color_abbr(name: Any) -> str:
+    if not re.search(r"[A-Z]", deacc(name)):
+        name = _latin_color(name) or name
     t = re.sub(r"[^A-Z ]", "", deacc(name))
     t = re.sub(r"\s+", " ", _FIN_WORDS.sub("", t)).strip()
     m = _SHADE.match(t)
@@ -460,11 +497,15 @@ _COLOR_NAMES = {
     "pl": ["Biały", "Czarny", "Jasnoszary", "Szary", "Czerwony", "Pomarańczowy", "Żółty", "Zielony", "Turkusowy", "Niebieski", "Fioletowy", "Różowy", "Jasny"],
     "ru": ["Белый", "Чёрный", "Светло-серый", "Серый", "Красный", "Оранжевый", "Жёлтый", "Зелёный", "Бирюзовый", "Синий", "Фиолетовый", "Розовый", "Светлый"],
     "es": ["Blanco", "Negro", "Gris claro", "Gris", "Rojo", "Naranja", "Amarillo", "Verde", "Turquesa", "Azul", "Morado", "Rosa", "Claro"],
+    "zh": ["白色", "黑色", "浅灰色", "灰色", "红色", "橙色", "黄色", "绿色", "青色", "蓝色", "紫色", "粉色", "浅"],
+    "ja": ["白", "黒", "ライトグレー", "グレー", "赤", "オレンジ", "黄", "緑", "ターコイズ", "青", "紫", "ピンク", "明るい"],
 }
+_NO_SPACE = {"zh", "ja"}
 
 
 def guess_color_name(hex_value: Any, language: str = "en") -> str:
-    names = _COLOR_NAMES.get((language or "en").split("-")[0].lower(), _COLOR_NAMES["en"])
+    lang = (language or "en").split("-")[0].lower()
+    names = _COLOR_NAMES.get(lang, _COLOR_NAMES["en"])
     h = hex_color(hex_value)
     if not h:
         return "?"
@@ -490,7 +531,7 @@ def guess_color_name(hex_value: Any, language: str = "en") -> str:
     idx = next(i for limit, i in bounds if hue < limit)
     name = names[idx]
     if light > 0.65 and idx != 6:
-        name = f"{names[12]} {name[0].lower()}{name[1:]}"
+        name = f"{names[12]}{name}" if lang in _NO_SPACE else f"{names[12]} {name[0].lower()}{name[1:]}"
     return name
 
 
@@ -625,7 +666,7 @@ def migrate_codes(spools: list[dict], custom: dict[str, str] | None = None) -> l
     return out
 
 
-_TRUE = {"1", "true", "yes", "y", "x", "ano", "áno", "ja", "oui", "si", "sí", "tak", "да", "on"}
+_TRUE = {"1", "true", "yes", "y", "x", "ano", "áno", "ja", "oui", "si", "sí", "tak", "да", "on", "是", "はい"}
 
 
 def truthy(value: Any) -> bool:

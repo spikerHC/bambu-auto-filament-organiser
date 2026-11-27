@@ -7,7 +7,7 @@ A filament inventory for Home Assistant that **counts down the grams after every
 
 No helpers, no automations, no YAML: install it, pick your printer, add your spools.
 
-Languages: English, Deutsch, Français, Slovenčina, Čeština, Polski, Русский, Español.
+Languages (10): English, Deutsch, Français, Slovenčina, Čeština, Polski, Русский, Español, 简体中文 (Simplified Chinese), 日本語 (Japanese). The integration, the dashboard card, the panel and the notifications follow the language of your Home Assistant profile.
 
 ![Dashboard card on a wide screen: live print with cost, AMS slots, spool code, colours running low, prints of the month and the spool shelf](https://raw.githubusercontent.com/spikerHC/bambu-auto-filament-organiser/main/docs/images/card-wide.png)
 

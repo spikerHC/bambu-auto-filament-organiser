@@ -1,4 +1,4 @@
-"""Notification texts in the supported languages (en, de, fr, sk, cs, pl, ru, es)."""
+"""Notification texts in the supported languages (en, de, fr, sk, cs, pl, ru, es, zh-Hans, ja)."""
 
 from __future__ import annotations
 
@@ -154,6 +154,44 @@ MESSAGES: dict[str, dict[str, str]] = {
         "unassigned_body": "La impresión «{job}» usó {grams} g que no se pudieron asignar a una ranura. Corrige el peso de la bobina en el panel Filament Organiser.",
         "empty_title": "La bobina está vacía",
         "empty_body": "{spool} en {slot} llega a 0 g según el cálculo. Pésala o márcala como vacía.",
+    },
+    "zh": {
+        "short_title": "耗材不足以完成打印",
+        "short_body": "打印“{job}”的耗材不够：",
+        "short_line": "{slot}：{spool} 剩 {left} g，打印需要 {need} g（约缺 {miss} g）。",
+        "slot": "槽位 {n}",
+        "ext": "外挂料盘",
+        "low_title": "耗材即将用完",
+        "low_body": "{name}（{code}）：库存剩 {grams} g，阈值 {limit} g。",
+        "unknown_title": "AMS 中的料盘不在库存中",
+        "unknown_body": "{slot} 报告 {type} {color}，但没有分配库存中的料盘。请在 Filament Organiser 面板中选择料盘，或将其添加为新料盘。",
+        "maybe": "可能的料盘：{list}。",
+        "changed_body": "{slot} 现在报告 {type} {color}，但库存中分配的是 {spool}。是否换过料盘？请在 Filament Organiser 面板中选择正确的料盘。",
+        "auto_title": "已自动分配料盘",
+        "auto_body": "{slot}：AMS 报告 {type} {color}，因此已分配 {spool}（剩 {grams} g）。如有误，请在 Filament Organiser 面板中修改。",
+        "unassigned_title": "耗材用量未分配",
+        "unassigned_body": "打印“{job}”用了 {grams} g，无法对应到槽位。请在 Filament Organiser 面板中修正料盘重量。",
+        "empty_title": "料盘已空",
+        "empty_body": "按计算，{slot} 中的 {spool} 已到 0 g。请称重或将其标记为已用完。",
+    },
+    "ja": {
+        "short_title": "印刷に必要なフィラメントが足りません",
+        "short_body": "印刷「{job}」のフィラメントが足りません：",
+        "short_line": "{slot}：{spool} は残り {left} g、印刷に {need} g 必要です（約 {miss} g 不足）。",
+        "slot": "スロット {n}",
+        "ext": "外部スプール",
+        "low_title": "フィラメントが残り少なくなっています",
+        "low_body": "{name}（{code}）：在庫は残り {grams} g、しきい値 {limit} g。",
+        "unknown_title": "AMS のスプールが在庫にありません",
+        "unknown_body": "{slot} は {type} {color} を報告していますが、在庫のスプールが割り当てられていません。Filament Organiser パネルでスプールを選ぶか、新しいスプールとして追加してください。",
+        "maybe": "候補のスプール：{list}。",
+        "changed_body": "{slot} は {type} {color} を報告していますが、在庫では {spool} が割り当てられています。スプールを交換しましたか？Filament Organiser パネルで正しいスプールを選んでください。",
+        "auto_title": "スプールを自動で割り当てました",
+        "auto_body": "{slot}：AMS が {type} {color} を報告したため、{spool}（残り {grams} g）を割り当てました。違う場合は Filament Organiser パネルで変更してください。",
+        "unassigned_title": "スロットに割り当てられない使用量",
+        "unassigned_body": "印刷「{job}」で使った {grams} g をスロットに割り当てられませんでした。Filament Organiser パネルでスプールの重さを修正してください。",
+        "empty_title": "スプールが空です",
+        "empty_body": "計算では {slot} の {spool} が 0 g になりました。計量するか、空としてマークしてください。",
     },
 }
 

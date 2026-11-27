@@ -107,3 +107,37 @@ def test_technical_material_codes() -> None:
     assert logic.is_auto_code("A-ORA2-ALZ-3", {"material": "PLA", "color_name": "Oranžová"}, "ALZ")
     assert not logic.is_auto_code("MOJA-1", {"material": "PLA", "color_name": "Modrá"}, "")
     assert logic.material_prefix_auto("PEBA", logic.builtin_prefixes()) == "PEB"
+
+
+def test_chinese_japanese_russian_colour_codes() -> None:
+    import json
+    from pathlib import Path
+
+    from custom_components.bambu_filament_organiser import messages
+
+    assert logic.color_abbr("黑色") == "BLA"
+    assert logic.color_abbr("浅红色") == "LRE"
+    assert logic.color_abbr("赤") == "RED"
+    assert logic.color_abbr("ライトグレー") == "LGR"
+    assert logic.color_abbr("Чёрный") == "BLA"
+    assert logic.color_abbr("Black") == "BLA"
+    assert logic.guess_color_name("#ff8080", "zh-Hans") == "浅红色"
+    assert logic.guess_color_name("#ff8080", "ja") == "明るい赤"
+    assert logic.next_code({"material": "PLA", "color_name": "黑色", "brand": "Bambu Lab"}, []).startswith("A-BLA")
+    assert messages.text("zh-Hans", "slot", n=2) == "槽位 2"
+    assert messages.text("ja", "ext") == "外部スプール"
+    for lang in ("zh", "ja"):
+        assert set(messages.MESSAGES[lang]) == set(messages.MESSAGES["en"])
+    folder = Path(__file__).parent.parent / "custom_components" / "bambu_filament_organiser" / "translations"
+    en = json.loads((folder / "en.json").read_text(encoding="utf-8"))
+
+    def keys(d, p=""):
+        out = set()
+        for k, v in d.items():
+            out.add(p + k)
+            if isinstance(v, dict):
+                out |= keys(v, p + k + ".")
+        return out
+
+    for lang in ("zh-Hans", "ja"):
+        assert keys(json.loads((folder / f"{lang}.json").read_text(encoding="utf-8"))) == keys(en)
