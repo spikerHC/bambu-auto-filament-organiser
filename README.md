@@ -1,6 +1,6 @@
 # Bambu Auto Filament Organiser
 
-[![hacs_badge](https://img.shields.io/badge/HACS-Custom-41BDF5.svg)](https://hacs.xyz/docs/faq/custom_repositories)
+[![hacs_badge](https://img.shields.io/badge/HACS-Default-41BDF5.svg)](https://github.com/hacs/integration)
 [![Validate](https://github.com/spikerHC/bambu-auto-filament-organiser/actions/workflows/validate.yml/badge.svg)](https://github.com/spikerHC/bambu-auto-filament-organiser/actions/workflows/validate.yml)
 
 A filament inventory for Home Assistant that **counts down the grams after every print** on a Bambu Lab printer with AMS, warns you when a colour is running low and notices when somebody puts a spool into the AMS without adding it to the inventory.
@@ -35,10 +35,11 @@ Languages: English, Deutsch, Français, Slovenčina, Čeština, Polski, Русс
 
 ### HACS (recommended)
 
-1. Open HACS → ⋮ (top right) → **Custom repositories**.
-2. Repository: `https://github.com/spikerHC/bambu-auto-filament-organiser`, type **Integration**, **Add**.
-3. Search for **Bambu Auto Filament Organiser**, **Download**, then restart Home Assistant.
-4. **Settings → Devices & services → Add integration → Bambu Auto Filament Organiser.**
+[![Open your Home Assistant instance and open this repository in HACS.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=spikerHC&repository=bambu-auto-filament-organiser&category=integration)
+
+1. Open HACS and search for **Bambu Auto Filament Organiser** (or use the button above).
+2. **Download**, then restart Home Assistant.
+3. **Settings → Devices & services → Add integration → Bambu Auto Filament Organiser.**
 
 ### Manual
 
