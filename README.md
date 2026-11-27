@@ -9,6 +9,8 @@ No helpers, no automations, no YAML: install it, pick your printer, add your spo
 
 Languages: English, Deutsch, Français, Slovenčina, Čeština, Polski, Русский, Español.
 
+![Dashboard card on a wide screen: live print with cost, AMS slots, spool code, colours running low, prints of the month and the spool shelf](https://raw.githubusercontent.com/spikerHC/bambu-auto-filament-organiser/main/docs/images/card-wide.png)
+
 ## What it does
 
 - **Finds your printer by itself.** It reads the entities of the [Bambu Lab integration (ha-bambulab)](https://github.com/greghesp/ha-bambulab): print status, print weight and every AMS slot. Entity names in any language work, because it matches them by their internal ids. If it cannot find them, you can pick the entities by hand.
@@ -68,6 +70,10 @@ sections: [printer, ams, code, low, shelf, history]   # pick and order what you 
 - **history**: grams and cost of this month, recent prints with the grams per spool, the cost and an undo button.
 
 The *Filament* side panel shows the same card with every section.
+
+| Phone | Spool code | Spool editor with the scale |
+|---|---|---|
+| <img src="https://raw.githubusercontent.com/spikerHC/bambu-auto-filament-organiser/main/docs/images/card-phone.png" alt="The card on a phone" width="260"> | <img src="https://raw.githubusercontent.com/spikerHC/bambu-auto-filament-organiser/main/docs/images/code.png" alt="A spool found by its code, with buttons to put it into a slot" width="300"> | <img src="https://raw.githubusercontent.com/spikerHC/bambu-auto-filament-organiser/main/docs/images/spool-editor.png" alt="Spool editor: the weight on the scale minus the empty spool gives the remaining filament" width="300"> |
 
 On a wide screen (card wider than about 1200 px) the card splits into two columns: printer and AMS on the left, spool code, low colours and prints on the right, and the shelf across the whole width below. To give the card the whole page on a dashboard, put it in its own view with the view type **Panel (single card)**. In a Sections view it takes the full width of its section.
 

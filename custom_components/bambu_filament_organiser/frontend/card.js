@@ -255,6 +255,7 @@ const STYLE = `
   .ring svg{transform:rotate(-90deg)}
   .ring .t{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
   .ring .t b{font-size:28px;font-weight:500}
+  .ring .t .muted{font-size:11px;text-align:center;line-height:1.2;max-width:88%}
   .stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:12px 18px;flex:1;min-width:240px}
   .stats b{display:block;font-size:19px;font-weight:500;white-space:nowrap}
   .costline{font-size:12px;margin-top:10px}
@@ -308,6 +309,8 @@ const STYLE = `
   table{width:100%;border-collapse:collapse;font-size:13px}
   td{padding:7px 4px;border-bottom:1px solid var(--divider-color);vertical-align:top}
   tr.off{opacity:.5}
+  td.nw{white-space:nowrap}
+  @container (max-width:520px){td.nw{white-space:normal}table{font-size:12px}td{padding:6px 2px}}
   /* dialog */
   dialog{border:0;border-radius:14px;padding:0;max-width:540px;width:calc(100% - 24px);background:var(--card-background-color);color:var(--primary-text-color)}
   dialog::backdrop{background:rgba(0,0,0,.45)}
@@ -559,7 +562,7 @@ class FilamentOrganiserCard extends HTMLElement {
           <span class="nm">${esc(x.color_name || x.material)}</span><span class="cd mono">${esc(x.code || "")}${x.brand ? ` · ${esc(x.brand)}` : ""}</span>
           <span class="gg mono ${low.has(x.line) ? "lo" : ""}">${g0(x.remaining_g)}</span>${x.slot ? `<span class="sl">${esc(this.slotName(x.slot))}</span>` : ""}</button>`).join("")}</div></div>`;
     }).join("");
-    return `<div class="sec"><h2>${t.shelf} <span class="n mono">· ${s.spools ?? 0} ${t.spools} · ${g0(s.total_g)}${s.value ? ` · ${Number(s.value).toFixed(2)} €` : ""}</span></h2>
+    return `<div class="sec"><h2>${t.shelf} <span class="n mono">· ${s.spools ?? 0} ${t.spools} · ${g0(s.total_g)}${s.value ? ` · ${this.money(s.value)}` : ""}</span></h2>
       <div class="tools"><input type="search" id="q" placeholder="${esc(t.search)}" value="${esc(this._q)}">
         <button class="chip ${this._mat ? "" : "on"}" data-mat="">${t.all}</button>${mats.map(m => `<button class="chip ${this._mat === m ? "on" : ""}" data-mat="${esc(m)}">${esc(m)}</button>`).join("")}
         <label class="muted" style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="emp" style="width:auto" ${this._showEmpty ? "checked" : ""}>${t.showEmpty}</label>
@@ -568,11 +571,12 @@ class FilamentOrganiserCard extends HTMLElement {
   }
 
   sec_history() {
-    const t = this.t, d = this._data, when = ts => ts ? new Date(ts * 1000).toLocaleString(this._hass?.language, {day: "numeric", month: "numeric", hour: "2-digit", minute: "2-digit"}) : "";
+    const t = this.t, d = this._data, lang = this._hass?.language;
+    const when = ts => { if (!ts) return ""; const x = new Date(ts * 1000); return `${x.toLocaleDateString(lang, {day: "numeric", month: "numeric"})}<br>${x.toLocaleTimeString(lang, {hour: "2-digit", minute: "2-digit"})}`; };
     const rows = (d.prints || []).slice(0, this._config.history_rows || 10).map(p => `<tr class="${p.reverted ? "off" : ""}">
-      <td class="mono">${esc(when(p.ended))}</td><td>${esc(p.name || "—")}<div class="muted">${esc(t.st[p.state] || p.state)}${p.factor < 1 ? ` · ${Math.round(p.factor * 100)} %` : ""}</div></td>
-      <td class="mono">${(p.parts || []).map(x => `${esc(x.code || "?")} ${x.grams.toFixed(1)} g`).join("<br>")}${p.unassigned_g > 0 ? `<br><span class="muted">${p.unassigned_g.toFixed(1)} g ${t.unassigned}</span>` : ""}</td>
-      <td class="mono" style="text-align:right"><b>${p.total_g.toFixed(1)} g</b>${p.cost ? `<div title="${esc(this.costText(p.cost))}">${this.money(p.cost.total)}</div>` : ""}</td>
+      <td class="mono nw">${when(p.ended)}</td><td>${esc(p.name || "—")}<div class="muted">${esc(t.st[p.state] || p.state)}${p.factor < 1 ? ` · ${Math.round(p.factor * 100)} %` : ""}</div></td>
+      <td class="mono nw">${(p.parts || []).map(x => `${esc(x.code || "?")} ${x.grams.toFixed(1)} g`).join("<br>")}${p.unassigned_g > 0 ? `<br><span class="muted">${p.unassigned_g.toFixed(1)} g ${t.unassigned}</span>` : ""}</td>
+      <td class="mono nw" style="text-align:right"><b>${p.total_g.toFixed(1)} g</b>${p.cost ? `<div title="${esc(this.costText(p.cost))}">${this.money(p.cost.total)}</div>` : ""}</td>
       <td style="text-align:right">${p.reverted ? `<span class="muted">${t.reverted}</span>` : `<button class="b s" data-revert="${esc(p.id)}">${t.revert}</button>`}</td></tr>`).join("");
     const m = (d.months || [])[0];
     const month = m ? `<div class="monthline"><b>${t.month}</b><span class="mono">${g0(m.grams)}</span><span class="mono">${this.money(m.cost)}</span><span class="muted">${m.prints} ${t.printsN}</span></div>` : "";
