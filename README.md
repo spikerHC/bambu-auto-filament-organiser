@@ -14,8 +14,8 @@ Languages: English, Deutsch, Français, Slovenčina, Čeština, Polski, Русс
 - **Finds your printer by itself.** It reads the entities of the [Bambu Lab integration (ha-bambulab)](https://github.com/greghesp/ha-bambulab): print status, print weight and every AMS slot. Entity names in any language work, because it matches them by their internal ids. If it cannot find them, you can pick the entities by hand.
 - **Counts the grams per slot.** When a print finishes, the weight from the slicer is split per AMS slot and subtracted from the spool that is in that slot. Failed or cancelled prints subtract only the part that was printed. Home Assistant restarts during a print are handled.
 - **Spool swapped during a print?** Change the spool of the slot while printing and the grams are split between the old and the new spool by print progress.
-- **Inventory in Home Assistant.** A *Filament* panel in the sidebar lists your spools (brand, material, colour, finish, net weight, remaining, empty spool weight, price, location, note) with short codes like `A-BLA` (PLA black) or `G-RED-2` (second full spool of red PETG).
-- **Weigh a spool.** Put it on a kitchen scale, type the weight, the empty spool weight is subtracted (known values for Bambu Lab 250 g, Sunlu 200 g, Prusament 193 g, eSun 220 g, otherwise 200 g; you can save your own per brand).
+- **Inventory in Home Assistant.** A *Filament* panel in the sidebar lists your spools (brand, material, colour, finish, net weight, remaining, empty spool weight, price, location, note) with short codes like `A-BLA-BL` (black PLA from Bambu Lab) or `G-RED-SUN-2` (second full spool of red PETG from Sunlu). About 50 well known brands are built in, and you can add your own.
+- **Weigh a spool.** Put it on a kitchen scale and type the weight, in the spool editor or with *Weigh*; the empty spool weight is subtracted (known values for Bambu Lab 250 g, Sunlu 200 g, Prusament 193 g, eSun 220 g, otherwise 200 g; you can save your own per brand).
 - **Spool put into the AMS without the inventory?** If the AMS reports a filament that does not match the spool in the inventory, you get a notification and a problem sensor turns on. When exactly one spool in stock matches (material and colour), it is assigned automatically.
 - **Print cost.** Every print gets its cost: the filament it used (spool price divided by its net weight) plus the energy (printer power × print time, or the real use measured by the energy sensor of a smart plug). The running print shows the expected cost, the history keeps the cost of each print.
 - **Low filament warnings** when the total of one colour (all spools of the same material, colour and finish) drops to 200 g (configurable), as a Home Assistant notification and on your phone through the Home Assistant app.
@@ -59,7 +59,7 @@ sections: [printer, ams, code, low, shelf, history]   # pick and order what you 
 
 - **printer**: live progress, layer, time left and finish time, grams for the job and still needed, nozzle and bed temperature, and whether the spool that is printing has enough filament left.
 - **ams**: every AMS slot and the external spool with a spool drawing that empties as the filament runs out, what the AMS reports, warnings with "Is it …?" suggestions and *New spool from AMS*.
-- **code**: type the code from the spool label (for example `A-BLA-2`) to find the spool and put it into a slot with one tap. An unknown code opens *Add spool* with material and finish already filled in from the code.
+- **code**: type the code from the spool label (for example `A-BLA-BL-2`) to find the spool and put it into a slot with one tap. An unknown code opens *Add spool* with material and finish already filled in from the code.
 - **low**: colours at or under the warning limit.
 - **shelf**: all spools grouped by material with search and filters; tap a spool for details, weighing, editing and moving it to a slot.
 - **history**: recent prints with the grams per spool and an undo button.
@@ -70,7 +70,9 @@ On a wide screen (card wider than about 1200 px) the card splits into two column
 
 ### Spool codes
 
-`<material><variant>-<colour>[-n]`: material A = PLA, G = PETG, S = ASA, B = ABS, T = TPU, N = PA, C = PC, V = PVA; variant P = PLA+, K = carbon, H = HF, M = matte, S = silk, W = wood, R = marble, G = galaxy, D = rainbow, N = neon, C = clear; colour = first three letters of the colour name. A second full spool of the same colour gets `-2`.
+`<material><variant>-<colour>-<brand>[-n]`: material A = PLA, G = PETG, S = ASA, B = ABS, T = TPU, N = PA, C = PC, V = PVA; variant P = PLA+, K = carbon, H = HF, M = matte, S = silk, W = wood, R = marble, G = galaxy, D = rainbow, N = neon, C = clear; colour = first three letters of the colour name; brand = abbreviation of the brand (BL = Bambu Lab, PRU = Prusament, POL = Polymaker, SUN = Sunlu …), left out for spools without a brand. A second full spool of the same colour and brand gets `-2`.
+
+The code is created when you leave the code field empty. Brands of your own get an abbreviation made from the name (initials of several words, otherwise the first three letters), which you can change under **Brands** on the shelf or with the `set_brand` action. Codes made by version 0.3 and older got the brand added when you updated; the old code printed on a label still finds the spool.
 
 ## Entities
 
@@ -89,7 +91,7 @@ An example dashboard card is in [`examples/dashboard-card.yaml`](examples/dashbo
 
 ## Services
 
-`add_spool`, `update_spool`, `remove_spool`, `assign_slot`, `weigh_spool`, `set_empty_spool_weight`, `add_spool_from_slot`, `revert_print`, `get_inventory` (all under `bambu_filament_organiser.`). They are described in **Developer tools → Actions**.
+`add_spool`, `update_spool`, `remove_spool`, `assign_slot`, `weigh_spool`, `set_empty_spool_weight`, `set_brand`, `add_spool_from_slot`, `revert_print`, `get_inventory` (all under `bambu_filament_organiser.`). They are described in **Developer tools → Actions**.
 
 ## Events
 

@@ -159,6 +159,12 @@
     },
     "print_not_found": {
       "message": "Nie znaleziono wydruku do cofnięcia."
+    },
+    "bad_abbr": {
+      "message": "Skrót {abbr} jest nieprawidłowy. Użyj 1–4 liter lub cyfr, w tym co najmniej jednej litery."
+    },
+    "abbr_taken": {
+      "message": "Skrót {abbr} jest już używany przez {brand}."
     }
   },
   "services": {
@@ -168,7 +174,7 @@
       "fields": {
         "code": {
           "name": "Kod",
-          "description": "Krótki kod szpuli, np. A-CZA. Tworzony automatycznie, jeśli pusty."
+          "description": "Krótki kod szpuli, np. A-CZA-BL. Tworzony automatycznie, jeśli pusty."
         },
         "brand": {
           "name": "Producent",
@@ -234,11 +240,11 @@
       "fields": {
         "spool": {
           "name": "Szpula",
-          "description": "Kod szpuli (np. A-CZA) lub id."
+          "description": "Kod szpuli (np. A-CZA-BL) lub id."
         },
         "code": {
           "name": "Kod",
-          "description": "Krótki kod szpuli, np. A-CZA. Tworzony automatycznie, jeśli pusty."
+          "description": "Krótki kod szpuli, np. A-CZA-BL. Tworzony automatycznie, jeśli pusty."
         },
         "brand": {
           "name": "Producent",
@@ -312,7 +318,7 @@
       "fields": {
         "spool": {
           "name": "Szpula",
-          "description": "Kod szpuli (np. A-CZA) lub id."
+          "description": "Kod szpuli (np. A-CZA-BL) lub id."
         },
         "delete": {
           "name": "Usuń na stałe",
@@ -330,7 +336,7 @@
         },
         "spool": {
           "name": "Szpula",
-          "description": "Kod szpuli (np. A-CZA) lub id."
+          "description": "Kod szpuli (np. A-CZA-BL) lub id."
         }
       }
     },
@@ -340,7 +346,7 @@
       "fields": {
         "spool": {
           "name": "Szpula",
-          "description": "Kod szpuli (np. A-CZA) lub id."
+          "description": "Kod szpuli (np. A-CZA-BL) lub id."
         },
         "gross_g": {
           "name": "Waga na wadze",
@@ -363,6 +369,24 @@
         "brand": {
           "name": "Producent",
           "description": "np. Bambu Lab, Sunlu, Prusament."
+        },
+        "tare_g": {
+          "name": "Waga pustej szpuli",
+          "description": "Waga pustej szpuli. Puste: znana wartość producenta lub 200 g."
+        }
+      }
+    },
+    "set_brand": {
+      "name": "Ustaw producenta",
+      "description": "Dodaje własnego producenta lub zmienia jego skrót w kodzie i wagę pustej szpuli.",
+      "fields": {
+        "brand": {
+          "name": "Producent",
+          "description": "np. Bambu Lab, Sunlu, Prusament."
+        },
+        "abbreviation": {
+          "name": "Skrót",
+          "description": "Część kodu szpuli dla producenta, 1–4 litery lub cyfry, np. BL w A-CZA-BL. Puste: tworzony z nazwy."
         },
         "tare_g": {
           "name": "Waga pustej szpuli",

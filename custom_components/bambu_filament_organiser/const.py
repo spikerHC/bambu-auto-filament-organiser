@@ -62,8 +62,59 @@ MATERIALS = [
 ]
 FINISHES = ["", "matte", "silk", "wood", "marble", "galaxy", "rainbow", "neon", "clear"]
 
-# empty spool weights measured by users on forums (g), used until the user weighs their own
-DEFAULT_TARES = {"bambu lab": 250, "bambu": 250, "sunlu": 200, "prusament": 193, "esun": 220}
+# well known filament brands: abbreviation used in spool codes, empty spool weight in g when known
+# (measured by users on forums; everything else uses GENERIC_TARE until the user weighs one)
+BRANDS: dict[str, tuple[str, float | None]] = {
+    "3DJake": ("3DJ", None),
+    "add:north": ("ADN", None),
+    "Alzament": ("ALZ", None),
+    "AmazonBasics": ("AMB", None),
+    "Amolen": ("AMO", None),
+    "Anycubic": ("ANY", None),
+    "Atomic Filament": ("ATO", None),
+    "Azurefilm": ("AZU", None),
+    "Bambu Lab": ("BL", 250),
+    "ColorFabb": ("CFB", None),
+    "Creality": ("CRE", None),
+    "Das Filament": ("DAS", None),
+    "Devil Design": ("DD", None),
+    "Elegoo": ("ELE", None),
+    "Eryone": ("ERY", None),
+    "eSun": ("ESU", 220),
+    "Extrudr": ("EXR", None),
+    "Fiberlogy": ("FBL", None),
+    "Filament PM": ("FPM", None),
+    "Fillamentum": ("FLM", None),
+    "Flashforge": ("FF", None),
+    "Formfutura": ("FFU", None),
+    "Geeetech": ("GEE", None),
+    "Gembird": ("GEM", None),
+    "Hatchbox": ("HAT", None),
+    "Inland": ("INL", None),
+    "Jayo": ("JAY", None),
+    "Kexcelled": ("KEX", None),
+    "Kingroon": ("KIN", None),
+    "MatterHackers": ("MH", None),
+    "Overture": ("OVE", None),
+    "Plastspaw": ("PSP", None),
+    "Plasty Mladeč": ("PLM", None),
+    "Polymaker": ("POL", None),
+    "Professional LAB": ("PLB", None),
+    "Proto-pasta": ("PRP", None),
+    "Prusament": ("PRU", 193),
+    "Qidi Tech": ("QID", None),
+    "Rosa3D": ("ROS", None),
+    "Siraya Tech": ("SIR", None),
+    "Snapmaker": ("SNA", None),
+    "Sovol": ("SOV", None),
+    "Spectrum": ("SPE", None),
+    "Sunlu": ("SUN", 200),
+    "Tinmorry": ("TIN", None),
+    "Verbatim": ("VER", None),
+    "Voxelab": ("VOX", None),
+    "Ziro": ("ZIR", None),
+}
+DEFAULT_TARES = {name.lower(): tare for name, (_abbr, tare) in BRANDS.items() if tare} | {"bambu": 250}
 GENERIC_TARE = 200
 
 # colour distance (weighted RGB) under which two colours count as the same filament

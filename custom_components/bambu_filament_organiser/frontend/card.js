@@ -17,12 +17,13 @@ const L = {
     noSpools:"No spools yet. Add the first one.", confirmDel:"Delete this spool for good?", estimate:"estimate",
     scaleHint:"Put the spool on the scale and type the weight. The remaining filament is calculated from the empty spool weight.", byScale:"By weight {r} left ({g} − {t} empty spool)",
     cost:"print cost", lastCost:"last print cost", costMat:"filament", costEnergy:"energy", measured:"measured", guessed:"spool without price, average used",
+    brands:"Brands", newBrand:"+ New brand…", brandName:"Brand name", abbr:"Code abbreviation", abbrHint:"Added to the spool code, e.g. A-BLA-{a}.", brandsHint:"Tap a brand to change its abbreviation or empty spool weight, or type a new brand.",
     tareSrc:{spool:"weighed for this spool", brand:"weighed for the brand", web:"known value for the brand (±10 g)", generic:"generic estimate"},
     all:"All", slot:"Slot", nothing:"Nothing printed yet.", ext:"External",
     st:{running:"Printing", pause:"Paused", prepare:"Preparing", slicing:"Slicing", init:"Starting", finish:"Finished", failed:"Failed", idle:"Idle", offline:"Offline", unknown:"Unknown"},
     left:"left", doneAt:"done at", perJob:"grams for the job", needs:"still needed", nozzle:"nozzle", bed:"bed", target:"target", layer:"layer",
     notEnough:"Not enough: about {g} g missing", feeds:"feeds {s}",
-    codePh:"Spool code, e.g. A-BLA-2", codeHint:"Type the code from the spool label to find it and put it into a slot.", notFound:"Spool {c} is not in stock.",
+    codePh:"Spool code, e.g. A-BLA-BL-2", codeHint:"Type the code from the spool label to find it and put it into a slot.", notFound:"Spool {c} is not in stock.",
     newWithCode:"Add new spool {c}", toSlot:"Into slot", inSlot:"in {s}", allAbove:"All colours are above {g}.", spool1:"spool", spoolsN:"spools", fromAms:"Load from AMS"},
   sk: {title:"Filament Organiser", printer:"Tlačiareň", ams:"AMS a vonkajšia cievka", low:"Dochádza", shelf:"Polica cievok", history:"Tlače", code:"Kód cievky",
     add:"Pridať cievku", edit:"Upraviť", weigh:"Odvážiť", save:"Uložiť", cancel:"Zrušiť", del:"Zmazať", archive:"Archivovať", close:"Zavrieť", search:"Hľadať farbu, výrobcu, kód…",
@@ -32,12 +33,13 @@ const L = {
     noSpools:"Zatiaľ žiadne cievky. Pridaj prvú.", confirmDel:"Natrvalo zmazať túto cievku?", estimate:"odhad",
     scaleHint:"Polož cievku na váhu a zadaj, koľko ukazuje. Zostatok sa vypočíta podľa váhy prázdnej cievky.", byScale:"Podľa váhy zostáva {r} ({g} − {t} prázdna cievka)",
     cost:"cena tlače", lastCost:"cena poslednej tlače", costMat:"filament", costEnergy:"energia", measured:"merané", guessed:"cievka bez ceny, použitý priemer",
+    brands:"Výrobcovia", newBrand:"+ Nový výrobca…", brandName:"Názov výrobcu", abbr:"Skratka v kóde", abbrHint:"Pridá sa do kódu cievky, napr. A-CIE-{a}.", brandsHint:"Klikni na výrobcu a zmeň jeho skratku alebo váhu prázdnej cievky, alebo napíš nového.",
     tareSrc:{spool:"odvážená pri tejto cievke", brand:"odvážená pre výrobcu", web:"známa hodnota výrobcu (±10 g)", generic:"bežný odhad"},
     all:"Všetky", slot:"Slot", nothing:"Zatiaľ žiadna tlač.", ext:"Vonkajšia",
     st:{running:"Tlačí", pause:"Pozastavené", prepare:"Pripravuje", slicing:"Slicuje", init:"Spúšťa", finish:"Dokončené", failed:"Zlyhalo", idle:"Nečinná", offline:"Offline", unknown:"Neznámy"},
     left:"zostáva", doneAt:"hotové o", perJob:"gramov na úlohu", needs:"ešte spotrebuje", nozzle:"tryska", bed:"podložka", target:"cieľ", layer:"vrstva",
     notEnough:"Nevystačí: chýba asi {g} g", feeds:"podáva {s}",
-    codePh:"Kód cievky, napr. A-CIE-2", codeHint:"Zadaj kód zo štítku cievky, nájdeš ju a vložíš do slotu.", notFound:"Cievka {c} nie je v sklade.",
+    codePh:"Kód cievky, napr. A-CIE-BL-2", codeHint:"Zadaj kód zo štítku cievky, nájdeš ju a vložíš do slotu.", notFound:"Cievka {c} nie je v sklade.",
     newWithCode:"Pridať novú cievku {c}", toSlot:"Do slotu", inSlot:"v {s}", allAbove:"Všetky farby sú nad limitom {g}.", spool1:"cievka", spoolsN:"cievok", fromAms:"Načítať z AMS"},
   cs: {title:"Filament Organiser", printer:"Tiskárna", ams:"AMS a externí cívka", low:"Dochází", shelf:"Police cívek", history:"Tisky", code:"Kód cívky",
     add:"Přidat cívku", edit:"Upravit", weigh:"Zvážit", save:"Uložit", cancel:"Zrušit", del:"Smazat", archive:"Archivovat", close:"Zavřít", search:"Hledat barvu, výrobce, kód…",
@@ -47,12 +49,13 @@ const L = {
     noSpools:"Zatím žádné cívky. Přidejte první.", confirmDel:"Trvale smazat tuto cívku?", estimate:"odhad",
     scaleHint:"Polož cívku na váhu a zadej, kolik ukazuje. Zbytek se spočítá podle hmotnosti prázdné cívky.", byScale:"Podle váhy zbývá {r} ({g} − {t} prázdná cívka)",
     cost:"cena tisku", lastCost:"cena posledního tisku", costMat:"filament", costEnergy:"energie", measured:"měřeno", guessed:"cívka bez ceny, použit průměr",
+    brands:"Výrobci", newBrand:"+ Nový výrobce…", brandName:"Název výrobce", abbr:"Zkratka v kódu", abbrHint:"Přidá se do kódu cívky, např. A-CER-{a}.", brandsHint:"Klikni na výrobce a změň jeho zkratku nebo hmotnost prázdné cívky, nebo napiš nového.",
     tareSrc:{spool:"zvážená u této cívky", brand:"zvážená pro výrobce", web:"známá hodnota výrobce (±10 g)", generic:"běžný odhad"},
     all:"Všechny", slot:"Slot", nothing:"Zatím žádný tisk.", ext:"Externí",
     st:{running:"Tiskne", pause:"Pozastaveno", prepare:"Připravuje", slicing:"Sliceuje", init:"Spouští", finish:"Dokončeno", failed:"Selhalo", idle:"Nečinná", offline:"Offline", unknown:"Neznámý"},
     left:"zbývá", doneAt:"hotovo v", perJob:"gramů na úlohu", needs:"ještě spotřebuje", nozzle:"tryska", bed:"podložka", target:"cíl", layer:"vrstva",
     notEnough:"Nevystačí: chybí asi {g} g", feeds:"podává {s}",
-    codePh:"Kód cívky, např. A-CER-2", codeHint:"Zadejte kód ze štítku cívky, najdete ji a vložíte do slotu.", notFound:"Cívka {c} není na skladě.",
+    codePh:"Kód cívky, např. A-CER-BL-2", codeHint:"Zadejte kód ze štítku cívky, najdete ji a vložíte do slotu.", notFound:"Cívka {c} není na skladě.",
     newWithCode:"Přidat novou cívku {c}", toSlot:"Do slotu", inSlot:"v {s}", allAbove:"Všechny barvy jsou nad limitem {g}.", spool1:"cívka", spoolsN:"cívek", fromAms:"Načíst z AMS"},
   de: {title:"Filament Organiser", printer:"Drucker", ams:"AMS und externe Spule", low:"Wird knapp", shelf:"Spulenregal", history:"Drucke", code:"Spulencode",
     add:"Spule hinzufügen", edit:"Bearbeiten", weigh:"Wiegen", save:"Speichern", cancel:"Abbrechen", del:"Löschen", archive:"Archivieren", close:"Schließen", search:"Farbe, Hersteller, Code suchen…",
@@ -62,12 +65,13 @@ const L = {
     noSpools:"Noch keine Spulen. Lege die erste an.", confirmDel:"Diese Spule endgültig löschen?", estimate:"Schätzung",
     scaleHint:"Spule auf die Waage legen und das Gewicht eingeben. Der Rest wird mit dem Gewicht der leeren Spule berechnet.", byScale:"Laut Waage noch {r} ({g} − {t} leere Spule)",
     cost:"Druckkosten", lastCost:"Kosten letzter Druck", costMat:"Filament", costEnergy:"Energie", measured:"gemessen", guessed:"Spule ohne Preis, Durchschnitt verwendet",
+    brands:"Hersteller", newBrand:"+ Neuer Hersteller…", brandName:"Name des Herstellers", abbr:"Kürzel im Code", abbrHint:"Wird an den Spulencode angehängt, z. B. A-SCH-{a}.", brandsHint:"Tippe auf einen Hersteller, um Kürzel oder Leerspulengewicht zu ändern, oder gib einen neuen ein.",
     tareSrc:{spool:"für diese Spule gewogen", brand:"für den Hersteller gewogen", web:"bekannter Herstellerwert (±10 g)", generic:"allgemeine Schätzung"},
     all:"Alle", slot:"Slot", nothing:"Noch nichts gedruckt.", ext:"Extern",
     st:{running:"Druckt", pause:"Pausiert", prepare:"Bereitet vor", slicing:"Slicing", init:"Startet", finish:"Fertig", failed:"Fehlgeschlagen", idle:"Bereit", offline:"Offline", unknown:"Unbekannt"},
     left:"verbleibend", doneAt:"fertig um", perJob:"Gramm für den Auftrag", needs:"noch benötigt", nozzle:"Düse", bed:"Bett", target:"Ziel", layer:"Schicht",
     notEnough:"Reicht nicht: es fehlen etwa {g} g", feeds:"fördert {s}",
-    codePh:"Spulencode, z. B. A-SCH-2", codeHint:"Gib den Code vom Spulenetikett ein, um sie zu finden und in einen Slot zu setzen.", notFound:"Spule {c} ist nicht im Lager.",
+    codePh:"Spulencode, z. B. A-SCH-BL-2", codeHint:"Gib den Code vom Spulenetikett ein, um sie zu finden und in einen Slot zu setzen.", notFound:"Spule {c} ist nicht im Lager.",
     newWithCode:"Neue Spule {c} anlegen", toSlot:"In Slot", inSlot:"in {s}", allAbove:"Alle Farben liegen über {g}.", spool1:"Spule", spoolsN:"Spulen", fromAms:"Aus AMS laden"},
   fr: {title:"Filament Organiser", printer:"Imprimante", ams:"AMS et bobine externe", low:"Bientôt épuisé", shelf:"Étagère de bobines", history:"Impressions", code:"Code de bobine",
     add:"Ajouter une bobine", edit:"Modifier", weigh:"Peser", save:"Enregistrer", cancel:"Annuler", del:"Supprimer", archive:"Archiver", close:"Fermer", search:"Chercher couleur, marque, code…",
@@ -77,12 +81,13 @@ const L = {
     noSpools:"Aucune bobine. Ajoutez la première.", confirmDel:"Supprimer définitivement cette bobine ?", estimate:"estimation",
     scaleHint:"Posez la bobine sur la balance et saisissez le poids. Le reste est calculé avec le poids de la bobine vide.", byScale:"D'après la balance, il reste {r} ({g} − {t} bobine vide)",
     cost:"coût d'impression", lastCost:"coût de la dernière impression", costMat:"filament", costEnergy:"énergie", measured:"mesurée", guessed:"bobine sans prix, moyenne utilisée",
+    brands:"Marques", newBrand:"+ Nouvelle marque…", brandName:"Nom de la marque", abbr:"Abréviation dans le code", abbrHint:"Ajoutée au code de la bobine, p. ex. A-NOI-{a}.", brandsHint:"Touchez une marque pour changer son abréviation ou le poids de la bobine vide, ou saisissez une nouvelle marque.",
     tareSrc:{spool:"pesée pour cette bobine", brand:"pesée pour la marque", web:"valeur connue de la marque (±10 g)", generic:"estimation générale"},
     all:"Toutes", slot:"Emplacement", nothing:"Aucune impression pour l'instant.", ext:"Externe",
     st:{running:"Impression", pause:"En pause", prepare:"Préparation", slicing:"Découpage", init:"Démarrage", finish:"Terminée", failed:"Échec", idle:"Inactive", offline:"Hors ligne", unknown:"Inconnu"},
     left:"restant", doneAt:"fini à", perJob:"grammes pour la tâche", needs:"encore nécessaires", nozzle:"buse", bed:"plateau", target:"cible", layer:"couche",
     notEnough:"Insuffisant : il manque environ {g} g", feeds:"alimente {s}",
-    codePh:"Code de bobine, p. ex. A-NOI-2", codeHint:"Saisissez le code de l'étiquette pour trouver la bobine et la placer dans un emplacement.", notFound:"La bobine {c} n'est pas en stock.",
+    codePh:"Code de bobine, p. ex. A-NOI-BL-2", codeHint:"Saisissez le code de l'étiquette pour trouver la bobine et la placer dans un emplacement.", notFound:"La bobine {c} n'est pas en stock.",
     newWithCode:"Ajouter la nouvelle bobine {c}", toSlot:"Dans l'emplacement", inSlot:"dans {s}", allAbove:"Toutes les couleurs sont au-dessus de {g}.", spool1:"bobine", spoolsN:"bobines", fromAms:"Charger depuis l'AMS"},
   pl: {title:"Filament Organiser", printer:"Drukarka", ams:"AMS i szpula zewnętrzna", low:"Kończy się", shelf:"Półka ze szpulami", history:"Wydruki", code:"Kod szpuli",
     add:"Dodaj szpulę", edit:"Edytuj", weigh:"Zważ", save:"Zapisz", cancel:"Anuluj", del:"Usuń", archive:"Archiwizuj", close:"Zamknij", search:"Szukaj koloru, producenta, kodu…",
@@ -92,12 +97,13 @@ const L = {
     noSpools:"Brak szpul. Dodaj pierwszą.", confirmDel:"Usunąć tę szpulę na stałe?", estimate:"szacunek",
     scaleHint:"Połóż szpulę na wadze i wpisz wynik. Pozostała ilość zostanie obliczona z wagi pustej szpuli.", byScale:"Według wagi zostało {r} ({g} − {t} pusta szpula)",
     cost:"koszt wydruku", lastCost:"koszt ostatniego wydruku", costMat:"filament", costEnergy:"energia", measured:"zmierzona", guessed:"szpula bez ceny, użyto średniej",
+    brands:"Producenci", newBrand:"+ Nowy producent…", brandName:"Nazwa producenta", abbr:"Skrót w kodzie", abbrHint:"Dodawany do kodu szpuli, np. A-CZA-{a}.", brandsHint:"Kliknij producenta, aby zmienić skrót lub wagę pustej szpuli, albo wpisz nowego.",
     tareSrc:{spool:"zważona dla tej szpuli", brand:"zważona dla producenta", web:"znana wartość producenta (±10 g)", generic:"ogólny szacunek"},
     all:"Wszystkie", slot:"Slot", nothing:"Jeszcze nic nie wydrukowano.", ext:"Zewnętrzna",
     st:{running:"Drukuje", pause:"Wstrzymano", prepare:"Przygotowuje", slicing:"Slicing", init:"Uruchamia", finish:"Zakończono", failed:"Błąd", idle:"Bezczynna", offline:"Offline", unknown:"Nieznany"},
     left:"zostało", doneAt:"gotowe o", perJob:"gramów na zadanie", needs:"jeszcze zużyje", nozzle:"dysza", bed:"stół", target:"cel", layer:"warstwa",
     notEnough:"Nie wystarczy: brakuje ok. {g} g", feeds:"podaje {s}",
-    codePh:"Kod szpuli, np. A-CZA-2", codeHint:"Wpisz kod z etykiety szpuli, aby ją znaleźć i włożyć do slotu.", notFound:"Szpuli {c} nie ma w magazynie.",
+    codePh:"Kod szpuli, np. A-CZA-BL-2", codeHint:"Wpisz kod z etykiety szpuli, aby ją znaleźć i włożyć do slotu.", notFound:"Szpuli {c} nie ma w magazynie.",
     newWithCode:"Dodaj nową szpulę {c}", toSlot:"Do slotu", inSlot:"w {s}", allAbove:"Wszystkie kolory są powyżej {g}.", spool1:"szpula", spoolsN:"szpul", fromAms:"Wczytaj z AMS"},
   ru: {title:"Filament Organiser", printer:"Принтер", ams:"AMS и внешняя катушка", low:"Заканчивается", shelf:"Полка катушек", history:"Печати", code:"Код катушки",
     add:"Добавить катушку", edit:"Изменить", weigh:"Взвесить", save:"Сохранить", cancel:"Отмена", del:"Удалить", archive:"В архив", close:"Закрыть", search:"Поиск по цвету, производителю, коду…",
@@ -107,12 +113,13 @@ const L = {
     noSpools:"Катушек пока нет. Добавьте первую.", confirmDel:"Удалить эту катушку навсегда?", estimate:"оценка",
     scaleHint:"Положите катушку на весы и введите вес. Остаток рассчитается по весу пустой катушки.", byScale:"По весам осталось {r} ({g} − {t} пустая катушка)",
     cost:"стоимость печати", lastCost:"стоимость последней печати", costMat:"филамент", costEnergy:"энергия", measured:"измерено", guessed:"катушка без цены, взято среднее",
+    brands:"Производители", newBrand:"+ Новый производитель…", brandName:"Название производителя", abbr:"Сокращение в коде", abbrHint:"Добавляется к коду катушки, например A-CHE-{a}.", brandsHint:"Нажмите на производителя, чтобы изменить сокращение или вес пустой катушки, или введите нового.",
     tareSrc:{spool:"взвешена для этой катушки", brand:"взвешена для производителя", web:"известное значение производителя (±10 г)", generic:"общая оценка"},
     all:"Все", slot:"Слот", nothing:"Печатей пока нет.", ext:"Внешняя",
     st:{running:"Печать", pause:"Пауза", prepare:"Подготовка", slicing:"Нарезка", init:"Запуск", finish:"Готово", failed:"Ошибка", idle:"Простой", offline:"Не в сети", unknown:"Неизвестно"},
     left:"осталось", doneAt:"готово в", perJob:"грамм на задание", needs:"ещё потребуется", nozzle:"сопло", bed:"стол", target:"цель", layer:"слой",
     notEnough:"Не хватит: нужно ещё около {g} г", feeds:"подаёт {s}",
-    codePh:"Код катушки, например A-CHE-2", codeHint:"Введите код с этикетки катушки, чтобы найти её и поставить в слот.", notFound:"Катушки {c} нет на складе.",
+    codePh:"Код катушки, например A-CHE-BL-2", codeHint:"Введите код с этикетки катушки, чтобы найти её и поставить в слот.", notFound:"Катушки {c} нет на складе.",
     newWithCode:"Добавить новую катушку {c}", toSlot:"В слот", inSlot:"в {s}", allAbove:"Все цвета выше {g}.", spool1:"катушка", spoolsN:"катушек", fromAms:"Загрузить из AMS"},
   es: {title:"Filament Organiser", printer:"Impresora", ams:"AMS y bobina externa", low:"Se acaba", shelf:"Estante de bobinas", history:"Impresiones", code:"Código de bobina",
     add:"Añadir bobina", edit:"Editar", weigh:"Pesar", save:"Guardar", cancel:"Cancelar", del:"Borrar", archive:"Archivar", close:"Cerrar", search:"Buscar color, marca, código…",
@@ -122,12 +129,13 @@ const L = {
     noSpools:"Aún no hay bobinas. Añade la primera.", confirmDel:"¿Borrar esta bobina definitivamente?", estimate:"estimación",
     scaleHint:"Pon la bobina en la báscula y escribe el peso. El restante se calcula con el peso de la bobina vacía.", byScale:"Según la báscula quedan {r} ({g} − {t} bobina vacía)",
     cost:"coste de impresión", lastCost:"coste de la última impresión", costMat:"filamento", costEnergy:"energía", measured:"medida", guessed:"bobina sin precio, se usó la media",
+    brands:"Marcas", newBrand:"+ Nueva marca…", brandName:"Nombre de la marca", abbr:"Abreviatura en el código", abbrHint:"Se añade al código de la bobina, p. ej. A-NEG-{a}.", brandsHint:"Toca una marca para cambiar su abreviatura o el peso de la bobina vacía, o escribe una nueva.",
     tareSrc:{spool:"pesada para esta bobina", brand:"pesada para la marca", web:"valor conocido de la marca (±10 g)", generic:"estimación general"},
     all:"Todas", slot:"Ranura", nothing:"Todavía no hay impresiones.", ext:"Externa",
     st:{running:"Imprimiendo", pause:"En pausa", prepare:"Preparando", slicing:"Laminando", init:"Iniciando", finish:"Terminada", failed:"Fallida", idle:"Inactiva", offline:"Sin conexión", unknown:"Desconocido"},
     left:"restante", doneAt:"lista a las", perJob:"gramos para el trabajo", needs:"aún necesita", nozzle:"boquilla", bed:"cama", target:"objetivo", layer:"capa",
     notEnough:"No alcanza: faltan unos {g} g", feeds:"alimenta {s}",
-    codePh:"Código de bobina, p. ej. A-NEG-2", codeHint:"Escribe el código de la etiqueta para encontrar la bobina y ponerla en una ranura.", notFound:"La bobina {c} no está en el inventario.",
+    codePh:"Código de bobina, p. ej. A-NEG-BL-2", codeHint:"Escribe el código de la etiqueta para encontrar la bobina y ponerla en una ranura.", notFound:"La bobina {c} no está en el inventario.",
     newWithCode:"Añadir bobina nueva {c}", toSlot:"A la ranura", inSlot:"en {s}", allAbove:"Todos los colores están por encima de {g}.", spool1:"bobina", spoolsN:"bobinas", fromAms:"Cargar desde el AMS"},
 };
 
@@ -135,7 +143,11 @@ const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt
 const num = v => { const n = Number(v); return Number.isFinite(n) ? n : null; };
 const g0 = v => `${Math.round(num(v) || 0).toLocaleString().replace(/,/g, " ")} g`;
 const hex = v => /^#[0-9a-f]{6}/i.test(v || "") ? v.slice(0, 7) : "#888888";
-const WEB_TARES = {"bambu lab": 250, "bambu": 250, "sunlu": 200, "prusament": 193, "esun": 220}, GENERIC_TARE = 200;
+const GENERIC_TARE = 200;
+const autoAbbr = name => {
+  const w = String(name || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toUpperCase().match(/[A-Z0-9]+/g) || [];
+  return !w.length ? "" : w.length === 1 ? w[0].slice(0, 3) : w.map(x => x[0]).join("").slice(0, 3);
+};
 const fmt = (s, o) => s.replace(/\{(\w+)\}/g, (_, k) => o[k] ?? "");
 const matBase = m => String(m || "").toUpperCase().split(/[\s+-]/)[0];
 const codeKey = v => String(v || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toUpperCase().replace(/[^A-Z0-9]/g, "");
@@ -268,6 +280,12 @@ const STYLE = `
   .form{display:grid;grid-template-columns:1fr 1fr;gap:10px}
   .form label{font-size:12px;color:var(--secondary-text-color);display:flex;flex-direction:column;gap:4px}
   .form .full{grid-column:1/-1}
+  .form3{display:grid;grid-template-columns:2fr 1fr 1fr;gap:10px}
+  .form3 label{font-size:12px;color:var(--secondary-text-color);display:flex;flex-direction:column;gap:4px}
+  .nb{padding:10px;border-radius:10px;background:var(--secondary-background-color)}
+  .blist{max-height:300px;overflow:auto;border:1px solid var(--divider-color);border-radius:10px}
+  .brow{display:grid;grid-template-columns:1fr 56px 64px 44px;gap:8px;width:100%;text-align:left;padding:8px 10px;border:0;border-bottom:1px solid var(--divider-color);background:none;color:inherit;font:inherit;font-size:13px;cursor:pointer}
+  .brow:hover{background:var(--secondary-background-color)}
   .scale{font-size:12px;padding:8px 10px;border-radius:8px;background:var(--secondary-background-color)}
   .scale.on{color:var(--primary-text-color);border-left:3px solid var(--bfo-accent);font-weight:500}
   .form label.ck{flex-direction:row;align-items:center;gap:8px;font-size:14px;color:var(--primary-text-color)}
@@ -276,7 +294,7 @@ const STYLE = `
   .dacts .left{margin-right:auto;display:flex;gap:8px;flex-wrap:wrap}
   .detail{display:flex;gap:16px;align-items:center;margin-bottom:12px;flex-wrap:wrap}
   .kv{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:13px}
-  @media (max-width:600px){.form{grid-template-columns:1fr}.ring{width:104px;height:104px}.ring svg{width:104px;height:104px}.ams{flex-basis:100%}.ams .slots{grid-template-columns:repeat(2,1fr)}}
+  @media (max-width:600px){.form{grid-template-columns:1fr}.ring{width:104px;height:104px}.ring svg{width:104px;height:104px}.ams{flex-basis:100%}.ams .slots{grid-template-columns:repeat(2,1fr)}.form3{grid-template-columns:1fr 1fr}.form3 label:first-child{grid-column:1/-1}}
 `;
 
 class FilamentOrganiserCard extends HTMLElement {
@@ -335,13 +353,17 @@ class FilamentOrganiserCard extends HTMLElement {
     const t = this.t;
     return `${t.costMat} ${this.money(c.material)} · ${t.costEnergy} ${this.money(c.energy)} (${(num(c.kwh) || 0).toFixed(2)} kWh, ${c.energy_source === "meter" ? t.measured : t.estimate})${c.price_guessed ? ` · ${t.guessed}` : ""}`;
   }
-  tareFor(brand, own) {
+  tareFor(brand, own, brandTare) {
     if (own !== "" && own != null && num(own) != null) return [num(own), "spool"];
-    const b = String(brand || "").trim().toLowerCase();
-    const hit = Object.entries(this._data?.tares || {}).find(([k, v]) => b && k.toLowerCase() === b && num(v) != null);
-    if (hit) return [num(hit[1]), "brand"];
-    if (b in WEB_TARES) return [WEB_TARES[b], "web"];
-    return [GENERIC_TARE, "generic"];
+    if (brandTare !== "" && brandTare != null && num(brandTare) != null) return [num(brandTare), "brand"];
+    const b = this.brand(brand);
+    return b ? [num(b.tare) ?? GENERIC_TARE, b.tare_src || "generic"] : [GENERIC_TARE, "generic"];
+  }
+  brand(name) { const n = String(name || "").trim().toLowerCase(); return n ? (this._data?.brands || []).find(b => b.name.toLowerCase() === n) : undefined; }
+  brandFromCode(code) {
+    const seg = String(code || "").toUpperCase().split("-"), a = seg[2] && /[A-Z]/.test(seg[2]) ? seg[2] : null;
+    const b = a && (this._data?.brands || []).find(x => x.abbr === a);
+    return b ? {brand: b.name} : {};
   }
 
   // ---------------------------------------------------------------- render
@@ -472,14 +494,14 @@ class FilamentOrganiserCard extends HTMLElement {
   }
   findCode(c) {
     const k = codeKey(c); if (!k) return null;
-    const hit = (this._data.spools || []).filter(s => codeKey(s.code) === k);
+    const hit = (this._data.spools || []).filter(s => codeKey(s.code) === k || (s.old_codes || []).some(c => codeKey(c) === k));
     return hit.find(isActive) || hit.find(s => !s.archived) || hit[0] || null;
   }
 
   sec_low() {
     const t = this.t, low = this._data.low || [];
     return `<div class="sec"><h2>${t.low} <span class="n">· ${low.length}</span><span class="sp"></span>${this._sections.includes("shelf") ? "" : `<button class="b s" data-add="1">+ ${t.add}</button>`}</h2>
-      ${low.length ? low.map(g => `<div class="lowrow"><span class="dot" style="background:${hex(g.color)}"></span><span class="sp"><b>${esc([g.color_name, g.material].filter(Boolean).join(" "))}</b> <span class="muted">· ${g.spools} ${g.spools === 1 ? t.spool1 : t.spoolsN} · ${esc(g.code || "")}</span></span><span class="mono">${g0(g.total_g)}</span></div>`).join("")
+      ${low.length ? low.map(g => `<div class="lowrow"><span class="dot" style="background:${hex(g.color)}"></span><span class="sp"><b>${esc([g.color_name, g.material].filter(Boolean).join(" "))}</b> <span class="muted">· ${g.spools} ${g.spools === 1 ? t.spool1 : t.spoolsN} · ${esc((g.codes || [g.code]).filter(Boolean).join(", "))}</span></span><span class="mono">${g0(g.total_g)}</span></div>`).join("")
         : `<div class="muted">${esc(fmt(t.allAbove, {g: g0(this._data.threshold)}))}</div>`}</div>`;
   }
 
@@ -492,20 +514,20 @@ class FilamentOrganiserCard extends HTMLElement {
     if (q) list = list.filter(x => [x.code, x.color_name, x.material, x.brand, x.location, x.note].join(" ").toLowerCase().includes(q));
     const groups = {};
     for (const x of list) (groups[matBase(x.material) || "?"] ||= []).push(x);
-    const low = new Set((d.low || []).map(g => g.code));
+    const low = new Set((d.low || []).map(g => g.key));
     const html = Object.keys(groups).sort().map(m => {
       const items = groups[m].sort((a, b) => String(a.color_name).localeCompare(String(b.color_name)) || String(a.code).localeCompare(String(b.code)));
       const total = items.filter(isActive).reduce((a, x) => a + (num(x.remaining_g) || 0), 0);
       return `<div class="group"><div class="gh"><span class="badge ${esc(m)}">${esc(m)}</span><span class="muted mono">${items.length} · ${g0(total)}</span></div>
         <div class="shelf">${items.map(x => `<button class="sp-item ${isActive(x) ? "" : "off"}" data-open="${esc(x.id)}">${reel(x, 60, {finish: x.finish})}
           <span class="nm">${esc(x.color_name || x.material)}</span><span class="cd mono">${esc(x.code || "")}${x.brand ? ` · ${esc(x.brand)}` : ""}</span>
-          <span class="gg mono ${low.has(String(x.code || "").replace(/-\d+$/, "")) ? "lo" : ""}">${g0(x.remaining_g)}</span>${x.slot ? `<span class="sl">${esc(this.slotName(x.slot))}</span>` : ""}</button>`).join("")}</div></div>`;
+          <span class="gg mono ${low.has(x.line) ? "lo" : ""}">${g0(x.remaining_g)}</span>${x.slot ? `<span class="sl">${esc(this.slotName(x.slot))}</span>` : ""}</button>`).join("")}</div></div>`;
     }).join("");
     return `<div class="sec"><h2>${t.shelf} <span class="n mono">· ${s.spools ?? 0} ${t.spools} · ${g0(s.total_g)}${s.value ? ` · ${Number(s.value).toFixed(2)} €` : ""}</span></h2>
       <div class="tools"><input type="search" id="q" placeholder="${esc(t.search)}" value="${esc(this._q)}">
         <button class="chip ${this._mat ? "" : "on"}" data-mat="">${t.all}</button>${mats.map(m => `<button class="chip ${this._mat === m ? "on" : ""}" data-mat="${esc(m)}">${esc(m)}</button>`).join("")}
         <label class="muted" style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="emp" style="width:auto" ${this._showEmpty ? "checked" : ""}>${t.showEmpty}</label>
-        <button class="b" data-add="1">${t.add}</button></div>
+        <button class="b s" data-brands="1">${t.brands}</button><button class="b" data-add="1">${t.add}</button></div>
       ${html || `<p class="muted">${t.noSpools}</p>`}</div>`;
   }
 
@@ -529,6 +551,7 @@ class FilamentOrganiserCard extends HTMLElement {
     $$("[data-edit]").forEach(el => el.onclick = () => this.openEdit(el.dataset.edit));
     $$("[data-weigh]").forEach(el => el.onclick = () => this.openWeigh(el.dataset.weigh));
     $$("[data-add]").forEach(el => el.onclick = () => this.openEdit(null));
+    $$("[data-brands]").forEach(el => el.onclick = () => this.openBrands());
     $$("[data-revert]").forEach(el => el.onclick = () => this.call("revert_print", {print_id: el.dataset.revert}));
     $$("[data-mat]").forEach(el => el.onclick = () => { this._mat = el.dataset.mat; this.render(); });
     const q = $("#q"); if (q) q.oninput = () => { this._q = q.value; const pos = q.selectionStart; this.render(); const n = r.getElementById("q"); n.focus(); n.setSelectionRange(pos, pos); };
@@ -539,7 +562,7 @@ class FilamentOrganiserCard extends HTMLElement {
       cf.onsubmit = ev => { ev.preventDefault(); const c = ci.value.trim(); if (!c) { this._codeRes = null; this.render(); return; } const s = this.findCode(c); this._codeRes = s ? {spool: s} : {code: c.toUpperCase()}; this.render(); };
     }
     $$("[data-codeslot]").forEach(el => el.onclick = async () => { const s = this._codeRes?.spool; if (s && await this.call("assign_slot", {slot: el.dataset.codeslot, spool: s.id})) { this._codeRes = null; this._code = ""; } });
-    $$("[data-newcode]").forEach(el => el.onclick = () => this.openEdit(null, {code: el.dataset.newcode, ...fromCode(el.dataset.newcode)}));
+    $$("[data-newcode]").forEach(el => el.onclick = () => this.openEdit(null, {code: el.dataset.newcode, ...fromCode(el.dataset.newcode), ...this.brandFromCode(el.dataset.newcode)}));
   }
   refreshCode() { if (this._codeRes?.spool) this._codeRes.spool = this.spool(this._codeRes.spool.id) || this._codeRes.spool; }
 
@@ -573,14 +596,21 @@ class FilamentOrganiserCard extends HTMLElement {
   openEdit(id, preset = {}) {
     const t = this.t, s = id ? this.spool(id) : {material: "PLA", net_g: 1000, remaining_g: 1000, color: "#000000", ...preset};
     const f = (k, type = "text", extra = "", cls = "") => `<label class="${cls}">${esc(this.field(k))}<input name="${k}" type="${type}" value="${esc(s[k] ?? "")}" ${extra}></label>`;
-    const brands = [...new Set((this._data.spools || []).map(x => x.brand).filter(Boolean))].sort();
+    const brands = (this._data.brands || []).slice();
+    if (s.brand && !this.brand(s.brand)) brands.push({name: s.brand, abbr: autoAbbr(s.brand)});
+    const cur = this.brand(s.brand)?.name || s.brand || "";
     const slots = Object.entries(this._data.slots || {});
     this.dialog(`<h3>${id ? `${t.edit}: ${esc(s.code)}` : t.add}</h3>
       <form class="form" id="f">
         ${f("code", "text", `placeholder="auto" style="text-transform:uppercase"`)}
-        <label>${esc(this.field("brand"))}<input name="brand" list="brands" value="${esc(s.brand || "")}"><datalist id="brands">${brands.map(b => `<option value="${esc(b)}">`).join("")}</datalist></label>
+        <label>${esc(this.field("brand"))}<select name="brand"><option value="">—</option>${brands.map(b => `<option value="${esc(b.name)}" ${b.name === cur ? "selected" : ""}>${esc(b.name)}${b.abbr ? ` (${esc(b.abbr)})` : ""}</option>`).join("")}<option value="__new">${esc(t.newBrand)}</option></select></label>
         <label>${esc(this.field("material"))}<select name="material">${MATERIALS.concat(MATERIALS.includes(s.material) || !s.material ? [] : [s.material]).map(m => `<option ${m === s.material ? "selected" : ""}>${esc(m)}</option>`).join("")}</select></label>
         <label>${esc(this.field("finish"))}<select name="finish">${FINISHES.map(x => `<option value="${x}" ${x === (s.finish || "") ? "selected" : ""}>${esc(this.finishName(x))}</option>`).join("")}</select></label>
+        <div class="full nb" id="nb" hidden><div class="form3">
+          <label>${esc(t.brandName)}<input name="nb_name" autocomplete="off"></label>
+          <label>${esc(t.abbr)}<input name="nb_abbr" maxlength="4" style="text-transform:uppercase"></label>
+          <label>${esc(t.tare)}<input name="nb_tare" type="number" min="0" step="1" placeholder="${GENERIC_TARE}"></label></div>
+          <div class="muted" id="nbh"></div></div>
         ${f("color_name")}
         <label>${esc(this.field("color"))}<input name="color" type="color" value="${hex(s.color)}" style="height:38px;padding:2px"></label>
         ${f("net_g", "number", `min="0" step="1"`)}${f("remaining_g", "number", `min="0" step="0.1"`)}
@@ -596,9 +626,21 @@ class FilamentOrganiserCard extends HTMLElement {
       <div class="dacts">${id ? `<span class="left"><button class="b s" id="arch">${t.archive}</button><button class="b d" id="del">${t.del}</button></span>` : ""}
         <button class="b s" id="cancel">${t.cancel}</button><button class="b" id="save">${t.save}</button></div>`, dlg => {
       const form = dlg.querySelector("#f");
-      const E = form.elements, wres = dlg.querySelector("#wres");
+      const E = form.elements, wres = dlg.querySelector("#wres"), nb = dlg.querySelector("#nb"), nbh = dlg.querySelector("#nbh");
+      const isNew = () => E.brand.value === "__new";
+      let abbrTouched = false;
+      const brandUi = () => {
+        nb.hidden = !isNew();
+        if (isNew() && !abbrTouched) E.nb_abbr.value = autoAbbr(E.nb_name.value);
+        nbh.textContent = E.nb_abbr.value ? fmt(t.abbrHint, {a: codeKey(E.nb_abbr.value)}) : "";
+        scale();
+      };
+      E.brand.onchange = () => { brandUi(); if (isNew()) E.nb_name.focus(); };
+      E.nb_name.oninput = brandUi;
+      E.nb_abbr.oninput = () => { abbrTouched = !!E.nb_abbr.value; brandUi(); };
+      E.nb_tare.oninput = () => scale();
       const scale = () => {
-        const [tv, src] = this.tareFor(E.brand.value, E.tare_g.value);
+        const [tv, src] = isNew() ? this.tareFor(null, E.tare_g.value, E.nb_tare.value) : this.tareFor(E.brand.value, E.tare_g.value);
         E.tare_g.placeholder = String(tv);
         if (E.gross_g.value === "") { wres.className = "scale full muted"; wres.textContent = t.scaleHint; return; }
         const r = Math.max(0, Math.round((Number(E.gross_g.value) - tv) * 10) / 10);
@@ -607,13 +649,19 @@ class FilamentOrganiserCard extends HTMLElement {
         wres.innerHTML = `<div>${esc(fmt(t.byScale, {r: g0(r), g: g0(E.gross_g.value), t: g0(tv)}))}</div>
           <div class="muted">${esc(t.tare.replace(/\s*\(.*\)$/, ""))}: ${esc(g0(tv))} · ${esc(t.tareSrc[src] || "")}</div>`;
       };
-      E.gross_g.oninput = E.tare_g.oninput = E.brand.oninput = scale;
+      E.gross_g.oninput = E.tare_g.oninput = scale;
       E.remaining_g.oninput = () => { if (E.gross_g.value !== "") { E.gross_g.value = ""; scale(); } };
       scale();
       dlg.querySelector("#cancel").onclick = () => dlg.close();
       dlg.querySelector("#save").onclick = async () => {
         const fd = new FormData(form), data = {};
         for (const k of ["code","brand","material","finish","color_name","location","note"]) data[k] = (fd.get(k) || "").toString().trim();
+        if (isNew()) {
+          data.brand = (fd.get("nb_name") || "").toString().trim();
+          const nbt = fd.get("nb_tare");
+          const made = data.brand && await this.call("set_brand", {brand: data.brand, ...(E.nb_abbr.value ? {abbreviation: E.nb_abbr.value} : {}), ...(nbt !== "" && nbt != null ? {tare_g: Number(nbt)} : {})}, true);
+          if (!made) { dlg.querySelector(".dacts").insertAdjacentHTML("beforebegin", `<div class="err">${esc(this._err || t.brandName)}</div>`); return; }
+        }
         data.code = data.code.toUpperCase();
         for (const k of ["net_g","remaining_g","tare_g","price","low_g"]) { const v = fd.get(k); data[k] = v === "" || v == null ? null : Number(v); }
         const c = fd.get("color"); data.color = [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16));
@@ -631,6 +679,36 @@ class FilamentOrganiserCard extends HTMLElement {
         dlg.querySelector("#arch").onclick = async () => { if (await this.call("remove_spool", {spool: id})) dlg.close(); };
         dlg.querySelector("#del").onclick = async () => { if (confirm(t.confirmDel) && await this.call("remove_spool", {spool: id, delete: true})) { this._codeRes = null; dlg.close(); } };
       }
+    });
+  }
+
+  openBrands() {
+    const t = this.t, list = this._data.brands || [];
+    this.dialog(`<h3>${t.brands}</h3><div class="muted" style="margin-bottom:10px">${esc(t.brandsHint)}</div>
+      <div class="blist">${list.map(b => `<button class="brow" data-b="${esc(b.name)}"><span>${esc(b.name)}</span><span class="mono">${esc(b.abbr)}</span>
+        <span class="muted mono">${g0(b.tare)}${b.tare_src === "generic" ? " ?" : ""}</span><span class="muted mono">${b.spools ? `${b.spools} ×` : ""}</span></button>`).join("")}</div>
+      <div class="form3" style="margin-top:12px"><label>${esc(t.brandName)}<input id="bn" autocomplete="off"></label>
+        <label>${esc(t.abbr)}<input id="ba" maxlength="4" style="text-transform:uppercase"></label>
+        <label>${esc(t.tare)}<input id="bt" type="number" min="0" step="1" placeholder="${GENERIC_TARE}"></label></div>
+      <div class="muted" id="bh" style="margin-top:6px"></div>
+      <div class="dacts"><button class="b s" id="cancel">${t.close}</button><button class="b" id="save">${t.save}</button></div>`, dlg => {
+      const bn = dlg.querySelector("#bn"), ba = dlg.querySelector("#ba"), bt = dlg.querySelector("#bt"), bh = dlg.querySelector("#bh");
+      let touched = false;
+      const hint = () => { bh.textContent = ba.value ? fmt(t.abbrHint, {a: codeKey(ba.value)}) : ""; };
+      bn.oninput = () => { const b = this.brand(bn.value); if (!touched) ba.value = b ? b.abbr : autoAbbr(bn.value); hint(); };
+      ba.oninput = () => { touched = !!ba.value; hint(); };
+      dlg.querySelectorAll("[data-b]").forEach(el => el.onclick = () => {
+        const b = this.brand(el.dataset.b); if (!b) return;
+        bn.value = b.name; ba.value = b.abbr; touched = true;
+        bt.value = b.tare_src === "brand" ? b.tare : ""; bt.placeholder = String(b.tare); hint(); ba.focus();
+      });
+      dlg.querySelector("#cancel").onclick = () => dlg.close();
+      dlg.querySelector("#save").onclick = async () => {
+        if (!bn.value.trim()) { bn.focus(); return; }
+        const ok = await this.call("set_brand", {brand: bn.value.trim(), ...(ba.value ? {abbreviation: ba.value} : {}), ...(bt.value !== "" ? {tare_g: Number(bt.value)} : {})}, true);
+        if (ok) dlg.close();
+        else { dlg.querySelector(".err")?.remove(); dlg.querySelector(".dacts").insertAdjacentHTML("beforebegin", `<div class="err">${esc(this._err)}</div>`); }
+      };
     });
   }
 

@@ -159,6 +159,12 @@
     },
     "print_not_found": {
       "message": "Aucune impression à annuler n'a été trouvée."
+    },
+    "bad_abbr": {
+      "message": "L'abréviation {abbr} n'est pas valide. Utilisez 1 à 4 lettres ou chiffres, dont au moins une lettre."
+    },
+    "abbr_taken": {
+      "message": "L'abréviation {abbr} est déjà utilisée par {brand}."
     }
   },
   "services": {
@@ -168,7 +174,7 @@
       "fields": {
         "code": {
           "name": "Code",
-          "description": "Code court de la bobine, p. ex. A-NOI. Créé automatiquement s'il est vide."
+          "description": "Code court de la bobine, p. ex. A-NOI-BL. Créé automatiquement s'il est vide."
         },
         "brand": {
           "name": "Marque",
@@ -234,11 +240,11 @@
       "fields": {
         "spool": {
           "name": "Bobine",
-          "description": "Code de la bobine (p. ex. A-NOI) ou id."
+          "description": "Code de la bobine (p. ex. A-NOI-BL) ou id."
         },
         "code": {
           "name": "Code",
-          "description": "Code court de la bobine, p. ex. A-NOI. Créé automatiquement s'il est vide."
+          "description": "Code court de la bobine, p. ex. A-NOI-BL. Créé automatiquement s'il est vide."
         },
         "brand": {
           "name": "Marque",
@@ -312,7 +318,7 @@
       "fields": {
         "spool": {
           "name": "Bobine",
-          "description": "Code de la bobine (p. ex. A-NOI) ou id."
+          "description": "Code de la bobine (p. ex. A-NOI-BL) ou id."
         },
         "delete": {
           "name": "Supprimer définitivement",
@@ -330,7 +336,7 @@
         },
         "spool": {
           "name": "Bobine",
-          "description": "Code de la bobine (p. ex. A-NOI) ou id."
+          "description": "Code de la bobine (p. ex. A-NOI-BL) ou id."
         }
       }
     },
@@ -340,7 +346,7 @@
       "fields": {
         "spool": {
           "name": "Bobine",
-          "description": "Code de la bobine (p. ex. A-NOI) ou id."
+          "description": "Code de la bobine (p. ex. A-NOI-BL) ou id."
         },
         "gross_g": {
           "name": "Poids sur la balance",
@@ -363,6 +369,24 @@
         "brand": {
           "name": "Marque",
           "description": "p. ex. Bambu Lab, Sunlu, Prusament."
+        },
+        "tare_g": {
+          "name": "Poids de la bobine vide",
+          "description": "Poids de la bobine vide. Vide : valeur connue de la marque ou 200 g."
+        }
+      }
+    },
+    "set_brand": {
+      "name": "Définir une marque",
+      "description": "Ajoute votre propre marque ou modifie son abréviation dans le code et le poids de la bobine vide.",
+      "fields": {
+        "brand": {
+          "name": "Marque",
+          "description": "p. ex. Bambu Lab, Sunlu, Prusament."
+        },
+        "abbreviation": {
+          "name": "Abréviation",
+          "description": "Partie marque du code de bobine, 1 à 4 lettres ou chiffres, p. ex. BL dans A-NOI-BL. Vide : créée à partir du nom."
         },
         "tare_g": {
           "name": "Poids de la bobine vide",

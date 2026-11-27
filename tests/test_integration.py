@@ -57,7 +57,7 @@ async def test_print_counts_down(hass: HomeAssistant, bambu) -> None:
     await setup(hass, bambu)
     black = (await svc(hass, "add_spool", {"brand": "Bambu Lab", "material": "PLA", "color_name": "Čierna", "color": [0, 0, 0], "remaining_g": 800, "slot": "1"}, True))["spool"]
     white = (await svc(hass, "add_spool", {"brand": "Sunlu", "material": "PLA", "color_name": "Biela", "color": "#FFFFFF", "remaining_g": 500, "slot": "2"}, True))["spool"]
-    assert black["code"] == "A-CIE" and white["code"] == "A-BIE"
+    assert black["code"] == "A-CIE-BL" and white["code"] == "A-BIE-SUN"
     assert hass.states.get("sensor.filament_slot_1").state == "800.0"
     assert "Čierna" in hass.states.get("select.filament_slot_1_spool").state
 
@@ -286,3 +286,38 @@ async def test_print_cost(hass: HomeAssistant, bambu) -> None:
     assert cost["energy"] == 0.1 and cost["total"] == 1.1 and cost["energy_source"] == "meter"
     state = hass.states.get("sensor.filament_print_cost")
     assert float(state.state) == 1.1 and state.attributes["printing"] is False
+
+
+async def test_brands_and_old_codes(hass: HomeAssistant, bambu, hass_storage) -> None:
+    hass_storage["bambu_filament_organiser"] = {
+        "version": 1,
+        "key": "bambu_filament_organiser",
+        "data": {
+            "spools": {
+                "s1": {"id": "s1", "code": "A-CIE", "material": "PLA", "color_name": "Čierna", "brand": "Alzament", "remaining_g": 900, "net_g": 1000},
+                "s2": {"id": "s2", "code": "A-CIE-2", "material": "PLA", "color_name": "Čierna", "brand": "Alzament", "remaining_g": 1000, "net_g": 1000},
+            },
+            "slots": {"1": "s2"},
+            "prints": [{"id": "p1", "parts": [{"slot": "1", "spool_id": "s2", "code": "A-CIE-2", "grams": 5}], "total_g": 5}],
+            "tares": {},
+        },
+    }
+    await setup(hass, bambu)
+    inv = await svc(hass, "get_inventory", {}, True)
+    codes = {s["id"]: s["code"] for s in inv["spools"]}
+    assert codes == {"s1": "A-CIE-ALZ", "s2": "A-CIE-ALZ-2"}
+    assert inv["prints"][0]["parts"][0]["code"] == "A-CIE-ALZ-2"
+    # the code on the old label still finds the spool
+    await svc(hass, "assign_slot", {"slot": "2", "spool": "A-CIE"})
+    await hass.async_block_till_done()
+    assert hass.states.get("sensor.filament_slot_2").attributes["code"] == "A-CIE-ALZ"
+
+    res = await svc(hass, "set_brand", {"brand": "Moja Firma", "tare_g": 180}, True)
+    assert res == {"brand": "Moja Firma", "abbreviation": "MF"}
+    spool = (await svc(hass, "add_spool", {"brand": "Moja Firma", "material": "PETG", "color_name": "Modrá", "color": "#0000FF"}, True))["spool"]
+    assert spool["code"] == "G-MOD-MF"
+    import pytest
+    from homeassistant.exceptions import ServiceValidationError
+
+    with pytest.raises(ServiceValidationError):
+        await svc(hass, "set_brand", {"brand": "Iná", "abbreviation": "BL"})

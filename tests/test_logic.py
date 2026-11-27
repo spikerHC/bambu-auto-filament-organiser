@@ -65,3 +65,30 @@ def test_cost():
     assert (round(used, 3), round(whole, 3), src) == (0.1, 0.3, "estimate")
     used, whole, src = logic.energy_use(0, 3600, 100, 5.0, 5.2, 1)
     assert (round(used, 3), round(whole, 3), src) == (0.2, 0.4, "meter")
+
+
+def test_brand_codes_and_migration():
+    spools = []
+    a = {"id": "a", "material": "PLA", "color_name": "Čierna", "brand": "Alzament"}
+    a["code"] = logic.next_code(a, spools)
+    spools.append(a)
+    assert a["code"] == "A-CIE-ALZ"
+    b = {"id": "b", "material": "PLA", "color_name": "Čierna", "brand": "Alzament"}
+    assert logic.next_code(b, spools) == "A-CIE-ALZ-2"
+    assert logic.next_code({"material": "PLA", "color_name": "Čierna", "brand": "Bambu Lab"}, spools) == "A-CIE-BL"
+    assert logic.next_code({"material": "PLA", "color_name": "Čierna", "brand": "Moja Firma"}, spools) == "A-CIE-MF"
+    assert logic.next_code({"material": "PLA", "color_name": "Čierna", "brand": "Moja"}, spools, custom={"moja": "MJ"}) == "A-CIE-MJ"
+    assert logic.next_code({"material": "PLA", "color_name": "Čierna"}, spools) == "A-CIE"
+    assert logic.valid_abbr("ps-p") == "PSP" and logic.valid_abbr("123") is None and logic.valid_abbr("ABCDE") is None
+
+    old = [
+        {"id": "1", "code": "A-CIE", "material": "PLA", "color_name": "Čierna", "brand": "Alzament"},
+        {"id": "2", "code": "A-CIE-2", "material": "PLA", "color_name": "Čierna", "brand": "Alzament"},
+        {"id": "3", "code": "A-CIE-3", "material": "PLA", "color_name": "Čierna", "brand": "Sunlu"},
+        {"id": "4", "code": "A-OLI", "material": "PLA", "color_name": "Olivovo zelená", "brand": "Professional LAB"},
+        {"id": "5", "code": "A-OLI2", "material": "PLA", "color_name": "Olive Green", "brand": "Sunlu"},
+        {"id": "6", "code": "A-ORA", "material": "PLA", "color_name": "Oranžová", "brand": ""},
+        {"id": "7", "code": "MOJ-1X", "material": "PLA", "color_name": "Biela", "brand": "Sunlu"},
+    ]
+    new = {sp["id"]: code for sp, code in logic.migrate_codes(old)}
+    assert new == {"1": "A-CIE-ALZ", "2": "A-CIE-ALZ-2", "3": "A-CIE-SUN", "4": "A-OLI-PLB", "5": "A-OLI-SUN", "7": "MOJ-1X-SUN"}

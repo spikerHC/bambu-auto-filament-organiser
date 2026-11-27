@@ -159,6 +159,12 @@
     },
     "print_not_found": {
       "message": "Nebyl nalezen tisk, který by šlo vrátit."
+    },
+    "bad_abbr": {
+      "message": "Zkratka {abbr} není platná. Použij 1 až 4 písmena nebo číslice, alespoň jedno písmeno."
+    },
+    "abbr_taken": {
+      "message": "Zkratku {abbr} už používá {brand}."
     }
   },
   "services": {
@@ -168,7 +174,7 @@
       "fields": {
         "code": {
           "name": "Kód",
-          "description": "Krátký kód cívky, např. A-CER. Pokud je prázdný, vytvoří se sám."
+          "description": "Krátký kód cívky, např. A-CER-BL. Pokud je prázdný, vytvoří se sám."
         },
         "brand": {
           "name": "Výrobce",
@@ -234,11 +240,11 @@
       "fields": {
         "spool": {
           "name": "Cívka",
-          "description": "Kód cívky (např. A-CER) nebo id."
+          "description": "Kód cívky (např. A-CER-BL) nebo id."
         },
         "code": {
           "name": "Kód",
-          "description": "Krátký kód cívky, např. A-CER. Pokud je prázdný, vytvoří se sám."
+          "description": "Krátký kód cívky, např. A-CER-BL. Pokud je prázdný, vytvoří se sám."
         },
         "brand": {
           "name": "Výrobce",
@@ -312,7 +318,7 @@
       "fields": {
         "spool": {
           "name": "Cívka",
-          "description": "Kód cívky (např. A-CER) nebo id."
+          "description": "Kód cívky (např. A-CER-BL) nebo id."
         },
         "delete": {
           "name": "Smazat trvale",
@@ -330,7 +336,7 @@
         },
         "spool": {
           "name": "Cívka",
-          "description": "Kód cívky (např. A-CER) nebo id."
+          "description": "Kód cívky (např. A-CER-BL) nebo id."
         }
       }
     },
@@ -340,7 +346,7 @@
       "fields": {
         "spool": {
           "name": "Cívka",
-          "description": "Kód cívky (např. A-CER) nebo id."
+          "description": "Kód cívky (např. A-CER-BL) nebo id."
         },
         "gross_g": {
           "name": "Hmotnost na váze",
@@ -363,6 +369,24 @@
         "brand": {
           "name": "Výrobce",
           "description": "Např. Bambu Lab, Sunlu, Prusament."
+        },
+        "tare_g": {
+          "name": "Hmotnost prázdné cívky",
+          "description": "Hmotnost prázdné cívky. Pokud je prázdné: známá hodnota výrobce nebo 200 g."
+        }
+      }
+    },
+    "set_brand": {
+      "name": "Nastavit výrobce",
+      "description": "Přidá vlastního výrobce nebo změní jeho zkratku v kódu a hmotnost prázdné cívky.",
+      "fields": {
+        "brand": {
+          "name": "Výrobce",
+          "description": "Např. Bambu Lab, Sunlu, Prusament."
+        },
+        "abbreviation": {
+          "name": "Zkratka",
+          "description": "Část kódu cívky pro výrobce, 1 až 4 písmena nebo číslice, např. BL v A-CER-BL. Prázdné: vytvoří se z názvu."
         },
         "tare_g": {
           "name": "Hmotnost prázdné cívky",

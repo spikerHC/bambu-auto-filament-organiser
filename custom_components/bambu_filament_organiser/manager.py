@@ -19,6 +19,7 @@ from homeassistant.helpers.storage import Store
 
 from . import logic
 from .const import (
+    BRANDS,
     CONF_AUTO_ASSIGN,
     CONF_COUNT_FAILED,
     CONF_ENERGY_PRICE,
@@ -56,6 +57,8 @@ from .messages import slot_label, text
 _LOGGER = logging.getLogger(__name__)
 
 MAX_PRINTS = 300
+# 2: spool codes contain the brand abbreviation
+CODES_VERSION = 2
 EVENT_PRINT_RECORDED = f"{DOMAIN}_print_recorded"
 EVENT_LOW = f"{DOMAIN}_low_filament"
 
@@ -90,6 +93,8 @@ def _empty_data() -> dict[str, Any]:
         "job": None,
         "unassigned_g": 0.0,
         "print_count": 0,
+        "brands": {},
+        "codes_v": CODES_VERSION,
     }
 
 
@@ -205,7 +210,28 @@ class FilamentManager:
         data = _empty_data()
         if isinstance(stored, dict):
             data.update(stored)
+            if "codes_v" not in stored:  # stored by 0.3 or older
+                data["codes_v"] = 1
         self.data = data
+        if self.data["codes_v"] < CODES_VERSION:
+            self._migrate_codes()
+
+    def _migrate_codes(self) -> None:
+        """Codes made by 0.3 and older get the brand: 'A-CIE' -> 'A-CIE-ALZ'. Old codes keep working."""
+        renamed: dict[str, str] = {}
+        for spool, code in logic.migrate_codes(list(self.data["spools"].values()), self.data["brands"]):
+            old = spool["code"]
+            spool["old_codes"] = [c for c in spool.get("old_codes", []) if c != old] + [old]
+            spool["code"] = code
+            renamed[spool["id"]] = code
+        for record in self.data["prints"]:
+            for part in record.get("parts", []):
+                if part.get("spool_id") in renamed:
+                    part["code"] = renamed[part["spool_id"]]
+        self.data["codes_v"] = CODES_VERSION
+        if renamed:
+            _LOGGER.info("Added the brand to %s spool codes", len(renamed))
+        self._save()
 
     async def async_start(self) -> None:
         watched = [e for e in self.entities.values() if e] + list(self.trays.values())
@@ -551,6 +577,11 @@ class FilamentManager:
             return self.data["spools"][ident]
         key = logic.code_key(ident)
         hits = [s for s in self.data["spools"].values() if logic.code_key(s.get("code")) == key]
+        hits += [
+            s
+            for s in self.data["spools"].values()
+            if s not in hits and any(logic.code_key(c) == key for c in s.get("old_codes", []))
+        ]
         for test in (logic.is_active, lambda s: not s.get("archived"), lambda s: True):
             for s in hits:
                 if test(s):
@@ -623,7 +654,7 @@ class FilamentManager:
         if fields.get("gross_g") not in (None, ""):
             spool["remaining_g"] = self._net_from_gross(spool, fields["gross_g"], None)
         if not spool.get("code"):
-            spool["code"] = logic.next_code(spool, list(self.data["spools"].values()))
+            spool["code"] = logic.next_code(spool, list(self.data["spools"].values()), custom=self.data["brands"])
         self.data["spools"][spool["id"]] = spool
         if fields.get("slot"):
             self._set_slot(self._valid_slot(fields["slot"]), spool["id"])
@@ -643,7 +674,7 @@ class FilamentManager:
             if spool["remaining_g"] > 0:
                 spool["empty"] = False
         if "code" in clean and not clean["code"]:
-            spool["code"] = logic.next_code(spool, list(self.data["spools"].values()), spool["id"])
+            spool["code"] = logic.next_code(spool, list(self.data["spools"].values()), spool["id"], self.data["brands"])
         if (spool.get("empty") or spool.get("archived")) and self.slot_of(spool["id"]):
             self._set_slot(self.slot_of(spool["id"]), None)
         if "slot" in fields:
@@ -684,6 +715,58 @@ class FilamentManager:
         self.data["tares"][brand] = round(float(grams), 1)
         self._save()
         self._update()
+
+    async def async_set_brand(self, brand: str, abbreviation: str | None, tare: float | None) -> dict:
+        """Add a brand of your own, or change the code abbreviation or empty spool weight of one."""
+        name = (brand or "").strip()
+        if not name:
+            raise ServiceValidationError(translation_domain=DOMAIN, translation_key="brand_required")
+        abbr = logic.valid_abbr(abbreviation) if abbreviation not in (None, "") else logic.brand_abbr(name, self.data["brands"])
+        if not abbr:
+            raise ServiceValidationError(
+                translation_domain=DOMAIN, translation_key="bad_abbr", translation_placeholders={"abbr": str(abbreviation)}
+            )
+        for other in self.brands():
+            if other["name"].lower() != name.lower() and other["abbr"] == abbr:
+                raise ServiceValidationError(
+                    translation_domain=DOMAIN,
+                    translation_key="abbr_taken",
+                    translation_placeholders={"abbr": abbr, "brand": other["name"]},
+                )
+        self.data["brands"] = {k: v for k, v in self.data["brands"].items() if k.lower() != name.lower()}
+        self.data["brands"][name] = abbr
+        if tare is not None:
+            self.data["tares"] = {k: v for k, v in self.data["tares"].items() if k.lower() != name.lower()}
+            self.data["tares"][name] = round(float(tare), 1)
+        self._save()
+        self._update()
+        return {"brand": name, "abbreviation": abbr}
+
+    def brands(self) -> list[dict[str, Any]]:
+        """Known brands, brands of your own and brands of spools in stock, with code abbreviation and empty spool weight."""
+        names: dict[str, str] = {}
+        for name in list(BRANDS) + list(self.data["brands"]) + [str(s.get("brand") or "").strip() for s in self.data["spools"].values()]:
+            if name and name.lower() not in names:
+                names[name.lower()] = name
+        used: dict[str, int] = {}
+        for s in self.data["spools"].values():
+            if logic.is_active(s) and s.get("brand"):
+                used[str(s["brand"]).strip().lower()] = used.get(str(s["brand"]).strip().lower(), 0) + 1
+        out = []
+        for low, name in names.items():
+            tare, src = logic.tare_for({"brand": name}, self.data["tares"])
+            out.append(
+                {
+                    "name": name,
+                    "abbr": logic.brand_abbr(name, self.data["brands"]),
+                    "tare": tare,
+                    "tare_src": src,
+                    "known": any(b.lower() == low for b in BRANDS),
+                    "own": any(b.lower() == low for b in self.data["brands"]),
+                    "spools": used.get(low, 0),
+                }
+            )
+        return sorted(out, key=lambda b: b["name"].lower())
 
     async def async_add_from_slot(self, slot: str, remaining_g: float | None, brand: str | None) -> dict:
         slot = self._valid_slot(slot)
@@ -793,7 +876,7 @@ class FilamentManager:
         spools = []
         for sp in self.spools(include_archived=True):
             tare, src = logic.tare_for(sp, self.data["tares"])
-            spools.append({**sp, "tare_eff": tare, "tare_src": src, "slot": self.slot_of(sp["id"])})
+            spools.append({**sp, "tare_eff": tare, "tare_src": src, "slot": self.slot_of(sp["id"]), "line": logic.line_key(sp)})
         return {
             "spools": spools,
             "slots": {
@@ -807,6 +890,7 @@ class FilamentManager:
             },
             "prints": self.data["prints"][:50],
             "tares": self.data["tares"],
+            "brands": self.brands(),
             "low": self.low(),
             "threshold": self.threshold,
             "unassigned_g": self.data["unassigned_g"],

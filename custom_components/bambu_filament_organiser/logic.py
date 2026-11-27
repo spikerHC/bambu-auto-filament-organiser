@@ -7,7 +7,7 @@ import re
 import unicodedata
 from typing import Any
 
-from .const import COLOR_MATCH, DEFAULT_TARES, EXT, GENERIC_TARE, UNASSIGNED
+from .const import BRANDS, COLOR_MATCH, DEFAULT_TARES, EXT, GENERIC_TARE, UNASSIGNED
 
 # ---------------------------------------------------------------- numbers / colours
 
@@ -221,16 +221,59 @@ def code_base(code: Any) -> str:
     return re.sub(r"-\d+$", "", str(code or ""))
 
 
-def next_code(spool: dict, spools: list[dict], self_id: str | None = None) -> str:
-    """Spool code like the web app: PLA black = 'A-CIE', a second full spool 'A-CIE-2'."""
-    lk = line_key(spool)
+_BRANDS_LOWER = {name.lower(): abbr for name, (abbr, _tare) in BRANDS.items()}
+
+
+def auto_abbr(brand: Any) -> str:
+    """Abbreviation for a brand that is not in the list: initials of several words, else 3 letters."""
+    words = re.findall(r"[A-Z0-9]+", deacc(brand))
+    if not words:
+        return ""
+    if len(words) == 1:
+        return words[0][:3]
+    return "".join(w[0] for w in words)[:3]
+
+
+def brand_abbr(brand: Any, custom: dict[str, str] | None = None) -> str:
+    """Brand part of the spool code: own abbreviation, the known one, or made from the name."""
+    name = str(brand or "").strip()
+    if not name:
+        return ""
+    low = name.lower()
+    for k, v in (custom or {}).items():
+        if k.lower() == low and v:
+            return str(v)
+    return _BRANDS_LOWER.get(low) or auto_abbr(name)
+
+
+def valid_abbr(value: Any) -> str | None:
+    """Upper case letters and digits, 1 to 4 characters, at least one letter."""
+    v = code_key(value)
+    return v if 0 < len(v) <= 4 and re.search(r"[A-Z]", v) else None
+
+
+def code_line(spool: dict, abbr: str) -> str:
+    return f"{line_key(spool)}|{abbr}"
+
+
+def next_code(spool: dict, spools: list[dict], self_id: str | None = None, custom: dict[str, str] | None = None) -> str:
+    """Spool code: PLA black from Bambu Lab = 'A-CIE-BL', a second full spool 'A-CIE-BL-2'.
+
+    Without a brand the brand part is left out ('A-CIE').
+    """
+    abbr = brand_abbr(spool.get("brand"), custom)
+    lk = code_line(spool, abbr)
     others = [o for o in spools if o.get("id") != self_id and o.get("code")]
-    base = next((code_base(o["code"]) for o in others if line_key(o) == lk), None)
+    base = next((code_base(o["code"]) for o in others if code_line(o, brand_abbr(o.get("brand"), custom)) == lk), None)
     if not base:
-        ab = code_prefix(spool.get("material"), spool.get("finish")) + "-" + color_abbr(spool.get("color_name"))
-        base, n = ab, 2
-        while any(code_key(code_base(o["code"])) == code_key(base) and line_key(o) != lk for o in others):
-            base, n = f"{ab}{n}", n + 1
+        core = code_prefix(spool.get("material"), spool.get("finish")) + "-" + color_abbr(spool.get("color_name"))
+        tail = f"-{abbr}" if abbr else ""
+        base, n = core + tail, 2
+        while any(
+            code_key(code_base(o["code"])) == code_key(base) and code_line(o, brand_abbr(o.get("brand"), custom)) != lk
+            for o in others
+        ):
+            base, n = f"{core}{n}{tail}", n + 1
     if not is_active(spool):
         return base
     taken = {code_key(o["code"]) for o in others if is_active(o)}
@@ -279,6 +322,9 @@ def low_groups(spools: list[dict], threshold: float) -> list[dict]:
         )
         g["total_g"] += max(0.0, num(sp.get("remaining_g")) or 0.0)
         g["spools"] += 1
+        g.setdefault("codes", [])
+        if code_base(sp.get("code")) and code_base(sp.get("code")) not in g["codes"]:
+            g["codes"].append(code_base(sp.get("code")))
         own = num(sp.get("low_g"))
         if own is not None:
             g["limit_g"] = own if g["limit_g"] is None else min(g["limit_g"], own)
@@ -470,3 +516,44 @@ def energy_use(
     else:
         used, rate, source = nominal * elapsed_h, nominal, "estimate"
     return used, used + rate * (remaining_h or 0.0), source
+
+
+def migrate_codes(spools: list[dict], custom: dict[str, str] | None = None) -> list[tuple[dict, str]]:
+    """Add the brand to codes made before brands were part of them.
+
+    'A-CIE' (Alzament) -> 'A-CIE-ALZ'. A colour number that was only needed because another
+    brand had the same colour is dropped ('A-OLI2' Sunlu -> 'A-OLI-SUN'). Hand made codes keep
+    their text and get the brand added. Returns (spool, new code) for every code that changes.
+    """
+    def order(sp: dict) -> tuple:
+        code = str(sp.get("code") or "")
+        m = re.search(r"-(\d+)$", code)
+        return (code_base(code), int(m.group(1)) if m else 1, not is_active(sp))
+
+    lines: dict[str, list[dict]] = {}
+    for sp in sorted((s for s in spools if s.get("code")), key=order):
+        abbr = brand_abbr(sp.get("brand"), custom)
+        if abbr:
+            lines.setdefault(code_line(sp, abbr), []).append(sp)
+    used = {code_key(code_base(s["code"])) for s in spools if s.get("code") and not brand_abbr(s.get("brand"), custom)}
+    out = []
+    for members in lines.values():
+        first = members[0]
+        abbr = brand_abbr(first.get("brand"), custom)
+        old_base = code_base(first["code"])
+        core = code_prefix(first.get("material"), first.get("finish")) + "-" + color_abbr(first.get("color_name"))
+        stem = core if re.fullmatch(re.escape(core) + r"\d*", old_base) else old_base
+        base, n = f"{stem}-{abbr}", 2
+        while code_key(base) in used:
+            base, n = f"{stem}{n}-{abbr}", n + 1
+        used.add(code_key(base))
+        count = 0
+        for sp in members:
+            if is_active(sp):
+                count += 1
+                code = base if count == 1 else f"{base}-{count}"
+            else:
+                code = base
+            if code != sp["code"]:
+                out.append((sp, code))
+    return out
