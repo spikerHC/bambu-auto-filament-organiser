@@ -216,9 +216,13 @@ async def _register_panel(hass: HomeAssistant) -> None:
             [StaticPathConfig(STATIC_URL, str(Path(__file__).parent / "frontend"), False)]
         )
         data["static"] = True
+    integration = await async_get_integration(hass, DOMAIN)
+    if not data.get("card"):
+        # the dashboard card is loaded on every page, so it can be added to any dashboard
+        frontend.add_extra_js_url(hass, f"{STATIC_URL}/card.js?v={integration.version}")
+        data["card"] = True
     if PANEL_URL in hass.data.get(frontend.DATA_PANELS, {}):
         return
-    integration = await async_get_integration(hass, DOMAIN)
     await panel_custom.async_register_panel(
         hass,
         frontend_url_path=PANEL_URL,

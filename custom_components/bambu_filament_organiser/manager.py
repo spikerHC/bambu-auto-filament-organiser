@@ -29,6 +29,7 @@ from .const import (
     DEFAULT_COUNT_FAILED,
     DEFAULT_LOW_THRESHOLD,
     DEFAULT_PERSISTENT,
+    DISPLAY_ROLES,
     DOMAIN,
     DONE_STATES,
     EXT,
@@ -102,7 +103,10 @@ class FilamentManager:
         self.mismatch: dict[str, dict] = {}
         self._unsubs: list = []
         entities: dict[str, str] = dict(entry.data.get(CONF_ENTITIES, {}))
-        self.entities = {k: v for k, v in entities.items() if not k.startswith(TRAY_PREFIX) and v}
+        self.display = {k: v for k, v in entities.items() if k in DISPLAY_ROLES and v}
+        self.entities = {
+            k: v for k, v in entities.items() if not k.startswith(TRAY_PREFIX) and k not in DISPLAY_ROLES and v
+        }
         self.trays: dict[str, str] = {
             k[len(TRAY_PREFIX):]: v for k, v in entities.items() if k.startswith(TRAY_PREFIX) and v
         }
@@ -688,6 +692,9 @@ class FilamentManager:
         job["swaps"].append({"slot": slot, "progress": job.get("progress") or 0, "old": old, "new": new})
 
     def _after_inventory_change(self) -> None:
+        for slot in self.slots:
+            if slot in self.mismatch or slot in self.data["slots"]:
+                self._check_tray(slot, notify=False)
         self._check_low()
         self._save()
         self._update()
@@ -731,6 +738,11 @@ class FilamentManager:
             "print_count": self.data["print_count"],
             "job": self.data["job"],
             "summary": self.summary(),
+            "printer": {
+                "name": self.entry.data.get("printer_name"),
+                "entities": {**self.display, **self.entities},
+                "trays": self.trays,
+            },
         }
 
 

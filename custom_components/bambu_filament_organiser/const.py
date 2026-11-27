@@ -23,6 +23,11 @@ ROLE_PROGRESS = "print_progress"
 ROLE_TASK = "subtask_name"
 ROLE_ACTIVE_TRAY = "active_tray"
 PRINTER_ROLES = (ROLE_STATUS, ROLE_WEIGHT, ROLE_PROGRESS, ROLE_TASK, ROLE_ACTIVE_TRAY)
+# shown on the dashboard card only, read straight from Home Assistant by the card
+DISPLAY_ROLES = (
+    "remaining_time", "end_time", "nozzle_temp", "target_nozzle_temp", "bed_temp",
+    "target_bed_temp", "current_layer", "total_layers",
+)
 REQUIRED_ROLES = (ROLE_STATUS, ROLE_WEIGHT)
 # tray roles are "tray:<slot>", e.g. "tray:1", "tray:2-3", "tray:ext"
 TRAY_PREFIX = "tray:"

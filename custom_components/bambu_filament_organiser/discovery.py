@@ -7,7 +7,7 @@ import re
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import device_registry as dr, entity_registry as er
 
-from .const import BAMBU_DOMAIN, EXT, PRINTER_ROLES, REQUIRED_ROLES, TRAY_PREFIX
+from .const import BAMBU_DOMAIN, DISPLAY_ROLES, EXT, PRINTER_ROLES, REQUIRED_ROLES, TRAY_PREFIX
 from .logic import slot_id
 
 _TRAY_UID = re.compile(r"_AMS_(?P<ams>.+)_tray_(?P<tray>\d+)$")
@@ -43,7 +43,7 @@ def discover(hass: HomeAssistant, bambu_entry_id: str, serial: str | None) -> di
         if entry.domain != "sensor" or entry.disabled_by is not None:
             continue
         uid = entry.unique_id or ""
-        for role in PRINTER_ROLES:
+        for role in PRINTER_ROLES + DISPLAY_ROLES:
             if (serial and uid == f"{serial}_{role}") or (not serial and uid.endswith(f"_{role}")):
                 found.setdefault(role, entry.entity_id)
         m = _TRAY_UID.search(uid)

@@ -252,3 +252,13 @@ async def test_panel_websocket_and_names(hass: HomeAssistant, bambu, hass_ws_cli
     assert msg["event"]["spools"][0]["remaining_g"] == 333
     assert hass.states.get("sensor.filament_slot_1").attributes["friendly_name"] == "Bambu Auto Filament Organiser Slot 1"
     assert hass.states.get("sensor.filament_slot_ext").attributes["friendly_name"] == "Bambu Auto Filament Organiser External spool"
+
+
+async def test_adding_spool_into_slot_clears_check(hass: HomeAssistant, bambu) -> None:
+    await setup(hass, bambu)
+    set_tray(hass, 1, "PLA", "#FFFFFFFF")
+    await hass.async_block_till_done()
+    assert hass.states.get("binary_sensor.filament_slot_1_check").state == "on"
+    await svc(hass, "add_spool", {"material": "PLA", "color_name": "Biela", "color": "#FFFFFF", "slot": "1"})
+    await hass.async_block_till_done()
+    assert hass.states.get("binary_sensor.filament_slot_1_check").state == "off"

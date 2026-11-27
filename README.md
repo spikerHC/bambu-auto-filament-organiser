@@ -45,6 +45,30 @@ Copy `custom_components/bambu_filament_organiser` into `config/custom_components
 3. Choose which spool is in which slot (panel, or the `select.filament_slot_N_spool` entities).
 4. **Configure** the integration to set the warning limit and pick your phone (`mobile_app_…`) for notifications.
 
+## Dashboard card
+
+The integration brings its own card, nothing else to install. **Edit dashboard → Add card → Bambu Auto Filament Organiser**, or in YAML:
+
+```yaml
+type: custom:bambu-filament-organiser-card
+sections: [printer, ams, code, low, shelf, history]   # pick and order what you want
+# title: Filament
+# history_rows: 10
+```
+
+- **printer**: live progress, layer, time left and finish time, grams for the job and still needed, nozzle and bed temperature, and whether the spool that is printing has enough filament left.
+- **ams**: every AMS slot and the external spool with a spool drawing that empties as the filament runs out, what the AMS reports, warnings with "Is it …?" suggestions and *New spool from AMS*.
+- **code**: type the code from the spool label (for example `A-BLA-2`) to find the spool and put it into a slot with one tap. An unknown code opens *Add spool* with material and finish already filled in from the code.
+- **low**: colours at or under the warning limit.
+- **shelf**: all spools grouped by material with search and filters; tap a spool for details, weighing, editing and moving it to a slot.
+- **history**: recent prints with the grams per spool and an undo button.
+
+The *Filament* side panel shows the same card with every section.
+
+### Spool codes
+
+`<material><variant>-<colour>[-n]`: material A = PLA, G = PETG, S = ASA, B = ABS, T = TPU, N = PA, C = PC, V = PVA; variant P = PLA+, K = carbon, H = HF, M = matte, S = silk, W = wood, R = marble, G = galaxy, D = rainbow, N = neon, C = clear; colour = first three letters of the colour name. A second full spool of the same colour gets `-2`.
+
 ## Entities
 
 | Entity | Meaning |
