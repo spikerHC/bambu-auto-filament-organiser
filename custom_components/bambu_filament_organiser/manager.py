@@ -21,14 +21,19 @@ from . import logic
 from .const import (
     CONF_AUTO_ASSIGN,
     CONF_COUNT_FAILED,
+    CONF_ENERGY_PRICE,
+    CONF_ENERGY_SENSOR,
     CONF_ENTITIES,
     CONF_LOW_THRESHOLD,
     CONF_NOTIFY_TARGETS,
     CONF_PERSISTENT,
+    CONF_PRINTER_POWER,
     DEFAULT_AUTO_ASSIGN,
     DEFAULT_COUNT_FAILED,
+    DEFAULT_ENERGY_PRICE,
     DEFAULT_LOW_THRESHOLD,
     DEFAULT_PERSISTENT,
+    DEFAULT_PRINTER_POWER,
     DISPLAY_ROLES,
     DOMAIN,
     DONE_STATES,
@@ -126,6 +131,63 @@ class FilamentManager:
         return self.hass.config.language or "en"
 
     @property
+    def currency(self) -> str:
+        return self.hass.config.currency or "EUR"
+
+    @property
+    def energy_price(self) -> float:
+        return float(self.options.get(CONF_ENERGY_PRICE, DEFAULT_ENERGY_PRICE) or 0)
+
+    @property
+    def printer_power(self) -> float:
+        return float(self.options.get(CONF_PRINTER_POWER, DEFAULT_PRINTER_POWER) or 0)
+
+    def _energy_reading(self) -> float | None:
+        """Energy meter of the printer's plug in kWh, when one is set in the options."""
+        entity_id = self.options.get(CONF_ENERGY_SENSOR)
+        state = self.hass.states.get(entity_id) if entity_id else None
+        if not _usable(state):
+            return None
+        return logic.to_kwh(state.state, state.attributes.get("unit_of_measurement"))
+
+    def _remaining_hours(self) -> float | None:
+        entity_id = self.display.get("remaining_time")
+        state = self.hass.states.get(entity_id) if entity_id else None
+        if not _usable(state):
+            return None
+        return logic.to_hours(state.state, state.attributes.get("unit_of_measurement"))
+
+    def _cost(self, material: float, kwh: float, source: str, guessed: bool) -> dict[str, Any]:
+        energy = kwh * self.energy_price
+        return {
+            "material": round(material, 2),
+            "energy": round(energy, 2),
+            "kwh": round(kwh, 3),
+            "total": round(material + energy, 2),
+            "energy_source": source,
+            "price_guessed": guessed,
+            "currency": self.currency,
+        }
+
+    def job_cost(self) -> dict[str, Any] | None:
+        """Expected cost of the running print: all its filament plus the energy until it ends."""
+        job = self.data["job"]
+        if job is None:
+            return None
+        split = logic.split_print(job.get("total"), job.get("weights") or {}, job.get("mapping"), job.get("active"), 1.0)
+        pairs = [(None if slot == UNASSIGNED else self.spool_in_slot(slot), g) for slot, g in split.items()]
+        material, guessed, _each = logic.material_cost(pairs, self.spools())
+        _used, kwh, source = logic.energy_use(
+            job.get("started") or time.time(),
+            time.time(),
+            self.printer_power,
+            job.get("energy_start"),
+            self._energy_reading(),
+            self._remaining_hours(),
+        )
+        return self._cost(material, kwh, source, guessed)
+
+    @property
     def slots(self) -> list[str]:
         """Slots in display order: AMS 1 trays, other AMS units, external spools."""
         def order(s: str) -> tuple:
@@ -217,6 +279,7 @@ class FilamentManager:
             "progress": 0.0,
             "active": [],
             "swaps": [],
+            "energy_start": self._energy_reading(),
         }
         self._snapshot()
         self._save()
@@ -268,6 +331,7 @@ class FilamentManager:
             job["active"], changed = sorted(active), True
         if changed:
             self._save()
+            self._update()
 
     async def _finish_job(self, final_state: str) -> None:
         self._snapshot()
@@ -283,12 +347,23 @@ class FilamentManager:
             factor = 0.0
         split = logic.split_print(job.get("total"), job.get("weights") or {}, job.get("mapping"), job.get("active"), factor)
         record = self._apply_usage(split, job.get("swaps") or [])
+        ended = time.time()
+        pairs = [(self.data["spools"].get(p["spool_id"]) if p["spool_id"] else None, p["grams"]) for p in record["parts"]]
+        if split.get(UNASSIGNED):
+            pairs.append((None, split[UNASSIGNED]))
+        material, guessed, each = logic.material_cost(pairs, self.spools())
+        for part, cost in zip(record["parts"], each):
+            part["cost"] = cost
+        kwh, _total_kwh, source = logic.energy_use(
+            job.get("started") or ended, ended, self.printer_power, job.get("energy_start"), self._energy_reading()
+        )
+        record["cost"] = self._cost(material, kwh, source, guessed)
         record.update(
             {
                 "id": uuid.uuid4().hex[:10],
                 "name": job.get("name") or "",
                 "started": job.get("started"),
-                "ended": time.time(),
+                "ended": ended,
                 "state": final_state,
                 "factor": round(factor, 3),
                 "total_g": round(sum(split.values()), 2),
@@ -737,6 +812,8 @@ class FilamentManager:
             "unassigned_g": self.data["unassigned_g"],
             "print_count": self.data["print_count"],
             "job": self.data["job"],
+            "job_cost": self.job_cost(),
+            "currency": self.currency,
             "summary": self.summary(),
             "printer": {
                 "name": self.entry.data.get("printer_name"),

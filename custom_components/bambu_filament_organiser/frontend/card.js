@@ -16,6 +16,7 @@ const L = {
     result:"Remaining", revert:"Revert", reverted:"reverted", unassigned:"without slot", printing:"printing", spools:"spools", value:"value",
     noSpools:"No spools yet. Add the first one.", confirmDel:"Delete this spool for good?", estimate:"estimate",
     scaleHint:"Put the spool on the scale and type the weight. The remaining filament is calculated from the empty spool weight.", byScale:"By weight {r} left ({g} − {t} empty spool)",
+    cost:"print cost", lastCost:"last print cost", costMat:"filament", costEnergy:"energy", measured:"measured", guessed:"spool without price, average used",
     tareSrc:{spool:"weighed for this spool", brand:"weighed for the brand", web:"known value for the brand (±10 g)", generic:"generic estimate"},
     all:"All", slot:"Slot", nothing:"Nothing printed yet.", ext:"External",
     st:{running:"Printing", pause:"Paused", prepare:"Preparing", slicing:"Slicing", init:"Starting", finish:"Finished", failed:"Failed", idle:"Idle", offline:"Offline", unknown:"Unknown"},
@@ -30,6 +31,7 @@ const L = {
     result:"Zostatok", revert:"Vrátiť", reverted:"vrátené", unassigned:"bez slotu", printing:"tlačí", spools:"cievok", value:"hodnota",
     noSpools:"Zatiaľ žiadne cievky. Pridaj prvú.", confirmDel:"Natrvalo zmazať túto cievku?", estimate:"odhad",
     scaleHint:"Polož cievku na váhu a zadaj, koľko ukazuje. Zostatok sa vypočíta podľa váhy prázdnej cievky.", byScale:"Podľa váhy zostáva {r} ({g} − {t} prázdna cievka)",
+    cost:"cena tlače", lastCost:"cena poslednej tlače", costMat:"filament", costEnergy:"energia", measured:"merané", guessed:"cievka bez ceny, použitý priemer",
     tareSrc:{spool:"odvážená pri tejto cievke", brand:"odvážená pre výrobcu", web:"známa hodnota výrobcu (±10 g)", generic:"bežný odhad"},
     all:"Všetky", slot:"Slot", nothing:"Zatiaľ žiadna tlač.", ext:"Vonkajšia",
     st:{running:"Tlačí", pause:"Pozastavené", prepare:"Pripravuje", slicing:"Slicuje", init:"Spúšťa", finish:"Dokončené", failed:"Zlyhalo", idle:"Nečinná", offline:"Offline", unknown:"Neznámy"},
@@ -44,6 +46,7 @@ const L = {
     result:"Zbývá", revert:"Vrátit", reverted:"vráceno", unassigned:"bez slotu", printing:"tiskne", spools:"cívek", value:"hodnota",
     noSpools:"Zatím žádné cívky. Přidejte první.", confirmDel:"Trvale smazat tuto cívku?", estimate:"odhad",
     scaleHint:"Polož cívku na váhu a zadej, kolik ukazuje. Zbytek se spočítá podle hmotnosti prázdné cívky.", byScale:"Podle váhy zbývá {r} ({g} − {t} prázdná cívka)",
+    cost:"cena tisku", lastCost:"cena posledního tisku", costMat:"filament", costEnergy:"energie", measured:"měřeno", guessed:"cívka bez ceny, použit průměr",
     tareSrc:{spool:"zvážená u této cívky", brand:"zvážená pro výrobce", web:"známá hodnota výrobce (±10 g)", generic:"běžný odhad"},
     all:"Všechny", slot:"Slot", nothing:"Zatím žádný tisk.", ext:"Externí",
     st:{running:"Tiskne", pause:"Pozastaveno", prepare:"Připravuje", slicing:"Sliceuje", init:"Spouští", finish:"Dokončeno", failed:"Selhalo", idle:"Nečinná", offline:"Offline", unknown:"Neznámý"},
@@ -58,6 +61,7 @@ const L = {
     result:"Rest", revert:"Zurücknehmen", reverted:"zurückgenommen", unassigned:"ohne Slot", printing:"druckt", spools:"Spulen", value:"Wert",
     noSpools:"Noch keine Spulen. Lege die erste an.", confirmDel:"Diese Spule endgültig löschen?", estimate:"Schätzung",
     scaleHint:"Spule auf die Waage legen und das Gewicht eingeben. Der Rest wird mit dem Gewicht der leeren Spule berechnet.", byScale:"Laut Waage noch {r} ({g} − {t} leere Spule)",
+    cost:"Druckkosten", lastCost:"Kosten letzter Druck", costMat:"Filament", costEnergy:"Energie", measured:"gemessen", guessed:"Spule ohne Preis, Durchschnitt verwendet",
     tareSrc:{spool:"für diese Spule gewogen", brand:"für den Hersteller gewogen", web:"bekannter Herstellerwert (±10 g)", generic:"allgemeine Schätzung"},
     all:"Alle", slot:"Slot", nothing:"Noch nichts gedruckt.", ext:"Extern",
     st:{running:"Druckt", pause:"Pausiert", prepare:"Bereitet vor", slicing:"Slicing", init:"Startet", finish:"Fertig", failed:"Fehlgeschlagen", idle:"Bereit", offline:"Offline", unknown:"Unbekannt"},
@@ -72,6 +76,7 @@ const L = {
     result:"Reste", revert:"Annuler", reverted:"annulée", unassigned:"sans emplacement", printing:"impression", spools:"bobines", value:"valeur",
     noSpools:"Aucune bobine. Ajoutez la première.", confirmDel:"Supprimer définitivement cette bobine ?", estimate:"estimation",
     scaleHint:"Posez la bobine sur la balance et saisissez le poids. Le reste est calculé avec le poids de la bobine vide.", byScale:"D'après la balance, il reste {r} ({g} − {t} bobine vide)",
+    cost:"coût d'impression", lastCost:"coût de la dernière impression", costMat:"filament", costEnergy:"énergie", measured:"mesurée", guessed:"bobine sans prix, moyenne utilisée",
     tareSrc:{spool:"pesée pour cette bobine", brand:"pesée pour la marque", web:"valeur connue de la marque (±10 g)", generic:"estimation générale"},
     all:"Toutes", slot:"Emplacement", nothing:"Aucune impression pour l'instant.", ext:"Externe",
     st:{running:"Impression", pause:"En pause", prepare:"Préparation", slicing:"Découpage", init:"Démarrage", finish:"Terminée", failed:"Échec", idle:"Inactive", offline:"Hors ligne", unknown:"Inconnu"},
@@ -86,6 +91,7 @@ const L = {
     result:"Pozostało", revert:"Cofnij", reverted:"cofnięto", unassigned:"bez slotu", printing:"drukuje", spools:"szpul", value:"wartość",
     noSpools:"Brak szpul. Dodaj pierwszą.", confirmDel:"Usunąć tę szpulę na stałe?", estimate:"szacunek",
     scaleHint:"Połóż szpulę na wadze i wpisz wynik. Pozostała ilość zostanie obliczona z wagi pustej szpuli.", byScale:"Według wagi zostało {r} ({g} − {t} pusta szpula)",
+    cost:"koszt wydruku", lastCost:"koszt ostatniego wydruku", costMat:"filament", costEnergy:"energia", measured:"zmierzona", guessed:"szpula bez ceny, użyto średniej",
     tareSrc:{spool:"zważona dla tej szpuli", brand:"zważona dla producenta", web:"znana wartość producenta (±10 g)", generic:"ogólny szacunek"},
     all:"Wszystkie", slot:"Slot", nothing:"Jeszcze nic nie wydrukowano.", ext:"Zewnętrzna",
     st:{running:"Drukuje", pause:"Wstrzymano", prepare:"Przygotowuje", slicing:"Slicing", init:"Uruchamia", finish:"Zakończono", failed:"Błąd", idle:"Bezczynna", offline:"Offline", unknown:"Nieznany"},
@@ -100,6 +106,7 @@ const L = {
     result:"Остаток", revert:"Отменить", reverted:"отменено", unassigned:"без слота", printing:"печатает", spools:"катушек", value:"стоимость",
     noSpools:"Катушек пока нет. Добавьте первую.", confirmDel:"Удалить эту катушку навсегда?", estimate:"оценка",
     scaleHint:"Положите катушку на весы и введите вес. Остаток рассчитается по весу пустой катушки.", byScale:"По весам осталось {r} ({g} − {t} пустая катушка)",
+    cost:"стоимость печати", lastCost:"стоимость последней печати", costMat:"филамент", costEnergy:"энергия", measured:"измерено", guessed:"катушка без цены, взято среднее",
     tareSrc:{spool:"взвешена для этой катушки", brand:"взвешена для производителя", web:"известное значение производителя (±10 г)", generic:"общая оценка"},
     all:"Все", slot:"Слот", nothing:"Печатей пока нет.", ext:"Внешняя",
     st:{running:"Печать", pause:"Пауза", prepare:"Подготовка", slicing:"Нарезка", init:"Запуск", finish:"Готово", failed:"Ошибка", idle:"Простой", offline:"Не в сети", unknown:"Неизвестно"},
@@ -114,6 +121,7 @@ const L = {
     result:"Restante", revert:"Deshacer", reverted:"deshecha", unassigned:"sin ranura", printing:"imprimiendo", spools:"bobinas", value:"valor",
     noSpools:"Aún no hay bobinas. Añade la primera.", confirmDel:"¿Borrar esta bobina definitivamente?", estimate:"estimación",
     scaleHint:"Pon la bobina en la báscula y escribe el peso. El restante se calcula con el peso de la bobina vacía.", byScale:"Según la báscula quedan {r} ({g} − {t} bobina vacía)",
+    cost:"coste de impresión", lastCost:"coste de la última impresión", costMat:"filamento", costEnergy:"energía", measured:"medida", guessed:"bobina sin precio, se usó la media",
     tareSrc:{spool:"pesada para esta bobina", brand:"pesada para la marca", web:"valor conocido de la marca (±10 g)", generic:"estimación general"},
     all:"Todas", slot:"Ranura", nothing:"Todavía no hay impresiones.", ext:"Externa",
     st:{running:"Imprimiendo", pause:"En pausa", prepare:"Preparando", slicing:"Laminando", init:"Iniciando", finish:"Terminada", failed:"Fallida", idle:"Inactiva", offline:"Sin conexión", unknown:"Desconocido"},
@@ -202,6 +210,7 @@ const STYLE = `
   .ring .t b{font-size:28px;font-weight:500}
   .stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:12px 18px;flex:1;min-width:240px}
   .stats b{display:block;font-size:19px;font-weight:500;white-space:nowrap}
+  .costline{font-size:12px;margin-top:10px}
   .job{font-size:17px;font-weight:600;margin:6px 0 10px;word-break:break-word}
   .feed{margin-top:14px;padding:10px 12px;border-radius:10px;background:var(--secondary-background-color);border-left:3px solid var(--divider-color)}
   .feed.bad{border-left-color:var(--error-color,#db4437)}
@@ -317,6 +326,15 @@ class FilamentOrganiserCard extends HTMLElement {
   label(s) { return [s.code, this.name(s), s.brand].filter(Boolean).join(" · "); }
   slotName(slot) { return (this._data?.slots?.[slot] || {}).label || slot; }
   st(e) { const id = this._data?.printer?.entities?.[e]; return id ? this._hass?.states?.[id] : undefined; }
+  money(v) {
+    const cur = this._data?.currency || "EUR", n = num(v) || 0;
+    try { return new Intl.NumberFormat(this._hass?.language || "en", {style: "currency", currency: cur, minimumFractionDigits: 2, maximumFractionDigits: 2}).format(n); }
+    catch (e) { return `${n.toFixed(2)} ${cur}`; }
+  }
+  costText(c) {
+    const t = this.t;
+    return `${t.costMat} ${this.money(c.material)} · ${t.costEnergy} ${this.money(c.energy)} (${(num(c.kwh) || 0).toFixed(2)} kWh, ${c.energy_source === "meter" ? t.measured : t.estimate})${c.price_guessed ? ` · ${t.guessed}` : ""}`;
+  }
   tareFor(brand, own) {
     if (own !== "" && own != null && num(own) != null) return [num(own), "spool"];
     const b = String(brand || "").trim().toLowerCase();
@@ -369,6 +387,8 @@ class FilamentOrganiserCard extends HTMLElement {
     const C = 2 * Math.PI * 54, off = C * (1 - Math.max(0, Math.min(100, p)) / 100);
     const hm = m => m == null ? "–" : (m >= 60 ? `${Math.floor(m / 60)} h ${Math.round(m % 60)} min` : `${Math.round(m)} min`);
     const needs = running ? weight * (1 - p / 100) : 0;
+    // cost: expected for the running print, otherwise the last recorded one
+    const jc = running ? d.job_cost : null, cc = jc || (d.prints || []).find(x => !x.reverted && x.cost)?.cost;
     // filament feeding now
     let feed = "";
     const per = {};
@@ -401,7 +421,9 @@ class FilamentOrganiserCard extends HTMLElement {
           <div><b class="mono">${running ? g0(needs) : "–"}</b><span class="muted">${t.needs}</span></div>
           <div><b class="mono">${temp("nozzle_temp")}</b><span class="muted">${esc(tgt(t.nozzle, "target_nozzle_temp"))}</span></div>
           <div><b class="mono">${temp("bed_temp")}</b><span class="muted">${esc(tgt(t.bed, "target_bed_temp"))}</span></div>
+          <div><b class="mono">${cc ? `${jc ? "≈ " : ""}${this.money(cc.total)}` : "–"}</b><span class="muted">${running ? t.cost : t.lastCost}</span></div>
         </div>
+        ${cc ? `<div class="costline muted">${esc(this.costText(cc))}</div>` : ""}
       </div></div>${feed}</div>`;
   }
 
@@ -492,7 +514,7 @@ class FilamentOrganiserCard extends HTMLElement {
     const rows = (d.prints || []).slice(0, this._config.history_rows || 10).map(p => `<tr class="${p.reverted ? "off" : ""}">
       <td class="mono">${esc(when(p.ended))}</td><td>${esc(p.name || "—")}<div class="muted">${esc(t.st[p.state] || p.state)}${p.factor < 1 ? ` · ${Math.round(p.factor * 100)} %` : ""}</div></td>
       <td class="mono">${(p.parts || []).map(x => `${esc(x.code || "?")} ${x.grams.toFixed(1)} g`).join("<br>")}${p.unassigned_g > 0 ? `<br><span class="muted">${p.unassigned_g.toFixed(1)} g ${t.unassigned}</span>` : ""}</td>
-      <td class="mono" style="text-align:right"><b>${p.total_g.toFixed(1)} g</b></td>
+      <td class="mono" style="text-align:right"><b>${p.total_g.toFixed(1)} g</b>${p.cost ? `<div title="${esc(this.costText(p.cost))}">${this.money(p.cost.total)}</div>` : ""}</td>
       <td style="text-align:right">${p.reverted ? `<span class="muted">${t.reverted}</span>` : `<button class="b s" data-revert="${esc(p.id)}">${t.revert}</button>`}</td></tr>`).join("");
     return `<div class="sec"><h2>${t.history} <span class="n">· ${d.print_count || 0}</span></h2>${rows ? `<table>${rows}</table>` : `<p class="muted">${t.nothing}</p>`}</div>`;
   }

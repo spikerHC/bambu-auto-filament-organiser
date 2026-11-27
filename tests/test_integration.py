@@ -262,3 +262,27 @@ async def test_adding_spool_into_slot_clears_check(hass: HomeAssistant, bambu) -
     await svc(hass, "add_spool", {"material": "PLA", "color_name": "Biela", "color": "#FFFFFF", "slot": "1"})
     await hass.async_block_till_done()
     assert hass.states.get("binary_sensor.filament_slot_1_check").state == "off"
+
+
+async def test_print_cost(hass: HomeAssistant, bambu) -> None:
+    hass.config.currency = "EUR"
+    hass.states.async_set("sensor.plug_energy", "10.0", {"unit_of_measurement": "kWh", "device_class": "energy"})
+    await setup(hass, bambu, {"energy_price": 0.25, "printer_power": 120, "energy_sensor": "sensor.plug_energy"})
+    await svc(hass, "add_spool", {"material": "PLA", "color_name": "Čierna", "color": "#000000", "remaining_g": 1000, "price": 20, "slot": "1"})
+
+    hass.states.async_set(P + "stav_tlace", "running")
+    hass.states.async_set(P + "vaha_tlace", "50", {"AMS 1 Tray 1": 50.0, "unit_of_measurement": "g"})
+    hass.states.async_set(P + "priebeh_tlace", "10")
+    await hass.async_block_till_done()
+    live = hass.states.get("sensor.filament_print_cost")
+    assert live.attributes["printing"] is True and live.attributes["material"] == 1.0
+    assert live.attributes["unit_of_measurement"] == "EUR"
+
+    hass.states.async_set("sensor.plug_energy", "10400", {"unit_of_measurement": "Wh"})  # 0.4 kWh used
+    hass.states.async_set(P + "stav_tlace", "finish")
+    await hass.async_block_till_done()
+    cost = hass.states.get("sensor.filament_last_print").attributes["cost"]
+    assert cost["material"] == 1.0 and cost["kwh"] == 0.4
+    assert cost["energy"] == 0.1 and cost["total"] == 1.1 and cost["energy_source"] == "meter"
+    state = hass.states.get("sensor.filament_print_cost")
+    assert float(state.state) == 1.1 and state.attributes["printing"] is False

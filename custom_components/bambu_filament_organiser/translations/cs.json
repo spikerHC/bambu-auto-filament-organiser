@@ -57,14 +57,20 @@
           "notify_targets": "Upozornění do mobilu",
           "persistent_notification": "Upozornění v Home Assistant",
           "auto_assign": "Přiřazovat cívky automaticky",
-          "count_failed": "Počítat neúspěšné a zrušené tisky"
+          "count_failed": "Počítat neúspěšné a zrušené tisky",
+          "energy_price": "Cena elektřiny za kWh",
+          "printer_power": "Průměrný příkon tiskárny (W)",
+          "energy_sensor": "Měření energie zásuvky tiskárny (nepovinné)"
         },
         "data_description": {
           "low_threshold": "Součet gramů jedné barvy (všechny cívky stejného materiálu, barvy a povrchu), při kterém přijde upozornění.",
           "notify_targets": "Notify služby aplikace Home Assistant v telefonu, např. mobile_app_iphone.",
           "persistent_notification": "Zobrazit upozornění v seznamu oznámení Home Assistant.",
           "auto_assign": "Když AMS hlásí filament, který jasně odpovídá jedné cívce ze skladu, vloží ji do slotu sám.",
-          "count_failed": "Odečte tu část filamentu, která se vytiskla před zastavením."
+          "count_failed": "Odečte tu část filamentu, která se vytiskla před zastavením.",
+          "energy_price": "Použije se pro energii v ceně tisku, v měně nastavené v Home Assistantu.",
+          "printer_power": "Použije se, když není nastaveno měření energie. Bambu Lab A1 nebo P1 bere s PLA v průměru asi 100 W.",
+          "energy_sensor": "Senzor energie (kWh) chytré zásuvky, ve které je tiskárna. Když je nastaven, měří se skutečná spotřeba každého tisku."
         }
       }
     }
@@ -110,6 +116,9 @@
       },
       "unassigned": {
         "name": "Filament bez slotu"
+      },
+      "print_cost": {
+        "name": "Cena tisku"
       }
     },
     "select": {

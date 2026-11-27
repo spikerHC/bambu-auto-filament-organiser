@@ -20,6 +20,7 @@ async def async_setup_entry(
     mgr = entry.runtime_data
     entities: list[SensorEntity] = [SlotSensor(mgr, slot) for slot in mgr.slots]
     entities += [StockSensor(mgr), LowSensor(mgr), LastPrintSensor(mgr), PrintCountSensor(mgr), UnassignedSensor(mgr)]
+    entities.append(PrintCostSensor(mgr))
     async_add_entities(entities)
 
 
@@ -175,6 +176,7 @@ class LastPrintSensor(FilamentEntity, SensorEntity):
             "result": last.get("state"),
             "parts": last.get("parts"),
             "unassigned_g": last.get("unassigned_g"),
+            "cost": last.get("cost"),
             "tracking": job is not None,
             "tracking_name": (job or {}).get("name"),
         }
@@ -209,3 +211,46 @@ class UnassignedSensor(FilamentEntity, SensorEntity):
     @property
     def native_value(self) -> float:
         return float(self.manager.data.get("unassigned_g") or 0)
+
+
+class PrintCostSensor(FilamentEntity, SensorEntity):
+    """Cost of the running print (expected), or of the last print: filament plus energy."""
+
+    _attr_translation_key = "print_cost"
+    _attr_device_class = SensorDeviceClass.MONETARY
+    _attr_suggested_display_precision = 2
+    _attr_icon = "mdi:cash"
+
+    def __init__(self, manager) -> None:
+        super().__init__(manager, "print_cost", "filament_print_cost")
+        self.entity_id = "sensor.filament_print_cost"
+
+    def _cost(self) -> tuple[dict | None, dict]:
+        live = self.manager.job_cost()
+        if live is not None:
+            return live, self.manager.data.get("job") or {}
+        last = next((p for p in self.manager.data["prints"] if not p.get("reverted") and p.get("cost")), None)
+        return (last or {}).get("cost"), last or {}
+
+    @property
+    def native_unit_of_measurement(self) -> str:
+        return self.manager.currency
+
+    @property
+    def native_value(self) -> float | None:
+        cost, _src = self._cost()
+        return cost["total"] if cost else None
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any]:
+        cost, src = self._cost()
+        cost = cost or {}
+        return {
+            "printing": self.manager.data.get("job") is not None,
+            "name": src.get("name"),
+            "material": cost.get("material"),
+            "energy": cost.get("energy"),
+            "energy_kwh": cost.get("kwh"),
+            "energy_source": cost.get("energy_source"),
+            "price_guessed": cost.get("price_guessed"),
+        }

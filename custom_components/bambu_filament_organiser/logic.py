@@ -393,3 +393,80 @@ def material_from_tray(tray_type: Any) -> str:
         if mat_base(m) == mat_base(t):
             return m
     return "Other"
+
+
+# ---------------------------------------------------------------- print cost
+
+
+def price_per_gram(spool: dict | None) -> float | None:
+    """Spool price divided by its net filament weight."""
+    if not spool:
+        return None
+    price, net = num(spool.get("price")), num(spool.get("net_g"))
+    if price is None or price <= 0 or not net or net <= 0:
+        return None
+    return price / net
+
+
+def average_price_per_gram(spools: list[dict], material: str | None = None) -> float | None:
+    """Average price per gram of the spools with a price, optionally of one base material."""
+    rates = [
+        r
+        for sp in spools
+        if (material is None or mat_base(sp.get("material")) == material) and (r := price_per_gram(sp)) is not None
+    ]
+    return sum(rates) / len(rates) if rates else None
+
+
+def material_cost(parts: list[tuple[dict | None, float]], spools: list[dict]) -> tuple[float, bool, list[float | None]]:
+    """Cost of the grams taken from each spool.
+
+    A spool without a price uses the average of the spools of the same material,
+    grams without a spool the average of all spools. Returns the total, whether
+    any price had to be guessed, and the cost of each part.
+    """
+    total, guessed, each = 0.0, False, []
+    overall = average_price_per_gram(spools)
+    for spool, grams in parts:
+        rate = price_per_gram(spool)
+        if rate is None:
+            guessed = True
+            rate = (average_price_per_gram(spools, mat_base(spool.get("material"))) if spool else None) or overall
+        cost = (num(grams) or 0.0) * rate if rate is not None else None
+        each.append(round(cost, 4) if cost is not None else None)
+        total += cost or 0.0
+    return total, guessed, each
+
+
+def to_kwh(value: Any, unit: Any) -> float | None:
+    """Energy sensor reading in kWh."""
+    v = num(value)
+    factor = {"wh": 0.001, "kwh": 1.0, "mwh": 1000.0}.get(str(unit or "kWh").strip().lower())
+    return v * factor if v is not None and factor else None
+
+
+def to_hours(value: Any, unit: Any) -> float | None:
+    """Duration sensor reading in hours (the Bambu Lab remaining time is in minutes)."""
+    v = num(value)
+    factor = {"s": 1 / 3600, "min": 1 / 60, "h": 1.0, "d": 24.0}.get(str(unit or "min").strip().lower())
+    return v * factor if v is not None and v >= 0 and factor else None
+
+
+def energy_use(
+    started: float,
+    now: float,
+    power_w: float,
+    meter_start: float | None,
+    meter_now: float | None,
+    remaining_h: float | None = None,
+) -> tuple[float, float, str]:
+    """kWh used so far, kWh expected for the whole print, and the source (meter or estimate)."""
+    elapsed_h = max(0.0, now - (now if started is None else started)) / 3600
+    nominal = max(0.0, num(power_w) or 0.0) / 1000
+    if meter_start is not None and meter_now is not None and meter_now >= meter_start:
+        used = meter_now - meter_start
+        rate = used / elapsed_h if elapsed_h >= 0.25 else nominal
+        source = "meter"
+    else:
+        used, rate, source = nominal * elapsed_h, nominal, "estimate"
+    return used, used + rate * (remaining_h or 0.0), source

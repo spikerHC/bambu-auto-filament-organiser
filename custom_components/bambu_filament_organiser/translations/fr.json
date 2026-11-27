@@ -57,14 +57,20 @@
           "notify_targets": "Notifications sur le téléphone",
           "persistent_notification": "Notifications dans Home Assistant",
           "auto_assign": "Associer les bobines automatiquement",
-          "count_failed": "Compter les impressions échouées et annulées"
+          "count_failed": "Compter les impressions échouées et annulées",
+          "energy_price": "Prix de l'électricité par kWh",
+          "printer_power": "Puissance moyenne de l'imprimante (W)",
+          "energy_sensor": "Compteur d'énergie de la prise de l'imprimante (facultatif)"
         },
         "data_description": {
           "low_threshold": "Total en grammes d'une couleur (toutes les bobines de même matériau, couleur et finition) à partir duquel vous êtes averti.",
           "notify_targets": "Services notify de l'application Home Assistant sur le téléphone, p. ex. mobile_app_iphone.",
           "persistent_notification": "Afficher les avertissements dans la liste des notifications de Home Assistant.",
           "auto_assign": "Quand l'AMS signale un filament qui correspond clairement à une bobine du stock, elle est placée seule dans l'emplacement.",
-          "count_failed": "Déduit la part du filament imprimée avant l'arrêt."
+          "count_failed": "Déduit la part du filament imprimée avant l'arrêt.",
+          "energy_price": "Utilisé pour la part énergie du coût d'impression, dans la devise de Home Assistant.",
+          "printer_power": "Utilisée quand aucun compteur d'énergie n'est défini. Une Bambu Lab A1 ou P1 consomme en moyenne environ 100 W avec du PLA.",
+          "energy_sensor": "Capteur d'énergie (kWh) de la prise connectée de l'imprimante. S'il est défini, la consommation réelle de chaque impression est mesurée."
         }
       }
     }
@@ -110,6 +116,9 @@
       },
       "unassigned": {
         "name": "Filament sans emplacement"
+      },
+      "print_cost": {
+        "name": "Coût d'impression"
       }
     },
     "select": {

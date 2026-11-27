@@ -42,6 +42,11 @@ DEFAULT_LOW_THRESHOLD = 200
 DEFAULT_PERSISTENT = True
 DEFAULT_AUTO_ASSIGN = True
 DEFAULT_COUNT_FAILED = True
+CONF_ENERGY_PRICE = "energy_price"
+CONF_PRINTER_POWER = "printer_power"
+CONF_ENERGY_SENSOR = "energy_sensor"
+DEFAULT_ENERGY_PRICE = 0.20  # per kWh, in the Home Assistant currency
+DEFAULT_PRINTER_POWER = 100  # W, average draw of a Bambu Lab A1 / P1 while printing PLA
 
 # printer states (lower case, from the Bambu Lab integration)
 RUNNING_STATES = ("running", "pause", "prepare", "slicing", "init")

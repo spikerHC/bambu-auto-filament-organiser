@@ -17,6 +17,7 @@ Languages: English, Deutsch, Français, Slovenčina, Čeština, Polski, Русс
 - **Inventory in Home Assistant.** A *Filament* panel in the sidebar lists your spools (brand, material, colour, finish, net weight, remaining, empty spool weight, price, location, note) with short codes like `A-BLA` (PLA black) or `G-RED-2` (second full spool of red PETG).
 - **Weigh a spool.** Put it on a kitchen scale, type the weight, the empty spool weight is subtracted (known values for Bambu Lab 250 g, Sunlu 200 g, Prusament 193 g, eSun 220 g, otherwise 200 g; you can save your own per brand).
 - **Spool put into the AMS without the inventory?** If the AMS reports a filament that does not match the spool in the inventory, you get a notification and a problem sensor turns on. When exactly one spool in stock matches (material and colour), it is assigned automatically.
+- **Print cost.** Every print gets its cost: the filament it used (spool price divided by its net weight) plus the energy (printer power × print time, or the real use measured by the energy sensor of a smart plug). The running print shows the expected cost, the history keeps the cost of each print.
 - **Low filament warnings** when the total of one colour (all spools of the same material, colour and finish) drops to 200 g (configurable), as a Home Assistant notification and on your phone through the Home Assistant app.
 
 ## Requirements
@@ -43,7 +44,7 @@ Copy `custom_components/bambu_filament_organiser` into `config/custom_components
 1. Add the integration. It shows the printer and AMS slots it found; confirm.
 2. Open **Filament** in the sidebar and add your spools (or press *Add as new spool* on a slot the AMS reports).
 3. Choose which spool is in which slot (panel, or the `select.filament_slot_N_spool` entities).
-4. **Configure** the integration to set the warning limit and pick your phone (`mobile_app_…`) for notifications.
+4. **Configure** the integration to set the warning limit and pick your phone (`mobile_app_…`) for notifications. There you also set the electricity price per kWh, the average printer power (about 100 W for an A1 or P1 with PLA) and, if the printer is on a smart plug, its energy sensor.
 
 ## Dashboard card
 
@@ -82,6 +83,7 @@ On a wide screen (card wider than about 1200 px) the card splits into two column
 | `sensor.filament_low` | number of colours at or under the limit, list in the attributes |
 | `sensor.filament_last_print` | grams of the last print, split per spool |
 | `sensor.filament_print_count`, `sensor.filament_unassigned` | recorded prints, grams that could not be matched to a slot |
+| `sensor.filament_print_cost` | expected cost of the running print, otherwise the cost of the last one (filament and energy in the attributes) |
 
 An example dashboard card is in [`examples/dashboard-card.yaml`](examples/dashboard-card.yaml).
 

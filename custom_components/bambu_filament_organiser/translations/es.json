@@ -57,14 +57,20 @@
           "notify_targets": "Notificaciones al móvil",
           "persistent_notification": "Notificaciones en Home Assistant",
           "auto_assign": "Asignar bobinas automáticamente",
-          "count_failed": "Contar impresiones fallidas y canceladas"
+          "count_failed": "Contar impresiones fallidas y canceladas",
+          "energy_price": "Precio de la electricidad por kWh",
+          "printer_power": "Potencia media de la impresora (W)",
+          "energy_sensor": "Medidor de energía del enchufe de la impresora (opcional)"
         },
         "data_description": {
           "low_threshold": "Total en gramos de un color (todas las bobinas del mismo material, color y acabado) a partir del cual recibes un aviso.",
           "notify_targets": "Servicios notify de la app Home Assistant del móvil, p. ej. mobile_app_iphone.",
           "persistent_notification": "Mostrar los avisos en la lista de notificaciones de Home Assistant.",
           "auto_assign": "Cuando el AMS indica un filamento que coincide claramente con una bobina del inventario, la coloca sola en la ranura.",
-          "count_failed": "Descuenta la parte del filamento impresa antes de detenerse."
+          "count_failed": "Descuenta la parte del filamento impresa antes de detenerse.",
+          "energy_price": "Se usa para la parte de energía del coste de impresión, en la moneda de Home Assistant.",
+          "printer_power": "Se usa cuando no hay un medidor de energía. Una Bambu Lab A1 o P1 consume de media unos 100 W con PLA.",
+          "energy_sensor": "Sensor de energía (kWh) del enchufe inteligente de la impresora. Si se define, se mide el consumo real de cada impresión."
         }
       }
     }
@@ -110,6 +116,9 @@
       },
       "unassigned": {
         "name": "Filamento sin ranura"
+      },
+      "print_cost": {
+        "name": "Coste de impresión"
       }
     },
     "select": {

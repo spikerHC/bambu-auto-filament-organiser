@@ -50,3 +50,18 @@ def test_low_and_match():
     assert [c["id"] for c in cands][:2] in (["b", "a"], ["a", "b"])
     assert logic.pick_auto(cands, "#FFFFFF")["id"] == "b"  # open spool with less first
     assert logic.guess_color_name("#FF0000", "sk") == "Červená"
+
+
+def test_cost():
+    from custom_components.bambu_filament_organiser import logic
+
+    a = {"material": "PLA", "price": 20, "net_g": 1000}
+    b = {"material": "PLA"}  # no price: average of PLA
+    c = {"material": "PETG", "price": 30, "net_g": 1000}
+    total, guessed, each = logic.material_cost([(a, 10), (b, 10), (None, 10)], [a, b, c])
+    assert each == [0.2, 0.2, 0.25] and guessed and round(total, 2) == 0.65
+    assert logic.to_kwh("1500", "Wh") == 1.5 and logic.to_hours("90", "min") == 1.5
+    used, whole, src = logic.energy_use(0, 3600, 100, None, None, 2)
+    assert (round(used, 3), round(whole, 3), src) == (0.1, 0.3, "estimate")
+    used, whole, src = logic.energy_use(0, 3600, 100, 5.0, 5.2, 1)
+    assert (round(used, 3), round(whole, 3), src) == (0.2, 0.4, "meter")

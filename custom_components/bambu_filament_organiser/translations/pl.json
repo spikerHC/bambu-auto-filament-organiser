@@ -57,14 +57,20 @@
           "notify_targets": "Powiadomienia na telefon",
           "persistent_notification": "Powiadomienia w Home Assistant",
           "auto_assign": "Przypisuj szpule automatycznie",
-          "count_failed": "Licz nieudane i anulowane wydruki"
+          "count_failed": "Licz nieudane i anulowane wydruki",
+          "energy_price": "Cena prądu za kWh",
+          "printer_power": "Średnia moc drukarki (W)",
+          "energy_sensor": "Licznik energii gniazdka drukarki (opcjonalnie)"
         },
         "data_description": {
           "low_threshold": "Suma gramów jednego koloru (wszystkie szpule z tym samym materiałem, kolorem i wykończeniem), przy której pojawi się ostrzeżenie.",
           "notify_targets": "Usługi notify aplikacji Home Assistant w telefonie, np. mobile_app_iphone.",
           "persistent_notification": "Pokazuj ostrzeżenia na liście powiadomień Home Assistant.",
           "auto_assign": "Gdy AMS zgłasza filament, który wyraźnie pasuje do jednej szpuli z magazynu, sam wstawi ją do slotu.",
-          "count_failed": "Odejmuje część filamentu wydrukowaną przed zatrzymaniem."
+          "count_failed": "Odejmuje część filamentu wydrukowaną przed zatrzymaniem.",
+          "energy_price": "Używana do części energii w koszcie wydruku, w walucie ustawionej w Home Assistant.",
+          "printer_power": "Używana, gdy nie ustawiono licznika energii. Bambu Lab A1 lub P1 pobiera z PLA średnio około 100 W.",
+          "energy_sensor": "Czujnik energii (kWh) inteligentnego gniazdka drukarki. Gdy jest ustawiony, mierzone jest rzeczywiste zużycie każdego wydruku."
         }
       }
     }
@@ -110,6 +116,9 @@
       },
       "unassigned": {
         "name": "Filament bez slotu"
+      },
+      "print_cost": {
+        "name": "Koszt wydruku"
       }
     },
     "select": {

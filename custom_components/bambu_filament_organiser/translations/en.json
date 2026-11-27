@@ -57,14 +57,20 @@
           "notify_targets": "Mobile notifications",
           "persistent_notification": "Notifications in Home Assistant",
           "auto_assign": "Assign spools automatically",
-          "count_failed": "Count failed and cancelled prints"
+          "count_failed": "Count failed and cancelled prints",
+          "energy_price": "Electricity price per kWh",
+          "printer_power": "Average printer power (W)",
+          "energy_sensor": "Energy meter of the printer plug (optional)"
         },
         "data_description": {
           "low_threshold": "Total grams of one colour (all spools of the same material, colour and finish) at which you get a warning.",
           "notify_targets": "Notify services of the Home Assistant app on your phone, e.g. mobile_app_iphone.",
           "persistent_notification": "Show warnings in the Home Assistant notification list.",
           "auto_assign": "When the AMS reports a filament that clearly matches one spool in stock, put that spool into the slot by itself.",
-          "count_failed": "Subtract the part of the filament that was printed before the print stopped."
+          "count_failed": "Subtract the part of the filament that was printed before the print stopped.",
+          "energy_price": "Used for the energy part of the print cost, in your Home Assistant currency.",
+          "printer_power": "Used when no energy meter is set. A Bambu Lab A1 or P1 uses about 100 W on average with PLA.",
+          "energy_sensor": "Energy sensor (kWh) of a smart plug the printer is on. When set, the real energy use of each print is measured."
         }
       }
     }
@@ -110,6 +116,9 @@
       },
       "unassigned": {
         "name": "Filament without slot"
+      },
+      "print_cost": {
+        "name": "Print cost"
       }
     },
     "select": {

@@ -14,15 +14,20 @@ from .const import (
     CONF_AUTO_ASSIGN,
     CONF_BAMBU_ENTRY,
     CONF_COUNT_FAILED,
+    CONF_ENERGY_PRICE,
+    CONF_ENERGY_SENSOR,
     CONF_ENTITIES,
     CONF_LOW_THRESHOLD,
     CONF_NOTIFY_TARGETS,
     CONF_PERSISTENT,
     CONF_PRINTER_NAME,
+    CONF_PRINTER_POWER,
     DEFAULT_AUTO_ASSIGN,
     DEFAULT_COUNT_FAILED,
+    DEFAULT_ENERGY_PRICE,
     DEFAULT_LOW_THRESHOLD,
     DEFAULT_PERSISTENT,
+    DEFAULT_PRINTER_POWER,
     DOMAIN,
     NAME,
     ROLE_ACTIVE_TRAY,
@@ -173,6 +178,8 @@ def _default_options() -> dict[str, Any]:
         CONF_PERSISTENT: DEFAULT_PERSISTENT,
         CONF_AUTO_ASSIGN: DEFAULT_AUTO_ASSIGN,
         CONF_COUNT_FAILED: DEFAULT_COUNT_FAILED,
+        CONF_ENERGY_PRICE: DEFAULT_ENERGY_PRICE,
+        CONF_PRINTER_POWER: DEFAULT_PRINTER_POWER,
     }
 
 
@@ -183,6 +190,7 @@ class FilamentOrganiserOptionsFlow(OptionsFlow):
         if user_input is not None:
             return self.async_create_entry(data=user_input)
         opts = {**_default_options(), **self.config_entry.options}
+        currency = self.hass.config.currency or "EUR"
         services = self.hass.services.async_services().get("notify", {})
         targets = sorted(s for s in services if s not in ("notify", "persistent_notification", "send_message"))
         # mobile app targets first, they are what people want
@@ -206,6 +214,17 @@ class FilamentOrganiserOptionsFlow(OptionsFlow):
                 vol.Required(CONF_PERSISTENT, default=opts[CONF_PERSISTENT]): selector.BooleanSelector(),
                 vol.Required(CONF_AUTO_ASSIGN, default=opts[CONF_AUTO_ASSIGN]): selector.BooleanSelector(),
                 vol.Required(CONF_COUNT_FAILED, default=opts[CONF_COUNT_FAILED]): selector.BooleanSelector(),
+                vol.Required(CONF_ENERGY_PRICE, default=opts[CONF_ENERGY_PRICE]): selector.NumberSelector(
+                    selector.NumberSelectorConfig(
+                        min=0, max=10, step=0.001, unit_of_measurement=f"{currency}/kWh", mode=selector.NumberSelectorMode.BOX
+                    )
+                ),
+                vol.Required(CONF_PRINTER_POWER, default=opts[CONF_PRINTER_POWER]): selector.NumberSelector(
+                    selector.NumberSelectorConfig(min=0, max=3000, step=1, unit_of_measurement="W", mode=selector.NumberSelectorMode.BOX)
+                ),
+                vol.Optional(
+                    CONF_ENERGY_SENSOR, description={"suggested_value": opts.get(CONF_ENERGY_SENSOR) or None}
+                ): selector.EntitySelector(selector.EntitySelectorConfig(domain="sensor", device_class="energy")),
             }
         )
         return self.async_show_form(step_id="init", data_schema=schema)
