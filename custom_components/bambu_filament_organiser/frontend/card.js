@@ -508,30 +508,56 @@ class FilamentOrganiserCard extends HTMLElement {
     // while a print updates the printer and AMS every few seconds.
     const skel = JSON.stringify([title, head, one, cells.map(c => c.s), this._scheme]);
     const card = r.querySelector("ha-card");
+    // a drop-down or field the user is using is not redrawn under the hand; it is done when the focus leaves
+    const busy = r.activeElement && ["SELECT", "TEXTAREA"].includes(r.activeElement.tagName) ? r.activeElement : null;
+    if (!this._focusHook) { this._focusHook = true; r.addEventListener("focusout", () => setTimeout(() => { if (this._later) { this._later = false; this.render(); } }, 0)); }
     if (card && skel === this._skel) {
-      for (const c of cells) {
-        const el = r.querySelector(`.cell[data-s="${c.s}"]`);
-        if (el && el._html !== c.html) { el.innerHTML = c.html; el._html = c.html; }
-      }
+      this._keepScroll(() => {
+        for (const c of cells) {
+          const el = r.querySelector(`.cell[data-s="${c.s}"]`);
+          if (!el || el._html === c.html) continue;
+          if (busy && el.contains(busy)) { this._later = true; continue; }
+          el.innerHTML = c.html; el._html = c.html;
+        }
+      });
     } else {
       const h = card?.offsetHeight;
       if (h) { this.style.minHeight = `${h}px`; requestAnimationFrame(() => { this.style.minHeight = ""; }); }
       const cell = c => `<div class="cell ${c.cls}" data-s="${c.s}" style="order:${this._sections.indexOf(c.s)}">${c.html}</div>`;
       const col = k => cells.filter(c => c.col === k).map(cell).join("");
       const body = d ? `<div class="lay${one ? " one" : ""}"><div class="col">${col("main")}</div><div class="col side">${col("side")}</div>${col("full")}</div>` : "";
-      r.innerHTML = `<style>${STYLE}</style><ha-card>${title ? `<h2 style="font-size:20px">${esc(title)}</h2>` : ""}${head}${body}</ha-card><dialog id="dlg"></dialog>`;
+      this._keepScroll(() => r.innerHTML = `<style>${STYLE}</style><ha-card>${title ? `<h2 style="font-size:20px">${esc(title)}</h2>` : ""}${head}${body}</ha-card><dialog id="dlg"></dialog>`);
       for (const c of cells) { const el = r.querySelector(`.cell[data-s="${c.s}"]`); if (el) el._html = c.html; }
       this._skel = skel;
     }
+    const lv = r.getElementById("live"); if (lv && !lv._html && d) lv._html = this.liveHtml();
     this.bind();
   }
   _renderLive() {
+    // Home Assistant sends new states many times a second: redraw only when the text changed
     const box = this.shadowRoot.getElementById("live");
     if (!box || this._dlg) return;
     const html = this.liveHtml();
-    if (box.outerHTML === html) return;
-    box.outerHTML = html;
+    if (box._html === html) return;
+    this._keepScroll(() => {
+      const tmp = document.createElement("div"); tmp.innerHTML = html;
+      const fresh = tmp.firstElementChild; fresh._html = html; box.replaceWith(fresh);
+    });
     const pc = this.shadowRoot.querySelector('.cell[data-s="printer"]'); if (pc) pc._html = undefined;
+  }
+  // The page must not move when parts of the card are redrawn (Safari has no scroll anchoring):
+  // remember the scroll position of every scrolling ancestor and put it back after the change.
+  _keepScroll(fn) {
+    const keep = [];
+    let n = this;
+    while (n) {
+      if (n.nodeType === 1 && n.scrollHeight > n.clientHeight && n.scrollTop > 0) keep.push([n, n.scrollTop]);
+      n = n.parentNode || n.host;
+    }
+    const se = document.scrollingElement;
+    if (se && !keep.some(([e]) => e === se)) keep.push([se, se.scrollTop]);
+    fn();
+    for (const [e, top] of keep) if (Math.abs(e.scrollTop - top) > 1) e.scrollTop = top;
   }
 
   sec_printer() { return `<div class="sec"><h2>${esc(this._data.printer?.name || this.t.printer)}</h2>${this.liveHtml()}</div>`; }
