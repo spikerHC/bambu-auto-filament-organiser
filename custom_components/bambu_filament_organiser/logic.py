@@ -87,24 +87,49 @@ def slot_id(ams_number: int, tray_number: int) -> str:
     return str(tray_number) if ams_number == 1 else f"{ams_number}-{tray_number}"
 
 
-def slot_from_mapping(entry: Any) -> str | None:
-    """Slot id from one ams_mapping entry (dict {'ams':0,'tray':2} or a flat int)."""
+def slot_from_unit(ams: Any, tray: Any, slots: Any = None, rack: int | None = None) -> str | None:
+    """Slot id from a 0-based unit and tray as ha-bambulab reports them (active tray, AMS mapping).
+
+    Units 0-3 are the AMS units, 128-135 the AMS HT units, 255 the external spool and 254 the
+    second external spool of printers with two nozzles (on single nozzle printers 254 is the only
+    external spool). Any other unit is a rack AMS (AMS 3H, AMS 3P); it gets the AMS number `rack`.
+    """
+    ams, tray = num(ams), num(tray)
+    if ams is None:
+        return None
+    ams = int(ams)
+    if ams == 255:
+        return EXT
+    if ams == 254:
+        return EXT + "2" if slots is not None and EXT + "2" in slots else EXT
+    if 128 <= ams < 136:
+        return f"ht{ams - 127}"
+    if tray is None or tray < 0 or tray > 30:
+        return None
+    if 0 <= ams < 4:
+        return slot_id(ams + 1, int(tray) + 1)
+    return slot_id(rack, int(tray) + 1) if rack else None
+
+
+def slot_from_mapping(entry: Any, slots: Any = None, rack: int | None = None) -> str | None:
+    """Slot id from one ams_mapping entry (dict {'ams':0,'tray':2} or a flat slot index).
+
+    Flat indexes: 0-15 = AMS unit * 4 + tray, 16-23 = AMS HT units, 247-253 = rack AMS slots
+    reported as 255 - tray (H3C, P3C), 254/255 = external spools.
+    """
     if isinstance(entry, dict):
-        ams, tray = num(entry.get("ams")), num(entry.get("tray"))
-        if ams is None:
-            return None
-        if ams in (254, 255):
-            return EXT
-        if tray is None or ams > 127:
-            return None
-        return slot_id(int(ams) + 1, int(tray) + 1)
+        return slot_from_unit(entry.get("ams"), entry.get("tray"), slots, rack)
     value = num(entry)
     if value is None or value < 0:
         return None
     value = int(value)
     if value in (254, 255):
-        return EXT
-    if value >= 128:
+        return slot_from_unit(value, 0, slots, rack)
+    if 247 <= value <= 253:
+        return slot_id(rack, 255 - value + 1) if rack else None
+    if 16 <= value < 24:
+        return f"ht{value - 15}"
+    if value >= 24:
         return None
     return slot_id(value // 4 + 1, value % 4 + 1)
 
@@ -129,6 +154,8 @@ def split_print(
     mapping: list | None,
     active_slots: list[str] | None,
     factor: float,
+    slots: Any = None,
+    rack: int | None = None,
 ) -> dict[str, float]:
     """Decide how many grams each slot used.
 
@@ -142,7 +169,7 @@ def split_print(
     total = num(total) or 0.0
     if total <= 0:
         return {}
-    used = {s for s in (slot_from_mapping(m) for m in (mapping or [])) if s}
+    used = {s for s in (slot_from_mapping(m, slots, rack) for m in (mapping or [])) if s}
     if len(used) == 1:
         return {used.pop(): round(total * factor, 2)}
     active = {s for s in (active_slots or []) if s}

@@ -424,3 +424,32 @@ async def test_brand_change_code_printer_name_and_materials(hass: HomeAssistant,
     assert entry.runtime_data.printer_name == "Bambu Lab A1"
     dev.async_update_device(printer.id, name_by_user="Dielňa")
     assert entry.runtime_data.printer_name == "Dielňa"
+
+
+async def test_discovery_big_printers(hass: HomeAssistant) -> None:
+    """Two AMS, an AMS HT, an AMS 3H rack and two external spools are numbered like the printer."""
+    from homeassistant.helpers import device_registry as dr, entity_registry as er
+
+    from pytest_homeassistant_custom_component.common import MockConfigEntry
+
+    from custom_components.bambu_filament_organiser.discovery import discover, rack_number
+
+    serial = "0948BB540200427"
+    entry = MockConfigEntry(domain="bambu_lab", title="H3C", data={"serial": serial, "device_type": "H3C"})
+    entry.add_to_hass(hass)
+    ent, dev = er.async_get(hass), dr.async_get(hass)
+    printer = dev.async_get_or_create(config_entry_id=entry.entry_id, identifiers={("bambu_lab", serial)}, name=f"H3C_{serial}")
+    for key in ("print_status", "print_weight"):
+        ent.async_get_or_create("sensor", "bambu_lab", f"{serial}_{key}", config_entry=entry, device_id=printer.id)
+    units = [("AMSB", "AMS_2", 4), ("AMSA", "AMS_1", 4), ("HT01", "AMS_128", 1), ("RACK", "AMS_3H", 9)]
+    for ams_serial, suffix, count in units:
+        d = dev.async_get_or_create(config_entry_id=entry.entry_id, identifiers={("bambu_lab", ams_serial)}, name=f"H3C_{serial}_{suffix}")
+        for n in range(1, count + 1):
+            ent.async_get_or_create("sensor", "bambu_lab", f"H3C_{serial}_AMS_{ams_serial}_tray_{n}", config_entry=entry, device_id=d.id)
+    for suffix in ("", "2"):
+        ent.async_get_or_create("sensor", "bambu_lab", f"H3C_{serial}_ExternalSpool{suffix}_external_spool", config_entry=entry)
+    found = discover(hass, entry.entry_id, serial)
+    trays = {k[5:]: v for k, v in found.items() if k.startswith("tray:")}
+    assert {"1", "4", "2-1", "2-4", "ht1", "3-1", "3-9", "ext", "ext2"} <= set(trays)
+    assert len(trays) == 4 + 4 + 1 + 9 + 2
+    assert rack_number(hass, trays) == 3

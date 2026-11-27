@@ -229,6 +229,7 @@ const autoAbbr = name => {
   const w = String(name || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toUpperCase().match(/[A-Z0-9]+/g) || [];
   return !w.length ? "" : w.length === 1 ? w[0].slice(0, 3) : w.map(x => x[0]).join("").slice(0, 3);
 };
+const extName = (t, slot) => t.ext + (slot === "ext2" ? " 2" : "");
 const fmt = (s, o) => s.replace(/\{(\w+)\}/g, (_, k) => o[k] ?? "");
 const matBase = m => String(m || "").toUpperCase().split(/[\s+-]/)[0];
 const codeKey = v => String(v || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toUpperCase().replace(/[^A-Z0-9]/g, "");
@@ -375,6 +376,7 @@ const STYLE = `
   /* ams */
   .amswrap{display:flex;gap:12px;flex-wrap:wrap}
   .ams{flex:4 1 480px;background:var(--secondary-background-color);border-radius:14px;padding:10px}
+  .ams.ht{flex:1 1 170px}
   .ams .slots{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
   .extbox{flex:1 1 170px;background:var(--secondary-background-color);border-radius:14px;padding:10px;display:flex}
   .extbox .slot{flex:1}
@@ -667,7 +669,7 @@ class FilamentOrganiserCard extends HTMLElement {
     const cands = (mm?.candidates || []).map(code => (d.spools || []).find(x => x.code === code)).filter(Boolean).slice(0, 2);
     const ext = slot.startsWith("ext");
     return `<div class="slot ${tray.active ? "on" : ""}">
-      <div class="hd"><span>${esc(ext ? t.ext : info.label)}</span>${tray.active ? `<span class="on">${t.printing}</span>` : `<span class="dot" style="background:${tray.empty ? "transparent" : hex(tray.color)}"></span>`}</div>
+      <div class="hd"><span>${esc(ext ? extName(t, slot) : info.label)}</span>${tray.active ? `<span class="on">${t.printing}</span>` : `<span class="dot" style="background:${tray.empty ? "transparent" : hex(tray.color)}"></span>`}</div>
       <div data-open="${esc(sp?.id || "")}" style="cursor:${sp ? "pointer" : "default"}">${reel(sp, 92, {ams: tray.empty ? null : tray.color, finish: sp?.finish, spin: tray.active})}</div>
       ${sp ? `<div class="g mono">${g0(sp.remaining_g)}</div><div style="font-size:13px">${esc(sp.color_name || "")} <span class="badge ${esc(matBase(sp.material))}">${esc(sp.material)}</span></div><div class="muted mono" style="font-size:11px">${esc(sp.code || "")}</div>`
            : `<div class="muted" style="font-size:12px">${t.reports}: ${tray.empty ? t.empty : esc(tray.type || "–")}</div>`}
@@ -680,10 +682,22 @@ class FilamentOrganiserCard extends HTMLElement {
   sec_ams() {
     const t = this.t, slots = Object.entries(this._data.slots || {});
     const ams = slots.filter(([k]) => !k.startsWith("ext")), ext = slots.filter(([k]) => k.startsWith("ext"));
-    const feeding = ams.find(([, v]) => v.tray?.active);
+    // one box per AMS unit: '1'..'9' = AMS 1, '2-1' = AMS 2, 'ht1' = AMS HT 1
+    const units = [];
+    for (const e of ams) {
+      const k = e[0], u = k.startsWith("ht") ? "HT " + k.slice(2) : k.includes("-") ? k.split("-")[0] : "1";
+      let box = units.find(b => b.u === u);
+      if (!box) units.push(box = {u, slots: []});
+      box.slots.push(e);
+    }
+    const many = units.length > 1;
+    const unitBox = box => {
+      const feeding = box.slots.find(([, v]) => v.tray?.active);
+      return `<div class="ams${box.u.startsWith("HT") ? " ht" : ""}"><div class="slots">${box.slots.map(([k, v]) => this.slotHtml(k, v)).join("")}</div>
+        <div class="amsfoot"><span>${many ? "AMS " + esc(box.u) : "AMS"}</span><span>${feeding ? esc(fmt(t.feeds, {s: feeding[1].label})) : ""}</span></div></div>`;
+    };
     return `<div class="sec"><h2>${t.ams}</h2><div class="amswrap">
-      ${ams.length ? `<div class="ams"><div class="slots">${ams.map(([k, v]) => this.slotHtml(k, v)).join("")}</div>
-        <div class="amsfoot"><span>AMS</span><span>${feeding ? esc(fmt(t.feeds, {s: feeding[1].label})) : ""}</span></div></div>` : ""}
+      ${units.map(unitBox).join("")}
       ${ext.map(([k, v]) => `<div class="extbox">${this.slotHtml(k, v)}</div>`).join("")}
     </div>${this._data.unassigned_g > 0 ? `<p class="muted">${g0(this._data.unassigned_g)} ${t.unassigned}</p>` : ""}</div>`;
   }
@@ -694,7 +708,7 @@ class FilamentOrganiserCard extends HTMLElement {
     if (r && r.spool) {
       const s = r.spool;
       res = `<div class="found">${reel(s, 64, {finish: s.finish})}<div style="flex:1;min-width:160px"><b class="mono">${esc(s.code)}</b> · ${esc(this.name(s))}<div class="muted">${esc([s.brand, g0(s.remaining_g), s.slot ? fmt(t.inSlot, {s: this.slotName(s.slot)}) : ""].filter(Boolean).join(" · "))}</div></div>
-        <div class="acts"><span class="muted" style="align-self:center">${t.toSlot}:</span>${Object.entries(this._data.slots || {}).map(([k, v]) => `<button class="b ${s.slot === k ? "" : "s"}" data-codeslot="${esc(k)}">${esc(k.startsWith("ext") ? t.ext : k)}</button>`).join("")}
+        <div class="acts"><span class="muted" style="align-self:center">${t.toSlot}:</span>${Object.entries(this._data.slots || {}).map(([k, v]) => `<button class="b ${s.slot === k ? "" : "s"}" data-codeslot="${esc(k)}">${esc(k.startsWith("ext") ? extName(t, k) : k)}</button>`).join("")}
         <button class="b s" data-weigh="${esc(s.id)}">${t.weigh}</button><button class="b s" data-edit="${esc(s.id)}">${t.edit}</button></div></div>`;
     } else if (r && r.code) {
       res = `<div class="found"><span>${esc(fmt(t.notFound, {c: r.code}))}</span><button class="b" data-newcode="${esc(r.code)}">${esc(fmt(t.newWithCode, {c: r.code}))}</button></div>`;

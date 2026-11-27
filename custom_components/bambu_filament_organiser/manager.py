@@ -59,6 +59,7 @@ from .const import (
     TRAY_PREFIX,
     UNASSIGNED,
 )
+from .discovery import rack_number
 from .messages import slot_label, text
 
 _LOGGER = logging.getLogger(__name__)
@@ -130,6 +131,7 @@ class FilamentManager:
         self.trays: dict[str, str] = {
             k[len(TRAY_PREFIX):]: v for k, v in entities.items() if k.startswith(TRAY_PREFIX) and v
         }
+        self.rack: int | None = None  # AMS number of a rack AMS (AMS 3H, AMS 3P), set on setup
 
     # ------------------------------------------------------------ setup
 
@@ -208,7 +210,7 @@ class FilamentManager:
         job = self.data["job"]
         if job is None:
             return None
-        split = logic.split_print(job.get("total"), job.get("weights") or {}, job.get("mapping"), job.get("active"), 1.0)
+        split = logic.split_print(job.get("total"), job.get("weights") or {}, job.get("mapping"), job.get("active"), 1.0, self.trays, self.rack)
         pairs = [(None if slot == UNASSIGNED else self.spool_in_slot(slot), g) for slot, g in split.items()]
         material, guessed, _each = logic.material_cost(pairs, self.spools())
         _used, kwh, source = logic.energy_use(
@@ -278,6 +280,7 @@ class FilamentManager:
         self._save()
 
     async def async_start(self) -> None:
+        self.rack = rack_number(self.hass, self.trays)
         watched = [e for e in self.entities.values() if e] + list(self.trays.values())
         self._unsubs.append(async_track_state_change_event(self.hass, watched, self._on_change))
         # a new month starts the monthly sensors from zero
@@ -399,8 +402,8 @@ class FilamentManager:
         tray = self._state(ROLE_ACTIVE_TRAY)
         if _usable(tray) and tray.state != "none":
             ams, idx = logic.num(tray.attributes.get("ams_index")), logic.num(tray.attributes.get("tray_index"))
-            if ams is not None and idx is not None:
-                s = EXT if ams >= 254 else logic.slot_id(int(ams) + 1, int(idx) + 1)
+            if ams is not None:
+                s = logic.slot_from_unit(ams, idx, self.trays, self.rack)
                 if s in self.trays:
                     active.add(s)
         if active != set(job["active"]):
@@ -413,7 +416,7 @@ class FilamentManager:
 
     def _check_enough(self, job: dict) -> bool:
         """At the start of a print: warn when a spool has less filament than the print needs."""
-        split = logic.split_print(job.get("total"), job.get("weights") or {}, job.get("mapping"), job.get("active"), 1.0)
+        split = logic.split_print(job.get("total"), job.get("weights") or {}, job.get("mapping"), job.get("active"), 1.0, self.trays, self.rack)
         if not split or set(split) == {UNASSIGNED}:
             return False  # not known yet which slots print
         job["checked"] = True
@@ -461,7 +464,7 @@ class FilamentManager:
             factor = max(0.0, min(1.0, (job.get("progress") or 0) / 100))
         else:
             factor = 0.0
-        split = logic.split_print(job.get("total"), job.get("weights") or {}, job.get("mapping"), job.get("active"), factor)
+        split = logic.split_print(job.get("total"), job.get("weights") or {}, job.get("mapping"), job.get("active"), factor, self.trays, self.rack)
         record = self._apply_usage(split, job.get("swaps") or [])
         ended = time.time()
         pairs = [(self.data["spools"].get(p["spool_id"]) if p["spool_id"] else None, p["grams"]) for p in record["parts"]]

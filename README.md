@@ -59,11 +59,24 @@ Copy `custom_components/bambu_filament_organiser` from the [latest release](http
 
 ### Supported printers
 
-Made for every Bambu Lab printer that ha-bambulab supports: A1, A1 mini, P1P, P1S, X1 Carbon, X1E, H2D and newer models. It is tested on an A1 with AMS Lite; reports from other printers are welcome.
+Every Bambu Lab printer that ha-bambulab supports, open or enclosed, with or without AMS:
 
-- AMS, AMS 2 Pro and AMS Lite, up to four AMS units (slots `1`–`4`, `2-1`–`2-4`, …).
-- The external spool holder; on printers with two nozzles also the second external spool and AMS HT units, when ha-bambulab reports their weights.
+| Series | Printers |
+|---|---|
+| A | A1, A1 mini, A2L |
+| P | P1P, P1S, P2S, P3C |
+| X | X1, X1 Carbon, X1E, X2D |
+| H | H2C, H2D, H2D Pro, H2S, H3C |
+
+- **AMS, AMS 2 Pro and AMS Lite**: up to four units with 4 slots each (slots `1`–`4`, `2-1`–`2-4`, `3-1` …). Each unit gets its own box on the card.
+- **AMS HT**: every unit is a slot of its own (`ht1`, `ht2` …).
+- **External spools**: the external spool holder, and on printers with two nozzles (H2D, H2C, X2D …) the second external spool too.
+- **AMS 3H (H3C, 9 slots) and AMS 3P (P3C, 7 slots)**: shown with all their slots. Counting the grams per slot on these units is not verified on a real printer yet; if you have one, a screenshot of the attributes of the *print weight* sensor after a multicolour print helps a lot ([open an issue](https://github.com/spikerHC/bambu-auto-filament-organiser/issues)).
 - One printer per Home Assistant for now.
+
+It is tested on an A1 with AMS Lite; reports from other printers are welcome.
+
+> **Print weight on newer firmware.** The grams come from the *print weight* sensor of ha-bambulab. On newer firmware (H2D, H2S, P2S and later models) the printer only reports it when a USB drive or SD card is inserted and *Store Sent Files on External Storage* is turned on in the printer settings. Without it there is nothing to count. Logging in to ha-bambulab with your Bambu account (cloud mode) also gives the print weight from your print history.
 
 ## Dashboard card
 
@@ -112,7 +125,7 @@ The code is created when you leave the code field empty. Brands of your own get 
 
 | Entity | Meaning |
 |---|---|
-| `sensor.filament_slot_1` … `_4`, `sensor.filament_slot_2_1` …, `sensor.filament_slot_ext` | grams left on the spool in the slot, attributes: code, material, colour, brand, AMS report |
+| `sensor.filament_slot_1` …, `sensor.filament_slot_2_1` …, `sensor.filament_slot_ht1` …, `sensor.filament_slot_ext`, `sensor.filament_slot_ext2` | grams left on the spool in the slot, attributes: code, material, colour, brand, AMS report |
 | `select.filament_slot_N_spool` | which spool from the inventory is in the slot |
 | `binary_sensor.filament_slot_N_check` | on when the AMS reports a different filament than the inventory |
 | `sensor.filament_stock` | grams in stock, all spools in the attributes |

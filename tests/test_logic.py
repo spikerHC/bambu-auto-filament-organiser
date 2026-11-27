@@ -141,3 +141,20 @@ def test_chinese_japanese_russian_colour_codes() -> None:
 
     for lang in ("zh-Hans", "ja"):
         assert keys(json.loads((folder / f"{lang}.json").read_text(encoding="utf-8"))) == keys(en)
+
+
+def test_units_ht_rack_and_second_external_spool() -> None:
+    slots = {"1", "2-1", "ht1", "ext", "ext2"}
+    assert logic.slot_from_unit(0, 2, slots) == "3"
+    assert logic.slot_from_unit(1, 0, slots) == "2-1"
+    assert logic.slot_from_unit(128, 0, slots) == "ht1"
+    assert logic.slot_from_unit(255, 0, slots) == "ext"
+    assert logic.slot_from_unit(254, 0, slots) == "ext2"
+    assert logic.slot_from_unit(254, 0, {"1", "ext"}) == "ext"  # single nozzle printers
+    assert logic.slot_from_unit(32, 6, slots, rack=1) == "7"  # AMS 3H slot 7
+    assert logic.slot_from_unit(32, 6, slots) is None
+    assert logic.slot_from_mapping({"ams": 129, "tray": 0}) == "ht2"
+    assert logic.slot_from_mapping(17) == "ht2"
+    assert logic.slot_from_mapping(250, rack=2) == "2-6"
+    assert logic.split_print(30, {}, [{"ams": 254, "tray": 0}], None, 1, slots) == {"ext2": 30.0}
+    assert logic.weights_by_slot({"AMS HT 1": 5, "External Spool 2": 3, "AMS 4 Tray 4": 2}) == {"ht1": 5.0, "ext2": 3.0, "4-4": 2.0}
