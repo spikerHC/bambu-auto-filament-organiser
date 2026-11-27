@@ -378,6 +378,8 @@ const STYLE = `
   .ams{flex:4 1 480px;background:var(--secondary-background-color);border-radius:14px;padding:10px}
   .ams.ht{flex:1 1 170px}
   .ams .slots{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+  .amswrap.many .ams:not(.ht){flex:1 1 100%}
+  .amswrap.many .extbox,.amswrap.many .ams.ht{flex:0 1 200px}
   .extbox{flex:1 1 170px;background:var(--secondary-background-color);border-radius:14px;padding:10px;display:flex}
   .extbox .slot{flex:1}
   .slot{background:var(--card-background-color);border-radius:12px;padding:10px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px;border:2px solid transparent;min-width:0}
@@ -696,7 +698,7 @@ class FilamentOrganiserCard extends HTMLElement {
       return `<div class="ams${box.u.startsWith("HT") ? " ht" : ""}"><div class="slots">${box.slots.map(([k, v]) => this.slotHtml(k, v)).join("")}</div>
         <div class="amsfoot"><span>${many ? "AMS " + esc(box.u) : "AMS"}</span><span>${feeding ? esc(fmt(t.feeds, {s: feeding[1].label})) : ""}</span></div></div>`;
     };
-    return `<div class="sec"><h2>${t.ams}</h2><div class="amswrap">
+    return `<div class="sec"><h2>${t.ams}</h2><div class="amswrap ${many || ext.length > 1 ? "many" : ""}">
       ${units.map(unitBox).join("")}
       ${ext.map(([k, v]) => `<div class="extbox">${this.slotHtml(k, v)}</div>`).join("")}
     </div>${this._data.unassigned_g > 0 ? `<p class="muted">${g0(this._data.unassigned_g)} ${t.unassigned}</p>` : ""}</div>`;
