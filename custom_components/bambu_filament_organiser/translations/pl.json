@@ -58,6 +58,7 @@
           "persistent_notification": "Powiadomienia w Home Assistant",
           "auto_assign": "Przypisuj szpule automatycznie",
           "count_failed": "Licz nieudane i anulowane wydruki",
+          "check_before_print": "Sprawdzaj filament przed wydrukiem",
           "energy_price": "Cena prądu za kWh",
           "printer_power": "Średnia moc drukarki (W)",
           "energy_sensor": "Licznik energii gniazdka drukarki (opcjonalnie)"
@@ -68,6 +69,7 @@
           "persistent_notification": "Pokazuj ostrzeżenia na liście powiadomień Home Assistant.",
           "auto_assign": "Gdy AMS zgłasza filament, który wyraźnie pasuje do jednej szpuli z magazynu, sam wstawi ją do slotu.",
           "count_failed": "Odejmuje część filamentu wydrukowaną przed zatrzymaniem.",
+          "check_before_print": "Gdy wydruk się zaczyna, a na szpuli jest mniej filamentu, niż potrzeba, od razu przychodzi powiadomienie.",
           "energy_price": "Używana do części energii w koszcie wydruku, w walucie ustawionej w Home Assistant.",
           "printer_power": "Używana, gdy nie ustawiono licznika energii. Bambu Lab A1 lub P1 pobiera z PLA średnio około 100 W.",
           "energy_sensor": "Czujnik energii (kWh) inteligentnego gniazdka drukarki. Gdy jest ustawiony, mierzone jest rzeczywiste zużycie każdego wydruku."
@@ -119,6 +121,12 @@
       },
       "print_cost": {
         "name": "Koszt wydruku"
+      },
+      "month_usage": {
+        "name": "Filament w tym miesiącu"
+      },
+      "month_cost": {
+        "name": "Koszty wydruków w tym miesiącu"
       }
     },
     "select": {
@@ -373,6 +381,20 @@
         "tare_g": {
           "name": "Waga pustej szpuli",
           "description": "Waga pustej szpuli. Puste: znana wartość producenta lub 200 g."
+        }
+      }
+    },
+    "import_spools": {
+      "name": "Importuj szpule",
+      "description": "Dodaje szpule z listy, np. z pliku CSV wczytanego w karcie. Szpule, których kod jest już w magazynie, są aktualizowane.",
+      "fields": {
+        "spools": {
+          "name": "Szpule",
+          "description": "Lista szpul z tymi samymi polami co przy dodawaniu."
+        },
+        "update_existing": {
+          "name": "Aktualizuj istniejące",
+          "description": "Aktualizuj szpule, których kod jest już w magazynie, zamiast je pomijać."
         }
       }
     },

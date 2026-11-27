@@ -321,3 +321,56 @@ async def test_brands_and_old_codes(hass: HomeAssistant, bambu, hass_storage) ->
 
     with pytest.raises(ServiceValidationError):
         await svc(hass, "set_brand", {"brand": "Iná", "abbreviation": "BL"})
+
+
+async def test_check_before_print_and_month(hass: HomeAssistant, bambu) -> None:
+    calls, events = [], []
+
+    async def fake_notify(call):
+        calls.append(call.data)
+
+    hass.services.async_register("notify", "mobile_app_iphone", fake_notify)
+    hass.bus.async_listen("bambu_filament_organiser_not_enough_filament", lambda e: events.append(e.data))
+    await setup(hass, bambu, {"notify_targets": ["mobile_app_iphone"]})
+    await svc(hass, "add_spool", {"brand": "Sunlu", "material": "PLA", "color_name": "Biela", "color": "#FFFFFF", "remaining_g": 30, "price": 15, "slot": "2"})
+    hass.states.async_set(P + "stav_tlace", "running")
+    hass.states.async_set(P + "vaha_tlace", "45", {"AMS 1 Tray 2": 45})
+    await hass.async_block_till_done()
+    assert events and events[0]["slots"] == [{"slot": "2", "needed_g": 45.0, "left_g": 30.0}]
+    assert any("15 g" in c["message"] and "A-BIE-SUN" in c["message"] for c in calls)
+    n = len(calls)
+    hass.states.async_set(P + "priebeh_tlace", "50")
+    await hass.async_block_till_done()
+    assert len(calls) == n  # only once per print
+
+    hass.states.async_set(P + "stav_tlace", "finish")
+    await hass.async_block_till_done()
+    month = hass.states.get("sensor.filament_month_usage")
+    assert float(month.state) == 45 and month.attributes["prints"] == 1
+    assert float(hass.states.get("sensor.filament_month_cost").state) >= 0.67
+    await svc(hass, "revert_print")
+    await hass.async_block_till_done()
+    assert float(hass.states.get("sensor.filament_month_usage").state) == 0
+
+
+async def test_import_spools(hass: HomeAssistant, bambu) -> None:
+    await setup(hass, bambu)
+    first = await svc(hass, "add_spool", {"brand": "Bambu Lab", "material": "PLA", "color_name": "Čierna", "color": "#000000", "remaining_g": 500}, True)
+    res = await svc(
+        hass,
+        "import_spools",
+        {
+            "spools": [
+                {"code": first["spool"]["code"], "remaining_g": "321", "location": "Regál"},
+                {"brand": "Polymaker", "material": "PETG", "color_name": "Modrá", "color": "#0000ff", "remaining_g": "1000", "price": "22.5", "empty": "nie"},
+                {"material": "PLA", "remaining_g": "-5"},
+                {"note": "prázdny riadok"},
+            ]
+        },
+        True,
+    )
+    assert (res["added"], res["updated"], res["skipped"], len(res["errors"])) == (1, 1, 1, 1)
+    inv = await svc(hass, "get_inventory", {}, True)
+    by_code = {s["code"]: s for s in inv["spools"]}
+    assert by_code["A-CIE-BL"]["remaining_g"] == 321 and by_code["A-CIE-BL"]["location"] == "Regál"
+    assert by_code["G-MOD-POL"]["price"] == 22.5 and by_code["G-MOD-POL"]["empty"] is False

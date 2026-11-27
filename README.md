@@ -18,6 +18,9 @@ Languages: English, Deutsch, Français, Slovenčina, Čeština, Polski, Русс
 - **Weigh a spool.** Put it on a kitchen scale and type the weight, in the spool editor or with *Weigh*; the empty spool weight is subtracted (known values for Bambu Lab 250 g, Sunlu 200 g, Prusament 193 g, eSun 220 g, otherwise 200 g; you can save your own per brand).
 - **Spool put into the AMS without the inventory?** If the AMS reports a filament that does not match the spool in the inventory, you get a notification and a problem sensor turns on. When exactly one spool in stock matches (material and colour), it is assigned automatically.
 - **Print cost.** Every print gets its cost: the filament it used (spool price divided by its net weight) plus the energy (printer power × print time, or the real use measured by the energy sensor of a smart plug). The running print shows the expected cost, the history keeps the cost of each print.
+- **Check before a print.** When a print starts and the spool in a slot has less filament than the print needs, you get a notification right away (and an event for your own automations), not when it runs out.
+- **Monthly statistics.** Filament used and print costs of the current month as sensors, ready for statistics graphs; the last 12 months are in the attributes.
+- **Export and import.** Save the whole inventory as a CSV file, or fill the inventory from a CSV file (Excel, LibreOffice, Google Sheets). Spools whose code is already in stock are updated.
 - **Low filament warnings** when the total of one colour (all spools of the same material, colour and finish) drops to 200 g (configurable), as a Home Assistant notification and on your phone through the Home Assistant app.
 
 ## Requirements
@@ -61,8 +64,8 @@ sections: [printer, ams, code, low, shelf, history]   # pick and order what you 
 - **ams**: every AMS slot and the external spool with a spool drawing that empties as the filament runs out, what the AMS reports, warnings with "Is it …?" suggestions and *New spool from AMS*.
 - **code**: type the code from the spool label (for example `A-BLA-BL-2`) to find the spool and put it into a slot with one tap. An unknown code opens *Add spool* with material and finish already filled in from the code.
 - **low**: colours at or under the warning limit.
-- **shelf**: all spools grouped by material with search and filters; tap a spool for details, weighing, editing and moving it to a slot.
-- **history**: recent prints with the grams per spool and an undo button.
+- **shelf**: all spools grouped by material with search and filters; tap a spool for details, weighing, editing and moving it to a slot. *Brands* edits brand abbreviations and empty spool weights, *Export CSV* and *Import CSV* save and load the inventory.
+- **history**: grams and cost of this month, recent prints with the grams per spool, the cost and an undo button.
 
 The *Filament* side panel shows the same card with every section.
 
@@ -86,17 +89,19 @@ The code is created when you leave the code field empty. Brands of your own get 
 | `sensor.filament_last_print` | grams of the last print, split per spool |
 | `sensor.filament_print_count`, `sensor.filament_unassigned` | recorded prints, grams that could not be matched to a slot |
 | `sensor.filament_print_cost` | expected cost of the running print, otherwise the cost of the last one (filament and energy in the attributes) |
+| `sensor.filament_month_usage`, `sensor.filament_month_cost` | grams and cost of the prints this month (reset on the 1st, last 12 months in the attributes) |
 
 An example dashboard card is in [`examples/dashboard-card.yaml`](examples/dashboard-card.yaml).
 
 ## Services
 
-`add_spool`, `update_spool`, `remove_spool`, `assign_slot`, `weigh_spool`, `set_empty_spool_weight`, `set_brand`, `add_spool_from_slot`, `revert_print`, `get_inventory` (all under `bambu_filament_organiser.`). They are described in **Developer tools → Actions**.
+`add_spool`, `update_spool`, `remove_spool`, `assign_slot`, `weigh_spool`, `set_empty_spool_weight`, `set_brand`, `import_spools`, `add_spool_from_slot`, `revert_print`, `get_inventory` (all under `bambu_filament_organiser.`). They are described in **Developer tools → Actions**.
 
 ## Events
 
 - `bambu_filament_organiser_print_recorded` after every counted print
 - `bambu_filament_organiser_low_filament` when a colour drops under the limit
+- `bambu_filament_organiser_not_enough_filament` when a print starts and a spool has less filament than it needs (`job`, `slots` with `slot`, `needed_g`, `left_g`)
 
 ## How the grams are found
 

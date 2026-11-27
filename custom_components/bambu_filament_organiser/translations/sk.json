@@ -58,6 +58,7 @@
           "persistent_notification": "Upozornenia v Home Assistant",
           "auto_assign": "Priraďovať cievky automaticky",
           "count_failed": "Počítať zlyhané a zrušené tlače",
+          "check_before_print": "Kontrola filamentu pred tlačou",
           "energy_price": "Cena elektriny za kWh",
           "printer_power": "Priemerný príkon tlačiarne (W)",
           "energy_sensor": "Meranie energie zásuvky tlačiarne (nepovinné)"
@@ -68,6 +69,7 @@
           "persistent_notification": "Zobraziť upozornenia v zozname oznámení Home Assistant.",
           "auto_assign": "Keď AMS hlási filament, ktorý jasne zodpovedá jednej cievke zo skladu, vloží ju do slotu sám.",
           "count_failed": "Odpočíta tú časť filamentu, ktorá sa vytlačila pred zastavením.",
+          "check_before_print": "Keď sa začne tlač a na cievke je menej filamentu, než tlač potrebuje, hneď príde upozornenie.",
           "energy_price": "Použije sa na energiu v cene tlače, v mene nastavenej v Home Assistante.",
           "printer_power": "Použije sa, keď nie je nastavené meranie energie. Bambu Lab A1 alebo P1 berie s PLA v priemere asi 100 W.",
           "energy_sensor": "Senzor energie (kWh) smart zásuvky, v ktorej je tlačiareň. Keď je nastavený, meria sa skutočná spotreba každej tlače."
@@ -119,6 +121,12 @@
       },
       "print_cost": {
         "name": "Cena tlače"
+      },
+      "month_usage": {
+        "name": "Filament tento mesiac"
+      },
+      "month_cost": {
+        "name": "Náklady na tlač tento mesiac"
       }
     },
     "select": {
@@ -373,6 +381,20 @@
         "tare_g": {
           "name": "Váha prázdnej cievky",
           "description": "Váha prázdnej cievky. Ak je prázdne: známa hodnota výrobcu alebo 200 g."
+        }
+      }
+    },
+    "import_spools": {
+      "name": "Importovať cievky",
+      "description": "Pridá cievky zo zoznamu, napr. zo súboru CSV načítaného v karte. Cievky, ktorých kód už je v sklade, sa aktualizujú.",
+      "fields": {
+        "spools": {
+          "name": "Cievky",
+          "description": "Zoznam cievok s rovnakými poľami ako pri pridaní cievky."
+        },
+        "update_existing": {
+          "name": "Aktualizovať existujúce",
+          "description": "Cievky, ktorých kód už je v sklade, aktualizovať namiesto preskočenia."
         }
       }
     },

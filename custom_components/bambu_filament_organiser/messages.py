@@ -4,6 +4,9 @@ from __future__ import annotations
 
 MESSAGES: dict[str, dict[str, str]] = {
     "en": {
+        "short_title": "Not enough filament for the print",
+        "short_body": "Print \"{job}\" will not have enough filament:",
+        "short_line": "{slot}: {spool} has {left} g, the print needs {need} g (about {miss} g missing).",
         "slot": "Slot {n}",
         "ext": "External spool",
         "low_title": "Filament running low",
@@ -20,6 +23,9 @@ MESSAGES: dict[str, dict[str, str]] = {
         "empty_body": "{spool} in {slot} has reached 0 g by the count. Weigh it or mark it as empty.",
     },
     "sk": {
+        "short_title": "Na tlač nebude dosť filamentu",
+        "short_body": "Tlači „{job}“ nebude stačiť filament:",
+        "short_line": "{slot}: {spool} má {left} g, tlač potrebuje {need} g (chýba asi {miss} g).",
         "slot": "Slot {n}",
         "ext": "Vonkajšia cievka",
         "low_title": "Filament dochádza",
@@ -36,6 +42,9 @@ MESSAGES: dict[str, dict[str, str]] = {
         "empty_body": "{spool} v {slot} má podľa výpočtu 0 g. Odváž ju alebo ju označ ako prázdnu.",
     },
     "cs": {
+        "short_title": "Na tisk nebude dost filamentu",
+        "short_body": "Tisku „{job}“ nebude stačit filament:",
+        "short_line": "{slot}: {spool} má {left} g, tisk potřebuje {need} g (chybí asi {miss} g).",
         "slot": "Slot {n}",
         "ext": "Externí cívka",
         "low_title": "Filament dochází",
@@ -52,6 +61,9 @@ MESSAGES: dict[str, dict[str, str]] = {
         "empty_body": "{spool} v {slot} má podle výpočtu 0 g. Zvažte ji nebo ji označte jako prázdnou.",
     },
     "de": {
+        "short_title": "Nicht genug Filament für den Druck",
+        "short_body": "Für den Druck „{job}“ reicht das Filament nicht:",
+        "short_line": "{slot}: {spool} hat {left} g, der Druck braucht {need} g (es fehlen etwa {miss} g).",
         "slot": "Slot {n}",
         "ext": "Externe Spule",
         "low_title": "Filament wird knapp",
@@ -68,6 +80,9 @@ MESSAGES: dict[str, dict[str, str]] = {
         "empty_body": "{spool} in {slot} hat rechnerisch 0 g erreicht. Wiege sie oder markiere sie als leer.",
     },
     "fr": {
+        "short_title": "Pas assez de filament pour l'impression",
+        "short_body": "L'impression « {job} » manquera de filament :",
+        "short_line": "{slot} : {spool} a {left} g, l'impression demande {need} g (il manque environ {miss} g).",
         "slot": "Emplacement {n}",
         "ext": "Bobine externe",
         "low_title": "Filament bientôt épuisé",
@@ -84,6 +99,9 @@ MESSAGES: dict[str, dict[str, str]] = {
         "empty_body": "{spool} dans {slot} est à 0 g selon le calcul. Pesez-la ou marquez-la comme vide.",
     },
     "pl": {
+        "short_title": "Za mało filamentu na wydruk",
+        "short_body": "Na wydruk „{job}” nie wystarczy filamentu:",
+        "short_line": "{slot}: {spool} ma {left} g, wydruk potrzebuje {need} g (brakuje ok. {miss} g).",
         "slot": "Slot {n}",
         "ext": "Szpula zewnętrzna",
         "low_title": "Filament się kończy",
@@ -100,6 +118,9 @@ MESSAGES: dict[str, dict[str, str]] = {
         "empty_body": "{spool} w {slot} ma według obliczeń 0 g. Zważ ją lub oznacz jako pustą.",
     },
     "ru": {
+        "short_title": "Не хватит филамента для печати",
+        "short_body": "Для печати «{job}» не хватит филамента:",
+        "short_line": "{slot}: у {spool} {left} г, печати нужно {need} г (не хватает около {miss} г).",
         "slot": "Слот {n}",
         "ext": "Внешняя катушка",
         "low_title": "Филамент заканчивается",
@@ -116,6 +137,9 @@ MESSAGES: dict[str, dict[str, str]] = {
         "empty_body": "У {spool} в {slot} по расчёту 0 г. Взвесьте её или отметьте как пустую.",
     },
     "es": {
+        "short_title": "No hay filamento suficiente para la impresión",
+        "short_body": "A la impresión «{job}» le faltará filamento:",
+        "short_line": "{slot}: {spool} tiene {left} g, la impresión necesita {need} g (faltan unos {miss} g).",
         "slot": "Ranura {n}",
         "ext": "Bobina externa",
         "low_title": "Se está acabando el filamento",

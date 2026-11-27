@@ -124,6 +124,17 @@ set_empty_spool_weight:
       required: true
       selector:
         number: {min: 0, max: 2000, step: 1, unit_of_measurement: g, mode: box}
+import_spools:
+  fields:
+    spools:
+      required: true
+      example: '[{"code": "A-CIE-BL", "brand": "Bambu Lab", "material": "PLA", "color_name": "Black", "color": "#000000", "remaining_g": 800}]'
+      selector:
+        object:
+    update_existing:
+      default: true
+      selector:
+        boolean:
 set_brand:
   fields:
     brand:

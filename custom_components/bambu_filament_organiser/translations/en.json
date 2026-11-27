@@ -58,6 +58,7 @@
           "persistent_notification": "Notifications in Home Assistant",
           "auto_assign": "Assign spools automatically",
           "count_failed": "Count failed and cancelled prints",
+          "check_before_print": "Check the filament before a print",
           "energy_price": "Electricity price per kWh",
           "printer_power": "Average printer power (W)",
           "energy_sensor": "Energy meter of the printer plug (optional)"
@@ -68,6 +69,7 @@
           "persistent_notification": "Show warnings in the Home Assistant notification list.",
           "auto_assign": "When the AMS reports a filament that clearly matches one spool in stock, put that spool into the slot by itself.",
           "count_failed": "Subtract the part of the filament that was printed before the print stopped.",
+          "check_before_print": "When a print starts and a spool has less filament than the print needs, you get a notification right away.",
           "energy_price": "Used for the energy part of the print cost, in your Home Assistant currency.",
           "printer_power": "Used when no energy meter is set. A Bambu Lab A1 or P1 uses about 100 W on average with PLA.",
           "energy_sensor": "Energy sensor (kWh) of a smart plug the printer is on. When set, the real energy use of each print is measured."
@@ -119,6 +121,12 @@
       },
       "print_cost": {
         "name": "Print cost"
+      },
+      "month_usage": {
+        "name": "Filament this month"
+      },
+      "month_cost": {
+        "name": "Print costs this month"
       }
     },
     "select": {
@@ -373,6 +381,20 @@
         "tare_g": {
           "name": "Empty spool weight",
           "description": "Weight of the empty spool. Left empty: known value for the brand, or 200 g."
+        }
+      }
+    },
+    "import_spools": {
+      "name": "Import spools",
+      "description": "Adds spools from a list, e.g. a CSV file read by the dashboard card. Spools whose code is already in stock are updated.",
+      "fields": {
+        "spools": {
+          "name": "Spools",
+          "description": "List of spools with the same fields as Add spool."
+        },
+        "update_existing": {
+          "name": "Update existing",
+          "description": "Update spools whose code is already in stock instead of skipping them."
         }
       }
     },

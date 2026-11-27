@@ -58,6 +58,7 @@
           "persistent_notification": "Notifications dans Home Assistant",
           "auto_assign": "Associer les bobines automatiquement",
           "count_failed": "Compter les impressions échouées et annulées",
+          "check_before_print": "Vérifier le filament avant l'impression",
           "energy_price": "Prix de l'électricité par kWh",
           "printer_power": "Puissance moyenne de l'imprimante (W)",
           "energy_sensor": "Compteur d'énergie de la prise de l'imprimante (facultatif)"
@@ -68,6 +69,7 @@
           "persistent_notification": "Afficher les avertissements dans la liste des notifications de Home Assistant.",
           "auto_assign": "Quand l'AMS signale un filament qui correspond clairement à une bobine du stock, elle est placée seule dans l'emplacement.",
           "count_failed": "Déduit la part du filament imprimée avant l'arrêt.",
+          "check_before_print": "Quand une impression démarre et qu'une bobine a moins de filament que nécessaire, vous êtes prévenu tout de suite.",
           "energy_price": "Utilisé pour la part énergie du coût d'impression, dans la devise de Home Assistant.",
           "printer_power": "Utilisée quand aucun compteur d'énergie n'est défini. Une Bambu Lab A1 ou P1 consomme en moyenne environ 100 W avec du PLA.",
           "energy_sensor": "Capteur d'énergie (kWh) de la prise connectée de l'imprimante. S'il est défini, la consommation réelle de chaque impression est mesurée."
@@ -119,6 +121,12 @@
       },
       "print_cost": {
         "name": "Coût d'impression"
+      },
+      "month_usage": {
+        "name": "Filament ce mois-ci"
+      },
+      "month_cost": {
+        "name": "Coût des impressions ce mois-ci"
       }
     },
     "select": {
@@ -373,6 +381,20 @@
         "tare_g": {
           "name": "Poids de la bobine vide",
           "description": "Poids de la bobine vide. Vide : valeur connue de la marque ou 200 g."
+        }
+      }
+    },
+    "import_spools": {
+      "name": "Importer des bobines",
+      "description": "Ajoute des bobines depuis une liste, p. ex. un fichier CSV lu par la carte. Les bobines dont le code est déjà en stock sont mises à jour.",
+      "fields": {
+        "spools": {
+          "name": "Bobines",
+          "description": "Liste de bobines avec les mêmes champs que pour l'ajout."
+        },
+        "update_existing": {
+          "name": "Mettre à jour l'existant",
+          "description": "Mettre à jour les bobines dont le code est déjà en stock au lieu de les ignorer."
         }
       }
     },

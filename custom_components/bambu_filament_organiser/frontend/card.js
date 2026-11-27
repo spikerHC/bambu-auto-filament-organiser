@@ -18,6 +18,7 @@ const L = {
     scaleHint:"Put the spool on the scale and type the weight. The remaining filament is calculated from the empty spool weight.", byScale:"By weight {r} left ({g} − {t} empty spool)",
     cost:"print cost", lastCost:"last print cost", costMat:"filament", costEnergy:"energy", measured:"measured", guessed:"spool without price, average used",
     brands:"Brands", newBrand:"+ New brand…", brandName:"Brand name", abbr:"Code abbreviation", abbrHint:"Added to the spool code, e.g. A-BLA-{a}.", brandsHint:"Tap a brand to change its abbreviation or empty spool weight, or type a new brand.",
+    exportCsv:"Export CSV", importCsv:"Import CSV", importTitle:"Import spools from CSV", importHint:"A CSV file with a header row: code, brand, material, finish, color_name, color, net_g, remaining_g, tare_g, price, location, low_g, note. A file from Export CSV fits as it is. Empty cells leave the value as it is.", importFound:"{n} spools in the file: {a} new, {u} already in stock.", updateExisting:"Update spools that are already in stock", doImport:"Import", importDone:"Added {a}, updated {u}, skipped {s}.", importRow:"Row {r}: {e}", importNone:"No spools found in the file.", month:"This month", printsN:"prints",
     tareSrc:{spool:"weighed for this spool", brand:"weighed for the brand", web:"known value for the brand (±10 g)", generic:"generic estimate"},
     all:"All", slot:"Slot", nothing:"Nothing printed yet.", ext:"External",
     st:{running:"Printing", pause:"Paused", prepare:"Preparing", slicing:"Slicing", init:"Starting", finish:"Finished", failed:"Failed", idle:"Idle", offline:"Offline", unknown:"Unknown"},
@@ -34,6 +35,7 @@ const L = {
     scaleHint:"Polož cievku na váhu a zadaj, koľko ukazuje. Zostatok sa vypočíta podľa váhy prázdnej cievky.", byScale:"Podľa váhy zostáva {r} ({g} − {t} prázdna cievka)",
     cost:"cena tlače", lastCost:"cena poslednej tlače", costMat:"filament", costEnergy:"energia", measured:"merané", guessed:"cievka bez ceny, použitý priemer",
     brands:"Výrobcovia", newBrand:"+ Nový výrobca…", brandName:"Názov výrobcu", abbr:"Skratka v kóde", abbrHint:"Pridá sa do kódu cievky, napr. A-CIE-{a}.", brandsHint:"Klikni na výrobcu a zmeň jeho skratku alebo váhu prázdnej cievky, alebo napíš nového.",
+    exportCsv:"Export CSV", importCsv:"Import CSV", importTitle:"Import cievok z CSV", importHint:"Súbor CSV s hlavičkou: code, brand, material, finish, color_name, color, net_g, remaining_g, tare_g, price, location, low_g, note. Súbor z Export CSV sedí tak, ako je. Prázdne bunky hodnotu nemenia.", importFound:"V súbore je {n} cievok: {a} nových, {u} už je v sklade.", updateExisting:"Aktualizovať cievky, ktoré už sú v sklade", doImport:"Importovať", importDone:"Pridané {a}, aktualizované {u}, preskočené {s}.", importRow:"Riadok {r}: {e}", importNone:"V súbore sa nenašli žiadne cievky.", month:"Tento mesiac", printsN:"tlačí",
     tareSrc:{spool:"odvážená pri tejto cievke", brand:"odvážená pre výrobcu", web:"známa hodnota výrobcu (±10 g)", generic:"bežný odhad"},
     all:"Všetky", slot:"Slot", nothing:"Zatiaľ žiadna tlač.", ext:"Vonkajšia",
     st:{running:"Tlačí", pause:"Pozastavené", prepare:"Pripravuje", slicing:"Slicuje", init:"Spúšťa", finish:"Dokončené", failed:"Zlyhalo", idle:"Nečinná", offline:"Offline", unknown:"Neznámy"},
@@ -50,6 +52,7 @@ const L = {
     scaleHint:"Polož cívku na váhu a zadej, kolik ukazuje. Zbytek se spočítá podle hmotnosti prázdné cívky.", byScale:"Podle váhy zbývá {r} ({g} − {t} prázdná cívka)",
     cost:"cena tisku", lastCost:"cena posledního tisku", costMat:"filament", costEnergy:"energie", measured:"měřeno", guessed:"cívka bez ceny, použit průměr",
     brands:"Výrobci", newBrand:"+ Nový výrobce…", brandName:"Název výrobce", abbr:"Zkratka v kódu", abbrHint:"Přidá se do kódu cívky, např. A-CER-{a}.", brandsHint:"Klikni na výrobce a změň jeho zkratku nebo hmotnost prázdné cívky, nebo napiš nového.",
+    exportCsv:"Export CSV", importCsv:"Import CSV", importTitle:"Import cívek z CSV", importHint:"Soubor CSV s hlavičkou: code, brand, material, finish, color_name, color, net_g, remaining_g, tare_g, price, location, low_g, note. Soubor z Export CSV sedí tak, jak je. Prázdné buňky hodnotu nemění.", importFound:"V souboru je {n} cívek: {a} nových, {u} už je na skladě.", updateExisting:"Aktualizovat cívky, které už jsou na skladě", doImport:"Importovat", importDone:"Přidáno {a}, aktualizováno {u}, přeskočeno {s}.", importRow:"Řádek {r}: {e}", importNone:"V souboru nebyly nalezeny žádné cívky.", month:"Tento měsíc", printsN:"tisků",
     tareSrc:{spool:"zvážená u této cívky", brand:"zvážená pro výrobce", web:"známá hodnota výrobce (±10 g)", generic:"běžný odhad"},
     all:"Všechny", slot:"Slot", nothing:"Zatím žádný tisk.", ext:"Externí",
     st:{running:"Tiskne", pause:"Pozastaveno", prepare:"Připravuje", slicing:"Sliceuje", init:"Spouští", finish:"Dokončeno", failed:"Selhalo", idle:"Nečinná", offline:"Offline", unknown:"Neznámý"},
@@ -66,6 +69,7 @@ const L = {
     scaleHint:"Spule auf die Waage legen und das Gewicht eingeben. Der Rest wird mit dem Gewicht der leeren Spule berechnet.", byScale:"Laut Waage noch {r} ({g} − {t} leere Spule)",
     cost:"Druckkosten", lastCost:"Kosten letzter Druck", costMat:"Filament", costEnergy:"Energie", measured:"gemessen", guessed:"Spule ohne Preis, Durchschnitt verwendet",
     brands:"Hersteller", newBrand:"+ Neuer Hersteller…", brandName:"Name des Herstellers", abbr:"Kürzel im Code", abbrHint:"Wird an den Spulencode angehängt, z. B. A-SCH-{a}.", brandsHint:"Tippe auf einen Hersteller, um Kürzel oder Leerspulengewicht zu ändern, oder gib einen neuen ein.",
+    exportCsv:"CSV exportieren", importCsv:"CSV importieren", importTitle:"Spulen aus CSV importieren", importHint:"Eine CSV-Datei mit Kopfzeile: code, brand, material, finish, color_name, color, net_g, remaining_g, tare_g, price, location, low_g, note. Eine Datei aus „CSV exportieren“ passt unverändert. Leere Zellen ändern den Wert nicht.", importFound:"{n} Spulen in der Datei: {a} neu, {u} schon im Lager.", updateExisting:"Spulen aktualisieren, die schon im Lager sind", doImport:"Importieren", importDone:"Hinzugefügt {a}, aktualisiert {u}, übersprungen {s}.", importRow:"Zeile {r}: {e}", importNone:"In der Datei wurden keine Spulen gefunden.", month:"Diesen Monat", printsN:"Drucke",
     tareSrc:{spool:"für diese Spule gewogen", brand:"für den Hersteller gewogen", web:"bekannter Herstellerwert (±10 g)", generic:"allgemeine Schätzung"},
     all:"Alle", slot:"Slot", nothing:"Noch nichts gedruckt.", ext:"Extern",
     st:{running:"Druckt", pause:"Pausiert", prepare:"Bereitet vor", slicing:"Slicing", init:"Startet", finish:"Fertig", failed:"Fehlgeschlagen", idle:"Bereit", offline:"Offline", unknown:"Unbekannt"},
@@ -82,6 +86,7 @@ const L = {
     scaleHint:"Posez la bobine sur la balance et saisissez le poids. Le reste est calculé avec le poids de la bobine vide.", byScale:"D'après la balance, il reste {r} ({g} − {t} bobine vide)",
     cost:"coût d'impression", lastCost:"coût de la dernière impression", costMat:"filament", costEnergy:"énergie", measured:"mesurée", guessed:"bobine sans prix, moyenne utilisée",
     brands:"Marques", newBrand:"+ Nouvelle marque…", brandName:"Nom de la marque", abbr:"Abréviation dans le code", abbrHint:"Ajoutée au code de la bobine, p. ex. A-NOI-{a}.", brandsHint:"Touchez une marque pour changer son abréviation ou le poids de la bobine vide, ou saisissez une nouvelle marque.",
+    exportCsv:"Exporter en CSV", importCsv:"Importer un CSV", importTitle:"Importer des bobines depuis un CSV", importHint:"Un fichier CSV avec une ligne d'en-tête : code, brand, material, finish, color_name, color, net_g, remaining_g, tare_g, price, location, low_g, note. Un fichier issu de « Exporter en CSV » convient tel quel. Les cellules vides ne changent pas la valeur.", importFound:"{n} bobines dans le fichier : {a} nouvelles, {u} déjà en stock.", updateExisting:"Mettre à jour les bobines déjà en stock", doImport:"Importer", importDone:"Ajoutées {a}, mises à jour {u}, ignorées {s}.", importRow:"Ligne {r} : {e}", importNone:"Aucune bobine trouvée dans le fichier.", month:"Ce mois-ci", printsN:"impressions",
     tareSrc:{spool:"pesée pour cette bobine", brand:"pesée pour la marque", web:"valeur connue de la marque (±10 g)", generic:"estimation générale"},
     all:"Toutes", slot:"Emplacement", nothing:"Aucune impression pour l'instant.", ext:"Externe",
     st:{running:"Impression", pause:"En pause", prepare:"Préparation", slicing:"Découpage", init:"Démarrage", finish:"Terminée", failed:"Échec", idle:"Inactive", offline:"Hors ligne", unknown:"Inconnu"},
@@ -98,6 +103,7 @@ const L = {
     scaleHint:"Połóż szpulę na wadze i wpisz wynik. Pozostała ilość zostanie obliczona z wagi pustej szpuli.", byScale:"Według wagi zostało {r} ({g} − {t} pusta szpula)",
     cost:"koszt wydruku", lastCost:"koszt ostatniego wydruku", costMat:"filament", costEnergy:"energia", measured:"zmierzona", guessed:"szpula bez ceny, użyto średniej",
     brands:"Producenci", newBrand:"+ Nowy producent…", brandName:"Nazwa producenta", abbr:"Skrót w kodzie", abbrHint:"Dodawany do kodu szpuli, np. A-CZA-{a}.", brandsHint:"Kliknij producenta, aby zmienić skrót lub wagę pustej szpuli, albo wpisz nowego.",
+    exportCsv:"Eksport CSV", importCsv:"Import CSV", importTitle:"Import szpul z CSV", importHint:"Plik CSV z wierszem nagłówka: code, brand, material, finish, color_name, color, net_g, remaining_g, tare_g, price, location, low_g, note. Plik z „Eksport CSV” pasuje bez zmian. Puste komórki nie zmieniają wartości.", importFound:"W pliku jest {n} szpul: {a} nowych, {u} już w magazynie.", updateExisting:"Aktualizuj szpule, które już są w magazynie", doImport:"Importuj", importDone:"Dodano {a}, zaktualizowano {u}, pominięto {s}.", importRow:"Wiersz {r}: {e}", importNone:"W pliku nie znaleziono szpul.", month:"W tym miesiącu", printsN:"wydruków",
     tareSrc:{spool:"zważona dla tej szpuli", brand:"zważona dla producenta", web:"znana wartość producenta (±10 g)", generic:"ogólny szacunek"},
     all:"Wszystkie", slot:"Slot", nothing:"Jeszcze nic nie wydrukowano.", ext:"Zewnętrzna",
     st:{running:"Drukuje", pause:"Wstrzymano", prepare:"Przygotowuje", slicing:"Slicing", init:"Uruchamia", finish:"Zakończono", failed:"Błąd", idle:"Bezczynna", offline:"Offline", unknown:"Nieznany"},
@@ -114,6 +120,7 @@ const L = {
     scaleHint:"Положите катушку на весы и введите вес. Остаток рассчитается по весу пустой катушки.", byScale:"По весам осталось {r} ({g} − {t} пустая катушка)",
     cost:"стоимость печати", lastCost:"стоимость последней печати", costMat:"филамент", costEnergy:"энергия", measured:"измерено", guessed:"катушка без цены, взято среднее",
     brands:"Производители", newBrand:"+ Новый производитель…", brandName:"Название производителя", abbr:"Сокращение в коде", abbrHint:"Добавляется к коду катушки, например A-CHE-{a}.", brandsHint:"Нажмите на производителя, чтобы изменить сокращение или вес пустой катушки, или введите нового.",
+    exportCsv:"Экспорт CSV", importCsv:"Импорт CSV", importTitle:"Импорт катушек из CSV", importHint:"Файл CSV со строкой заголовков: code, brand, material, finish, color_name, color, net_g, remaining_g, tare_g, price, location, low_g, note. Файл из «Экспорт CSV» подходит без изменений. Пустые ячейки не меняют значение.", importFound:"В файле {n} катушек: {a} новых, {u} уже на складе.", updateExisting:"Обновлять катушки, которые уже есть на складе", doImport:"Импортировать", importDone:"Добавлено {a}, обновлено {u}, пропущено {s}.", importRow:"Строка {r}: {e}", importNone:"В файле не найдено катушек.", month:"В этом месяце", printsN:"печатей",
     tareSrc:{spool:"взвешена для этой катушки", brand:"взвешена для производителя", web:"известное значение производителя (±10 г)", generic:"общая оценка"},
     all:"Все", slot:"Слот", nothing:"Печатей пока нет.", ext:"Внешняя",
     st:{running:"Печать", pause:"Пауза", prepare:"Подготовка", slicing:"Нарезка", init:"Запуск", finish:"Готово", failed:"Ошибка", idle:"Простой", offline:"Не в сети", unknown:"Неизвестно"},
@@ -130,6 +137,7 @@ const L = {
     scaleHint:"Pon la bobina en la báscula y escribe el peso. El restante se calcula con el peso de la bobina vacía.", byScale:"Según la báscula quedan {r} ({g} − {t} bobina vacía)",
     cost:"coste de impresión", lastCost:"coste de la última impresión", costMat:"filamento", costEnergy:"energía", measured:"medida", guessed:"bobina sin precio, se usó la media",
     brands:"Marcas", newBrand:"+ Nueva marca…", brandName:"Nombre de la marca", abbr:"Abreviatura en el código", abbrHint:"Se añade al código de la bobina, p. ej. A-NEG-{a}.", brandsHint:"Toca una marca para cambiar su abreviatura o el peso de la bobina vacía, o escribe una nueva.",
+    exportCsv:"Exportar CSV", importCsv:"Importar CSV", importTitle:"Importar bobinas desde CSV", importHint:"Un archivo CSV con fila de encabezado: code, brand, material, finish, color_name, color, net_g, remaining_g, tare_g, price, location, low_g, note. Un archivo de «Exportar CSV» sirve tal cual. Las celdas vacías no cambian el valor.", importFound:"{n} bobinas en el archivo: {a} nuevas, {u} ya en stock.", updateExisting:"Actualizar las bobinas que ya están en stock", doImport:"Importar", importDone:"Añadidas {a}, actualizadas {u}, omitidas {s}.", importRow:"Fila {r}: {e}", importNone:"No se encontraron bobinas en el archivo.", month:"Este mes", printsN:"impresiones",
     tareSrc:{spool:"pesada para esta bobina", brand:"pesada para la marca", web:"valor conocido de la marca (±10 g)", generic:"estimación general"},
     all:"Todas", slot:"Ranura", nothing:"Todavía no hay impresiones.", ext:"Externa",
     st:{running:"Imprimiendo", pause:"En pausa", prepare:"Preparando", slicing:"Laminando", init:"Iniciando", finish:"Terminada", failed:"Fallida", idle:"Inactiva", offline:"Sin conexión", unknown:"Desconocido"},
@@ -144,6 +152,33 @@ const num = v => { const n = Number(v); return Number.isFinite(n) ? n : null; };
 const g0 = v => `${Math.round(num(v) || 0).toLocaleString().replace(/,/g, " ")} g`;
 const hex = v => /^#[0-9a-f]{6}/i.test(v || "") ? v.slice(0, 7) : "#888888";
 const GENERIC_TARE = 200;
+const CSV_COLS = ["code","brand","material","finish","color_name","color","net_g","remaining_g","tare_g","price","location","low_g","note","empty","archived","slot"];
+const CSV_NUM = ["net_g","remaining_g","tare_g","price","low_g"];
+function csvParse(text) {
+  text = String(text || "").replace(/^\uFEFF/, "");
+  const first = text.split(/\r?\n/, 1)[0] || "";
+  const sep = [";", "\t", ","].map(c => [c, first.split(c).length]).sort((a, b) => b[1] - a[1])[0][0];
+  const rows = []; let row = [], cell = "", q = false;
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    if (q) { if (ch === '"') { if (text[i + 1] === '"') { cell += '"'; i++; } else q = false; } else cell += ch; }
+    else if (ch === '"') q = true;
+    else if (ch === sep) { row.push(cell); cell = ""; }
+    else if (ch === "\n" || ch === "\r") { if (ch === "\r" && text[i + 1] === "\n") i++; row.push(cell); rows.push(row); row = []; cell = ""; }
+    else cell += ch;
+  }
+  if (cell !== "" || row.length) { row.push(cell); rows.push(row); }
+  const head = (rows.shift() || []).map(h => h.trim().toLowerCase().replace(/\s+/g, "_"));
+  return rows.filter(r => r.some(c => c.trim() !== "")).map(r => {
+    const o = {};
+    head.forEach((h, i) => {
+      const v = (r[i] ?? "").trim();
+      if (!h || v === "" || h === "slot") return;
+      o[h] = CSV_NUM.includes(h) ? (num(v.replace(/\s/g, "").replace(",", ".")) ?? v) : v;
+    });
+    return o;
+  });
+}
 const autoAbbr = name => {
   const w = String(name || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toUpperCase().match(/[A-Z0-9]+/g) || [];
   return !w.length ? "" : w.length === 1 ? w[0].slice(0, 3) : w.map(x => x[0]).join("").slice(0, 3);
@@ -223,6 +258,7 @@ const STYLE = `
   .stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:12px 18px;flex:1;min-width:240px}
   .stats b{display:block;font-size:19px;font-weight:500;white-space:nowrap}
   .costline{font-size:12px;margin-top:10px}
+  .monthline{display:flex;gap:14px;flex-wrap:wrap;align-items:baseline;font-size:13px;padding:8px 10px;border-radius:8px;background:var(--secondary-background-color);margin-bottom:8px}
   .job{font-size:17px;font-weight:600;margin:6px 0 10px;word-break:break-word}
   .feed{margin-top:14px;padding:10px 12px;border-radius:10px;background:var(--secondary-background-color);border-left:3px solid var(--divider-color)}
   .feed.bad{border-left-color:var(--error-color,#db4437)}
@@ -527,7 +563,7 @@ class FilamentOrganiserCard extends HTMLElement {
       <div class="tools"><input type="search" id="q" placeholder="${esc(t.search)}" value="${esc(this._q)}">
         <button class="chip ${this._mat ? "" : "on"}" data-mat="">${t.all}</button>${mats.map(m => `<button class="chip ${this._mat === m ? "on" : ""}" data-mat="${esc(m)}">${esc(m)}</button>`).join("")}
         <label class="muted" style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="emp" style="width:auto" ${this._showEmpty ? "checked" : ""}>${t.showEmpty}</label>
-        <button class="b s" data-brands="1">${t.brands}</button><button class="b" data-add="1">${t.add}</button></div>
+        <button class="b s" data-brands="1">${t.brands}</button><button class="b s" data-export="1">${t.exportCsv}</button><button class="b s" data-import="1">${t.importCsv}</button><button class="b" data-add="1">${t.add}</button></div>
       ${html || `<p class="muted">${t.noSpools}</p>`}</div>`;
   }
 
@@ -538,7 +574,9 @@ class FilamentOrganiserCard extends HTMLElement {
       <td class="mono">${(p.parts || []).map(x => `${esc(x.code || "?")} ${x.grams.toFixed(1)} g`).join("<br>")}${p.unassigned_g > 0 ? `<br><span class="muted">${p.unassigned_g.toFixed(1)} g ${t.unassigned}</span>` : ""}</td>
       <td class="mono" style="text-align:right"><b>${p.total_g.toFixed(1)} g</b>${p.cost ? `<div title="${esc(this.costText(p.cost))}">${this.money(p.cost.total)}</div>` : ""}</td>
       <td style="text-align:right">${p.reverted ? `<span class="muted">${t.reverted}</span>` : `<button class="b s" data-revert="${esc(p.id)}">${t.revert}</button>`}</td></tr>`).join("");
-    return `<div class="sec"><h2>${t.history} <span class="n">· ${d.print_count || 0}</span></h2>${rows ? `<table>${rows}</table>` : `<p class="muted">${t.nothing}</p>`}</div>`;
+    const m = (d.months || [])[0];
+    const month = m ? `<div class="monthline"><b>${t.month}</b><span class="mono">${g0(m.grams)}</span><span class="mono">${this.money(m.cost)}</span><span class="muted">${m.prints} ${t.printsN}</span></div>` : "";
+    return `<div class="sec"><h2>${t.history} <span class="n">· ${d.print_count || 0}</span></h2>${month}${rows ? `<table>${rows}</table>` : `<p class="muted">${t.nothing}</p>`}</div>`;
   }
 
   // ---------------------------------------------------------------- events
@@ -552,6 +590,8 @@ class FilamentOrganiserCard extends HTMLElement {
     $$("[data-weigh]").forEach(el => el.onclick = () => this.openWeigh(el.dataset.weigh));
     $$("[data-add]").forEach(el => el.onclick = () => this.openEdit(null));
     $$("[data-brands]").forEach(el => el.onclick = () => this.openBrands());
+    $$("[data-export]").forEach(el => el.onclick = () => this.exportCsv());
+    $$("[data-import]").forEach(el => el.onclick = () => this.openImport());
     $$("[data-revert]").forEach(el => el.onclick = () => this.call("revert_print", {print_id: el.dataset.revert}));
     $$("[data-mat]").forEach(el => el.onclick = () => { this._mat = el.dataset.mat; this.render(); });
     const q = $("#q"); if (q) q.oninput = () => { this._q = q.value; const pos = q.selectionStart; this.render(); const n = r.getElementById("q"); n.focus(); n.setSelectionRange(pos, pos); };
@@ -708,6 +748,51 @@ class FilamentOrganiserCard extends HTMLElement {
         const ok = await this.call("set_brand", {brand: bn.value.trim(), ...(ba.value ? {abbreviation: ba.value} : {}), ...(bt.value !== "" ? {tare_g: Number(bt.value)} : {})}, true);
         if (ok) dlg.close();
         else { dlg.querySelector(".err")?.remove(); dlg.querySelector(".dacts").insertAdjacentHTML("beforebegin", `<div class="err">${esc(this._err)}</div>`); }
+      };
+    });
+  }
+
+  exportCsv() {
+    const comma = (1.5).toLocaleString(this._hass?.language || "en").includes(","), sep = comma ? ";" : ",";
+    const cell = (k, v) => {
+      if (v == null) return "";
+      if (typeof v === "boolean") return v ? "1" : "";
+      let x = String(v);
+      if (comma && CSV_NUM.includes(k)) x = x.replace(".", ",");
+      return x.includes(sep) || /["\n\r]/.test(x) ? `"${x.replace(/"/g, '""')}"` : x;
+    };
+    const lines = [CSV_COLS.join(sep)].concat((this._data.spools || []).map(sp => CSV_COLS.map(k => cell(k, sp[k])).join(sep)));
+    const blob = new Blob(["\uFEFF" + lines.join("\r\n") + "\r\n"], {type: "text/csv;charset=utf-8"});
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = `filament-${new Date().toISOString().slice(0, 10)}.csv`;
+    this.shadowRoot.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  }
+
+  openImport() {
+    const t = this.t;
+    this.dialog(`<h3>${t.importTitle}</h3><div class="muted" style="margin-bottom:12px">${esc(t.importHint)}</div>
+      <input type="file" id="file" accept=".csv,text/csv,text/plain">
+      <div id="prev" style="margin:12px 0"></div>
+      <label class="ck" style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="upd" checked style="width:auto">${t.updateExisting}</label>
+      <div class="dacts"><button class="b s" id="cancel">${t.close}</button><button class="b" id="go" disabled>${t.doImport}</button></div>`, dlg => {
+      let items = [];
+      const prev = dlg.querySelector("#prev"), go = dlg.querySelector("#go");
+      dlg.querySelector("#cancel").onclick = () => dlg.close();
+      dlg.querySelector("#file").onchange = async ev => {
+        const f = ev.target.files?.[0]; if (!f) return;
+        items = csvParse(await f.text());
+        const known = items.filter(x => x.code && this.findCode(x.code)).length;
+        prev.innerHTML = items.length ? `<b>${esc(fmt(t.importFound, {n: items.length, a: items.length - known, u: known}))}</b>` : `<span class="err">${esc(t.importNone)}</span>`;
+        go.disabled = !items.length;
+      };
+      go.onclick = async () => {
+        go.disabled = true;
+        const r = await this.call("import_spools", {spools: items, update_existing: dlg.querySelector("#upd").checked}, true);
+        if (!r) { prev.innerHTML = `<div class="err">${esc(this._err)}</div>`; go.disabled = false; return; }
+        prev.innerHTML = `<b>${esc(fmt(t.importDone, {a: r.added ?? 0, u: r.updated ?? 0, s: r.skipped ?? 0}))}</b>` +
+          (r.errors || []).map(e => `<div class="err" style="margin:6px 0 0">${esc(fmt(t.importRow, {r: e.row, e: e.error}))}</div>`).join("");
       };
     });
   }

@@ -58,6 +58,7 @@
           "persistent_notification": "Notificaciones en Home Assistant",
           "auto_assign": "Asignar bobinas automáticamente",
           "count_failed": "Contar impresiones fallidas y canceladas",
+          "check_before_print": "Comprobar el filamento antes de imprimir",
           "energy_price": "Precio de la electricidad por kWh",
           "printer_power": "Potencia media de la impresora (W)",
           "energy_sensor": "Medidor de energía del enchufe de la impresora (opcional)"
@@ -68,6 +69,7 @@
           "persistent_notification": "Mostrar los avisos en la lista de notificaciones de Home Assistant.",
           "auto_assign": "Cuando el AMS indica un filamento que coincide claramente con una bobina del inventario, la coloca sola en la ranura.",
           "count_failed": "Descuenta la parte del filamento impresa antes de detenerse.",
+          "check_before_print": "Cuando empieza una impresión y una bobina tiene menos filamento del necesario, recibes un aviso al momento.",
           "energy_price": "Se usa para la parte de energía del coste de impresión, en la moneda de Home Assistant.",
           "printer_power": "Se usa cuando no hay un medidor de energía. Una Bambu Lab A1 o P1 consume de media unos 100 W con PLA.",
           "energy_sensor": "Sensor de energía (kWh) del enchufe inteligente de la impresora. Si se define, se mide el consumo real de cada impresión."
@@ -119,6 +121,12 @@
       },
       "print_cost": {
         "name": "Coste de impresión"
+      },
+      "month_usage": {
+        "name": "Filamento este mes"
+      },
+      "month_cost": {
+        "name": "Coste de impresión este mes"
       }
     },
     "select": {
@@ -373,6 +381,20 @@
         "tare_g": {
           "name": "Peso de bobina vacía",
           "description": "Peso de la bobina vacía. Vacío: valor conocido de la marca o 200 g."
+        }
+      }
+    },
+    "import_spools": {
+      "name": "Importar bobinas",
+      "description": "Añade bobinas desde una lista, p. ej. un archivo CSV leído por la tarjeta. Las bobinas cuyo código ya está en stock se actualizan.",
+      "fields": {
+        "spools": {
+          "name": "Bobinas",
+          "description": "Lista de bobinas con los mismos campos que al añadir una bobina."
+        },
+        "update_existing": {
+          "name": "Actualizar existentes",
+          "description": "Actualizar las bobinas cuyo código ya está en stock en lugar de omitirlas."
         }
       }
     },

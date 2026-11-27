@@ -557,3 +557,33 @@ def migrate_codes(spools: list[dict], custom: dict[str, str] | None = None) -> l
             if code != sp["code"]:
                 out.append((sp, code))
     return out
+
+
+_TRUE = {"1", "true", "yes", "y", "x", "ano", "áno", "ja", "oui", "si", "sí", "tak", "да", "on"}
+
+
+def truthy(value: Any) -> bool:
+    """Yes/no from a CSV cell in any of the supported languages."""
+    if isinstance(value, bool):
+        return value
+    return str(value or "").strip().lower() in _TRUE
+
+
+def add_to_month(months: dict[str, dict], key: str, record: dict, sign: int = 1) -> None:
+    """Add (or with sign -1 take away) one print in the monthly totals."""
+    m = months.setdefault(key, {"grams": 0.0, "prints": 0, "cost": 0.0, "material": 0.0, "energy": 0.0, "kwh": 0.0})
+    cost = record.get("cost") or {}
+    m["grams"] = round(max(0.0, m["grams"] + sign * (num(record.get("total_g")) or 0.0)), 2)
+    m["prints"] = max(0, m["prints"] + sign)
+    for k, src in (("cost", "total"), ("material", "material"), ("energy", "energy"), ("kwh", "kwh")):
+        m[k] = round(max(0.0, m[k] + sign * (num(cost.get(src)) or 0.0)), 3)
+
+
+def shortfalls(split: dict[str, float], remaining: dict[str, float | None]) -> list[tuple[str, float, float]]:
+    """Slots whose spool has less filament than the print needs: (slot, needed, left)."""
+    out = []
+    for slot, need in split.items():
+        left = remaining.get(slot)
+        if slot != UNASSIGNED and left is not None and need > 0 and left < need:
+            out.append((slot, round(need, 1), round(left, 1)))
+    return out

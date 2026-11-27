@@ -2,12 +2,14 @@
 
 from __future__ import annotations
 
+from datetime import datetime
 from typing import Any
 
 from homeassistant.components.sensor import SensorDeviceClass, SensorEntity, SensorStateClass
 from homeassistant.const import UnitOfMass
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
+from homeassistant.util import dt as dt_util
 
 from . import FilamentConfigEntry
 from .entity import FilamentEntity, slot_key
@@ -20,7 +22,7 @@ async def async_setup_entry(
     mgr = entry.runtime_data
     entities: list[SensorEntity] = [SlotSensor(mgr, slot) for slot in mgr.slots]
     entities += [StockSensor(mgr), LowSensor(mgr), LastPrintSensor(mgr), PrintCountSensor(mgr), UnassignedSensor(mgr)]
-    entities.append(PrintCostSensor(mgr))
+    entities += [PrintCostSensor(mgr), MonthUsageSensor(mgr), MonthCostSensor(mgr)]
     async_add_entities(entities)
 
 
@@ -254,3 +256,69 @@ class PrintCostSensor(FilamentEntity, SensorEntity):
             "energy_source": cost.get("energy_source"),
             "price_guessed": cost.get("price_guessed"),
         }
+
+
+def _month_start() -> datetime:
+    return dt_util.start_of_local_day(dt_util.now().replace(day=1))
+
+
+class MonthUsageSensor(FilamentEntity, SensorEntity):
+    """Filament used by prints this month; the attributes hold the last 12 months."""
+
+    _attr_translation_key = "month_usage"
+    _attr_native_unit_of_measurement = UnitOfMass.GRAMS
+    _attr_device_class = SensorDeviceClass.WEIGHT
+    _attr_state_class = SensorStateClass.TOTAL
+    _attr_suggested_display_precision = 0
+    _attr_icon = "mdi:calendar-month"
+
+    def __init__(self, manager) -> None:
+        super().__init__(manager, "month_usage", "filament_month_usage")
+        self.entity_id = "sensor.filament_month_usage"
+
+    @property
+    def last_reset(self) -> datetime:
+        return _month_start()
+
+    @property
+    def native_value(self) -> float:
+        return self.manager.month_stats(1)[0]["grams"]
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any]:
+        months = self.manager.month_stats()
+        return {
+            "prints": months[0]["prints"],
+            "months": [{"month": m["month"], "grams": m["grams"], "prints": m["prints"], "cost": m["cost"]} for m in months],
+        }
+
+
+class MonthCostSensor(FilamentEntity, SensorEntity):
+    """Cost of the prints this month: filament plus energy."""
+
+    _attr_translation_key = "month_cost"
+    _attr_device_class = SensorDeviceClass.MONETARY
+    _attr_state_class = SensorStateClass.TOTAL
+    _attr_suggested_display_precision = 2
+    _attr_icon = "mdi:cash-multiple"
+
+    def __init__(self, manager) -> None:
+        super().__init__(manager, "month_cost", "filament_month_cost")
+        self.entity_id = "sensor.filament_month_cost"
+
+    @property
+    def native_unit_of_measurement(self) -> str:
+        return self.manager.currency
+
+    @property
+    def last_reset(self) -> datetime:
+        return _month_start()
+
+    @property
+    def native_value(self) -> float:
+        return self.manager.month_stats(1)[0]["cost"]
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any]:
+        m = self.manager.month_stats(1)[0]
+        return {"material": m["material"], "energy": m["energy"], "energy_kwh": m["kwh"], "prints": m["prints"]}

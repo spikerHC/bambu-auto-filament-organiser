@@ -58,6 +58,7 @@
           "persistent_notification": "Benachrichtigungen in Home Assistant",
           "auto_assign": "Spulen automatisch zuordnen",
           "count_failed": "Fehlgeschlagene und abgebrochene Drucke zählen",
+          "check_before_print": "Filament vor dem Druck prüfen",
           "energy_price": "Strompreis pro kWh",
           "printer_power": "Durchschnittliche Leistung des Druckers (W)",
           "energy_sensor": "Energiezähler der Drucker-Steckdose (optional)"
@@ -68,6 +69,7 @@
           "persistent_notification": "Warnungen in der Benachrichtigungsliste von Home Assistant anzeigen.",
           "auto_assign": "Wenn das AMS ein Filament meldet, das eindeutig zu einer Spule im Lager passt, wird diese Spule selbst in den Slot gesetzt.",
           "count_failed": "Zieht den Teil des Filaments ab, der vor dem Abbruch gedruckt wurde.",
+          "check_before_print": "Startet ein Druck und hat eine Spule weniger Filament, als der Druck braucht, kommt sofort eine Benachrichtigung.",
           "energy_price": "Für den Energieanteil der Druckkosten, in der Währung von Home Assistant.",
           "printer_power": "Wird genutzt, wenn kein Energiezähler gesetzt ist. Ein Bambu Lab A1 oder P1 braucht mit PLA im Schnitt etwa 100 W.",
           "energy_sensor": "Energiesensor (kWh) einer smarten Steckdose, an der der Drucker hängt. Damit wird der echte Verbrauch jedes Drucks gemessen."
@@ -119,6 +121,12 @@
       },
       "print_cost": {
         "name": "Druckkosten"
+      },
+      "month_usage": {
+        "name": "Filament diesen Monat"
+      },
+      "month_cost": {
+        "name": "Druckkosten diesen Monat"
       }
     },
     "select": {
@@ -373,6 +381,20 @@
         "tare_g": {
           "name": "Leergewicht der Spule",
           "description": "Gewicht der leeren Spule. Leer: bekannter Wert des Herstellers oder 200 g."
+        }
+      }
+    },
+    "import_spools": {
+      "name": "Spulen importieren",
+      "description": "Fügt Spulen aus einer Liste hinzu, z. B. aus einer CSV-Datei, die die Karte eingelesen hat. Spulen, deren Code schon im Lager ist, werden aktualisiert.",
+      "fields": {
+        "spools": {
+          "name": "Spulen",
+          "description": "Liste von Spulen mit denselben Feldern wie beim Hinzufügen."
+        },
+        "update_existing": {
+          "name": "Vorhandene aktualisieren",
+          "description": "Spulen, deren Code schon im Lager ist, aktualisieren statt überspringen."
         }
       }
     },

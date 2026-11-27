@@ -143,6 +143,22 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
     )
     reg(DOMAIN, "set_empty_spool_weight", set_tare, vol.Schema({vol.Required("brand"): cv.string, vol.Required("tare_g"): vol.Coerce(float)}))
 
+    async def import_spools(call: ServiceCall) -> ServiceResponse:
+        return await _manager(hass).async_import(call.data["spools"], call.data["update_existing"])
+
+    reg(
+        DOMAIN,
+        "import_spools",
+        import_spools,
+        vol.Schema(
+            {
+                vol.Required("spools"): vol.All(cv.ensure_list, [dict]),
+                vol.Optional("update_existing", default=True): cv.boolean,
+            }
+        ),
+        supports_response=SupportsResponse.OPTIONAL,
+    )
+
     async def set_brand(call: ServiceCall) -> ServiceResponse:
         return await _manager(hass).async_set_brand(call.data["brand"], call.data.get("abbreviation"), call.data.get("tare_g"))
 

@@ -14,13 +14,15 @@ from homeassistant.const import STATE_UNAVAILABLE, STATE_UNKNOWN
 from homeassistant.core import Event, EventStateChangedData, HomeAssistant, State, callback
 from homeassistant.exceptions import ServiceValidationError
 from homeassistant.helpers.dispatcher import async_dispatcher_send
-from homeassistant.helpers.event import async_track_state_change_event
+from homeassistant.helpers.event import async_track_state_change_event, async_track_time_change
+from homeassistant.util import dt as dt_util
 from homeassistant.helpers.storage import Store
 
 from . import logic
 from .const import (
     BRANDS,
     CONF_AUTO_ASSIGN,
+    CONF_CHECK_PRINT,
     CONF_COUNT_FAILED,
     CONF_ENERGY_PRICE,
     CONF_ENERGY_SENSOR,
@@ -30,6 +32,7 @@ from .const import (
     CONF_PERSISTENT,
     CONF_PRINTER_POWER,
     DEFAULT_AUTO_ASSIGN,
+    DEFAULT_CHECK_PRINT,
     DEFAULT_COUNT_FAILED,
     DEFAULT_ENERGY_PRICE,
     DEFAULT_LOW_THRESHOLD,
@@ -61,6 +64,7 @@ MAX_PRINTS = 300
 CODES_VERSION = 2
 EVENT_PRINT_RECORDED = f"{DOMAIN}_print_recorded"
 EVENT_LOW = f"{DOMAIN}_low_filament"
+EVENT_NOT_ENOUGH = f"{DOMAIN}_not_enough_filament"
 
 SPOOL_FIELDS = {
     "code": str,
@@ -95,6 +99,7 @@ def _empty_data() -> dict[str, Any]:
         "print_count": 0,
         "brands": {},
         "codes_v": CODES_VERSION,
+        "months": {},
     }
 
 
@@ -215,6 +220,21 @@ class FilamentManager:
         self.data = data
         if self.data["codes_v"] < CODES_VERSION:
             self._migrate_codes()
+        if isinstance(stored, dict) and "months" not in stored:  # monthly totals came in 0.5
+            for record in self.data["prints"]:
+                if not record.get("reverted") and record.get("ended"):
+                    logic.add_to_month(self.data["months"], self._month(record["ended"]), record)
+
+    @staticmethod
+    def _month(ts: float | None = None) -> str:
+        when = dt_util.utc_from_timestamp(ts) if ts else dt_util.utcnow()
+        return dt_util.as_local(when).strftime("%Y-%m")
+
+    def month_stats(self, count: int = 12) -> list[dict[str, Any]]:
+        """Monthly filament use and cost, newest first, the current month always included."""
+        months = dict(self.data["months"])
+        months.setdefault(self._month(), {"grams": 0.0, "prints": 0, "cost": 0.0, "material": 0.0, "energy": 0.0, "kwh": 0.0})
+        return [{"month": k, **months[k]} for k in sorted(months, reverse=True)[:count]]
 
     def _migrate_codes(self) -> None:
         """Codes made by 0.3 and older get the brand: 'A-CIE' -> 'A-CIE-ALZ'. Old codes keep working."""
@@ -236,6 +256,8 @@ class FilamentManager:
     async def async_start(self) -> None:
         watched = [e for e in self.entities.values() if e] + list(self.trays.values())
         self._unsubs.append(async_track_state_change_event(self.hass, watched, self._on_change))
+        # a new month starts the monthly sensors from zero
+        self._unsubs.append(async_track_time_change(self.hass, self._on_midnight, hour=0, minute=0, second=5))
         # catch up with what happened while Home Assistant was off
         status = self.hass.states.get(self.entities.get(ROLE_STATUS, ""))
         if _usable(status):
@@ -246,6 +268,10 @@ class FilamentManager:
                 await self._finish_job(state)
         for slot in self.slots:
             self._check_tray(slot, notify=False)
+        self._update()
+
+    @callback
+    def _on_midnight(self, _now: Any) -> None:
         self._update()
 
     async def async_unload(self) -> None:
@@ -355,9 +381,49 @@ class FilamentManager:
                     active.add(s)
         if active != set(job["active"]):
             job["active"], changed = sorted(active), True
+        if not job.get("checked") and job["total"] > 0 and self._check_enough(job):
+            changed = True
         if changed:
             self._save()
             self._update()
+
+    def _check_enough(self, job: dict) -> bool:
+        """At the start of a print: warn when a spool has less filament than the print needs."""
+        split = logic.split_print(job.get("total"), job.get("weights") or {}, job.get("mapping"), job.get("active"), 1.0)
+        if not split or set(split) == {UNASSIGNED}:
+            return False  # not known yet which slots print
+        job["checked"] = True
+        remaining = {}
+        for slot in split:
+            spool = self.spool_in_slot(slot) if slot != UNASSIGNED else None
+            remaining[slot] = logic.num(spool.get("remaining_g")) if spool else None
+        short = logic.shortfalls(split, remaining)
+        if not short:
+            return True
+        lang = self.language
+        lines = [
+            text(
+                lang,
+                "short_line",
+                slot=slot_label(lang, slot),
+                spool=_spool_name(self.spool_in_slot(slot)),
+                need=_g(need),
+                left=_g(left),
+                miss=_g(need - left),
+            )
+            for slot, need, left in short
+        ]
+        self.hass.bus.async_fire(
+            EVENT_NOT_ENOUGH,
+            {"job": job.get("name"), "slots": [{"slot": s, "needed_g": n, "left_g": l} for s, n, l in short]},
+        )
+        if self.options.get(CONF_CHECK_PRINT, DEFAULT_CHECK_PRINT):
+            self._notify(
+                "not_enough",
+                text(lang, "short_title"),
+                text(lang, "short_body", job=job.get("name") or "?") + "\n" + "\n".join(lines),
+            )
+        return True
 
     async def _finish_job(self, final_state: str) -> None:
         self._snapshot()
@@ -396,6 +462,7 @@ class FilamentManager:
             }
         )
         if record["total_g"] > 0:
+            logic.add_to_month(self.data["months"], self._month(record["ended"]), record)
             self.data["prints"].insert(0, record)
             del self.data["prints"][MAX_PRINTS:]
             self.data["print_count"] += 1
@@ -716,6 +783,34 @@ class FilamentManager:
         self._save()
         self._update()
 
+    async def async_import(self, items: list[dict[str, Any]], update_existing: bool = True) -> dict[str, Any]:
+        """Add spools from a list (a CSV file read by the card). Spools whose code exists are updated."""
+        added = updated = skipped = 0
+        errors: list[dict[str, Any]] = []
+        for row, item in enumerate(items, 1):
+            fields = {k: v for k, v in (item or {}).items() if k in SPOOL_FIELDS}
+            for key in ("empty", "archived", "estimate"):
+                if key in fields:
+                    fields[key] = logic.truthy(fields[key])
+            if not any(fields.get(k) for k in ("code", "material", "color_name", "brand")):
+                skipped += 1
+                continue
+            try:
+                existing = self.find(str(fields.get("code") or "")) if fields.get("code") else None
+                if existing is not None:
+                    if not update_existing:
+                        skipped += 1
+                        continue
+                    fields.pop("code", None)
+                    await self.async_update_spool(existing["id"], fields)
+                    updated += 1
+                else:
+                    await self.async_add_spool(fields)
+                    added += 1
+            except ServiceValidationError as err:
+                errors.append({"row": row, "error": str(err) or err.translation_key})
+        return {"added": added, "updated": updated, "skipped": skipped, "errors": errors}
+
     async def async_set_brand(self, brand: str, abbreviation: str | None, tare: float | None) -> dict:
         """Add a brand of your own, or change the code abbreviation or empty spool weight of one."""
         name = (brand or "").strip()
@@ -800,6 +895,8 @@ class FilamentManager:
                 spool["remaining_g"] = round((logic.num(spool.get("remaining_g")) or 0) + part["grams"], 1)
         self.data["unassigned_g"] = round(max(0.0, self.data["unassigned_g"] - (rec.get("unassigned_g") or 0)), 2)
         rec["reverted"] = True
+        if rec.get("ended"):
+            logic.add_to_month(self.data["months"], self._month(rec["ended"]), rec, -1)
         self._after_inventory_change()
         return rec
 
@@ -897,6 +994,7 @@ class FilamentManager:
             "print_count": self.data["print_count"],
             "job": self.data["job"],
             "job_cost": self.job_cost(),
+            "months": self.month_stats(),
             "currency": self.currency,
             "summary": self.summary(),
             "printer": {
