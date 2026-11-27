@@ -158,3 +158,24 @@ def test_units_ht_rack_and_second_external_spool() -> None:
     assert logic.slot_from_mapping(250, rack=2) == "2-6"
     assert logic.split_print(30, {}, [{"ams": 254, "tray": 0}], None, 1, slots) == {"ext2": 30.0}
     assert logic.weights_by_slot({"AMS HT 1": 5, "External Spool 2": 3, "AMS 4 Tray 4": 2}) == {"ht1": 5.0, "ext2": 3.0, "4-4": 2.0}
+
+
+def test_rfid_and_exact_matches() -> None:
+    assert logic.rfid_id("", "0000000000000000", "ab12") == "AB12"
+    assert logic.rfid_id(None, "00000000") is None
+    a = {"id": "a", "material": "PLA", "remaining_g": 500, "ams_color": logic.hex_color("#FF0000FF")}
+    b = {"id": "b", "material": "PLA", "remaining_g": 200, "ams_color": logic.hex_color("#FF0000FF")}
+    c = {"id": "c", "material": "PLA", "remaining_g": 900, "ams_tag": "AB12"}
+    spools = [a, b, c]
+    assert [s["id"] for s in logic.exact_matches(spools, "PLA", "#FF0000FF", None, set())] == ["b", "a"]
+    assert [s["id"] for s in logic.exact_matches(spools, "PLA", "#FF0000FF", None, {"b"})] == ["a"]
+    assert logic.exact_matches(spools, "PETG", "#FF0000FF", None, set()) == []
+    assert logic.exact_matches(spools, "PLA", "#00FF00FF", "AB12", set()) == [c]
+    assert logic.bambu_brand("Bambu PLA Basic") == "Bambu Lab" and logic.bambu_brand("Generic PLA") == ""
+
+
+def test_filament_manager_spool_fields() -> None:
+    f = logic.fm_spool({"vendor": "Bambu Lab", "name": "PLA Silk+", "type": "PLA", "color": "FFD700FF", "remaining_g": 420, "total_g": 1000})
+    assert (f["material"], f["finish"], f["color"], f["remaining_g"]) == ("PLA", "silk", "#FFD700", 420)
+    assert logic.fm_spool({"name": "PLA Matte", "type": "PLA"})["material"] == "PLA Matte"
+    assert logic.fm_spool({"name": "PETG Translucent", "type": "PETG"})["finish"] == "clear"

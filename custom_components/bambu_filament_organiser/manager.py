@@ -19,9 +19,11 @@ from homeassistant.helpers.dispatcher import async_dispatcher_send
 from homeassistant.helpers.event import async_track_state_change_event, async_track_time_change
 from homeassistant.util import dt as dt_util
 from homeassistant.helpers.storage import Store
+from homeassistant.util import slugify
 
 from . import logic
 from .const import (
+    BAMBU_DOMAIN,
     BRANDS,
     CONF_AUTO_ASSIGN,
     CONF_CHECK_PRINT,
@@ -60,6 +62,10 @@ from .const import (
     UNASSIGNED,
 )
 from .discovery import rack_number
+
+TAG_PREFIX = "bfo-"
+TAG_ACTION = "BFO"
+TAG_MAX_ACTIONS = 6
 from .messages import slot_label, text
 
 _LOGGER = logging.getLogger(__name__)
@@ -285,6 +291,9 @@ class FilamentManager:
         self._unsubs.append(async_track_state_change_event(self.hass, watched, self._on_change))
         # a new month starts the monthly sensors from zero
         self._unsubs.append(async_track_time_change(self.hass, self._on_midnight, hour=0, minute=0, second=5))
+        # NFC/QR spool labels: a scan asks on the phone which slot the spool went into
+        self._unsubs.append(self.hass.bus.async_listen("tag_scanned", self._on_tag))
+        self._unsubs.append(self.hass.bus.async_listen("mobile_app_notification_action", self._on_tag_action))
         # catch up with what happened while Home Assistant was off
         status = self.hass.states.get(self.entities.get(ROLE_STATUS, ""))
         if _usable(status):
@@ -544,6 +553,8 @@ class FilamentManager:
             "empty": bool(a.get("empty")),
             "active": bool(a.get("active")),
             "remain": a.get("remain"),
+            "color_name": str(a.get("color_name") or "").strip() or None,
+            "tag": logic.rfid_id(a.get("tray_uuid"), a.get("tag_uid")),
         }
 
     def _check_tray(self, slot: str, notify: bool) -> None:
@@ -565,16 +576,23 @@ class FilamentManager:
             # the external spool setting is often stale, only care while it is used
             self.mismatch.pop(slot, None)
             return
-        if logic.tray_matches(spool, info["type"], info["color"]):
+        taken = {sid for s, sid in self.data["slots"].items() if s != slot and sid}
+        exact = logic.exact_matches(list(self.data["spools"].values()), info["type"], info["color"], info.get("tag"), taken)
+        remembered = spool is not None and (
+            (info.get("tag") and spool.get("ams_tag") == info["tag"])
+            or (not info.get("tag") and spool.get("ams_color") == info["color"] and spool in exact)
+        )
+        if remembered or (logic.tray_matches(spool, info["type"], info["color"]) and not (exact and spool not in exact and info.get("tag"))):
             self.mismatch.pop(slot, None)
             self.data["notices"].pop(slot, None)
             return
-        taken = {sid for s, sid in self.data["slots"].items() if s != slot and sid}
         cands = logic.candidates(list(self.data["spools"].values()), info["type"], info["color"], taken)
+        # spools remembered for exactly this AMS report come first
+        cands = exact + [c for c in cands if c not in exact]
         signature = f"{info['type']}|{info['color']}|{assigned_id}"
         color_txt = info["color"] or ""
         if self.options.get(CONF_AUTO_ASSIGN, DEFAULT_AUTO_ASSIGN):
-            pick = logic.pick_auto(cands, info["color"])
+            pick = exact[0] if len(exact) == 1 else logic.pick_auto(cands, info["color"])
             if pick is not None:
                 self._set_slot(slot, pick["id"])
                 self.mismatch.pop(slot, None)
@@ -657,6 +675,84 @@ class FilamentManager:
                     "notify", service, {"title": title, "message": message}, blocking=False
                 )
             )
+
+    # ------------------------------------------------------------ NFC / QR labels
+
+    def spool_for_tag(self, tag_id: Any) -> dict | None:
+        tag = str(tag_id or "").strip()
+        if tag.lower().startswith(TAG_PREFIX):
+            return self.data["spools"].get(tag[len(TAG_PREFIX):])
+        return self.find(tag) if tag else None
+
+    def tag_slots(self, spool: dict) -> list[str]:
+        """Slots to offer for a scanned spool: the AMS reports its material and nothing is assigned, then empty, then the rest."""
+        here = self.slot_of(spool["id"])
+        base = logic.mat_base(spool.get("material"))
+
+        def rank(slot: str) -> tuple:
+            info = self.tray_info(slot) or {}
+            free = not self.data["slots"].get(slot)
+            same = bool(info.get("type")) and logic.mat_base(info["type"]) == base
+            empty = bool(info.get("empty")) or not info.get("type")
+            return (not (same and free), not (free and empty), not free, self.slots.index(slot))
+
+        return sorted((s for s in self.slots if s != here), key=rank)
+
+    @callback
+    def _on_tag(self, event: Event) -> None:
+        spool = self.spool_for_tag(event.data.get("tag_id"))
+        if spool is None:
+            return
+        lang = self.language
+        actions = [
+            {"action": f"{TAG_ACTION}|{spool['id']}|{slot}", "title": slot_label(lang, slot)}
+            for slot in self.tag_slots(spool)[: TAG_MAX_ACTIONS - 1]
+        ]
+        if self.slot_of(spool["id"]):
+            actions.append({"action": f"{TAG_ACTION}|{spool['id']}|-", "title": text(lang, "tag_out")})
+        title = text(lang, "tag_title")
+        message = text(lang, "tag_body", spool=_spool_name(spool))
+        data = {"title": title, "message": message, "data": {"actions": actions, "tag": f"{DOMAIN}_tag"}}
+        for service in self._tag_targets(event.data.get("device_id")):
+            self.hass.async_create_task(self.hass.services.async_call("notify", service, data, blocking=False))
+
+    def _tag_targets(self, device_id: str | None) -> list[str]:
+        """The phone that scanned the tag, otherwise the configured notify targets."""
+        if device_id:
+            device = dr.async_get(self.hass).async_get(device_id)
+            if device is not None:
+                service = "mobile_app_" + slugify(device.name_by_user or device.name or "")
+                if self.hass.services.has_service("notify", service):
+                    return [service]
+        out = []
+        for target in self.options.get(CONF_NOTIFY_TARGETS, []) or []:
+            service = target.split(".", 1)[-1]
+            if self.hass.services.has_service("notify", service):
+                out.append(service)
+        return out
+
+    async def _on_tag_action(self, event: Event) -> None:
+        parts = str(event.data.get("action") or "").split("|")
+        if len(parts) != 3 or parts[0] != TAG_ACTION:
+            return
+        spool = self.data["spools"].get(parts[1])
+        if spool is None:
+            return
+        lang = self.language
+        if parts[2] == "-":
+            slot = self.slot_of(spool["id"])
+            if slot:
+                self._set_slot(slot, None)
+                self._after_inventory_change()
+                done = text(lang, "tag_out_done", spool=_spool_name(spool), slot=slot_label(lang, slot))
+            else:
+                return
+        else:
+            if parts[2] not in self.slots:
+                return
+            await self.async_assign(parts[2], spool["id"])
+            done = text(lang, "tag_in_done", spool=_spool_name(spool), slot=slot_label(lang, parts[2]))
+        _LOGGER.info("%s", done)
 
     # ------------------------------------------------------------ inventory API
 
@@ -815,9 +911,25 @@ class FilamentManager:
         slot = self._valid_slot(slot)
         spool = self._require(ident) if ident else None
         self._set_slot(slot, spool["id"] if spool else None)
+        if spool:
+            self._remember_ams(slot, spool)
         self.data["notices"].pop(slot, None)
         self._check_tray(slot, notify=False)
         self._after_inventory_change()
+
+    def _remember_ams(self, slot: str, spool: dict) -> None:
+        """Remember what the AMS reports for this spool, so it is paired exactly next time."""
+        info = self.tray_info(slot)
+        if not info or info["empty"] or not info["type"]:
+            return
+        if logic.mat_base(info["type"]) != logic.mat_base(spool.get("material")):
+            return
+        spool["ams_color"] = info["color"]
+        if info.get("tag"):
+            for other in self.data["spools"].values():
+                if other is not spool and other.get("ams_tag") == info["tag"]:
+                    other.pop("ams_tag", None)
+            spool["ams_tag"] = info["tag"]
 
     async def async_set_tare(self, brand: str, grams: float) -> None:
         brand = (brand or "").strip()
@@ -966,11 +1078,11 @@ class FilamentManager:
                 translation_domain=DOMAIN, translation_key="slot_empty", translation_placeholders={"slot": slot}
             )
         color = info["color"] or "#888888"
-        return await self.async_add_spool(
+        spool = await self.async_add_spool(
             {
-                "brand": brand or "",
+                "brand": brand or logic.bambu_brand(info.get("name")),
                 "material": logic.material_from_tray(info["type"]),
-                "color_name": logic.guess_color_name(color, self.language),
+                "color_name": info.get("color_name") or logic.guess_color_name(color, self.language),
                 "color": color,
                 "remaining_g": remaining_g if remaining_g is not None else 1000,
                 "estimate": remaining_g is None,
@@ -978,6 +1090,89 @@ class FilamentManager:
                 "slot": slot,
             }
         )
+        stored = self.data["spools"].get(spool["id"])
+        if stored is not None:
+            self._remember_ams(slot, stored)
+            self._save()
+        return spool
+
+    # ------------------------------------------------------------ Bambu Filament Manager import
+
+    def fm_entity(self) -> str | None:
+        """The 'Filament inventory' sensor of ha-bambulab (Bambu Cloud Filament Manager), if it exists."""
+        for entry in er.async_get(self.hass).entities.values():
+            uid = str(entry.unique_id)
+            if entry.platform == BAMBU_DOMAIN and entry.domain == "sensor" and uid.startswith("filament_inventory_") and uid.endswith("_filament_inventory"):
+                return entry.entity_id
+        return None
+
+    def _fm_items(self) -> list[dict]:
+        eid = self.fm_entity()
+        state = self.hass.states.get(eid) if eid else None
+        if state is None:
+            raise ServiceValidationError(translation_domain=DOMAIN, translation_key="fm_not_found")
+        items = state.attributes.get("spools")
+        return [i for i in items if isinstance(i, dict)] if isinstance(items, list) else []
+
+    def fm_preview(self) -> dict[str, Any]:
+        plan = logic.fm_plan(self._fm_items(), list(self.data["spools"].values()))
+        last = self.data.get("fm_last") or {}
+        return {**plan, "entity_id": self.fm_entity(), "can_undo": bool(last.get("added") or last.get("linked"))}
+
+    async def async_fm_import(self, add: list[str] | None, link: dict[str, str] | None) -> dict[str, Any]:
+        """Add the chosen Filament Manager spools; link the others to spools we already have. Our spools keep their grams."""
+        plan = logic.fm_plan(self._fm_items(), list(self.data["spools"].values()))
+        rows = {r["fm_id"]: r for k in ("add", "same", "linked") for r in plan[k]}
+        wanted = [str(x) for x in (add if add is not None else [r["fm_id"] for r in plan["add"]])]
+        if link is None:
+            link = {}
+        added: list[str] = []
+        linked: list[str] = []
+        for fid in wanted:
+            row = rows.get(fid)
+            if row is None or row in plan["linked"]:
+                continue
+            fields = {k: row[k] for k in ("brand", "material", "finish", "color", "net_g", "remaining_g", "note")}
+            fields["color_name"] = logic.guess_color_name(fields["color"], self.language)
+            spool = await self.async_add_spool(fields)
+            stored = self.data["spools"][spool["id"]]
+            stored["fm_id"] = fid
+            stored["estimate"] = False
+            added.append(spool["id"])
+        for fid, spool_id in link.items():
+            spool = self.data["spools"].get(str(spool_id))
+            if spool is None or spool.get("fm_id") or str(fid) not in rows or str(fid) in wanted:
+                continue
+            spool["fm_id"] = str(fid)
+            linked.append(spool["id"])
+        self.data["fm_last"] = {"at": time.time(), "added": added, "linked": linked}
+        self._after_inventory_change()
+        return {"added": len(added), "linked": len(linked), "diff": len(plan["diff"])}
+
+    async def async_fm_undo(self) -> dict[str, Any]:
+        """Take back the last Filament Manager import: remove the spools it added, unless they were used meanwhile."""
+        last = self.data.get("fm_last") or {}
+        if not (last.get("added") or last.get("linked")):
+            raise ServiceValidationError(translation_domain=DOMAIN, translation_key="fm_nothing_to_undo")
+        used = {p.get("spool_id") for r in self.data["prints"] for p in r.get("parts", [])}
+        removed = kept = 0
+        for sid in last.get("added", []):
+            spool = self.data["spools"].get(sid)
+            if spool is None:
+                continue
+            if sid in used or self.slot_of(sid):
+                spool.pop("fm_id", None)
+                kept += 1
+                continue
+            self.data["spools"].pop(sid)
+            removed += 1
+        for sid in last.get("linked", []):
+            spool = self.data["spools"].get(sid)
+            if spool is not None:
+                spool.pop("fm_id", None)
+        self.data["fm_last"] = {}
+        self._after_inventory_change()
+        return {"removed": removed, "kept": kept, "unlinked": len(last.get("linked", []))}
 
     async def async_revert_print(self, print_id: str | None) -> dict:
         prints = self.data["prints"]

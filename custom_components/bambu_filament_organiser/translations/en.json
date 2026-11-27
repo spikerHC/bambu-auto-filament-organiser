@@ -179,6 +179,12 @@
     },
     "material_builtin": {
       "message": "{material} is already in the list of materials."
+    },
+    "fm_not_found": {
+      "message": "The Bambu Filament Manager was not found. Add the Filament Inventory entry in the Bambu Lab integration (version 3.0 or newer)."
+    },
+    "fm_nothing_to_undo": {
+      "message": "There is no import to undo."
     }
   },
   "services": {
@@ -403,6 +409,28 @@
           "description": "Update spools whose code is already in stock instead of skipping them."
         }
       }
+    },
+    "filament_manager_preview": {
+      "name": "Filament Manager: preview import",
+      "description": "Shows what an import from the Bambu Filament Manager would add, which spools you already have and where the weights differ. Nothing is changed."
+    },
+    "filament_manager_import": {
+      "name": "Filament Manager: import",
+      "description": "Adds spools from the Bambu Filament Manager (Filament inventory sensor of the Bambu Lab integration). Spools you already have are never overwritten and keep their weight.",
+      "fields": {
+        "add": {
+          "name": "Add",
+          "description": "Filament Manager ids of the spools to add. Leave out to add all new spools."
+        },
+        "link": {
+          "name": "Link",
+          "description": "Filament Manager id to our spool id, for spools that are the same spool. Their weight is not changed."
+        }
+      }
+    },
+    "filament_manager_undo": {
+      "name": "Filament Manager: undo import",
+      "description": "Removes the spools added by the last import, unless they were used in a print or put into a slot meanwhile."
     },
     "set_brand": {
       "name": "Set brand",

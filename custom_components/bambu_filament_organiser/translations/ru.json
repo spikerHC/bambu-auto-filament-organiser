@@ -179,6 +179,12 @@
     },
     "material_builtin": {
       "message": "{material} уже есть в списке материалов."
+    },
+    "fm_not_found": {
+      "message": "Bambu Filament Manager не найден. Добавьте запись Filament Inventory в интеграции Bambu Lab (версия 3.0 или новее)."
+    },
+    "fm_nothing_to_undo": {
+      "message": "Нечего отменять."
     }
   },
   "services": {
@@ -403,6 +409,28 @@
           "description": "Обновлять катушки, чей код уже есть на складе, вместо пропуска."
         }
       }
+    },
+    "filament_manager_preview": {
+      "name": "Filament Manager: предпросмотр импорта",
+      "description": "Показывает, что добавит импорт из Bambu Filament Manager, какие катушки уже есть и где отличается вес. Ничего не меняется."
+    },
+    "filament_manager_import": {
+      "name": "Filament Manager: импорт",
+      "description": "Добавляет катушки из Bambu Filament Manager (датчик Filament inventory интеграции Bambu Lab). Существующие катушки никогда не перезаписываются и сохраняют свой вес.",
+      "fields": {
+        "add": {
+          "name": "Добавить",
+          "description": "Идентификаторы Filament Manager катушек для добавления. Если не указаны, добавляются все новые катушки."
+        },
+        "link": {
+          "name": "Связать",
+          "description": "Идентификатор Filament Manager и идентификатор нашей катушки, если это одна и та же катушка. Вес не меняется."
+        }
+      }
+    },
+    "filament_manager_undo": {
+      "name": "Filament Manager: отменить импорт",
+      "description": "Удаляет катушки, добавленные последним импортом, если их за это время не использовали в печати и не вставили в слот."
     },
     "set_brand": {
       "name": "Задать производителя",

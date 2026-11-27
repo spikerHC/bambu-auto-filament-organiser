@@ -179,6 +179,12 @@
     },
     "material_builtin": {
       "message": "{material} už je v zozname materiálov."
+    },
+    "fm_not_found": {
+      "message": "Bambu Filament Manager sa nenašiel. V integrácii Bambu Lab (verzia 3.0 alebo novšia) pridajte položku Filament Inventory."
+    },
+    "fm_nothing_to_undo": {
+      "message": "Nie je čo vrátiť."
     }
   },
   "services": {
@@ -403,6 +409,28 @@
           "description": "Cievky, ktorých kód už je v sklade, aktualizovať namiesto preskočenia."
         }
       }
+    },
+    "filament_manager_preview": {
+      "name": "Filament Manager: náhľad importu",
+      "description": "Ukáže, čo by import z Bambu Filament Managera pridal, ktoré cievky už máte a kde sa líšia gramy. Nič sa nezmení."
+    },
+    "filament_manager_import": {
+      "name": "Filament Manager: import",
+      "description": "Pridá cievky z Bambu Filament Managera (senzor Filament inventory integrácie Bambu Lab). Cievky, ktoré už máte, sa nikdy neprepíšu a ostanú im ich gramy.",
+      "fields": {
+        "add": {
+          "name": "Pridať",
+          "description": "Id cievok z Filament Managera, ktoré sa majú pridať. Bez nich sa pridajú všetky nové cievky."
+        },
+        "link": {
+          "name": "Prepojiť",
+          "description": "Id z Filament Managera na id našej cievky, ak ide o tú istú cievku. Gramy sa nezmenia."
+        }
+      }
+    },
+    "filament_manager_undo": {
+      "name": "Filament Manager: vrátiť import",
+      "description": "Odstráni cievky pridané posledným importom, ak sa medzitým nepoužili pri tlači ani nevložili do slotu."
     },
     "set_brand": {
       "name": "Nastaviť výrobcu",

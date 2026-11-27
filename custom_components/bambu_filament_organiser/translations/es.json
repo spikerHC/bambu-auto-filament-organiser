@@ -179,6 +179,12 @@
     },
     "material_builtin": {
       "message": "{material} ya está en la lista de materiales."
+    },
+    "fm_not_found": {
+      "message": "No se encontró Bambu Filament Manager. Añada la entrada Filament Inventory en la integración Bambu Lab (versión 3.0 o posterior)."
+    },
+    "fm_nothing_to_undo": {
+      "message": "No hay ninguna importación que deshacer."
     }
   },
   "services": {
@@ -403,6 +409,28 @@
           "description": "Actualizar las bobinas cuyo código ya está en stock en lugar de omitirlas."
         }
       }
+    },
+    "filament_manager_preview": {
+      "name": "Filament Manager: vista previa de la importación",
+      "description": "Muestra qué añadiría una importación desde Bambu Filament Manager, qué bobinas ya tiene y dónde difieren los gramos. No se cambia nada."
+    },
+    "filament_manager_import": {
+      "name": "Filament Manager: importar",
+      "description": "Añade bobinas desde Bambu Filament Manager (sensor Filament inventory de la integración Bambu Lab). Las bobinas existentes nunca se sobrescriben y conservan sus gramos.",
+      "fields": {
+        "add": {
+          "name": "Añadir",
+          "description": "Ids de Filament Manager de las bobinas a añadir. Si se omite, se añaden todas las bobinas nuevas."
+        },
+        "link": {
+          "name": "Vincular",
+          "description": "Id de Filament Manager con el id de nuestra bobina, si es la misma bobina. Los gramos no cambian."
+        }
+      }
+    },
+    "filament_manager_undo": {
+      "name": "Filament Manager: deshacer importación",
+      "description": "Quita las bobinas añadidas por la última importación, salvo que mientras tanto se hayan usado en una impresión o puesto en una ranura."
     },
     "set_brand": {
       "name": "Definir marca",

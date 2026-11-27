@@ -179,6 +179,12 @@
     },
     "material_builtin": {
       "message": "{material} est déjà dans la liste des matériaux."
+    },
+    "fm_not_found": {
+      "message": "Le Bambu Filament Manager est introuvable. Ajoutez l'entrée Filament Inventory dans l'intégration Bambu Lab (version 3.0 ou plus récente)."
+    },
+    "fm_nothing_to_undo": {
+      "message": "Il n'y a aucun import à annuler."
     }
   },
   "services": {
@@ -403,6 +409,28 @@
           "description": "Mettre à jour les bobines dont le code est déjà en stock au lieu de les ignorer."
         }
       }
+    },
+    "filament_manager_preview": {
+      "name": "Filament Manager : aperçu de l'import",
+      "description": "Montre ce qu'un import depuis le Bambu Filament Manager ajouterait, quelles bobines vous avez déjà et où les poids diffèrent. Rien n'est modifié."
+    },
+    "filament_manager_import": {
+      "name": "Filament Manager : import",
+      "description": "Ajoute des bobines depuis le Bambu Filament Manager (capteur Filament inventory de l'intégration Bambu Lab). Les bobines existantes ne sont jamais écrasées et gardent leur poids.",
+      "fields": {
+        "add": {
+          "name": "Ajouter",
+          "description": "Identifiants Filament Manager des bobines à ajouter. Sans valeur, toutes les nouvelles bobines sont ajoutées."
+        },
+        "link": {
+          "name": "Lier",
+          "description": "Identifiant Filament Manager vers l'identifiant de notre bobine, s'il s'agit de la même bobine. Le poids ne change pas."
+        }
+      }
+    },
+    "filament_manager_undo": {
+      "name": "Filament Manager : annuler l'import",
+      "description": "Supprime les bobines ajoutées par le dernier import, sauf si elles ont servi à une impression ou ont été mises dans un emplacement entre-temps."
     },
     "set_brand": {
       "name": "Définir une marque",

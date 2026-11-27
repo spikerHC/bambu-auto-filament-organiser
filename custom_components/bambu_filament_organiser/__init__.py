@@ -159,6 +159,27 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
         supports_response=SupportsResponse.OPTIONAL,
     )
 
+    async def fm_preview(call: ServiceCall) -> ServiceResponse:
+        return _manager(hass).fm_preview()
+
+    reg(DOMAIN, "filament_manager_preview", fm_preview, vol.Schema({}), supports_response=SupportsResponse.ONLY)
+
+    async def fm_import(call: ServiceCall) -> ServiceResponse:
+        return await _manager(hass).async_fm_import(call.data.get("add"), call.data.get("link"))
+
+    reg(
+        DOMAIN,
+        "filament_manager_import",
+        fm_import,
+        vol.Schema({vol.Optional("add"): vol.All(cv.ensure_list, [cv.string]), vol.Optional("link"): vol.Schema({cv.string: cv.string})}),
+        supports_response=SupportsResponse.OPTIONAL,
+    )
+
+    async def fm_undo(call: ServiceCall) -> ServiceResponse:
+        return await _manager(hass).async_fm_undo()
+
+    reg(DOMAIN, "filament_manager_undo", fm_undo, vol.Schema({}), supports_response=SupportsResponse.OPTIONAL)
+
     async def set_brand(call: ServiceCall) -> ServiceResponse:
         return await _manager(hass).async_set_brand(call.data["brand"], call.data.get("abbreviation"), call.data.get("tare_g"))
 

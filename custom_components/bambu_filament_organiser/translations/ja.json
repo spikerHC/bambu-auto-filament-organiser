@@ -179,6 +179,12 @@
     },
     "material_builtin": {
       "message": "{material} はすでに素材リストにあります。"
+    },
+    "fm_not_found": {
+      "message": "Bambu フィラメントマネージャーが見つかりません。Bambu Lab 統合（バージョン 3.0 以降）で Filament Inventory を追加してください。"
+    },
+    "fm_nothing_to_undo": {
+      "message": "元に戻すインポートはありません。"
     }
   },
   "services": {
@@ -403,6 +409,28 @@
           "description": "コードがすでに在庫にあるスプールを、スキップせずに更新します。"
         }
       }
+    },
+    "filament_manager_preview": {
+      "name": "フィラメントマネージャー：インポートのプレビュー",
+      "description": "Bambu フィラメントマネージャーからのインポートで何が追加されるか、どのスプールがすでにあるか、重さがどこで違うかを表示します。何も変更しません。"
+    },
+    "filament_manager_import": {
+      "name": "フィラメントマネージャー：インポート",
+      "description": "Bambu フィラメントマネージャー（Bambu Lab 統合の Filament inventory センサー）からスプールを追加します。既存のスプールは上書きされず、重さもそのままです。",
+      "fields": {
+        "add": {
+          "name": "追加",
+          "description": "追加するスプールのフィラメントマネージャー ID。省略するとすべての新しいスプールを追加します。"
+        },
+        "link": {
+          "name": "リンク",
+          "description": "同じスプールの場合、フィラメントマネージャー ID と当方のスプール ID の対応。重さは変わりません。"
+        }
+      }
+    },
+    "filament_manager_undo": {
+      "name": "フィラメントマネージャー：インポートを元に戻す",
+      "description": "前回のインポートで追加したスプールを削除します。その間に印刷で使ったりスロットに入れたりしたものは残します。"
     },
     "set_brand": {
       "name": "ブランドを設定",

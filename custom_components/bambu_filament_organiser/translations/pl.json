@@ -179,6 +179,12 @@
     },
     "material_builtin": {
       "message": "{material} jest już na liście materiałów."
+    },
+    "fm_not_found": {
+      "message": "Nie znaleziono Bambu Filament Managera. W integracji Bambu Lab (wersja 3.0 lub nowsza) dodaj pozycję Filament Inventory."
+    },
+    "fm_nothing_to_undo": {
+      "message": "Nie ma importu do cofnięcia."
     }
   },
   "services": {
@@ -403,6 +409,28 @@
           "description": "Aktualizuj szpule, których kod jest już w magazynie, zamiast je pomijać."
         }
       }
+    },
+    "filament_manager_preview": {
+      "name": "Filament Manager: podgląd importu",
+      "description": "Pokazuje, co import z Bambu Filament Managera by dodał, które szpule już masz i gdzie różnią się gramy. Nic nie jest zmieniane."
+    },
+    "filament_manager_import": {
+      "name": "Filament Manager: import",
+      "description": "Dodaje szpule z Bambu Filament Managera (czujnik Filament inventory integracji Bambu Lab). Istniejące szpule nigdy nie są nadpisywane i zachowują swoje gramy.",
+      "fields": {
+        "add": {
+          "name": "Dodaj",
+          "description": "Identyfikatory Filament Managera szpul do dodania. Bez nich dodawane są wszystkie nowe szpule."
+        },
+        "link": {
+          "name": "Połącz",
+          "description": "Identyfikator Filament Managera do identyfikatora naszej szpuli, jeśli to ta sama szpula. Gramy się nie zmieniają."
+        }
+      }
+    },
+    "filament_manager_undo": {
+      "name": "Filament Manager: cofnij import",
+      "description": "Usuwa szpule dodane ostatnim importem, jeśli w międzyczasie nie użyto ich do wydruku ani nie włożono do slotu."
     },
     "set_brand": {
       "name": "Ustaw producenta",

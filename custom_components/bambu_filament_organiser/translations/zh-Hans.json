@@ -179,6 +179,12 @@
     },
     "material_builtin": {
       "message": "{material} 已在材料列表中。"
+    },
+    "fm_not_found": {
+      "message": "未找到 Bambu 耗材管理器。请在 Bambu Lab 集成（3.0 或更高版本）中添加 Filament Inventory 条目。"
+    },
+    "fm_nothing_to_undo": {
+      "message": "没有可撤销的导入。"
     }
   },
   "services": {
@@ -403,6 +409,28 @@
           "description": "更新代码已在库存中的料盘，而不是跳过。"
         }
       }
+    },
+    "filament_manager_preview": {
+      "name": "耗材管理器：导入预览",
+      "description": "显示从 Bambu 耗材管理器导入会添加哪些料盘、哪些料盘已存在以及哪些重量不同。不会做任何更改。"
+    },
+    "filament_manager_import": {
+      "name": "耗材管理器：导入",
+      "description": "从 Bambu 耗材管理器（Bambu Lab 集成的 Filament inventory 传感器）添加料盘。已有的料盘绝不会被覆盖，保留原有重量。",
+      "fields": {
+        "add": {
+          "name": "添加",
+          "description": "要添加的料盘的耗材管理器 ID。留空则添加所有新料盘。"
+        },
+        "link": {
+          "name": "关联",
+          "description": "当是同一个料盘时，耗材管理器 ID 对应我们的料盘 ID。重量不变。"
+        }
+      }
+    },
+    "filament_manager_undo": {
+      "name": "耗材管理器：撤销导入",
+      "description": "删除上次导入添加的料盘，除非这些料盘在此期间已用于打印或放入了槽位。"
     },
     "set_brand": {
       "name": "设置品牌",

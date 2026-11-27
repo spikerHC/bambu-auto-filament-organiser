@@ -51,6 +51,9 @@ Copy `custom_components/bambu_filament_organiser` from the [latest release](http
 - **Every common material.** Everyday materials, engineering materials for enclosed printers, high-temperature and support materials, plus materials of your own. The spool editor tells you when a material needs an enclosed printer, a hardened nozzle or drying.
 - **Weigh a spool.** Put it on a kitchen scale and type the weight; the empty spool weight is subtracted (known values for Bambu Lab 250 g, Sunlu 200 g, Prusament 193 g, eSun 220 g, otherwise 200 g; you can save your own per brand).
 - **Spool put into the AMS without the inventory?** If the AMS reports a filament that does not match the spool in the inventory, you get a notification and a problem sensor turns on. The card suggests matching spools ("Is it …?"), and when exactly one spool in stock matches, it is assigned automatically.
+- **It remembers your spools.** When you pick a spool for a slot by hand, the colour the AMS reports (and the RFID chip of a Bambu Lab spool) is remembered, so next time the same spool is recognised exactly, even when you have several of the same colour. A spool added from the AMS gets the Bambu colour name and brand when the AMS reports them.
+- **QR and NFC spool labels.** Every spool has a label with a QR code. Print it, or write the tag to an NFC sticker. Scan it with the Home Assistant app and your phone asks which slot you put the spool into; one tap and the inventory is right. Scanning a spool that is already in a slot also offers *Took it out*.
+- **Import from the Bambu Filament Manager.** If you keep your spools in the Filament Manager of Bambu Handy or Bambu Studio, import them in one go. You see a preview first: new spools, spools you probably already have, and where the weights differ. Nothing in your inventory is ever overwritten, and the last import can be undone.
 - **Check before a print.** When a print starts and a spool has less filament than the print needs, you get a notification right away, not when it runs out.
 - **Print cost.** Every print gets its cost: the filament it used (spool price divided by its net weight) plus the energy (printer power × print time, or the real use measured by the energy sensor of a smart plug).
 - **Monthly statistics.** Filament used and print costs of the current month as sensors, ready for statistics graphs; the last 12 months are in the attributes.
@@ -72,7 +75,7 @@ Every Bambu Lab printer that ha-bambulab supports, open or enclosed, with or wit
 - **AMS HT**: every unit is a slot of its own (`ht1`, `ht2` …).
 - **External spools**: the external spool holder, and on printers with two nozzles (H2D, H2C, X2D …) the second external spool too.
 - **AMS 3H (H3C, 9 slots) and AMS 3P (P3C, 7 slots)**: shown with all their slots. Counting the grams per slot on these units is not verified on a real printer yet; if you have one, a screenshot of the attributes of the *print weight* sensor after a multicolour print helps a lot ([open an issue](https://github.com/spikerHC/bambu-auto-filament-organiser/issues)).
-- One printer per Home Assistant for now.
+- One printer per Home Assistant for now (several printers are planned for 0.8).
 
 It is tested on an A1 with AMS Lite; reports from other printers are welcome.
 
@@ -94,7 +97,7 @@ sections: [printer, ams, code, low, shelf, history]   # pick and order what you 
 - **ams**: every AMS slot and the external spool, drawn as spools that empty as the filament runs out, with their finish (silk, marble, wood, galaxy, rainbow, neon, clear …). The slot that is printing is highlighted. Warnings with "Is it …?" suggestions and *New spool from AMS*.
 - **code**: type the code from the spool label (for example `A-BLA-BL-2`) to find the spool and put it into a slot with one tap. An unknown code opens *Add spool* with material and finish filled in from the code.
 - **low**: colours at or under the warning limit.
-- **shelf**: all spools grouped by material with search and filters; tap a spool for details, weighing, editing and moving it to a slot. *Brands* and *Materials* edit code abbreviations and empty spool weights, *Export CSV* and *Import CSV* save and load the inventory.
+- **shelf**: all spools grouped by material or by brand, with search and filters by material and brand; tap a spool for details, weighing, editing and moving it to a slot. *Brands* and *Materials* edit code abbreviations and empty spool weights, *Export CSV* and *Import CSV* save and load the inventory, *Bambu Filament Manager* imports from the Bambu cloud. In the spool details, *QR / NFC* shows and prints the spool label.
 - **history**: grams and cost of this month, recent prints with the grams per spool, the cost and an undo button.
 
 The *Filament* side panel shows the same card with every section and has a colour scheme picker in its header.
@@ -108,6 +111,22 @@ The *Bambu dark* colour scheme:
 ![The card in the Bambu dark colour scheme](https://raw.githubusercontent.com/spikerHC/bambu-auto-filament-organiser/main/docs/images/card-bambu.png)
 
 On a wide screen (card wider than about 1200 px) the card splits into two columns, with the shelf across the whole width below. To give the card the whole page, put it in its own view with the view type **Panel (single card)**. In a Sections view it takes the full width of its section. More examples are in [`examples/dashboard-card.yaml`](examples/dashboard-card.yaml).
+
+## QR and NFC labels
+
+1. Open a spool on the shelf and tap **QR / NFC**. Print the label (a small label printer or plain paper and tape both work) and stick it on the spool.
+2. Or write the tag shown under the code (for example `bfo-a1b2c3d4e5f6`) to an NFC sticker in Home Assistant: **Settings → Tags → Add tag**, enter the tag as its id, open it in the Home Assistant app on your phone and choose **Write tag**.
+3. When you put the spool into the AMS, scan the label with the Home Assistant app. A notification on the phone that scanned it lists the slots (the free slot that reports the same material first). Tap the slot and the spool is assigned.
+
+The notification goes to the phone that scanned the tag. If Home Assistant cannot tell which phone it was, it goes to the phones chosen under *Mobile notifications* in the integration options. The code printed on an older label (for example `A-BLA-BL`) works as a tag too.
+
+## Import from the Bambu Filament Manager
+
+1. Install **ha-bambulab 3.0** or newer (at the time of writing a beta: in HACS open *Bambu Lab*, ⋮ → *Redownload* and turn on *Show beta versions*). The printer has to be connected through the Bambu cloud.
+2. **Settings → Devices & services → Add integration → Bambu Lab** and choose **Filament Inventory**. It uses the Bambu account of your printer; no extra login. A *Filament inventory* sensor appears.
+3. On the shelf tap **Bambu Filament Manager**. Tick the spools to add and press **Import**.
+
+Spools that look like ones you already have (same material, colour and brand) are not added unless you tick them; they are only linked, so the next import skips them. Your weights always win: where the Filament Manager has a different weight, the preview shows it and your value is kept. **Undo last import** removes the spools the last import added, except the ones you already used in a print or put into a slot. The same is available as the actions `filament_manager_preview`, `filament_manager_import` and `filament_manager_undo`.
 
 ## Spool codes
 
@@ -137,7 +156,7 @@ The code is created when you leave the code field empty. Brands of your own get 
 
 ## Actions
 
-`add_spool`, `update_spool`, `remove_spool`, `assign_slot`, `weigh_spool`, `set_empty_spool_weight`, `set_brand`, `set_material`, `import_spools`, `add_spool_from_slot`, `revert_print`, `get_inventory` (all under `bambu_filament_organiser.`). They are described in **Developer tools → Actions**.
+`add_spool`, `update_spool`, `remove_spool`, `assign_slot`, `weigh_spool`, `set_empty_spool_weight`, `set_brand`, `set_material`, `import_spools`, `add_spool_from_slot`, `filament_manager_preview`, `filament_manager_import`, `filament_manager_undo`, `revert_print`, `get_inventory` (all under `bambu_filament_organiser.`). They are described in **Developer tools → Actions**.
 
 ## Events
 
@@ -156,7 +175,7 @@ The slicer weight is an estimate, so weigh a spool now and then to correct it.
 
 ## Limitations
 
-- One printer per Home Assistant for now.
+- One printer per Home Assistant for now (several printers are planned for 0.8).
 - Bambu Lab printers only.
 - The printer is never controlled. AMS slot settings (type, colour) are still set in Bambu Studio or Bambu Handy.
 
@@ -167,3 +186,5 @@ Found a bug or missing a feature? Open an [issue](https://github.com/spikerHC/ba
 ## License
 
 MIT
+
+QR codes on spool labels are made with [qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator) by Kazuhiko Arase (MIT).

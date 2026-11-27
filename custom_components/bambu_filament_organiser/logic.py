@@ -514,6 +514,116 @@ def pick_auto(cands: list[dict], tray_color: Any) -> dict | None:
     return same[0]
 
 
+def rfid_id(*values: Any) -> str | None:
+    """First real RFID id (tray_uuid or tag_uid of a Bambu spool); empty or all zero ids are none."""
+    for v in values:
+        t = str(v or "").strip().upper()
+        if t and t.strip("0") and t not in ("NONE", "UNKNOWN"):
+            return t
+    return None
+
+
+def exact_matches(spools: list[dict], tray_type: Any, tray_color: Any, tag: str | None, exclude: set[str]) -> list[dict]:
+    """Spools remembered for exactly this AMS report: same RFID chip, otherwise same reported colour and material.
+
+    The AMS colour and the RFID id are remembered when a spool is put into a slot by hand or added from the AMS.
+    """
+    out = []
+    color = hex_color(tray_color)
+    base = mat_base(tray_type)
+    for sp in spools:
+        if not is_active(sp) or sp.get("id") in exclude:
+            continue
+        if tag and sp.get("ams_tag") == tag:
+            return [sp]
+        if not tag and color and sp.get("ams_color") == color and mat_base(sp.get("material")) == base:
+            out.append(sp)
+    out.sort(key=lambda c: num(c.get("remaining_g")) or 0)
+    return out
+
+
+def bambu_brand(tray_name: Any) -> str:
+    """'Bambu PLA Basic' reported by the AMS for a Bambu Lab spool with RFID -> 'Bambu Lab'."""
+    return "Bambu Lab" if str(tray_name or "").strip().lower().startswith("bambu") else ""
+
+
+FM_GRAMS_DIFF = 20  # g; a smaller difference between our weight and the Filament Manager is not worth a mention
+
+
+def _same_brand(a: Any, b: Any) -> bool:
+    x, y = deacc(a).lower().strip(), deacc(b).lower().strip()
+    if not x or not y:
+        return True
+    return x == y or (x.startswith("bambu") and y.startswith("bambu"))
+
+
+def fm_spool(item: dict) -> dict:
+    """A Filament Manager spool (ha-bambulab 'Filament inventory' sensor) as fields for a new spool."""
+    from .const import FINISHES, MATERIALS
+
+    name = str(item.get("name") or "").strip()
+    known = {m.upper(): m for m in MATERIALS}
+    material = known.get(name.upper()) or material_from_tray(item.get("type") or "PLA")
+    words = [w.strip("+").lower() for w in re.split(r"[\s\-]+", name)]
+    words = ["clear" if w in ("translucent", "transparent") else w for w in words]
+    finish = next((w for w in words if w and w in FINISHES and w not in material.lower()), "")
+    total = num(item.get("total_g"))
+    remaining = num(item.get("remaining_g"))
+    return {
+        "brand": str(item.get("vendor") or "").strip(),
+        "material": material,
+        "finish": finish,
+        "color": hex_color(item.get("color")) or "#888888",
+        "net_g": total if total and total > 0 else 1000.0,
+        "remaining_g": remaining if remaining is not None else (total if total and total > 0 else 1000.0),
+        "note": str(item.get("note") or "").strip(),
+    }
+
+
+def fm_plan(items: list[dict], spools: list[dict]) -> dict[str, list[dict]]:
+    """What an import from the Filament Manager would do. Nothing in our inventory is ever changed.
+
+    linked: imported before (same Filament Manager id or the same RFID chip) -> skipped
+    same:   probably the same spool already in our inventory (material, colour, brand) -> skipped unless chosen
+    add:    new spools
+    diff:   linked or same spools whose weight differs; our weight is kept
+    """
+    plan: dict[str, list[dict]] = {"add": [], "same": [], "linked": [], "diff": []}
+    ours = [sp for sp in spools if not sp.get("archived")]
+    by_fm = {str(sp["fm_id"]): sp for sp in spools if sp.get("fm_id")}
+    by_tag = {sp["ams_tag"]: sp for sp in ours if sp.get("ams_tag")}
+    used: set[str] = set()
+    for item in items:
+        if not isinstance(item, dict) or item.get("id") in (None, ""):
+            continue
+        fid = str(item["id"])
+        fields = fm_spool(item)
+        row = {"fm_id": fid, "name": str(item.get("name") or ""), **fields}
+        tag = rfid_id(item.get("rfid"))
+        hit = by_fm.get(fid) or (by_tag.get(tag) if tag else None)
+        kind = "linked"
+        if hit is None:
+            kind = "same"
+            near = [
+                sp for sp in ours
+                if sp["id"] not in used and not sp.get("fm_id")
+                and mat_base(sp.get("material")) == mat_base(fields["material"])
+                and color_distance(sp.get("color"), fields["color"]) <= COLOR_MATCH
+                and _same_brand(sp.get("brand"), fields["brand"])
+            ]
+            near.sort(key=lambda sp: (color_distance(sp.get("color"), fields["color"]), abs((num(sp.get("remaining_g")) or 0) - fields["remaining_g"])))
+            hit = near[0] if near else None
+        if hit is None:
+            plan["add"].append(row)
+            continue
+        used.add(hit["id"])
+        row.update(spool_id=hit["id"], code=hit.get("code"), ours_g=num(hit.get("remaining_g")))
+        plan[kind].append(row)
+        if row["ours_g"] is not None and abs(row["ours_g"] - fields["remaining_g"]) >= FM_GRAMS_DIFF:
+            plan["diff"].append(row)
+    return plan
+
+
 _COLOR_NAMES = {
     # (white, black, grey light, grey, hue names...) per language, used for spools added from the AMS
     "en": ["White", "Black", "Light grey", "Grey", "Red", "Orange", "Yellow", "Green", "Turquoise", "Blue", "Purple", "Pink", "Light"],

@@ -453,3 +453,106 @@ async def test_discovery_big_printers(hass: HomeAssistant) -> None:
     assert {"1", "4", "2-1", "2-4", "ht1", "3-1", "3-9", "ext", "ext2"} <= set(trays)
     assert len(trays) == 4 + 4 + 1 + 9 + 2
     assert rack_number(hass, trays) == 3
+
+
+async def test_nfc_qr_label_asks_for_slot(hass: HomeAssistant, bambu) -> None:
+    from homeassistant.helpers import device_registry as dr
+    from pytest_homeassistant_custom_component.common import MockConfigEntry
+
+    calls = []
+
+    async def fake_notify(call):
+        calls.append(call.data)
+
+    hass.services.async_register("notify", "mobile_app_pixel_8", fake_notify)
+    entry = await setup(hass, bambu)
+    phone_entry = MockConfigEntry(domain="mobile_app")
+    phone_entry.add_to_hass(hass)
+    phone = dr.async_get(hass).async_get_or_create(config_entry_id=phone_entry.entry_id, identifiers={("mobile_app", "p8")}, name="Pixel 8")
+    # empty slot 4 in the AMS, a PETG spool from the shelf
+    await svc(hass, "add_spool", {"material": "PETG", "color_name": "Modrá", "color": "#0000FF", "remaining_g": 900})
+    mgr = entry.runtime_data
+    spool = next(s for s in mgr.spools() if s["material"] == "PETG")
+    hass.bus.async_fire("tag_scanned", {"tag_id": f"bfo-{spool['id']}", "device_id": phone.id})
+    await hass.async_block_till_done()
+    assert len(calls) == 1
+    actions = calls[0]["data"]["actions"]
+    assert 1 < len(actions) <= 6
+    # slot 3 reports PETG and is free, so it comes first; the empty slot 4 next
+    assert actions[0]["action"] == f"BFO|{spool['id']}|3"
+    assert actions[1]["action"] == f"BFO|{spool['id']}|4"
+    hass.bus.async_fire("mobile_app_notification_action", {"action": actions[0]["action"]})
+    await hass.async_block_till_done()
+    assert mgr.slot_of(spool["id"]) == "3"
+    assert hass.states.get("select.filament_slot_3_spool").state != "unknown"
+    # scan again: now it can be taken out; a code works as tag too
+    hass.bus.async_fire("tag_scanned", {"tag_id": spool["code"], "device_id": phone.id})
+    await hass.async_block_till_done()
+    out = calls[1]["data"]["actions"][-1]["action"]
+    assert out == f"BFO|{spool['id']}|-"
+    hass.bus.async_fire("mobile_app_notification_action", {"action": out})
+    await hass.async_block_till_done()
+    assert mgr.slot_of(spool["id"]) is None
+    # unknown tags are ignored
+    hass.bus.async_fire("tag_scanned", {"tag_id": "something-else", "device_id": phone.id})
+    await hass.async_block_till_done()
+    assert len(calls) == 2
+
+
+async def test_manual_pick_is_remembered(hass: HomeAssistant, bambu) -> None:
+    entry = await setup(hass, bambu)
+    mgr = entry.runtime_data
+    # two black PLA spools; the user picks the fuller one by hand in slot 1
+    await svc(hass, "add_spool", {"material": "PLA", "color_name": "Čierna", "color": "#000000", "remaining_g": 300})
+    await svc(hass, "add_spool", {"material": "PLA", "color_name": "Čierna", "color": "#000000", "remaining_g": 900})
+    full = next(s for s in mgr.spools() if s["remaining_g"] == 900)
+    await svc(hass, "assign_slot", {"slot": "1", "spool": full["code"]})
+    assert full["ams_color"] == "#000000"
+    # it is taken out and put back: paired exactly to the remembered spool, not the emptier one
+    await svc(hass, "assign_slot", {"slot": "1"})
+    set_tray(hass, 1, "", "#00000000", empty=True)
+    await hass.async_block_till_done()
+    set_tray(hass, 1, "PLA", "#000000FF")
+    await hass.async_block_till_done()
+    assert mgr.data["slots"].get("1") == full["id"]
+
+
+async def test_filament_manager_import(hass: HomeAssistant, bambu) -> None:
+    from homeassistant.exceptions import ServiceValidationError
+    from homeassistant.helpers import entity_registry as er
+
+    import pytest
+
+    entry = await setup(hass, bambu)
+    mgr = entry.runtime_data
+    with pytest.raises(ServiceValidationError):
+        await svc(hass, "filament_manager_preview", response=True)
+    er.async_get(hass).async_get_or_create(
+        "sensor", "bambu_lab", "filament_inventory_me_filament_inventory", config_entry=bambu, suggested_object_id="filament_inventory"
+    )
+    await svc(hass, "add_spool", {"brand": "Bambu Lab", "material": "PLA", "color_name": "Čierna", "color": "#000000", "remaining_g": 640})
+    ours = next(iter(mgr.spools()))
+    fm = [
+        {"id": "f1", "vendor": "Bambu Lab", "name": "PLA Basic", "type": "PLA", "color": "000000FF", "remaining_g": 500, "total_g": 1000, "rfid": ""},
+        {"id": "f2", "vendor": "Bambu Lab", "name": "PETG HF", "type": "PETG", "color": "#2850E0FF", "remaining_g": 1000, "total_g": 1000, "rfid": "ABC123"},
+    ]
+    hass.states.async_set("sensor.filament_inventory", "2", {"spools": fm})
+    plan = await svc(hass, "filament_manager_preview", response=True)
+    assert [r["fm_id"] for r in plan["add"]] == ["f2"]
+    assert [r["spool_id"] for r in plan["same"]] == [ours["id"]]
+    assert [r["fm_id"] for r in plan["diff"]] == ["f1"]
+    # import: the new one is added, the same one is only linked and keeps our grams
+    res = await svc(hass, "filament_manager_import", {"add": ["f2"], "link": {"f1": ours["id"]}}, response=True)
+    assert res == {"added": 1, "linked": 1, "diff": 1}
+    assert mgr.find(ours["id"])["remaining_g"] == 640
+    new = next(s for s in mgr.spools() if s.get("fm_id") == "f2")
+    assert new["material"] == "PETG HF" and new["finish"] == "" and new["remaining_g"] == 1000 and new["brand"] == "Bambu Lab"
+    # a second preview has nothing new
+    plan = await svc(hass, "filament_manager_preview", response=True)
+    assert plan["add"] == [] and plan["same"] == [] and len(plan["linked"]) == 2 and plan["can_undo"]
+    # undo removes what was added and the link, our spool stays
+    res = await svc(hass, "filament_manager_undo", response=True)
+    assert res == {"removed": 1, "kept": 0, "unlinked": 1}
+    assert len(mgr.spools()) == 1 and not mgr.find(ours["id"]).get("fm_id")
+    with pytest.raises(ServiceValidationError):
+        await svc(hass, "filament_manager_undo")
