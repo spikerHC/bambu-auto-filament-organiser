@@ -179,3 +179,24 @@ def test_filament_manager_spool_fields() -> None:
     assert (f["material"], f["finish"], f["color"], f["remaining_g"]) == ("PLA", "silk", "#FFD700", 420)
     assert logic.fm_spool({"name": "PLA Matte", "type": "PLA"})["material"] == "PLA Matte"
     assert logic.fm_spool({"name": "PETG Translucent", "type": "PETG"})["finish"] == "clear"
+
+
+def test_filament_manager_pairs_generic_spools_by_colour_and_weight() -> None:
+    ours = [
+        {"id": "o1", "brand": "Alzament", "material": "PLA", "color": "#F98C36", "remaining_g": 200},
+        {"id": "o2", "brand": "Alzament", "material": "PLA", "color": "#F98C36", "remaining_g": 1000},
+        {"id": "o3", "brand": "Sunlu", "material": "PLA", "color": "#FFFFFF", "remaining_g": 300},
+    ]
+    fm = [
+        {"id": "f1", "vendor": "Generic", "type": "PLA", "name": "PLA", "color": "F98C36FF", "remaining_g": 1000},
+        {"id": "f2", "vendor": "Generic", "type": "PLA", "name": "PLA", "color": "F98C36FF", "remaining_g": 200},
+        {"id": "f3", "vendor": "Generic", "type": "PLA", "name": "PLA", "color": "FFFFFFFF", "remaining_g": 300},
+        {"id": "f4", "vendor": "Generic", "type": "PLA", "name": "PLA", "color": "FFFFFFFF", "remaining_g": 1000},
+        {"id": "f5", "vendor": "Generic", "type": "PETG", "name": "PETG", "color": "00FF00FF", "remaining_g": 1000},
+    ]
+    plan = logic.fm_plan(fm, ours)
+    assert {r["fm_id"]: r["spool_id"] for r in plan["same"]} == {"f1": "o2", "f2": "o1", "f3": "o3"}
+    assert plan["diff"] == []
+    add = {r["fm_id"]: r for r in plan["add"]}
+    assert set(add) == {"f4", "f5"} and add["f4"]["similar"] and not add["f5"]["similar"]
+    assert add["f5"]["brand"] == ""

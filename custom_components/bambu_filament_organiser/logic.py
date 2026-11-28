@@ -570,7 +570,7 @@ def fm_spool(item: dict) -> dict:
     total = num(item.get("total_g"))
     remaining = num(item.get("remaining_g"))
     return {
-        "brand": str(item.get("vendor") or "").strip(),
+        "brand": "" if _generic(item.get("vendor")) else str(item.get("vendor") or "").strip(),
         "material": material,
         "finish": finish,
         "color": hex_color(item.get("color")) or "#888888",
@@ -580,46 +580,71 @@ def fm_spool(item: dict) -> dict:
     }
 
 
+def _generic(brand: Any) -> bool:
+    return deacc(brand).lower().strip() in ("", "generic", "unknown", "other", "-")
+
+
 def fm_plan(items: list[dict], spools: list[dict]) -> dict[str, list[dict]]:
     """What an import from the Filament Manager would do. Nothing in our inventory is ever changed.
 
     linked: imported before (same Filament Manager id or the same RFID chip) -> skipped
     same:   probably the same spool already in our inventory (material, colour, brand) -> skipped unless chosen
-    add:    new spools
+    add:    new spools; "similar" when a spool like it is in stock, so it is not ticked by default
     diff:   linked or same spools whose weight differs; our weight is kept
     """
     plan: dict[str, list[dict]] = {"add": [], "same": [], "linked": [], "diff": []}
     ours = [sp for sp in spools if not sp.get("archived")]
     by_fm = {str(sp["fm_id"]): sp for sp in spools if sp.get("fm_id")}
     by_tag = {sp["ams_tag"]: sp for sp in ours if sp.get("ams_tag")}
+    rows: list[dict] = []
+    hits: dict[int, tuple[str, dict]] = {}
     used: set[str] = set()
     for item in items:
         if not isinstance(item, dict) or item.get("id") in (None, ""):
             continue
         fid = str(item["id"])
         fields = fm_spool(item)
-        row = {"fm_id": fid, "name": str(item.get("name") or ""), **fields}
+        rows.append({"fm_id": fid, "name": str(item.get("name") or ""), **fields})
         tag = rfid_id(item.get("rfid"))
         hit = by_fm.get(fid) or (by_tag.get(tag) if tag else None)
-        kind = "linked"
-        if hit is None:
-            kind = "same"
-            near = [
-                sp for sp in ours
-                if sp["id"] not in used and not sp.get("fm_id")
-                and mat_base(sp.get("material")) == mat_base(fields["material"])
-                and color_distance(sp.get("color"), fields["color"]) <= COLOR_MATCH
-                and _same_brand(sp.get("brand"), fields["brand"])
-            ]
-            near.sort(key=lambda sp: (color_distance(sp.get("color"), fields["color"]), abs((num(sp.get("remaining_g")) or 0) - fields["remaining_g"])))
-            hit = near[0] if near else None
-        if hit is None:
+        if hit is not None and hit["id"] not in used:
+            hits[len(rows) - 1] = ("linked", hit)
+            used.add(hit["id"])
+
+    def alike(sp: dict, row: dict) -> bool:
+        return (
+            mat_base(sp.get("material")) == mat_base(row["material"])
+            and color_distance(sp.get("color"), row["color"]) <= COLOR_MATCH
+            and (_generic(row["brand"]) or _same_brand(sp.get("brand"), row["brand"]))
+        )
+
+    # pair the rest with spools in stock, the closest colour and weight first (all pairs at once,
+    # so a full Filament Manager spool does not take the nearly empty one of ours)
+    pairs = []
+    for i, row in enumerate(rows):
+        if i in hits:
+            continue
+        for sp in ours:
+            if sp["id"] in used or sp.get("fm_id") or not alike(sp, row):
+                continue
+            d = color_distance(sp.get("color"), row["color"])
+            dg = abs((num(sp.get("remaining_g")) or 0) - row["remaining_g"])
+            pairs.append((round(d / 15), dg, d, i, sp))
+    pairs.sort(key=lambda x: x[:4])
+    for _b, _dg, _d, i, sp in pairs:
+        if i in hits or sp["id"] in used:
+            continue
+        hits[i] = ("same", sp)
+        used.add(sp["id"])
+    for i, row in enumerate(rows):
+        if i not in hits:
+            row["similar"] = any(alike(sp, row) for sp in ours)
             plan["add"].append(row)
             continue
-        used.add(hit["id"])
+        kind, hit = hits[i]
         row.update(spool_id=hit["id"], code=hit.get("code"), ours_g=num(hit.get("remaining_g")))
         plan[kind].append(row)
-        if row["ours_g"] is not None and abs(row["ours_g"] - fields["remaining_g"]) >= FM_GRAMS_DIFF:
+        if row["ours_g"] is not None and abs(row["ours_g"] - row["remaining_g"]) >= FM_GRAMS_DIFF:
             plan["diff"].append(row)
     return plan
 
