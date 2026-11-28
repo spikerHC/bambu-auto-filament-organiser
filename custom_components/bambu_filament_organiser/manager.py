@@ -17,7 +17,10 @@ from homeassistant.core import Event, EventStateChangedData, HomeAssistant, Stat
 from homeassistant.exceptions import ServiceValidationError
 from homeassistant.helpers import device_registry as dr, entity_registry as er
 from homeassistant.helpers.dispatcher import async_dispatcher_send
-from homeassistant.helpers.event import async_track_state_change_event, async_track_time_change
+from datetime import timedelta
+
+from homeassistant.helpers.event import async_track_state_change_event, async_track_time_change, async_track_time_interval
+from homeassistant.util import dt as dt_util
 from homeassistant.util import dt as dt_util
 from homeassistant.helpers.storage import Store
 from homeassistant.util import slugify
@@ -31,6 +34,15 @@ from .const import (
     CONF_COUNT_FAILED,
     CONF_ENERGY_PRICE,
     CONF_ENERGY_SENSOR,
+    CONF_ENERGY_PRICE_ENTITY,
+    CONF_FM_DAILY,
+    CONF_DRY_DAYS,
+    CONF_HUMIDITY_SENSOR,
+    CONF_HUMIDITY_MAX,
+    DEFAULT_FM_DAILY,
+    DEFAULT_DRY_DAYS,
+    DEFAULT_HUMIDITY_MAX,
+    FM_DAILY_HOUR,
     CONF_ENTITIES,
     CONF_LOW_THRESHOLD,
     CONF_NOTIFY_TARGETS,
@@ -66,6 +78,7 @@ from .discovery import rack_number
 
 TAG_PREFIX = "bfo-"
 TAG_ACTION = "BFO"
+FM_ACTION = "BFOFM"
 TAG_MAX_ACTIONS = 6
 from .messages import slot_label, text
 
@@ -93,6 +106,7 @@ SPOOL_FIELDS = {
     "location": str,
     "low_g": float,
     "note": str,
+    "dried": str,
     "estimate": bool,
     "empty": bool,
     "archived": bool,
@@ -118,7 +132,7 @@ def _empty_data() -> dict[str, Any]:
 
 
 # kept once for all printers; everything else (slots, job, prints, months …) belongs to one printer
-SHARED_KEYS = ("spools", "tares", "low_notified", "brands", "materials", "codes_v", "fm_last")
+SHARED_KEYS = ("spools", "tares", "low_notified", "brands", "materials", "codes_v", "fm_last", "fm_seen", "fm_offer")
 
 
 class PrinterData(dict):
@@ -178,6 +192,8 @@ class Inventory:
             base = _empty_data()
             data = {k: base[k] for k in SHARED_KEYS if k in base}
             data.setdefault("fm_last", {})
+            data.setdefault("fm_seen", [])
+            data.setdefault("fm_offer", [])
             if isinstance(stored, dict):
                 data.update({k: v for k, v in stored.items() if k in SHARED_KEYS})
                 if "codes_v" not in stored:  # stored by 0.3 or older
@@ -204,6 +220,8 @@ class Inventory:
             # NFC/QR spool labels: a scan asks on the phone which slot the spool went into
             self._unsubs.append(self.hass.bus.async_listen("tag_scanned", self._on_tag))
             self._unsubs.append(self.hass.bus.async_listen("mobile_app_notification_action", self._on_tag_action))
+            # optional: once a day, new spools in the Bambu Filament Manager are offered, never added on their own
+            self._unsubs.append(async_track_time_change(self.hass, self._fm_daily, hour=FM_DAILY_HOUR, minute=0, second=20))
 
     def remove(self, manager: FilamentManager) -> None:
         self.managers.pop(manager.entry.entry_id, None)
@@ -312,8 +330,43 @@ class Inventory:
                     out.append(service)
         return out
 
+    async def _fm_daily(self, _now: Any = None) -> None:
+        printers = self.printers()
+        if not printers or not printers[0].options.get(CONF_FM_DAILY, DEFAULT_FM_DAILY) or self.data is None:
+            return
+        m = printers[0]
+        try:
+            plan = m.fm_preview()
+        except ServiceValidationError:
+            return
+        seen = set(self.data.get("fm_seen") or [])
+        fresh = [r for r in plan["add"] if r["fm_id"] not in seen]
+        if not fresh:
+            return
+        self.data["fm_seen"] = sorted(seen | {r["fm_id"] for r in fresh})
+        self.data["fm_offer"] = [r["fm_id"] for r in fresh]
+        self.save()
+        lang = m.language
+        names = ", ".join(f"{r.get('brand') or ''} {r.get('material') or ''} {r.get('color') or ''}".strip() for r in fresh[:5])
+        if len(fresh) > 5:
+            names += " …"
+        title = text(lang, "fm_new_title")
+        body = text(lang, "fm_new_body", n=str(len(fresh)), list=names)
+        m.notify_action("fm_new", title, body, [{"action": f"{FM_ACTION}|add", "title": text(lang, "fm_add")}])
+
     async def _on_tag_action(self, event: Event) -> None:
         parts = str(event.data.get("action") or "").split("|")
+        if parts == [FM_ACTION, "add"] and self.data is not None and self.printers():
+            m = self.printers()[0]
+            offer = list(self.data.get("fm_offer") or [])
+            if offer:
+                try:
+                    res = await m.async_fm_import(offer, {})
+                except ServiceValidationError:
+                    return
+                self.data["fm_offer"] = []
+                m.notify_action("fm_new", text(m.language, "fm_new_title"), text(m.language, "fm_added", n=str(res["added"])), [])
+            return
         if len(parts) not in (3, 4) or parts[0] != TAG_ACTION or self.data is None:
             return
         spool = self.data["spools"].get(parts[1])
@@ -406,6 +459,50 @@ class FilamentManager:
     def energy_price(self) -> float:
         return float(self.options.get(CONF_ENERGY_PRICE, DEFAULT_ENERGY_PRICE) or 0)
 
+    def price_now(self) -> tuple[float, str]:
+        """Electricity price per kWh now: from the price entity when it has a number, else the fixed price."""
+        entity_id = self.options.get(CONF_ENERGY_PRICE_ENTITY)
+        state = self.hass.states.get(entity_id) if entity_id else None
+        if _usable(state):
+            price = logic.to_per_kwh(state.state, state.attributes.get("unit_of_measurement"))
+            if price is not None:
+                return price, "entity"
+        return self.energy_price, "fixed"
+
+    def _energy_tick(self) -> None:
+        """One slice of the running print: the energy since the last slice at the price of this moment."""
+        job = self.data["job"]
+        if job is None:
+            return
+        now = time.time()
+        price, src = self.price_now()
+        reading = self._energy_reading()
+        if "e_t" not in job:  # a print started before 0.9: begin summing now
+            job.update({"e_t": now, "e_last": reading, "e_kwh": 0.0, "e_cost": 0.0})
+            return
+        kwh = 0.0
+        if self.options.get(CONF_ENERGY_SENSOR):
+            last = job.get("e_last")
+            if reading is not None:
+                if last is not None and reading >= last:
+                    kwh = reading - last
+                job["e_last"] = reading
+        else:
+            kwh = max(0.0, now - (job.get("e_t") or now)) / 3600 * max(0.0, self.printer_power) / 1000
+        job["e_t"] = now
+        if kwh > 0:
+            logic.price_slice(kwh, price, job)
+            job["e_src"] = "entity" if src == "entity" or job.get("e_src") == "entity" else "fixed"
+
+    @callback
+    def _on_minute(self, _now: Any) -> None:
+        if self.data["job"] is None:
+            return
+        self._energy_tick()
+        self._ticks = getattr(self, "_ticks", 0) + 1
+        if self._ticks % 5 == 0:
+            self._save_own()
+
     @property
     def printer_power(self) -> float:
         return float(self.options.get(CONF_PRINTER_POWER, DEFAULT_PRINTER_POWER) or 0)
@@ -425,14 +522,19 @@ class FilamentManager:
             return None
         return logic.to_hours(state.state, state.attributes.get("unit_of_measurement"))
 
-    def _cost(self, material: float, kwh: float, source: str, guessed: bool) -> dict[str, Any]:
-        energy = kwh * self.energy_price
+    def _cost(self, material: float, kwh: float, source: str, guessed: bool, used: float | None = None, job: dict | None = None) -> dict[str, Any]:
+        price, psrc = self.price_now()
+        energy, avg = logic.energy_cost(kwh if used is None else used, kwh, job or {}, price)
+        if job and job.get("e_src"):
+            psrc = job["e_src"]
         return {
             "material": round(material, 2),
             "energy": round(energy, 2),
             "kwh": round(kwh, 3),
             "total": round(material + energy, 2),
             "energy_source": source,
+            "energy_price_avg": round(avg, 4),
+            "energy_price_source": psrc,
             "price_guessed": guessed,
             "currency": self.currency,
         }
@@ -445,7 +547,7 @@ class FilamentManager:
         split = logic.split_print(job.get("total"), job.get("weights") or {}, job.get("mapping"), job.get("active"), 1.0, self.trays, self.rack)
         pairs = [(None if slot == UNASSIGNED else self.spool_in_slot(slot), g) for slot, g in split.items()]
         material, guessed, _each = logic.material_cost(pairs, self.spools())
-        _used, kwh, source = logic.energy_use(
+        used, kwh, source = logic.energy_use(
             job.get("started") or time.time(),
             time.time(),
             self.printer_power,
@@ -453,7 +555,7 @@ class FilamentManager:
             self._energy_reading(),
             self._remaining_hours(),
         )
-        return self._cost(material, kwh, source, guessed)
+        return self._cost(material, kwh, source, guessed, used, job)
 
     @property
     def slots(self) -> list[str]:
@@ -505,6 +607,10 @@ class FilamentManager:
         when = dt_util.utc_from_timestamp(ts) if ts else dt_util.utcnow()
         return dt_util.as_local(when).strftime("%Y-%m")
 
+    def stats(self) -> list[dict[str, Any]]:
+        """Monthly totals of every printer, for the statistics (per material, brand, printer, month and year)."""
+        return [{"printer": m.printer_name, "entry_id": m.entry.entry_id, "months": m.data["months"]} for m in self.inv.printers()]
+
     def month_stats(self, count: int = 12) -> list[dict[str, Any]]:
         """Monthly filament use and cost, newest first, the current month always included."""
         months = dict(self.data["months"])
@@ -532,8 +638,17 @@ class FilamentManager:
         self.rack = rack_number(self.hass, self.trays)
         watched = [e for e in self.entities.values() if e] + list(self.trays.values())
         self._unsubs.append(async_track_state_change_event(self.hass, watched, self._on_change))
-        # a new month starts the monthly sensors from zero
+        # a new month starts the monthly sensors from zero; a new day may need a drying reminder
         self._unsubs.append(async_track_time_change(self.hass, self._on_midnight, hour=0, minute=0, second=5))
+        # the energy of a running print is summed minute by minute at the price of that minute
+        self._unsubs.append(async_track_time_interval(self.hass, self._on_minute, timedelta(minutes=1)))
+        hum = self.options.get(CONF_HUMIDITY_SENSOR)
+        if hum:
+            self._unsubs.append(async_track_state_change_event(self.hass, [hum], self._on_humidity))
+        if not self.data.get("stats_v"):
+            logic.backfill_breakdown(self.data["months"], self.data["prints"], self.data["spools"], self._month)
+            self.data["stats_v"] = 1
+            self._save_own()
         # catch up with what happened while Home Assistant was off
         status = self.hass.states.get(self.entities.get(ROLE_STATUS, ""))
         if _usable(status):
@@ -548,6 +663,55 @@ class FilamentManager:
 
     @callback
     def _on_midnight(self, _now: Any) -> None:
+        self._check_dry()
+        self._update()
+
+    def dry_due(self) -> list[tuple[str, dict, int]]:
+        """Spools in this printer's slots that were dried at least the set number of days ago: (slot, spool, days)."""
+        limit = int(self.options.get(CONF_DRY_DAYS, DEFAULT_DRY_DAYS) or 0)
+        if limit <= 0:
+            return []
+        today = dt_util.now().date()
+        out = []
+        for slot in self.slots:
+            sp = self.spool_in_slot(slot)
+            days = logic.days_since(sp.get("dried"), today) if sp and sp.get("dried") else None
+            if days is not None and days >= limit:
+                out.append((slot, sp, days))
+        return out
+
+    def _check_dry(self) -> None:
+        """One reminder per drying: when a spool in the AMS was dried too long ago."""
+        due = [(slot, sp, d) for slot, sp, d in self.dry_due() if sp.get("dry_note") != sp.get("dried")]
+        if not due:
+            return
+        lines = [text(self.language, "dry_line", slot=slot_label(self.language, slot), spool=_spool_name(sp), days=str(d)) for slot, sp, d in due]
+        for _slot, sp, _d in due:
+            sp["dry_note"] = sp.get("dried")
+        self._save()
+        self._notify("dry", text(self.language, "dry_title"), "\n".join(lines))
+
+    def humidity(self) -> dict[str, Any] | None:
+        entity_id = self.options.get(CONF_HUMIDITY_SENSOR)
+        state = self.hass.states.get(entity_id) if entity_id else None
+        if not _usable(state):
+            return None
+        value = logic.num(state.state)
+        if value is None:
+            return None
+        limit = float(self.options.get(CONF_HUMIDITY_MAX, DEFAULT_HUMIDITY_MAX) or DEFAULT_HUMIDITY_MAX)
+        return {"value": round(value, 1), "max": limit, "high": value > limit}
+
+    @callback
+    def _on_humidity(self, _event: Event) -> None:
+        hum = self.humidity()
+        if hum is None:
+            return
+        if hum["high"] and not self.data.get("hum_warned"):
+            self.data["hum_warned"] = True
+            self._notify("humidity", text(self.language, "hum_title"), text(self.language, "hum_body", value=f"{hum['value']:.0f}", limit=f"{hum['max']:.0f}"))
+        elif not hum["high"] and self.data.get("hum_warned") and hum["value"] <= hum["max"] - 5:
+            self.data["hum_warned"] = False
         self._update()
 
     async def async_unload(self) -> None:
@@ -614,6 +778,10 @@ class FilamentManager:
             "active": [],
             "swaps": [],
             "energy_start": self._energy_reading(),
+            "e_t": time.time(),
+            "e_last": self._energy_reading(),
+            "e_kwh": 0.0,
+            "e_cost": 0.0,
         }
         self._snapshot()
         self._save()
@@ -710,6 +878,8 @@ class FilamentManager:
     async def _finish_job(self, final_state: str) -> None:
         self._snapshot()
         job = self.data["job"]
+        if job is not None:
+            self._energy_tick()
         self.data["job"] = None
         if job is None:
             return
@@ -731,7 +901,10 @@ class FilamentManager:
         kwh, _total_kwh, source = logic.energy_use(
             job.get("started") or ended, ended, self.printer_power, job.get("energy_start"), self._energy_reading()
         )
-        record["cost"] = self._cost(material, kwh, source, guessed)
+        record["cost"] = self._cost(material, kwh, source, guessed, kwh, job)
+        for part in record["parts"]:
+            sp = self.data["spools"].get(part.get("spool_id") or "") or {}
+            part["material"], part["brand"] = sp.get("material") or "", sp.get("brand") or ""
         record.update(
             {
                 "id": uuid.uuid4().hex[:10],
@@ -906,6 +1079,18 @@ class FilamentManager:
     def low(self) -> list[dict]:
         return logic.low_groups(list(self.data["spools"].values()), self.threshold)
 
+    def notify_action(self, notice_id: str, title: str, message: str, actions: list[dict]) -> None:
+        """A notification with buttons on the phones (the persistent notification has no buttons)."""
+        if self.options.get(CONF_PERSISTENT, DEFAULT_PERSISTENT):
+            persistent_notification.async_create(self.hass, message, title=title, notification_id=f"{DOMAIN}_{notice_id}")
+        for target in self.options.get(CONF_NOTIFY_TARGETS, []) or []:
+            service = target.split(".", 1)[-1]
+            if self.hass.services.has_service("notify", service):
+                data = {"title": title, "message": message}
+                if actions and service.startswith("mobile_app_"):
+                    data["data"] = {"actions": actions, "tag": f"{DOMAIN}_{notice_id}"}
+                self.hass.async_create_task(self.hass.services.async_call("notify", service, data, blocking=False))
+
     def _notify(self, notice_id: str, title: str, message: str) -> None:
         if self.options.get(CONF_PERSISTENT, DEFAULT_PERSISTENT):
             persistent_notification.async_create(
@@ -986,6 +1171,9 @@ class FilamentManager:
             out["finish"] = ""
         if "colors" in fields:
             out["colors"] = logic.extra_colors(fields["colors"])
+        if out.get("dried"):
+            day = out["dried"][:10]
+            out["dried"] = day if logic.days_since(day, dt_util.now().date()) is not None else ""
         return out
 
     async def async_add_spool(self, fields: dict[str, Any]) -> dict:
@@ -1453,6 +1641,9 @@ class FilamentManager:
             "job": self.data["job"],
             "job_cost": self.job_cost(),
             "months": self.month_stats(),
+            "stats": self.stats(),
+            "dry_days": int(self.options.get(CONF_DRY_DAYS, DEFAULT_DRY_DAYS) or 0),
+            "humidity": self.humidity(),
             "currency": self.currency,
             "summary": self.summary(),
             "entry_id": self.entry.entry_id,

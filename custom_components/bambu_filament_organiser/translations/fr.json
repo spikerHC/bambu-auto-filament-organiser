@@ -60,8 +60,13 @@
           "count_failed": "Compter les impressions échouées et annulées",
           "check_before_print": "Vérifier le filament avant l'impression",
           "energy_price": "Prix de l'électricité par kWh",
+          "energy_price_entity": "Entité du prix de l'électricité (facultatif)",
           "printer_power": "Puissance moyenne de l'imprimante (W)",
-          "energy_sensor": "Compteur d'énergie de la prise de l'imprimante (facultatif)"
+          "energy_sensor": "Compteur d'énergie de la prise de l'imprimante (facultatif)",
+          "fm_daily": "Vérifier le Bambu Filament Manager chaque jour",
+          "dry_days": "Rappel de séchage après (jours)",
+          "humidity_sensor": "Capteur d'humidité (facultatif)",
+          "humidity_max": "Humidité maximale (%)"
         },
         "data_description": {
           "low_threshold": "Total en grammes d'une couleur (toutes les bobines de même matériau, couleur et finition) à partir duquel vous êtes averti.",
@@ -71,8 +76,13 @@
           "count_failed": "Déduit la part de filament imprimée avant l'arrêt, selon la progression. Les grammes sont une estimation ; pesez la bobine pour une valeur exacte.",
           "check_before_print": "Quand une impression démarre et qu'une bobine a moins de filament que nécessaire, vous êtes prévenu tout de suite.",
           "energy_price": "Utilisé pour la part énergie du coût d'impression, dans la devise de Home Assistant.",
+          "energy_price_entity": "Capteur ou nombre avec le prix actuel par kWh, pour les tarifs horaires ou dynamiques (Tempo, HP/HC, Tibber, Nord Pool …). L'énergie d'une impression est additionnée minute par minute au prix de cette minute. Les unités par kWh, MWh, Wh et en centimes fonctionnent. Sans nombre, le prix fixe ci-dessus est utilisé.",
           "printer_power": "Utilisée quand aucun compteur d'énergie n'est défini. Une Bambu Lab A1 ou P1 consomme en moyenne environ 100 W avec du PLA.",
-          "energy_sensor": "Capteur d'énergie (kWh) de la prise connectée de l'imprimante. S'il est défini, la consommation réelle de chaque impression est mesurée."
+          "energy_sensor": "Capteur d'énergie (kWh) de la prise connectée de l'imprimante. S'il est défini, la consommation réelle de chaque impression est mesurée.",
+          "fm_daily": "Une fois par jour (10:00), le Filament Manager est vérifié pour trouver de nouvelles bobines. Vous recevez une notification avec un bouton pour les ajouter ; rien n'est ajouté tout seul.",
+          "dry_days": "Rappelle de sécher une bobine dans l'AMS ce nombre de jours après la date de séchage indiquée dans l'éditeur de bobine. 0 le désactive.",
+          "humidity_sensor": "Humidité près du filament, p. ex. l'humidité de l'AMS ou un capteur dans votre boîte sèche. Affichée sur la carte, avec une notification si elle est trop élevée.",
+          "humidity_max": "Au-dessus de cette humidité, vous recevez une notification."
         }
       }
     }
@@ -231,6 +241,10 @@
           "name": "Autres couleurs",
           "description": "Deuxième et troisième couleur d'un filament bicolore, tricolore ou dégradé, en valeurs hex séparées par des virgules, p. ex. #D4A640,#C8CCD2."
         },
+        "dried": {
+          "name": "Séchée",
+          "description": "Date du dernier séchage de la bobine (AAAA-MM-JJ)."
+        },
         "net_g": {
           "name": "Poids net",
           "description": "Poids du filament d'une bobine pleine."
@@ -308,6 +322,10 @@
         "colors": {
           "name": "Autres couleurs",
           "description": "Deuxième et troisième couleur d'un filament bicolore, tricolore ou dégradé, en valeurs hex séparées par des virgules, p. ex. #D4A640,#C8CCD2."
+        },
+        "dried": {
+          "name": "Séchée",
+          "description": "Date du dernier séchage de la bobine (AAAA-MM-JJ)."
         },
         "net_g": {
           "name": "Poids net",

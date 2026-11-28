@@ -60,8 +60,13 @@
           "count_failed": "Počítať zlyhané a zrušené tlače",
           "check_before_print": "Kontrola filamentu pred tlačou",
           "energy_price": "Cena elektriny za kWh",
+          "energy_price_entity": "Entita s cenou elektriny (nepovinné)",
           "printer_power": "Priemerný príkon tlačiarne (W)",
-          "energy_sensor": "Meranie energie zásuvky tlačiarne (nepovinné)"
+          "energy_sensor": "Meranie energie zásuvky tlačiarne (nepovinné)",
+          "fm_daily": "Každý deň skontrolovať Bambu Filament Manager",
+          "dry_days": "Pripomenúť sušenie po (dňoch)",
+          "humidity_sensor": "Senzor vlhkosti (nepovinné)",
+          "humidity_max": "Najvyššia vlhkosť (%)"
         },
         "data_description": {
           "low_threshold": "Súčet gramov jednej farby (všetky cievky rovnakého materiálu, farby a povrchu), pri ktorom príde upozornenie.",
@@ -71,8 +76,13 @@
           "count_failed": "Odpočíta tú časť filamentu, ktorá sa vytlačila pred zastavením, podľa priebehu tlače. Gramy sú odhad; presnú hodnotu zistíte odvážením cievky.",
           "check_before_print": "Keď sa začne tlač a na cievke je menej filamentu, než tlač potrebuje, hneď príde upozornenie.",
           "energy_price": "Použije sa na energiu v cene tlače, v mene nastavenej v Home Assistante.",
+          "energy_price_entity": "Senzor alebo číslo s aktuálnou cenou za kWh, pre tarify podľa času alebo dynamické tarify (Tempo, vysoká/nízka tarifa, Tibber, Nord Pool …). Energia tlače sa sčítava po minútach za cenu v danej minúte. Fungujú jednotky za kWh, MWh, Wh aj v centoch. Keď nemá číslo, použije sa pevná cena vyššie.",
           "printer_power": "Použije sa, keď nie je nastavené meranie energie. Bambu Lab A1 alebo P1 berie s PLA v priemere asi 100 W.",
-          "energy_sensor": "Senzor energie (kWh) smart zásuvky, v ktorej je tlačiareň. Keď je nastavený, meria sa skutočná spotreba každej tlače."
+          "energy_sensor": "Senzor energie (kWh) smart zásuvky, v ktorej je tlačiareň. Keď je nastavený, meria sa skutočná spotreba každej tlače.",
+          "fm_daily": "Raz denne (o 10:00) sa vo Filament Manageri hľadajú nové cievky. Príde upozornenie s tlačidlom na pridanie, samo sa nič nepridá.",
+          "dry_days": "Pripomenie vysušiť cievku v AMS po toľkých dňoch od dátumu sušenia zadaného v úprave cievky. 0 vypne pripomienky.",
+          "humidity_sensor": "Vlhkosť pri filamente, napr. vlhkosť AMS alebo senzor v suchom boxe. Zobrazí sa v karte a pri vysokej vlhkosti príde upozornenie.",
+          "humidity_max": "Nad touto vlhkosťou príde upozornenie."
         }
       }
     }
@@ -231,6 +241,10 @@
           "name": "Ďalšie farby",
           "description": "Druhá a tretia farba dvojfarebného, trojfarebného alebo gradientového filamentu, ako hex hodnoty oddelené čiarkou, napr. #D4A640,#C8CCD2."
         },
+        "dried": {
+          "name": "Sušená",
+          "description": "Dátum, kedy bola cievka naposledy sušená (RRRR-MM-DD)."
+        },
         "net_g": {
           "name": "Čistá váha",
           "description": "Váha filamentu na plnej cievke."
@@ -308,6 +322,10 @@
         "colors": {
           "name": "Ďalšie farby",
           "description": "Druhá a tretia farba dvojfarebného, trojfarebného alebo gradientového filamentu, ako hex hodnoty oddelené čiarkou, napr. #D4A640,#C8CCD2."
+        },
+        "dried": {
+          "name": "Sušená",
+          "description": "Dátum, kedy bola cievka naposledy sušená (RRRR-MM-DD)."
         },
         "net_g": {
           "name": "Čistá váha",

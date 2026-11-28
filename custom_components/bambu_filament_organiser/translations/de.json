@@ -60,8 +60,13 @@
           "count_failed": "Fehlgeschlagene und abgebrochene Drucke zählen",
           "check_before_print": "Filament vor dem Druck prüfen",
           "energy_price": "Strompreis pro kWh",
+          "energy_price_entity": "Strompreis-Entität (optional)",
           "printer_power": "Durchschnittliche Leistung des Druckers (W)",
-          "energy_sensor": "Energiezähler der Drucker-Steckdose (optional)"
+          "energy_sensor": "Energiezähler der Drucker-Steckdose (optional)",
+          "fm_daily": "Bambu Filament Manager täglich prüfen",
+          "dry_days": "Trocknungserinnerung nach (Tagen)",
+          "humidity_sensor": "Feuchtigkeitssensor (optional)",
+          "humidity_max": "Höchste Luftfeuchtigkeit (%)"
         },
         "data_description": {
           "low_threshold": "Gesamtgramm einer Farbe (alle Spulen mit gleichem Material, Farbe und Oberfläche), ab der gewarnt wird.",
@@ -71,8 +76,13 @@
           "count_failed": "Zieht den Teil des Filaments ab, der vor dem Abbruch gedruckt wurde, nach dem Druckfortschritt. Die Gramm sind eine Schätzung; für einen genauen Wert die Spule wiegen.",
           "check_before_print": "Startet ein Druck und hat eine Spule weniger Filament, als der Druck braucht, kommt sofort eine Benachrichtigung.",
           "energy_price": "Für den Energieanteil der Druckkosten, in der Währung von Home Assistant.",
+          "energy_price_entity": "Sensor oder Zahl mit dem aktuellen Preis pro kWh, für zeitabhängige oder dynamische Tarife (Tempo, HT/NT, Tibber, Nord Pool …). Die Energie eines Drucks wird Minute für Minute zum Preis dieser Minute aufsummiert. Einheiten pro kWh, MWh, Wh und in Cent funktionieren. Ohne Zahl gilt der feste Preis oben.",
           "printer_power": "Wird genutzt, wenn kein Energiezähler gesetzt ist. Ein Bambu Lab A1 oder P1 braucht mit PLA im Schnitt etwa 100 W.",
-          "energy_sensor": "Energiesensor (kWh) einer smarten Steckdose, an der der Drucker hängt. Damit wird der echte Verbrauch jedes Drucks gemessen."
+          "energy_sensor": "Energiesensor (kWh) einer smarten Steckdose, an der der Drucker hängt. Damit wird der echte Verbrauch jedes Drucks gemessen.",
+          "fm_daily": "Einmal am Tag (10:00) wird der Filament Manager nach neuen Spulen durchsucht. Du bekommst eine Benachrichtigung mit einer Schaltfläche zum Hinzufügen; von selbst wird nichts hinzugefügt.",
+          "dry_days": "Erinnert daran, eine Spule im AMS so viele Tage nach dem im Spulen-Editor eingetragenen Trocknungsdatum zu trocknen. 0 schaltet es aus.",
+          "humidity_sensor": "Luftfeuchtigkeit beim Filament, z. B. die AMS-Feuchtigkeit oder ein Sensor in der Trockenbox. Wird in der Karte angezeigt, mit Benachrichtigung bei zu hoher Feuchtigkeit.",
+          "humidity_max": "Über diesem Wert kommt eine Benachrichtigung."
         }
       }
     }
@@ -231,6 +241,10 @@
           "name": "Weitere Farben",
           "description": "Zweite und dritte Farbe eines zweifarbigen, dreifarbigen oder Farbverlauf-Filaments, als Hex-Werte durch Kommas getrennt, z. B. #D4A640,#C8CCD2."
         },
+        "dried": {
+          "name": "Getrocknet",
+          "description": "Datum, an dem die Spule zuletzt getrocknet wurde (JJJJ-MM-TT)."
+        },
         "net_g": {
           "name": "Nettogewicht",
           "description": "Filamentgewicht einer vollen Spule."
@@ -308,6 +322,10 @@
         "colors": {
           "name": "Weitere Farben",
           "description": "Zweite und dritte Farbe eines zweifarbigen, dreifarbigen oder Farbverlauf-Filaments, als Hex-Werte durch Kommas getrennt, z. B. #D4A640,#C8CCD2."
+        },
+        "dried": {
+          "name": "Getrocknet",
+          "description": "Datum, an dem die Spule zuletzt getrocknet wurde (JJJJ-MM-TT)."
         },
         "net_g": {
           "name": "Nettogewicht",

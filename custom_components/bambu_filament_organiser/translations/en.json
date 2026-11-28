@@ -60,8 +60,13 @@
           "count_failed": "Count failed and cancelled prints",
           "check_before_print": "Check the filament before a print",
           "energy_price": "Electricity price per kWh",
+          "energy_price_entity": "Electricity price entity (optional)",
           "printer_power": "Average printer power (W)",
-          "energy_sensor": "Energy meter of the printer plug (optional)"
+          "energy_sensor": "Energy meter of the printer plug (optional)",
+          "fm_daily": "Check the Bambu Filament Manager every day",
+          "dry_days": "Drying reminder after (days)",
+          "humidity_sensor": "Humidity sensor (optional)",
+          "humidity_max": "Highest humidity (%)"
         },
         "data_description": {
           "low_threshold": "Total grams of one colour (all spools of the same material, colour and finish) at which you get a warning.",
@@ -71,8 +76,13 @@
           "count_failed": "Subtract the part of the filament that was printed before the print stopped, by the print progress. The grams are an estimate; weigh the spool for an exact value.",
           "check_before_print": "When a print starts and a spool has less filament than the print needs, you get a notification right away.",
           "energy_price": "Used for the energy part of the print cost, in your Home Assistant currency.",
+          "energy_price_entity": "Sensor or number with the current price per kWh, for time-of-use or dynamic tariffs (Tempo, peak/off-peak, Tibber, Nord Pool …). The energy of a print is added up minute by minute at the price of that minute. Units per kWh, MWh, Wh and in cents work. When it has no number, the fixed price above is used.",
           "printer_power": "Used when no energy meter is set. A Bambu Lab A1 or P1 uses about 100 W on average with PLA.",
-          "energy_sensor": "Energy sensor (kWh) of a smart plug the printer is on. When set, the real energy use of each print is measured."
+          "energy_sensor": "Energy sensor (kWh) of a smart plug the printer is on. When set, the real energy use of each print is measured.",
+          "fm_daily": "Once a day (10:00) the Filament Manager is checked for new spools. You get a notification with a button to add them; nothing is added on its own.",
+          "dry_days": "Reminds you to dry a spool in the AMS this many days after the drying date set in the spool editor. 0 turns it off.",
+          "humidity_sensor": "Humidity at your filament, e.g. the AMS humidity or a sensor in your dry box. Shown on the card, with a notification when it is too high.",
+          "humidity_max": "Above this humidity you get a notification."
         }
       }
     }
@@ -231,6 +241,10 @@
           "name": "More colours",
           "description": "Second and third colour of dual, tri-colour or gradient filament, as hex values separated by commas, e.g. #D4A640,#C8CCD2."
         },
+        "dried": {
+          "name": "Dried",
+          "description": "Date when the spool was last dried (YYYY-MM-DD)."
+        },
         "net_g": {
           "name": "Net weight",
           "description": "Filament weight of a full spool."
@@ -308,6 +322,10 @@
         "colors": {
           "name": "More colours",
           "description": "Second and third colour of dual, tri-colour or gradient filament, as hex values separated by commas, e.g. #D4A640,#C8CCD2."
+        },
+        "dried": {
+          "name": "Dried",
+          "description": "Date when the spool was last dried (YYYY-MM-DD)."
         },
         "net_g": {
           "name": "Net weight",

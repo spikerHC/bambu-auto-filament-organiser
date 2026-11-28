@@ -206,3 +206,17 @@ def test_extra_colors():
     assert logic.extra_colors("#d4a640, c8ccd2") == "#D4A640,#C8CCD2"
     assert logic.extra_colors(["#111111", "bad", "#222222", "#333333"]) == "#111111,#222222"
     assert logic.extra_colors(None) == ""
+
+
+def test_price_units_and_running_cost():
+    assert logic.to_per_kwh("120", "EUR/MWh") == 0.12
+    assert logic.to_per_kwh("25", "ct/kWh") == 0.25
+    assert logic.to_per_kwh("0.0002", "€/Wh") == 0.2
+    assert logic.to_per_kwh("0.3", None) == 0.3
+    assert logic.to_per_kwh("x", "EUR/kWh") is None
+    acc = {}
+    logic.price_slice(1.0, 0.1, acc)
+    logic.price_slice(1.0, 0.3, acc)
+    cost, avg = logic.energy_cost(2.0, 3.0, acc, 0.5)
+    assert round(cost, 3) == 0.9 and round(avg, 3) == 0.3
+    assert logic.energy_cost(1.0, 1.0, {}, 0.2) == (0.2, 0.2)

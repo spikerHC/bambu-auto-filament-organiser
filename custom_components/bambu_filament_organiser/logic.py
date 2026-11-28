@@ -767,6 +767,50 @@ def to_kwh(value: Any, unit: Any) -> float | None:
     return v * factor if v is not None and factor else None
 
 
+def to_per_kwh(value: Any, unit: Any) -> float | None:
+    """Electricity price per kWh from a price sensor: EUR/kWh as is, /MWh and /Wh converted, cents to the currency."""
+    v = num(value)
+    if v is None:
+        return None
+    u = str(unit or "").strip().lower().replace(" ", "")
+    if u.endswith("/mwh"):
+        v /= 1000
+    elif u.endswith("/wh"):
+        v *= 1000
+    if u.startswith(("ct/", "c/", "cent", "¢", "p/", "pence")):
+        v /= 100
+    return v
+
+
+def price_slice(kwh: float, price: float, acc: dict) -> None:
+    """Add the energy of one time slice at the price of that moment to the running totals of a print."""
+    if kwh <= 0:
+        return
+    acc["e_kwh"] = round((num(acc.get("e_kwh")) or 0.0) + kwh, 6)
+    acc["e_cost"] = round((num(acc.get("e_cost")) or 0.0) + kwh * price, 6)
+
+
+def energy_cost(used: float, total: float, acc: dict, price_now: float) -> tuple[float, float]:
+    """Energy cost of a print: the slices summed so far, the rest at the current price. Returns (cost, average price)."""
+    acc_kwh, acc_cost = num(acc.get("e_kwh")) or 0.0, num(acc.get("e_cost")) or 0.0
+    if acc_kwh <= 0:
+        return total * price_now, price_now
+    avg = acc_cost / acc_kwh
+    # what was measured but not yet summed (a restart, the last minute) goes at the average price so far
+    cost = acc_cost + max(0.0, used - acc_kwh) * avg + max(0.0, total - max(used, acc_kwh)) * price_now
+    return cost, (cost / total if total > 0 else avg)
+
+
+def days_since(day: Any, today: Any) -> int | None:
+    """Whole days from a YYYY-MM-DD date to today (a date)."""
+    from datetime import date
+    try:
+        d = date.fromisoformat(str(day)[:10])
+    except ValueError:
+        return None
+    return (today - d).days
+
+
 def to_hours(value: Any, unit: Any) -> float | None:
     """Duration sensor reading in hours (the Bambu Lab remaining time is in minutes)."""
     v = num(value)
@@ -846,13 +890,43 @@ def truthy(value: Any) -> bool:
 
 
 def add_to_month(months: dict[str, dict], key: str, record: dict, sign: int = 1) -> None:
-    """Add (or with sign -1 take away) one print in the monthly totals."""
-    m = months.setdefault(key, {"grams": 0.0, "prints": 0, "cost": 0.0, "material": 0.0, "energy": 0.0, "kwh": 0.0})
+    """Add (or with sign -1 take away) one print in the monthly totals, also per material and per brand."""
+    m = months.setdefault(key, {"grams": 0.0, "prints": 0, "cost": 0.0, "material": 0.0, "energy": 0.0, "kwh": 0.0, "mat": {}, "brand": {}})
     cost = record.get("cost") or {}
     m["grams"] = round(max(0.0, m["grams"] + sign * (num(record.get("total_g")) or 0.0)), 2)
     m["prints"] = max(0, m["prints"] + sign)
     for k, src in (("cost", "total"), ("material", "material"), ("energy", "energy"), ("kwh", "kwh")):
         m[k] = round(max(0.0, m[k] + sign * (num(cost.get(src)) or 0.0)), 3)
+    add_breakdown(m, record, sign)
+
+
+def add_breakdown(m: dict, record: dict, sign: int = 1) -> None:
+    """Grams and filament cost of one print per material and per brand: {name: [grams, cost]}."""
+    for dim, field in (("mat", "material"), ("brand", "brand")):
+        out = m.setdefault(dim, {})
+        for part in record.get("parts") or []:
+            name = str(part.get(field) or "").strip() or "?"
+            row = out.setdefault(name, [0.0, 0.0])
+            row[0] = round(max(0.0, row[0] + sign * (num(part.get("grams")) or 0.0)), 2)
+            row[1] = round(max(0.0, row[1] + sign * (num(part.get("cost")) or 0.0)), 3)
+            if row[0] <= 0 and row[1] <= 0:
+                out.pop(name)
+
+
+def backfill_breakdown(months: dict[str, dict], prints: list[dict], spools: dict[str, dict], month_of) -> None:
+    """Months recorded before 0.9 get the split per material and brand from the prints still in the history."""
+    todo = {k for k, m in months.items() if "mat" not in m}
+    for k in todo:
+        months[k]["mat"], months[k]["brand"] = {}, {}
+    for rec in prints:
+        key = month_of(rec.get("ended") or 0)
+        if key not in todo:
+            continue
+        for part in rec.get("parts") or []:
+            sp = spools.get(part.get("spool_id") or "") or {}
+            part.setdefault("material", sp.get("material") or "")
+            part.setdefault("brand", sp.get("brand") or "")
+        add_breakdown(months[key], rec)
 
 
 def shortfalls(split: dict[str, float], remaining: dict[str, float | None]) -> list[tuple[str, float, float]]:

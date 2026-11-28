@@ -258,6 +258,8 @@ class PrintCostSensor(FilamentEntity, SensorEntity):
             "energy": cost.get("energy"),
             "energy_kwh": cost.get("kwh"),
             "energy_source": cost.get("energy_source"),
+            "energy_price_avg": cost.get("energy_price_avg"),
+            "energy_price_source": cost.get("energy_price_source"),
             "price_guessed": cost.get("price_guessed"),
         }
 

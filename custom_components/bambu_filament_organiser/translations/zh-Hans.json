@@ -60,8 +60,13 @@
           "count_failed": "统计失败和取消的打印",
           "check_before_print": "打印前检查耗材",
           "energy_price": "每 kWh 电价",
+          "energy_price_entity": "电价实体（可选）",
           "printer_power": "打印机平均功率（W）",
-          "energy_sensor": "打印机插座的电能计量（可选）"
+          "energy_sensor": "打印机插座的电能计量（可选）",
+          "fm_daily": "每天检查 Bambu 耗材管理器",
+          "dry_days": "烘干提醒间隔（天）",
+          "humidity_sensor": "湿度传感器（可选）",
+          "humidity_max": "最高湿度（%）"
         },
         "data_description": {
           "low_threshold": "同一颜色（材料、颜色和表面相同的所有料盘）的总克数降到此值时发出提醒。",
@@ -71,8 +76,13 @@
           "count_failed": "按打印进度扣除停止前已打印的耗材。克数为估算值；如需准确数值，请称量料盘。",
           "check_before_print": "打印开始时，如果某个料盘的耗材少于打印所需，会立即收到通知。",
           "energy_price": "用于打印成本中的电费部分，货币为 Home Assistant 中设置的货币。",
+          "energy_price_entity": "包含当前每 kWh 电价的传感器或数值，适用于分时或动态电价（Tempo、峰谷电价、Tibber、Nord Pool 等）。打印的能耗按分钟以当时的电价累加。支持每 kWh、MWh、Wh 及以分为单位。没有数值时使用上面的固定电价。",
           "printer_power": "未设置电能计量时使用。Bambu Lab A1 或 P1 打印 PLA 时平均约 100 W。",
-          "energy_sensor": "打印机所接智能插座的电能传感器（kWh）。设置后会测量每次打印的实际耗电量。"
+          "energy_sensor": "打印机所接智能插座的电能传感器（kWh）。设置后会测量每次打印的实际耗电量。",
+          "fm_daily": "每天一次（10:00）检查耗材管理器中的新料盘。您会收到带添加按钮的通知；不会自动添加。",
+          "dry_days": "在料盘编辑器中填写的烘干日期之后经过这么多天，提醒烘干 AMS 中的料盘。0 表示关闭。",
+          "humidity_sensor": "耗材处的湿度，例如 AMS 湿度或干燥箱中的传感器。显示在卡片上，湿度过高时发送通知。",
+          "humidity_max": "高于此湿度时发送通知。"
         }
       }
     }
@@ -231,6 +241,10 @@
           "name": "更多颜色",
           "description": "双色、三色或渐变耗材的第二和第三种颜色，用逗号分隔的十六进制值，例如 #D4A640,#C8CCD2。"
         },
+        "dried": {
+          "name": "烘干日期",
+          "description": "料盘最近一次烘干的日期（YYYY-MM-DD）。"
+        },
         "net_g": {
           "name": "净重",
           "description": "满盘时的耗材重量。"
@@ -308,6 +322,10 @@
         "colors": {
           "name": "更多颜色",
           "description": "双色、三色或渐变耗材的第二和第三种颜色，用逗号分隔的十六进制值，例如 #D4A640,#C8CCD2。"
+        },
+        "dried": {
+          "name": "烘干日期",
+          "description": "料盘最近一次烘干的日期（YYYY-MM-DD）。"
         },
         "net_g": {
           "name": "净重",

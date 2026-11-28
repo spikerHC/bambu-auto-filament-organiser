@@ -651,3 +651,69 @@ async def test_multicolour_spool(hass: HomeAssistant, bambu) -> None:
     assert up["finish"] == "gradient" and up["colors"] == "#FF6A2B,#B0207A"
     st = (await svc(hass, "add_spool", {"material": "PLA", "color_name": "Kameň", "finish": "stone"}, True))["spool"]
     assert st["finish"] == "stone"
+
+
+async def test_price_entity_running_cost_and_stats(hass: HomeAssistant, bambu) -> None:
+    hass.config.currency = "EUR"
+    hass.states.async_set("sensor.plug_energy", "10.0", {"unit_of_measurement": "kWh", "device_class": "energy"})
+    hass.states.async_set("sensor.tempo_price", "0.20", {"unit_of_measurement": "EUR/kWh"})
+    entry = await setup(hass, bambu, {"energy_price": 0.25, "energy_sensor": "sensor.plug_energy", "energy_price_entity": "sensor.tempo_price"})
+    mgr = entry.runtime_data
+    await svc(hass, "add_spool", {"brand": "Sunlu", "material": "PLA", "color_name": "Čierna", "color": "#000000", "remaining_g": 1000, "price": 20, "slot": "1"})
+    hass.states.async_set(P + "stav_tlace", "running")
+    hass.states.async_set(P + "vaha_tlace", "50", {"AMS 1 Tray 1": 50.0, "unit_of_measurement": "g"})
+    await hass.async_block_till_done()
+    # 0.2 kWh at 0.20, then the tariff changes: 0.2 kWh at 500 EUR/MWh = 0.50 per kWh
+    hass.states.async_set("sensor.plug_energy", "10.2", {"unit_of_measurement": "kWh"})
+    mgr._energy_tick()
+    hass.states.async_set("sensor.tempo_price", "500", {"unit_of_measurement": "EUR/MWh"})
+    hass.states.async_set("sensor.plug_energy", "10.4", {"unit_of_measurement": "kWh"})
+    hass.states.async_set(P + "stav_tlace", "finish")
+    await hass.async_block_till_done()
+    cost = hass.states.get("sensor.filament_last_print").attributes["cost"]
+    assert cost["energy"] == 0.14 and cost["energy_price_avg"] == 0.35 and cost["energy_price_source"] == "entity"
+    attrs = hass.states.get("sensor.filament_print_cost").attributes
+    assert attrs["energy_price_source"] == "entity"
+    month = mgr.data["months"][mgr._month()]
+    assert month["mat"] == {"PLA": [50.0, 1.0]} and month["brand"] == {"Sunlu": [50.0, 1.0]}
+    # without a number the fixed price is used
+    hass.states.async_set("sensor.tempo_price", "unavailable")
+    assert mgr.price_now() == (0.25, "fixed")
+
+
+async def test_drying_and_humidity(hass: HomeAssistant, bambu) -> None:
+    hass.states.async_set("sensor.box_humidity", "30", {"unit_of_measurement": "%", "device_class": "humidity"})
+    entry = await setup(hass, bambu, {"dry_days": 30, "humidity_sensor": "sensor.box_humidity", "humidity_max": 40})
+    mgr = entry.runtime_data
+    sp = (await svc(hass, "add_spool", {"material": "PETG", "color_name": "Biela", "dried": "2020-01-01", "slot": "1"}, True))["spool"]
+    assert sp["dried"] == "2020-01-01"
+    assert [s for s, _sp, _d in mgr.dry_due()] == ["1"]
+    mgr._check_dry()
+    assert f"{D}_dry" in notes(hass)
+    notes(hass).pop(f"{D}_dry")
+    mgr._check_dry()  # once per drying
+    assert f"{D}_dry" not in notes(hass)
+    hass.states.async_set("sensor.box_humidity", "55", {"unit_of_measurement": "%"})
+    await hass.async_block_till_done()
+    assert f"{D}_humidity" in notes(hass)
+    assert mgr.snapshot_for_panel()["humidity"] == {"value": 55.0, "max": 40.0, "high": True}
+
+
+async def test_filament_manager_daily_offer(hass: HomeAssistant, bambu) -> None:
+    from homeassistant.helpers import entity_registry as er
+
+    entry = await setup(hass, bambu, {"fm_daily": True})
+    mgr = entry.runtime_data
+    er.async_get(hass).async_get_or_create(
+        "sensor", "bambu_lab", "filament_inventory_me_filament_inventory", config_entry=bambu, suggested_object_id="filament_inventory"
+    )
+    fm = [{"id": "f2", "vendor": "Bambu Lab", "name": "PETG HF", "type": "PETG", "color": "#2850E0FF", "remaining_g": 1000, "total_g": 1000, "rfid": ""}]
+    hass.states.async_set("sensor.filament_inventory", "1", {"spools": fm})
+    await mgr.inv._fm_daily()
+    assert f"{D}_fm_new" in notes(hass) and not mgr.spools()
+    hass.bus.async_fire("mobile_app_notification_action", {"action": "BFOFM|add"})
+    await hass.async_block_till_done()
+    assert [s["fm_id"] for s in mgr.spools()] == ["f2"]
+    notes(hass).pop(f"{D}_fm_new")
+    await mgr.inv._fm_daily()  # nothing new
+    assert f"{D}_fm_new" not in notes(hass)

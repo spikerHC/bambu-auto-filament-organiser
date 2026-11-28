@@ -60,8 +60,13 @@
           "count_failed": "Licz nieudane i anulowane wydruki",
           "check_before_print": "Sprawdzaj filament przed wydrukiem",
           "energy_price": "Cena prądu za kWh",
+          "energy_price_entity": "Encja z ceną prądu (opcjonalnie)",
           "printer_power": "Średnia moc drukarki (W)",
-          "energy_sensor": "Licznik energii gniazdka drukarki (opcjonalnie)"
+          "energy_sensor": "Licznik energii gniazdka drukarki (opcjonalnie)",
+          "fm_daily": "Sprawdzaj Bambu Filament Manager codziennie",
+          "dry_days": "Przypomnienie o suszeniu po (dniach)",
+          "humidity_sensor": "Czujnik wilgotności (opcjonalnie)",
+          "humidity_max": "Najwyższa wilgotność (%)"
         },
         "data_description": {
           "low_threshold": "Suma gramów jednego koloru (wszystkie szpule z tym samym materiałem, kolorem i wykończeniem), przy której pojawi się ostrzeżenie.",
@@ -71,8 +76,13 @@
           "count_failed": "Odejmuje tę część filamentu, która została wydrukowana przed zatrzymaniem, według postępu wydruku. Gramy są szacunkiem; dokładną wartość da zważenie szpuli.",
           "check_before_print": "Gdy wydruk się zaczyna, a na szpuli jest mniej filamentu, niż potrzeba, od razu przychodzi powiadomienie.",
           "energy_price": "Używana do części energii w koszcie wydruku, w walucie ustawionej w Home Assistant.",
+          "energy_price_entity": "Czujnik lub liczba z bieżącą ceną za kWh, dla taryf strefowych lub dynamicznych (Tempo, szczyt/poza szczytem, Tibber, Nord Pool …). Energia wydruku jest sumowana minuta po minucie po cenie z danej minuty. Działają jednostki za kWh, MWh, Wh i w groszach. Gdy nie ma liczby, używana jest stała cena powyżej.",
           "printer_power": "Używana, gdy nie ustawiono licznika energii. Bambu Lab A1 lub P1 pobiera z PLA średnio około 100 W.",
-          "energy_sensor": "Czujnik energii (kWh) inteligentnego gniazdka drukarki. Gdy jest ustawiony, mierzone jest rzeczywiste zużycie każdego wydruku."
+          "energy_sensor": "Czujnik energii (kWh) inteligentnego gniazdka drukarki. Gdy jest ustawiony, mierzone jest rzeczywiste zużycie każdego wydruku.",
+          "fm_daily": "Raz dziennie (10:00) Filament Manager jest sprawdzany pod kątem nowych szpul. Dostajesz powiadomienie z przyciskiem do ich dodania; nic nie jest dodawane samo.",
+          "dry_days": "Przypomina o wysuszeniu szpuli w AMS po tylu dniach od daty suszenia wpisanej w edytorze szpuli. 0 wyłącza.",
+          "humidity_sensor": "Wilgotność przy filamencie, np. wilgotność AMS lub czujnik w suchym pudełku. Pokazywana na karcie, z powiadomieniem, gdy jest za wysoka.",
+          "humidity_max": "Powyżej tej wilgotności przychodzi powiadomienie."
         }
       }
     }
@@ -231,6 +241,10 @@
           "name": "Dodatkowe kolory",
           "description": "Drugi i trzeci kolor filamentu dwukolorowego, trójkolorowego lub gradientowego, jako wartości hex oddzielone przecinkami, np. #D4A640,#C8CCD2."
         },
+        "dried": {
+          "name": "Suszona",
+          "description": "Data ostatniego suszenia szpuli (RRRR-MM-DD)."
+        },
         "net_g": {
           "name": "Waga netto",
           "description": "Waga filamentu na pełnej szpuli."
@@ -308,6 +322,10 @@
         "colors": {
           "name": "Dodatkowe kolory",
           "description": "Drugi i trzeci kolor filamentu dwukolorowego, trójkolorowego lub gradientowego, jako wartości hex oddzielone przecinkami, np. #D4A640,#C8CCD2."
+        },
+        "dried": {
+          "name": "Suszona",
+          "description": "Data ostatniego suszenia szpuli (RRRR-MM-DD)."
         },
         "net_g": {
           "name": "Waga netto",

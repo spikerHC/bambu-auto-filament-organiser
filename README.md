@@ -41,7 +41,7 @@ Copy `custom_components/bambu_filament_organiser` from the [latest release](http
 2. Open **Filament** in the sidebar and add your spools, or press *New spool from AMS* on a slot the AMS reports.
 3. Choose which spool is in which slot (on the card, in the panel or with the `select.filament_slot_N_spool` entities). When the AMS reports a filament that clearly matches one spool in stock, it is assigned by itself.
 4. Another printer? Add the integration again and pick it. It gets its own slots and entities (`sensor.filament_p1s_slot_1` …) and uses the same spools.
-5. **Configure** the integration to set the warning limit, pick your phone (`mobile_app_…`) for notifications, and set the electricity price per kWh, the average printer power (about 100 W for an A1 or P1 with PLA) and, if the printer is on a smart plug, its energy sensor.
+5. **Configure** the integration to set the warning limit, pick your phone (`mobile_app_…`) for notifications, and set the electricity price per kWh (or an entity with the current price), the average printer power (about 100 W for an A1 or P1 with PLA) and, if the printer is on a smart plug, its energy sensor.
 
 ## What it does
 
@@ -57,7 +57,9 @@ Copy `custom_components/bambu_filament_organiser` from the [latest release](http
 - **Import from the Bambu Filament Manager.** If you keep your spools in the Filament Manager of Bambu Handy or Bambu Studio, import them in one go. You see a preview first: new spools, spools you probably already have, and where the weights differ. Nothing in your inventory is ever overwritten, and the last import can be undone.
 - **Check before a print.** When a print starts and a spool has less filament than the print needs, you get a notification right away, not when it runs out.
 - **Print cost.** Every print gets its cost: the filament it used (spool price divided by its net weight) plus the energy (printer power × print time, or the real use measured by the energy sensor of a smart plug).
-- **Monthly statistics.** Filament used and print costs of the current month as sensors, ready for statistics graphs; the last 12 months are in the attributes.
+- **Time-of-use and dynamic tariffs.** Instead of one fixed price, pick an entity with the current electricity price (Tempo, peak/off-peak, Tibber, Octopus Agile, Nord Pool, ENTSO-E, a template sensor or an `input_number`). The energy of a print is added up minute by minute at the price of that minute, so a print that runs through a tariff change is counted right. Prices per kWh, MWh, Wh and in cents work. When the entity has no number, the fixed price is used. The print record shows the average price (`energy_price_avg`) and where it came from (`energy_price_source`: `entity` or `fixed`).
+- **Drying reminder and humidity.** Set the date a spool was dried in the spool editor (*Today* button). With *Drying reminder after (days)* in the options, a spool in the AMS dried longer ago gets a *Dry it* mark on the card and one notification. Pick a humidity sensor (the AMS humidity or a sensor in your dry box) to see it on the card and get a notification above your limit.
+- **Statistics.** Filament used and print costs of the current month as sensors, ready for statistics graphs; the last 12 months are in the attributes. On the card, **Statistics** splits the grams and the cost by material, brand or printer, for a month, a year or all time.
 - **Low filament warnings** when the total of one colour (all spools of the same material, colour and finish) drops to 200 g (configurable), as a Home Assistant notification and on your phone through the Home Assistant app.
 - **Export and import.** Save the whole inventory as a CSV file, or fill it from a CSV file (Excel, LibreOffice, Google Sheets). Spools whose code is already in stock are updated.
 
@@ -100,7 +102,11 @@ sections: [printer, ams, code, low, shelf, history]   # pick and order what you 
 - **code**: type the code from the spool label (for example `A-BLA-BL-2`) to find the spool and put it into a slot with one tap. An unknown code opens *Add spool* with material and finish filled in from the code.
 - **low**: colours at or under the warning limit.
 - **shelf**: all spools grouped by material or by brand, identical spools on one pile, with search and filters by material and brand; tap a spool for details, weighing, editing and moving it to a slot. *Brands* and *Materials* edit code abbreviations and empty spool weights, *Export CSV* and *Import CSV* save and load the inventory, *Bambu Filament Manager* imports from the Bambu cloud, *Labels* prints the QR labels of many spools at once. In the spool details, *QR / NFC* shows and prints the label of one spool.
-- **history**: grams and cost of this month, recent prints with the grams per spool, the cost and an undo button.
+- **history**: grams and cost of this month, recent prints with the grams per spool, the cost and an undo button, and the **Statistics** button.
+
+| Statistics | Drying reminder and humidity |
+|---|---|
+| <img src="https://raw.githubusercontent.com/spikerHC/bambu-auto-filament-organiser/main/docs/images/stats.png" alt="Statistics: grams and cost per material for one month" width="380"> | <img src="https://raw.githubusercontent.com/spikerHC/bambu-auto-filament-organiser/main/docs/images/ams-dry.png" alt="AMS slots with a Dry it mark on a spool dried long ago and the humidity in red" width="420"> |
 
 The *Filament* side panel shows the same card with every section and has a colour scheme picker in its header.
 
@@ -152,6 +158,8 @@ The notification goes to the phone that scanned the tag. If Home Assistant canno
 
 Spools that look like ones you already have (same material, colour and brand) are not added unless you tick them; they are only linked, so the next import skips them. Your weights always win: where the Filament Manager has a different weight, the preview shows it and your value is kept. **Undo last import** removes the spools the last import added, except the ones you already used in a print or put into a slot. The same is available as the actions `filament_manager_preview`, `filament_manager_import` and `filament_manager_undo`.
 
+**Daily check.** Turn on *Check the Bambu Filament Manager every day* in the options. Once a day (10:00) new spools there are looked for. Nothing is added on its own: you get a notification with an **Add them** button on your phone, or you add them on the shelf as above. Each spool is offered only once.
+
 ## Spool codes
 
 `<material><variant>-<colour>-<brand>[-n]`
@@ -175,7 +183,7 @@ The code is created when you leave the code field empty. Brands of your own get 
 | `sensor.filament_low` | number of colours at or under the limit, list in the attributes |
 | `sensor.filament_last_print` | grams of the last print, split per spool |
 | `sensor.filament_print_count`, `sensor.filament_unassigned` | recorded prints, grams that could not be matched to a slot |
-| `sensor.filament_print_cost` | expected cost of the running print, otherwise the cost of the last one (filament and energy in the attributes) |
+| `sensor.filament_print_cost` | expected cost of the running print, otherwise the cost of the last one (filament, energy, average electricity price and its source in the attributes) |
 | `sensor.filament_month_usage`, `sensor.filament_month_cost` | grams and cost of the prints this month (reset on the 1st, last 12 months in the attributes) |
 
 ## Actions

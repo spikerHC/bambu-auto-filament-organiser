@@ -33,6 +33,10 @@ add_spool:
       example: "#D4A640,#C8CCD2"
       selector:
         text:
+    dried: &dried
+      example: "2026-11-28"
+      selector:
+        date:
     net_g: &net_g
       default: 1000
       selector:
@@ -81,6 +85,7 @@ update_spool:
     color: *color
     finish: *finish
     colors: *colors
+    dried: *dried
     net_g: *net_g
     remaining_g: *remaining_g
     gross_g: *gross_g

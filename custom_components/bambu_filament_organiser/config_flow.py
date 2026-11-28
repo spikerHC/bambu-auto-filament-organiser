@@ -17,6 +17,14 @@ from .const import (
     CONF_COUNT_FAILED,
     CONF_ENERGY_PRICE,
     CONF_ENERGY_SENSOR,
+    CONF_ENERGY_PRICE_ENTITY,
+    CONF_FM_DAILY,
+    CONF_DRY_DAYS,
+    CONF_HUMIDITY_SENSOR,
+    CONF_HUMIDITY_MAX,
+    DEFAULT_FM_DAILY,
+    DEFAULT_DRY_DAYS,
+    DEFAULT_HUMIDITY_MAX,
     CONF_ENTITIES,
     CONF_LOW_THRESHOLD,
     CONF_NOTIFY_TARGETS,
@@ -188,6 +196,9 @@ def _default_options() -> dict[str, Any]:
         CONF_CHECK_PRINT: DEFAULT_CHECK_PRINT,
         CONF_ENERGY_PRICE: DEFAULT_ENERGY_PRICE,
         CONF_PRINTER_POWER: DEFAULT_PRINTER_POWER,
+        CONF_FM_DAILY: DEFAULT_FM_DAILY,
+        CONF_DRY_DAYS: DEFAULT_DRY_DAYS,
+        CONF_HUMIDITY_MAX: DEFAULT_HUMIDITY_MAX,
     }
 
 
@@ -228,12 +239,25 @@ class FilamentOrganiserOptionsFlow(OptionsFlow):
                         min=0, max=10, step=0.001, unit_of_measurement=f"{currency}/kWh", mode=selector.NumberSelectorMode.BOX
                     )
                 ),
+                vol.Optional(
+                    CONF_ENERGY_PRICE_ENTITY, description={"suggested_value": opts.get(CONF_ENERGY_PRICE_ENTITY) or None}
+                ): selector.EntitySelector(selector.EntitySelectorConfig(domain=["sensor", "input_number", "number"])),
                 vol.Required(CONF_PRINTER_POWER, default=opts[CONF_PRINTER_POWER]): selector.NumberSelector(
                     selector.NumberSelectorConfig(min=0, max=3000, step=1, unit_of_measurement="W", mode=selector.NumberSelectorMode.BOX)
                 ),
                 vol.Optional(
                     CONF_ENERGY_SENSOR, description={"suggested_value": opts.get(CONF_ENERGY_SENSOR) or None}
                 ): selector.EntitySelector(selector.EntitySelectorConfig(domain="sensor", device_class="energy")),
+                vol.Required(CONF_FM_DAILY, default=opts[CONF_FM_DAILY]): selector.BooleanSelector(),
+                vol.Required(CONF_DRY_DAYS, default=opts[CONF_DRY_DAYS]): selector.NumberSelector(
+                    selector.NumberSelectorConfig(min=0, max=365, step=1, mode=selector.NumberSelectorMode.BOX)
+                ),
+                vol.Optional(
+                    CONF_HUMIDITY_SENSOR, description={"suggested_value": opts.get(CONF_HUMIDITY_SENSOR) or None}
+                ): selector.EntitySelector(selector.EntitySelectorConfig(domain="sensor", device_class="humidity")),
+                vol.Required(CONF_HUMIDITY_MAX, default=opts[CONF_HUMIDITY_MAX]): selector.NumberSelector(
+                    selector.NumberSelectorConfig(min=0, max=100, step=1, unit_of_measurement="%", mode=selector.NumberSelectorMode.BOX)
+                ),
             }
         )
         return self.async_show_form(step_id="init", data_schema=schema)

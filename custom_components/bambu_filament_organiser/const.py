@@ -47,6 +47,15 @@ DEFAULT_CHECK_PRINT = True
 CONF_ENERGY_PRICE = "energy_price"
 CONF_PRINTER_POWER = "printer_power"
 CONF_ENERGY_SENSOR = "energy_sensor"
+CONF_ENERGY_PRICE_ENTITY = "energy_price_entity"  # sensor with the current price (time-of-use and dynamic tariffs)
+CONF_FM_DAILY = "fm_daily"  # look for new spools in the Bambu Filament Manager once a day
+CONF_DRY_DAYS = "dry_days"  # remind to dry a spool in the AMS this many days after it was dried (0 = off)
+CONF_HUMIDITY_SENSOR = "humidity_sensor"
+CONF_HUMIDITY_MAX = "humidity_max"
+DEFAULT_FM_DAILY = False
+DEFAULT_DRY_DAYS = 0
+DEFAULT_HUMIDITY_MAX = 40
+FM_DAILY_HOUR = 10
 DEFAULT_ENERGY_PRICE = 0.20  # per kWh, in the Home Assistant currency
 DEFAULT_PRINTER_POWER = 100  # W, average draw of a Bambu Lab A1 / P1 while printing PLA
 
