@@ -99,7 +99,7 @@ sections: [printer, ams, code, low, shelf, history]   # pick and order what you 
 - **ams**: every AMS slot and the external spool, drawn as real spools whose filament winds down as it runs out, with their finish (see [Spools that look like yours](#spools-that-look-like-yours)). The slot that is printing is highlighted. Warnings with "Is it …?" suggestions and *New spool from AMS*.
 - **code**: type the code from the spool label (for example `A-BLA-BL-2`) to find the spool and put it into a slot with one tap. An unknown code opens *Add spool* with material and finish filled in from the code.
 - **low**: colours at or under the warning limit.
-- **shelf**: all spools grouped by material or by brand, identical spools on one pile, with search and filters by material and brand; tap a spool for details, weighing, editing and moving it to a slot. *Brands* and *Materials* edit code abbreviations and empty spool weights, *Export CSV* and *Import CSV* save and load the inventory, *Bambu Filament Manager* imports from the Bambu cloud. In the spool details, *QR / NFC* shows and prints the spool label.
+- **shelf**: all spools grouped by material or by brand, identical spools on one pile, with search and filters by material and brand; tap a spool for details, weighing, editing and moving it to a slot. *Brands* and *Materials* edit code abbreviations and empty spool weights, *Export CSV* and *Import CSV* save and load the inventory, *Bambu Filament Manager* imports from the Bambu cloud, *Labels* prints the QR labels of many spools at once. In the spool details, *QR / NFC* shows and prints the label of one spool.
 - **history**: grams and cost of this month, recent prints with the grams per spool, the cost and an undo button.
 
 The *Filament* side panel shows the same card with every section and has a colour scheme picker in its header.
@@ -137,6 +137,10 @@ On a wide screen (card wider than about 1200 px) the card splits into two column
 1. Open a spool on the shelf and tap **QR / NFC**. Print the label (a small label printer or plain paper and tape both work) and stick it on the spool.
 2. Or write the tag shown under the code (for example `bfo-a1b2c3d4e5f6`) to an NFC sticker in Home Assistant: **Settings → Tags → Add tag**, enter the tag as its id, open it in the Home Assistant app on your phone and choose **Write tag**.
 3. When you put the spool into the AMS, scan the label with the Home Assistant app. A notification on the phone that scanned it lists the slots (the free slot that reports the same material first). Tap the slot and the spool is assigned.
+
+**All labels at once.** When you set up your stock, tap **Labels** on the shelf. All spools in stock are ticked (untick the ones you do not need) and you choose the layout: an **A4 sheet** with 3 × 8 labels to cut apart (or to print on A4 sticker paper), or a **label printer** with one 62 × 29 mm label per spool. Each label has the QR code, the spool code, the colours, the name, the brand and the weight.
+
+![An A4 sheet of spool labels with QR codes](https://raw.githubusercontent.com/spikerHC/bambu-auto-filament-organiser/main/docs/images/labels-sheet.png)
 
 The notification goes to the phone that scanned the tag. If Home Assistant cannot tell which phone it was, it goes to the phones chosen under *Mobile notifications* in the integration options. The code printed on an older label (for example `A-BLA-BL`) works as a tag too.
 
