@@ -462,8 +462,8 @@ const STYLE = `
   .drychip{display:inline-block;margin-top:4px;font-size:11px;font-weight:600;color:#b45309;background:rgba(245,158,11,.15);border-radius:8px;padding:1px 7px}
   .hum{font-size:12px;font-weight:500;color:var(--secondary-text-color)}.hum.hi{color:#e5484d;font-weight:700}
   .drow{display:flex;gap:6px}.drow input{flex:1;min-width:0}
-  .stats{display:flex;flex-direction:column;gap:6px;margin:10px 0}.stats .st{display:grid;grid-template-columns:minmax(80px,1.2fr) 2fr 64px 64px;gap:10px;align-items:center;font-size:13px}
-  .stats .st .mono{text-align:right}.stats .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.stats .bar{height:8px;border-radius:4px;background:var(--divider-color);overflow:hidden}.stats .bar i{display:block;height:100%;background:var(--bfo-accent);border-radius:4px}
+  .statl{display:flex;flex-direction:column;gap:6px;margin:10px 0}.statl .st{display:grid;grid-template-columns:minmax(80px,1.2fr) 2fr 64px 64px;gap:10px;align-items:center;font-size:13px}
+  .statl .st .mono{text-align:right}.statl .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.statl .bar{height:8px;border-radius:4px;background:var(--divider-color);overflow:hidden}.statl .bar i{display:block;height:100%;background:var(--bfo-accent);border-radius:4px}
   .lbl-list{max-height:46vh;overflow:auto;display:flex;flex-direction:column;gap:2px;margin:8px 0;border:1px solid var(--divider-color);border-radius:8px;padding:6px 8px}
   .lbl-list .ck{display:flex;gap:8px;align-items:center;font-size:13px;padding:3px 0}.lbl-list .dot{width:12px;height:12px;border-radius:50%;flex:none;border:1px solid var(--divider-color)}
   .qrlabel .sw{display:inline-block;width:10px;height:10px;border-radius:50%;border:1px solid #999;margin-right:4px;vertical-align:-1px}
@@ -508,6 +508,7 @@ const STYLE = `
   td{padding:7px 4px;border-bottom:1px solid var(--divider-color);vertical-align:top}
   tr.off{opacity:.5}
   td.nw{white-space:nowrap}
+  td.pn{overflow-wrap:anywhere;width:100%}td.pn .parts{display:flex;flex-wrap:wrap;gap:0 10px;font-size:12px;margin-top:2px}td.pn .parts span{white-space:nowrap}
   @container (max-width:520px){td.nw{white-space:normal}table{font-size:12px}td{padding:6px 2px}}
   /* dialog */
   dialog{border:0;border-radius:14px;padding:0;max-width:540px;width:calc(100% - 24px);background:var(--card-background-color);color:var(--primary-text-color)}
@@ -899,8 +900,8 @@ class FilamentOrganiserCard extends HTMLElement {
     const t = this.t, d = this._data, lang = this._hass?.language;
     const when = ts => { if (!ts) return ""; const x = new Date(ts * 1000); return `${x.toLocaleDateString(lang, {day: "numeric", month: "numeric"})}<br>${x.toLocaleTimeString(lang, {hour: "2-digit", minute: "2-digit"})}`; };
     const rows = (d.prints || []).slice(0, this._config.history_rows || 10).map(p => `<tr class="${p.reverted ? "off" : ""}">
-      <td class="mono nw">${when(p.ended)}</td><td>${esc(p.name || "—")}<div class="muted">${esc(t.st[p.state] || p.state)}${p.factor < 1 ? ` · ${Math.round(p.factor * 100)} %` : ""}</div></td>
-      <td class="mono nw">${(p.parts || []).map(x => `${esc(x.code || "?")} ${x.grams.toFixed(1)} g`).join("<br>")}${p.unassigned_g > 0 ? `<br><span class="muted">${p.unassigned_g.toFixed(1)} g ${t.unassigned}</span>` : ""}</td>
+      <td class="mono nw">${when(p.ended)}</td><td class="pn">${esc(p.name || "—")}<div class="muted">${esc(t.st[p.state] || p.state)}${p.factor < 1 ? ` · ${Math.round(p.factor * 100)} %` : ""}</div>
+        <div class="parts mono">${(p.parts || []).map(x => `<span>${esc(x.code || "?")} ${x.grams.toFixed(1)} g</span>`).join("")}${p.unassigned_g > 0 ? `<span class="muted">${p.unassigned_g.toFixed(1)} g ${t.unassigned}</span>` : ""}</div></td>
       <td class="mono nw" style="text-align:right"><b>${p.total_g.toFixed(1)} g</b>${p.cost ? `<div title="${esc(this.costText(p.cost))}">${this.money(p.cost.total)}</div>` : ""}</td>
       <td style="text-align:right">${p.reverted ? `<span class="muted">${t.reverted}</span>` : `<button class="b s" data-revert="${esc(p.id)}">${t.revert}</button>`}</td></tr>`).join("");
     const m = (d.months || [])[0];
@@ -1015,7 +1016,7 @@ class FilamentOrganiserCard extends HTMLElement {
     const body = () => {
       const {tot, rows} = this.statRows(period, dim), top = rows.length ? rows[0][1][0] : 1;
       return `<div class="monthline"><b>${esc(period === "all" ? t.allTime : period.length === 4 ? period : mname(period))}</b><span class="mono">${g0(tot.g)}</span><span class="mono">${this.money(tot.c)}</span><span class="muted">${tot.n} ${t.printsN}</span></div>
-        ${rows.length ? `<div class="stats">${rows.map(([name, [g, c]]) => `<div class="st"><span class="nm">${esc(name === "?" ? "—" : name)}</span><span class="bar"><i style="width:${(g / top * 100).toFixed(1)}%"></i></span><span class="mono">${g0(g)}</span><span class="mono">${this.money(c)}</span></div>`).join("")}</div>` : `<p class="muted">${t.noData}</p>`}`;
+        ${rows.length ? `<div class="statl">${rows.map(([name, [g, c]]) => `<div class="st"><span class="nm">${esc(name === "?" ? "—" : name)}</span><span class="bar"><i style="width:${(g / top * 100).toFixed(1)}%"></i></span><span class="mono">${g0(g)}</span><span class="mono">${this.money(c)}</span></div>`).join("")}</div>` : `<p class="muted">${t.noData}</p>`}`;
     };
     this.dialog(`<h3>${t.stats}</h3>
       <div class="tools"><select id="per" class="chip" style="width:auto">${keys.map(k => `<option value="${k}">${esc(mname(k))}</option>`).join("")}${years.map(y => `<option value="${y}">${y}</option>`).join("")}<option value="all">${esc(t.allTime)}</option></select>
