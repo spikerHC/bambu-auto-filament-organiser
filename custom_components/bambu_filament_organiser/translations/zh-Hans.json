@@ -92,7 +92,11 @@
         "galaxy": "星空",
         "rainbow": "彩虹",
         "neon": "荧光",
-        "clear": "透明"
+        "clear": "透明",
+        "stone": "石纹",
+        "dual": "双色",
+        "tri": "三色",
+        "gradient": "渐变"
       }
     }
   },
@@ -223,6 +227,10 @@
           "name": "表面",
           "description": "耗材的表面效果。"
         },
+        "colors": {
+          "name": "更多颜色",
+          "description": "双色、三色或渐变耗材的第二和第三种颜色，用逗号分隔的十六进制值，例如 #D4A640,#C8CCD2。"
+        },
         "net_g": {
           "name": "净重",
           "description": "满盘时的耗材重量。"
@@ -296,6 +304,10 @@
         "finish": {
           "name": "表面",
           "description": "耗材的表面效果。"
+        },
+        "colors": {
+          "name": "更多颜色",
+          "description": "双色、三色或渐变耗材的第二和第三种颜色，用逗号分隔的十六进制值，例如 #D4A640,#C8CCD2。"
         },
         "net_g": {
           "name": "净重",

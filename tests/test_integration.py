@@ -641,3 +641,13 @@ async def test_two_printers_share_the_inventory(hass: HomeAssistant, bambu) -> N
     await hass.config_entries.async_unload(second.entry_id)
     await svc(hass, "assign_slot", {"slot": "1", "spool": spool["code"]})
     assert a.slot_of(spool["id"]) == "1"
+
+
+async def test_multicolour_spool(hass: HomeAssistant, bambu) -> None:
+    await setup(hass, bambu)
+    sp = (await svc(hass, "add_spool", {"material": "PLA Silk", "color_name": "Zlatá strieborná", "color": "#D4A640", "finish": "dual", "colors": "#c8ccd2"}, True))["spool"]
+    assert sp["finish"] == "dual" and sp["colors"] == "#C8CCD2"
+    up = (await svc(hass, "update_spool", {"spool": sp["id"], "finish": "gradient", "colors": ["#ff6a2b", "#b0207a"]}, True))["spool"]
+    assert up["finish"] == "gradient" and up["colors"] == "#FF6A2B,#B0207A"
+    st = (await svc(hass, "add_spool", {"material": "PLA", "color_name": "Kameň", "finish": "stone"}, True))["spool"]
+    assert st["finish"] == "stone"

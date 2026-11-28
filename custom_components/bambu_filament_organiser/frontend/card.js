@@ -16,12 +16,12 @@ function matNeeds(m) {
   if (/^(PA|PPA|PC(?!TG)|PVA|BVOH|TPU|PET-CF|PEEK|PEKK|PEI)/.test(n)) out.push("dry");
   return out;
 }
-const FINISHES = ["","matte","silk","wood","marble","galaxy","rainbow","neon","clear"];
+const FINISHES = ["","matte","silk","wood","marble","stone","galaxy","rainbow","neon","clear","dual","tri","gradient"];
 const ALL_SECTIONS = ["printer","ams","code","low","shelf","history"];
 const RUNNING = ["running","pause","prepare","slicing","init"];
 
 const L = {
-  en: {title:"Filament Organiser", fmSimilar:"a similar spool is in stock", printersL:"Printers", groupBy:"Group by", byMat:"Material", byBrand:"Brand", allBrands:"All brands", noBrand:"No brand", fm:"Bambu Filament Manager", fmHint:"Spools from the Filament Manager in Bambu Handy or Bambu Studio. Nothing in your stock is overwritten: spools you already have keep their weight. Tick what should be added.", fmNew:"New spools", fmSame:"Probably already in stock", fmSameHint:"Tick to add it anyway as another spool. Unticked, it is only linked to your spool.", fmLinked:"{n} spools were imported before and are skipped.", fmDiff:"Weights differ, your weight is kept", fmDone:"Added {a}, linked {l}.", fmUndo:"Undo last import", fmUndone:"Removed {r} spools, {k} kept because they were used meanwhile.", fmNothing:"Nothing new to import.", label:"QR / NFC", labelHint:"Stick the label on the spool. Scan the QR code with the Home Assistant app, or write tag {id} to an NFC sticker. After scanning, your phone asks which slot the spool went into.", print:"Print", copyTag:"Copy tag", copied:"Copied", printer:"Printer", ams:"AMS and external spool", low:"Running low", shelf:"Spool shelf", history:"Prints", code:"Spool code",
+  en: {title:"Filament Organiser", third:"Third colour", collapse:"Collapse", fmSimilar:"a similar spool is in stock", printersL:"Printers", groupBy:"Group by", byMat:"Material", byBrand:"Brand", allBrands:"All brands", noBrand:"No brand", fm:"Bambu Filament Manager", fmHint:"Spools from the Filament Manager in Bambu Handy or Bambu Studio. Nothing in your stock is overwritten: spools you already have keep their weight. Tick what should be added.", fmNew:"New spools", fmSame:"Probably already in stock", fmSameHint:"Tick to add it anyway as another spool. Unticked, it is only linked to your spool.", fmLinked:"{n} spools were imported before and are skipped.", fmDiff:"Weights differ, your weight is kept", fmDone:"Added {a}, linked {l}.", fmUndo:"Undo last import", fmUndone:"Removed {r} spools, {k} kept because they were used meanwhile.", fmNothing:"Nothing new to import.", label:"QR / NFC", labelHint:"Stick the label on the spool. Scan the QR code with the Home Assistant app, or write tag {id} to an NFC sticker. After scanning, your phone asks which slot the spool went into.", print:"Print", copyTag:"Copy tag", copied:"Copied", printer:"Printer", ams:"AMS and external spool", low:"Running low", shelf:"Spool shelf", history:"Prints", code:"Spool code",
     add:"Add spool", edit:"Edit", weigh:"Weigh", save:"Save", cancel:"Cancel", del:"Delete", archive:"Archive", close:"Close", search:"Search colour, brand, code…",
     none:"— no spool —", reports:"In AMS", unknown:"The AMS reports {t}, but the slot has no spool from stock.", changed:"The AMS reports a different colour than {n}. Was the spool swapped?",
     isIt:"Is it {n}?", addAms:"New spool from AMS", empty:"Empty", showEmpty:"empty", gross:"Weight on scale (g)", tare:"Empty spool (g)", remember:"Remember for brand",
@@ -38,7 +38,7 @@ const L = {
     notEnough:"Not enough: about {g} g missing", feeds:"feeds {s}", materials:"Materials", newMaterial:"+ New material", matName:"Material name", codeStart:"Code start", codeStartHint:"Codes of this material start with {p}, e.g. {p}-BLA-BL", matsHint:"Built-in materials and materials of your own. Click a material of your own to change the start of its code.", removeMat:"Remove", grp:{basic:"Everyday", tech:"Engineering (enclosed printer)", hot:"High temperature", support:"Support", own:"Your own", other:"Other"}, need:{enclosure:"best in an enclosed printer", hardened:"hardened nozzle", dry:"dry before printing", hot:"needs a high-temperature printer"}, scheme:"Colour scheme", schemes:{default:"Home Assistant", bambu:"Bambu dark", bambu_light:"Bambu light"}, sectionsL:"Sections", cardTitle:"Title", bySlot:"By slot · on spool / still needed",
     codePh:"Spool code, e.g. A-BLA-BL-2", codeHint:"Type the code from the spool label to find it and put it into a slot.", notFound:"Spool {c} is not in stock.",
     newWithCode:"Add new spool {c}", toSlot:"Into slot", inSlot:"in {s}", allAbove:"All colours are above {g}.", spool1:"spool", spoolsN:"spools", fromAms:"Load from AMS"},
-  sk: {title:"Filament Organiser", fmSimilar:"podobná cievka už je v sklade", printersL:"Tlačiarne", groupBy:"Zoskupiť podľa", byMat:"Materiál", byBrand:"Výrobca", allBrands:"Všetci výrobcovia", noBrand:"Bez výrobcu", fm:"Bambu Filament Manager", fmHint:"Cievky z Filament Managera v Bambu Handy alebo Bambu Studiu. Nič vo vašom sklade sa neprepíše: cievky, ktoré už máte, si nechajú svoje gramy. Zaškrtnite, čo sa má pridať.", fmNew:"Nové cievky", fmSame:"Pravdepodobne už sú v sklade", fmSameHint:"Zaškrtnite, ak ju chcete aj tak pridať ako ďalšiu cievku. Nezaškrtnutá sa len prepojí s vašou cievkou.", fmLinked:"{n} cievok už bolo importovaných a preskočia sa.", fmDiff:"Gramy sa líšia, ostanú vaše", fmDone:"Pridané {a}, prepojené {l}.", fmUndo:"Vrátiť posledný import", fmUndone:"Odstránených {r} cievok, {k} ostalo, lebo sa medzitým použili.", fmNothing:"Nič nové na import.", label:"QR / NFC", labelHint:"Nalepte štítok na cievku. QR kód naskenujte aplikáciou Home Assistant alebo zapíšte tag {id} na NFC nálepku. Po naskenovaní sa vás telefón opýta, do ktorého slotu ste cievku vložili.", print:"Tlačiť", copyTag:"Kopírovať tag", copied:"Skopírované", printer:"Tlačiareň", ams:"AMS a vonkajšia cievka", low:"Dochádza", shelf:"Polica cievok", history:"Tlače", code:"Kód cievky",
+  sk: {title:"Filament Organiser", third:"Tretia farba", collapse:"Zbaliť", fmSimilar:"podobná cievka už je v sklade", printersL:"Tlačiarne", groupBy:"Zoskupiť podľa", byMat:"Materiál", byBrand:"Výrobca", allBrands:"Všetci výrobcovia", noBrand:"Bez výrobcu", fm:"Bambu Filament Manager", fmHint:"Cievky z Filament Managera v Bambu Handy alebo Bambu Studiu. Nič vo vašom sklade sa neprepíše: cievky, ktoré už máte, si nechajú svoje gramy. Zaškrtnite, čo sa má pridať.", fmNew:"Nové cievky", fmSame:"Pravdepodobne už sú v sklade", fmSameHint:"Zaškrtnite, ak ju chcete aj tak pridať ako ďalšiu cievku. Nezaškrtnutá sa len prepojí s vašou cievkou.", fmLinked:"{n} cievok už bolo importovaných a preskočia sa.", fmDiff:"Gramy sa líšia, ostanú vaše", fmDone:"Pridané {a}, prepojené {l}.", fmUndo:"Vrátiť posledný import", fmUndone:"Odstránených {r} cievok, {k} ostalo, lebo sa medzitým použili.", fmNothing:"Nič nové na import.", label:"QR / NFC", labelHint:"Nalepte štítok na cievku. QR kód naskenujte aplikáciou Home Assistant alebo zapíšte tag {id} na NFC nálepku. Po naskenovaní sa vás telefón opýta, do ktorého slotu ste cievku vložili.", print:"Tlačiť", copyTag:"Kopírovať tag", copied:"Skopírované", printer:"Tlačiareň", ams:"AMS a vonkajšia cievka", low:"Dochádza", shelf:"Polica cievok", history:"Tlače", code:"Kód cievky",
     add:"Pridať cievku", edit:"Upraviť", weigh:"Odvážiť", save:"Uložiť", cancel:"Zrušiť", del:"Zmazať", archive:"Archivovať", close:"Zavrieť", search:"Hľadať farbu, výrobcu, kód…",
     none:"— nepriradené —", reports:"V AMS", unknown:"AMS hlási {t}, ale slot nemá cievku zo skladu.", changed:"AMS hlási inú farbu ako {n}. Bola cievka vymenená?",
     isIt:"Je to {n}?", addAms:"Nová cievka podľa AMS", empty:"Prázdna", showEmpty:"prázdne", gross:"Váha na váhe (g)", tare:"Prázdna cievka (g)", remember:"Zapamätať pre výrobcu",
@@ -55,7 +55,7 @@ const L = {
     notEnough:"Nevystačí: chýba asi {g} g", feeds:"podáva {s}", materials:"Materiály", newMaterial:"+ Nový materiál", matName:"Názov materiálu", codeStart:"Začiatok kódu", codeStartHint:"Kódy tohto materiálu začínajú {p}, napr. {p}-CIE-BL", matsHint:"Vstavané materiály a tvoje vlastné. Klikni na vlastný materiál a zmeníš začiatok jeho kódu.", removeMat:"Odstrániť", grp:{basic:"Bežné", tech:"Technické (uzavretá tlačiareň)", hot:"Vysokoteplotné", support:"Podporné", own:"Vlastné", other:"Iné"}, need:{enclosure:"najlepšie v uzavretej tlačiarni", hardened:"kalená tryska", dry:"pred tlačou vysušiť", hot:"potrebuje vysokoteplotnú tlačiareň"}, scheme:"Farebná schéma", schemes:{default:"Home Assistant", bambu:"Bambu tmavá", bambu_light:"Bambu svetlá"}, sectionsL:"Sekcie", cardTitle:"Nadpis", bySlot:"Podľa slotov · na cievke / ešte treba",
     codePh:"Kód cievky, napr. A-CIE-BL-2", codeHint:"Zadaj kód zo štítku cievky, nájdeš ju a vložíš do slotu.", notFound:"Cievka {c} nie je v sklade.",
     newWithCode:"Pridať novú cievku {c}", toSlot:"Do slotu", inSlot:"v {s}", allAbove:"Všetky farby sú nad limitom {g}.", spool1:"cievka", spoolsN:"cievok", fromAms:"Načítať z AMS"},
-  cs: {title:"Filament Organiser", fmSimilar:"podobná cívka už je na skladě", printersL:"Tiskárny", groupBy:"Seskupit podle", byMat:"Materiál", byBrand:"Výrobce", allBrands:"Všichni výrobci", noBrand:"Bez výrobce", fm:"Bambu Filament Manager", fmHint:"Cívky z Filament Manageru v Bambu Handy nebo Bambu Studiu. Nic ve vašem skladu se nepřepíše: cívky, které už máte, si nechají své gramy. Zaškrtněte, co se má přidat.", fmNew:"Nové cívky", fmSame:"Pravděpodobně už jsou na skladě", fmSameHint:"Zaškrtněte, pokud ji chcete přesto přidat jako další cívku. Nezaškrtnutá se jen propojí s vaší cívkou.", fmLinked:"{n} cívek už bylo importováno a přeskočí se.", fmDiff:"Gramy se liší, zůstanou vaše", fmDone:"Přidáno {a}, propojeno {l}.", fmUndo:"Vrátit poslední import", fmUndone:"Odstraněno {r} cívek, {k} zůstalo, protože se mezitím použily.", fmNothing:"Nic nového k importu.", label:"QR / NFC", labelHint:"Nalepte štítek na cívku. QR kód naskenujte aplikací Home Assistant nebo zapište tag {id} na NFC samolepku. Po naskenování se vás telefon zeptá, do kterého slotu jste cívku vložili.", print:"Tisknout", copyTag:"Kopírovat tag", copied:"Zkopírováno", printer:"Tiskárna", ams:"AMS a externí cívka", low:"Dochází", shelf:"Police cívek", history:"Tisky", code:"Kód cívky",
+  cs: {title:"Filament Organiser", third:"Třetí barva", collapse:"Sbalit", fmSimilar:"podobná cívka už je na skladě", printersL:"Tiskárny", groupBy:"Seskupit podle", byMat:"Materiál", byBrand:"Výrobce", allBrands:"Všichni výrobci", noBrand:"Bez výrobce", fm:"Bambu Filament Manager", fmHint:"Cívky z Filament Manageru v Bambu Handy nebo Bambu Studiu. Nic ve vašem skladu se nepřepíše: cívky, které už máte, si nechají své gramy. Zaškrtněte, co se má přidat.", fmNew:"Nové cívky", fmSame:"Pravděpodobně už jsou na skladě", fmSameHint:"Zaškrtněte, pokud ji chcete přesto přidat jako další cívku. Nezaškrtnutá se jen propojí s vaší cívkou.", fmLinked:"{n} cívek už bylo importováno a přeskočí se.", fmDiff:"Gramy se liší, zůstanou vaše", fmDone:"Přidáno {a}, propojeno {l}.", fmUndo:"Vrátit poslední import", fmUndone:"Odstraněno {r} cívek, {k} zůstalo, protože se mezitím použily.", fmNothing:"Nic nového k importu.", label:"QR / NFC", labelHint:"Nalepte štítek na cívku. QR kód naskenujte aplikací Home Assistant nebo zapište tag {id} na NFC samolepku. Po naskenování se vás telefon zeptá, do kterého slotu jste cívku vložili.", print:"Tisknout", copyTag:"Kopírovat tag", copied:"Zkopírováno", printer:"Tiskárna", ams:"AMS a externí cívka", low:"Dochází", shelf:"Police cívek", history:"Tisky", code:"Kód cívky",
     add:"Přidat cívku", edit:"Upravit", weigh:"Zvážit", save:"Uložit", cancel:"Zrušit", del:"Smazat", archive:"Archivovat", close:"Zavřít", search:"Hledat barvu, výrobce, kód…",
     none:"— nepřiřazeno —", reports:"V AMS", unknown:"AMS hlásí {t}, ale slot nemá cívku ze skladu.", changed:"AMS hlásí jinou barvu než {n}. Byla cívka vyměněna?",
     isIt:"Je to {n}?", addAms:"Nová cívka podle AMS", empty:"Prázdná", showEmpty:"prázdné", gross:"Hmotnost na váze (g)", tare:"Prázdná cívka (g)", remember:"Zapamatovat pro výrobce",
@@ -72,7 +72,7 @@ const L = {
     notEnough:"Nevystačí: chybí asi {g} g", feeds:"podává {s}", materials:"Materiály", newMaterial:"+ Nový materiál", matName:"Název materiálu", codeStart:"Začátek kódu", codeStartHint:"Kódy tohoto materiálu začínají {p}, např. {p}-CER-BL", matsHint:"Vestavěné materiály a tvoje vlastní. Klikni na vlastní materiál a změníš začátek jeho kódu.", removeMat:"Odstranit", grp:{basic:"Běžné", tech:"Technické (uzavřená tiskárna)", hot:"Vysokoteplotní", support:"Podpůrné", own:"Vlastní", other:"Jiné"}, need:{enclosure:"nejlépe v uzavřené tiskárně", hardened:"kalená tryska", dry:"před tiskem vysušit", hot:"potřebuje vysokoteplotní tiskárnu"}, scheme:"Barevné schéma", schemes:{default:"Home Assistant", bambu:"Bambu tmavé", bambu_light:"Bambu světlé"}, sectionsL:"Sekce", cardTitle:"Nadpis", bySlot:"Podle slotů · na cívce / ještě potřeba",
     codePh:"Kód cívky, např. A-CER-BL-2", codeHint:"Zadejte kód ze štítku cívky, najdete ji a vložíte do slotu.", notFound:"Cívka {c} není na skladě.",
     newWithCode:"Přidat novou cívku {c}", toSlot:"Do slotu", inSlot:"v {s}", allAbove:"Všechny barvy jsou nad limitem {g}.", spool1:"cívka", spoolsN:"cívek", fromAms:"Načíst z AMS"},
-  de: {title:"Filament Organiser", fmSimilar:"eine ähnliche Spule ist im Lager", printersL:"Drucker", groupBy:"Gruppieren nach", byMat:"Material", byBrand:"Hersteller", allBrands:"Alle Hersteller", noBrand:"Ohne Hersteller", fm:"Bambu Filament Manager", fmHint:"Spulen aus dem Filament Manager in Bambu Handy oder Bambu Studio. In Ihrem Lager wird nichts überschrieben: vorhandene Spulen behalten ihr Gewicht. Haken Sie an, was hinzugefügt werden soll.", fmNew:"Neue Spulen", fmSame:"Wahrscheinlich schon im Lager", fmSameHint:"Anhaken, um sie trotzdem als weitere Spule hinzuzufügen. Ohne Haken wird sie nur mit Ihrer Spule verknüpft.", fmLinked:"{n} Spulen wurden schon importiert und werden übersprungen.", fmDiff:"Gewichte weichen ab, Ihr Gewicht bleibt", fmDone:"Hinzugefügt {a}, verknüpft {l}.", fmUndo:"Letzten Import rückgängig", fmUndone:"{r} Spulen entfernt, {k} behalten, weil sie inzwischen benutzt wurden.", fmNothing:"Nichts Neues zu importieren.", label:"QR / NFC", labelHint:"Kleben Sie das Etikett auf die Spule. Scannen Sie den QR-Code mit der Home-Assistant-App oder schreiben Sie den Tag {id} auf einen NFC-Aufkleber. Nach dem Scannen fragt Ihr Handy, in welchen Slot die Spule kam.", print:"Drucken", copyTag:"Tag kopieren", copied:"Kopiert", printer:"Drucker", ams:"AMS und externe Spule", low:"Wird knapp", shelf:"Spulenregal", history:"Drucke", code:"Spulencode",
+  de: {title:"Filament Organiser", third:"Dritte Farbe", collapse:"Einklappen", fmSimilar:"eine ähnliche Spule ist im Lager", printersL:"Drucker", groupBy:"Gruppieren nach", byMat:"Material", byBrand:"Hersteller", allBrands:"Alle Hersteller", noBrand:"Ohne Hersteller", fm:"Bambu Filament Manager", fmHint:"Spulen aus dem Filament Manager in Bambu Handy oder Bambu Studio. In Ihrem Lager wird nichts überschrieben: vorhandene Spulen behalten ihr Gewicht. Haken Sie an, was hinzugefügt werden soll.", fmNew:"Neue Spulen", fmSame:"Wahrscheinlich schon im Lager", fmSameHint:"Anhaken, um sie trotzdem als weitere Spule hinzuzufügen. Ohne Haken wird sie nur mit Ihrer Spule verknüpft.", fmLinked:"{n} Spulen wurden schon importiert und werden übersprungen.", fmDiff:"Gewichte weichen ab, Ihr Gewicht bleibt", fmDone:"Hinzugefügt {a}, verknüpft {l}.", fmUndo:"Letzten Import rückgängig", fmUndone:"{r} Spulen entfernt, {k} behalten, weil sie inzwischen benutzt wurden.", fmNothing:"Nichts Neues zu importieren.", label:"QR / NFC", labelHint:"Kleben Sie das Etikett auf die Spule. Scannen Sie den QR-Code mit der Home-Assistant-App oder schreiben Sie den Tag {id} auf einen NFC-Aufkleber. Nach dem Scannen fragt Ihr Handy, in welchen Slot die Spule kam.", print:"Drucken", copyTag:"Tag kopieren", copied:"Kopiert", printer:"Drucker", ams:"AMS und externe Spule", low:"Wird knapp", shelf:"Spulenregal", history:"Drucke", code:"Spulencode",
     add:"Spule hinzufügen", edit:"Bearbeiten", weigh:"Wiegen", save:"Speichern", cancel:"Abbrechen", del:"Löschen", archive:"Archivieren", close:"Schließen", search:"Farbe, Hersteller, Code suchen…",
     none:"— nicht zugeordnet —", reports:"Im AMS", unknown:"Das AMS meldet {t}, aber der Slot hat keine Spule aus dem Lager.", changed:"Das AMS meldet eine andere Farbe als {n}. Wurde die Spule gewechselt?",
     isIt:"Ist es {n}?", addAms:"Neue Spule laut AMS", empty:"Leer", showEmpty:"leere", gross:"Gewicht auf der Waage (g)", tare:"Leere Spule (g)", remember:"Für Hersteller merken",
@@ -89,7 +89,7 @@ const L = {
     notEnough:"Reicht nicht: es fehlen etwa {g} g", feeds:"fördert {s}", materials:"Materialien", newMaterial:"+ Neues Material", matName:"Materialname", codeStart:"Codeanfang", codeStartHint:"Codes dieses Materials beginnen mit {p}, z. B. {p}-SCH-BL", matsHint:"Eingebaute und eigene Materialien. Klicke auf ein eigenes Material, um seinen Codeanfang zu ändern.", removeMat:"Entfernen", grp:{basic:"Alltag", tech:"Technisch (geschlossener Drucker)", hot:"Hochtemperatur", support:"Stützmaterial", own:"Eigene", other:"Sonstiges"}, need:{enclosure:"am besten im geschlossenen Drucker", hardened:"gehärtete Düse", dry:"vor dem Druck trocknen", hot:"braucht einen Hochtemperaturdrucker"}, scheme:"Farbschema", schemes:{default:"Home Assistant", bambu:"Bambu dunkel", bambu_light:"Bambu hell"}, sectionsL:"Bereiche", cardTitle:"Titel", bySlot:"Nach Slot · auf der Spule / noch nötig",
     codePh:"Spulencode, z. B. A-SCH-BL-2", codeHint:"Gib den Code vom Spulenetikett ein, um sie zu finden und in einen Slot zu setzen.", notFound:"Spule {c} ist nicht im Lager.",
     newWithCode:"Neue Spule {c} anlegen", toSlot:"In Slot", inSlot:"in {s}", allAbove:"Alle Farben liegen über {g}.", spool1:"Spule", spoolsN:"Spulen", fromAms:"Aus AMS laden"},
-  fr: {title:"Filament Organiser", fmSimilar:"une bobine similaire est en stock", printersL:"Imprimantes", groupBy:"Grouper par", byMat:"Matériau", byBrand:"Marque", allBrands:"Toutes les marques", noBrand:"Sans marque", fm:"Bambu Filament Manager", fmHint:"Bobines du Filament Manager de Bambu Handy ou Bambu Studio. Rien n'est écrasé dans votre stock : les bobines existantes gardent leur poids. Cochez ce qui doit être ajouté.", fmNew:"Nouvelles bobines", fmSame:"Probablement déjà en stock", fmSameHint:"Cochez pour l'ajouter quand même comme une autre bobine. Non cochée, elle est seulement liée à votre bobine.", fmLinked:"{n} bobines ont déjà été importées et sont ignorées.", fmDiff:"Les poids diffèrent, votre poids est conservé", fmDone:"Ajoutées {a}, liées {l}.", fmUndo:"Annuler le dernier import", fmUndone:"{r} bobines supprimées, {k} conservées car utilisées entre-temps.", fmNothing:"Rien de nouveau à importer.", label:"QR / NFC", labelHint:"Collez l'étiquette sur la bobine. Scannez le QR code avec l'app Home Assistant ou écrivez le tag {id} sur un autocollant NFC. Après le scan, votre téléphone demande dans quel emplacement la bobine a été mise.", print:"Imprimer", copyTag:"Copier le tag", copied:"Copié", printer:"Imprimante", ams:"AMS et bobine externe", low:"Bientôt épuisé", shelf:"Étagère de bobines", history:"Impressions", code:"Code de bobine",
+  fr: {title:"Filament Organiser", third:"Troisième couleur", collapse:"Replier", fmSimilar:"une bobine similaire est en stock", printersL:"Imprimantes", groupBy:"Grouper par", byMat:"Matériau", byBrand:"Marque", allBrands:"Toutes les marques", noBrand:"Sans marque", fm:"Bambu Filament Manager", fmHint:"Bobines du Filament Manager de Bambu Handy ou Bambu Studio. Rien n'est écrasé dans votre stock : les bobines existantes gardent leur poids. Cochez ce qui doit être ajouté.", fmNew:"Nouvelles bobines", fmSame:"Probablement déjà en stock", fmSameHint:"Cochez pour l'ajouter quand même comme une autre bobine. Non cochée, elle est seulement liée à votre bobine.", fmLinked:"{n} bobines ont déjà été importées et sont ignorées.", fmDiff:"Les poids diffèrent, votre poids est conservé", fmDone:"Ajoutées {a}, liées {l}.", fmUndo:"Annuler le dernier import", fmUndone:"{r} bobines supprimées, {k} conservées car utilisées entre-temps.", fmNothing:"Rien de nouveau à importer.", label:"QR / NFC", labelHint:"Collez l'étiquette sur la bobine. Scannez le QR code avec l'app Home Assistant ou écrivez le tag {id} sur un autocollant NFC. Après le scan, votre téléphone demande dans quel emplacement la bobine a été mise.", print:"Imprimer", copyTag:"Copier le tag", copied:"Copié", printer:"Imprimante", ams:"AMS et bobine externe", low:"Bientôt épuisé", shelf:"Étagère de bobines", history:"Impressions", code:"Code de bobine",
     add:"Ajouter une bobine", edit:"Modifier", weigh:"Peser", save:"Enregistrer", cancel:"Annuler", del:"Supprimer", archive:"Archiver", close:"Fermer", search:"Chercher couleur, marque, code…",
     none:"— non associée —", reports:"Dans l'AMS", unknown:"L'AMS signale {t}, mais l'emplacement n'a pas de bobine du stock.", changed:"L'AMS signale une autre couleur que {n}. La bobine a-t-elle été changée ?",
     isIt:"Est-ce {n} ?", addAms:"Nouvelle bobine selon l'AMS", empty:"Vide", showEmpty:"vides", gross:"Poids sur la balance (g)", tare:"Bobine vide (g)", remember:"Mémoriser pour la marque",
@@ -106,7 +106,7 @@ const L = {
     notEnough:"Insuffisant : il manque environ {g} g", feeds:"alimente {s}", materials:"Matériaux", newMaterial:"+ Nouveau matériau", matName:"Nom du matériau", codeStart:"Début du code", codeStartHint:"Les codes de ce matériau commencent par {p}, p. ex. {p}-NOI-BL", matsHint:"Matériaux intégrés et matériaux personnalisés. Cliquez sur un matériau personnalisé pour changer le début de son code.", removeMat:"Supprimer", grp:{basic:"Courants", tech:"Techniques (imprimante fermée)", hot:"Haute température", support:"Support", own:"Personnalisés", other:"Autre"}, need:{enclosure:"idéal en imprimante fermée", hardened:"buse trempée", dry:"sécher avant impression", hot:"nécessite une imprimante haute température"}, scheme:"Jeu de couleurs", schemes:{default:"Home Assistant", bambu:"Bambu sombre", bambu_light:"Bambu clair"}, sectionsL:"Sections", cardTitle:"Titre", bySlot:"Par emplacement · sur la bobine / encore nécessaire",
     codePh:"Code de bobine, p. ex. A-NOI-BL-2", codeHint:"Saisissez le code de l'étiquette pour trouver la bobine et la placer dans un emplacement.", notFound:"La bobine {c} n'est pas en stock.",
     newWithCode:"Ajouter la nouvelle bobine {c}", toSlot:"Dans l'emplacement", inSlot:"dans {s}", allAbove:"Toutes les couleurs sont au-dessus de {g}.", spool1:"bobine", spoolsN:"bobines", fromAms:"Charger depuis l'AMS"},
-  pl: {title:"Filament Organiser", fmSimilar:"podobna szpula jest w magazynie", printersL:"Drukarki", groupBy:"Grupuj wg", byMat:"Materiał", byBrand:"Producent", allBrands:"Wszyscy producenci", noBrand:"Bez producenta", fm:"Bambu Filament Manager", fmHint:"Szpule z Filament Managera w Bambu Handy lub Bambu Studio. Nic w magazynie nie zostanie nadpisane: istniejące szpule zachowują swoje gramy. Zaznacz, co dodać.", fmNew:"Nowe szpule", fmSame:"Prawdopodobnie już w magazynie", fmSameHint:"Zaznacz, aby mimo to dodać ją jako kolejną szpulę. Niezaznaczona zostanie tylko połączona z twoją szpulą.", fmLinked:"{n} szpul zaimportowano wcześniej, zostaną pominięte.", fmDiff:"Gramy się różnią, zostają twoje", fmDone:"Dodano {a}, połączono {l}.", fmUndo:"Cofnij ostatni import", fmUndone:"Usunięto {r} szpul, {k} zostało, bo w międzyczasie ich użyto.", fmNothing:"Nic nowego do importu.", label:"QR / NFC", labelHint:"Naklej etykietę na szpulę. Zeskanuj kod QR aplikacją Home Assistant albo zapisz tag {id} na naklejce NFC. Po skanowaniu telefon zapyta, do którego slotu włożono szpulę.", print:"Drukuj", copyTag:"Kopiuj tag", copied:"Skopiowano", printer:"Drukarka", ams:"AMS i szpula zewnętrzna", low:"Kończy się", shelf:"Półka ze szpulami", history:"Wydruki", code:"Kod szpuli",
+  pl: {title:"Filament Organiser", third:"Trzeci kolor", collapse:"Zwiń", fmSimilar:"podobna szpula jest w magazynie", printersL:"Drukarki", groupBy:"Grupuj wg", byMat:"Materiał", byBrand:"Producent", allBrands:"Wszyscy producenci", noBrand:"Bez producenta", fm:"Bambu Filament Manager", fmHint:"Szpule z Filament Managera w Bambu Handy lub Bambu Studio. Nic w magazynie nie zostanie nadpisane: istniejące szpule zachowują swoje gramy. Zaznacz, co dodać.", fmNew:"Nowe szpule", fmSame:"Prawdopodobnie już w magazynie", fmSameHint:"Zaznacz, aby mimo to dodać ją jako kolejną szpulę. Niezaznaczona zostanie tylko połączona z twoją szpulą.", fmLinked:"{n} szpul zaimportowano wcześniej, zostaną pominięte.", fmDiff:"Gramy się różnią, zostają twoje", fmDone:"Dodano {a}, połączono {l}.", fmUndo:"Cofnij ostatni import", fmUndone:"Usunięto {r} szpul, {k} zostało, bo w międzyczasie ich użyto.", fmNothing:"Nic nowego do importu.", label:"QR / NFC", labelHint:"Naklej etykietę na szpulę. Zeskanuj kod QR aplikacją Home Assistant albo zapisz tag {id} na naklejce NFC. Po skanowaniu telefon zapyta, do którego slotu włożono szpulę.", print:"Drukuj", copyTag:"Kopiuj tag", copied:"Skopiowano", printer:"Drukarka", ams:"AMS i szpula zewnętrzna", low:"Kończy się", shelf:"Półka ze szpulami", history:"Wydruki", code:"Kod szpuli",
     add:"Dodaj szpulę", edit:"Edytuj", weigh:"Zważ", save:"Zapisz", cancel:"Anuluj", del:"Usuń", archive:"Archiwizuj", close:"Zamknij", search:"Szukaj koloru, producenta, kodu…",
     none:"— nieprzypisana —", reports:"W AMS", unknown:"AMS zgłasza {t}, ale slot nie ma szpuli z magazynu.", changed:"AMS zgłasza inny kolor niż {n}. Czy szpula została wymieniona?",
     isIt:"Czy to {n}?", addAms:"Nowa szpula według AMS", empty:"Pusta", showEmpty:"puste", gross:"Waga na wadze (g)", tare:"Pusta szpula (g)", remember:"Zapamiętaj dla producenta",
@@ -123,7 +123,7 @@ const L = {
     notEnough:"Nie wystarczy: brakuje ok. {g} g", feeds:"podaje {s}", materials:"Materiały", newMaterial:"+ Nowy materiał", matName:"Nazwa materiału", codeStart:"Początek kodu", codeStartHint:"Kody tego materiału zaczynają się od {p}, np. {p}-CZA-BL", matsHint:"Materiały wbudowane i własne. Kliknij własny materiał, aby zmienić początek jego kodu.", removeMat:"Usuń", grp:{basic:"Codzienne", tech:"Techniczne (drukarka zamknięta)", hot:"Wysokotemperaturowe", support:"Podporowe", own:"Własne", other:"Inne"}, need:{enclosure:"najlepiej w zamkniętej drukarce", hardened:"hartowana dysza", dry:"wysuszyć przed drukiem", hot:"wymaga drukarki wysokotemperaturowej"}, scheme:"Schemat kolorów", schemes:{default:"Home Assistant", bambu:"Bambu ciemny", bambu_light:"Bambu jasny"}, sectionsL:"Sekcje", cardTitle:"Tytuł", bySlot:"Według slotów · na szpuli / jeszcze potrzeba",
     codePh:"Kod szpuli, np. A-CZA-BL-2", codeHint:"Wpisz kod z etykiety szpuli, aby ją znaleźć i włożyć do slotu.", notFound:"Szpuli {c} nie ma w magazynie.",
     newWithCode:"Dodaj nową szpulę {c}", toSlot:"Do slotu", inSlot:"w {s}", allAbove:"Wszystkie kolory są powyżej {g}.", spool1:"szpula", spoolsN:"szpul", fromAms:"Wczytaj z AMS"},
-  ru: {title:"Filament Organiser", fmSimilar:"похожая катушка есть на складе", printersL:"Принтеры", groupBy:"Группировать по", byMat:"Материал", byBrand:"Производитель", allBrands:"Все производители", noBrand:"Без производителя", fm:"Bambu Filament Manager", fmHint:"Катушки из Filament Manager в Bambu Handy или Bambu Studio. На складе ничего не перезаписывается: существующие катушки сохраняют свой вес. Отметьте, что добавить.", fmNew:"Новые катушки", fmSame:"Вероятно, уже на складе", fmSameHint:"Отметьте, чтобы всё равно добавить как ещё одну катушку. Без отметки она только связывается с вашей катушкой.", fmLinked:"{n} катушек уже импортированы и пропускаются.", fmDiff:"Вес отличается, остаётся ваш", fmDone:"Добавлено {a}, связано {l}.", fmUndo:"Отменить последний импорт", fmUndone:"Удалено {r} катушек, {k} оставлено, так как их уже использовали.", fmNothing:"Нечего импортировать.", label:"QR / NFC", labelHint:"Наклейте этикетку на катушку. Отсканируйте QR-код приложением Home Assistant или запишите метку {id} на NFC-наклейку. После сканирования телефон спросит, в какой слот вставлена катушка.", print:"Печать", copyTag:"Копировать метку", copied:"Скопировано", printer:"Принтер", ams:"AMS и внешняя катушка", low:"Заканчивается", shelf:"Полка катушек", history:"Печати", code:"Код катушки",
+  ru: {title:"Filament Organiser", third:"Третий цвет", collapse:"Свернуть", fmSimilar:"похожая катушка есть на складе", printersL:"Принтеры", groupBy:"Группировать по", byMat:"Материал", byBrand:"Производитель", allBrands:"Все производители", noBrand:"Без производителя", fm:"Bambu Filament Manager", fmHint:"Катушки из Filament Manager в Bambu Handy или Bambu Studio. На складе ничего не перезаписывается: существующие катушки сохраняют свой вес. Отметьте, что добавить.", fmNew:"Новые катушки", fmSame:"Вероятно, уже на складе", fmSameHint:"Отметьте, чтобы всё равно добавить как ещё одну катушку. Без отметки она только связывается с вашей катушкой.", fmLinked:"{n} катушек уже импортированы и пропускаются.", fmDiff:"Вес отличается, остаётся ваш", fmDone:"Добавлено {a}, связано {l}.", fmUndo:"Отменить последний импорт", fmUndone:"Удалено {r} катушек, {k} оставлено, так как их уже использовали.", fmNothing:"Нечего импортировать.", label:"QR / NFC", labelHint:"Наклейте этикетку на катушку. Отсканируйте QR-код приложением Home Assistant или запишите метку {id} на NFC-наклейку. После сканирования телефон спросит, в какой слот вставлена катушка.", print:"Печать", copyTag:"Копировать метку", copied:"Скопировано", printer:"Принтер", ams:"AMS и внешняя катушка", low:"Заканчивается", shelf:"Полка катушек", history:"Печати", code:"Код катушки",
     add:"Добавить катушку", edit:"Изменить", weigh:"Взвесить", save:"Сохранить", cancel:"Отмена", del:"Удалить", archive:"В архив", close:"Закрыть", search:"Поиск по цвету, производителю, коду…",
     none:"— не привязана —", reports:"В AMS", unknown:"AMS сообщает {t}, но в слоте нет катушки со склада.", changed:"AMS сообщает другой цвет, чем {n}. Катушку заменили?",
     isIt:"Это {n}?", addAms:"Новая катушка по AMS", empty:"Пустая", showEmpty:"пустые", gross:"Вес на весах (г)", tare:"Пустая катушка (г)", remember:"Запомнить для производителя",
@@ -140,7 +140,7 @@ const L = {
     notEnough:"Не хватит: нужно ещё около {g} г", feeds:"подаёт {s}", materials:"Материалы", newMaterial:"+ Новый материал", matName:"Название материала", codeStart:"Начало кода", codeStartHint:"Коды этого материала начинаются с {p}, например {p}-CHE-BL", matsHint:"Встроенные и свои материалы. Нажмите на свой материал, чтобы изменить начало его кода.", removeMat:"Удалить", grp:{basic:"Повседневные", tech:"Инженерные (закрытый принтер)", hot:"Высокотемпературные", support:"Поддержки", own:"Свои", other:"Другое"}, need:{enclosure:"лучше в закрытом принтере", hardened:"закалённое сопло", dry:"высушить перед печатью", hot:"нужен высокотемпературный принтер"}, scheme:"Цветовая схема", schemes:{default:"Home Assistant", bambu:"Bambu тёмная", bambu_light:"Bambu светлая"}, sectionsL:"Разделы", cardTitle:"Заголовок", bySlot:"По слотам · на катушке / ещё нужно",
     codePh:"Код катушки, например A-CHE-BL-2", codeHint:"Введите код с этикетки катушки, чтобы найти её и поставить в слот.", notFound:"Катушки {c} нет на складе.",
     newWithCode:"Добавить новую катушку {c}", toSlot:"В слот", inSlot:"в {s}", allAbove:"Все цвета выше {g}.", spool1:"катушка", spoolsN:"катушек", fromAms:"Загрузить из AMS"},
-  es: {title:"Filament Organiser", fmSimilar:"hay una bobina parecida en stock", printersL:"Impresoras", groupBy:"Agrupar por", byMat:"Material", byBrand:"Marca", allBrands:"Todas las marcas", noBrand:"Sin marca", fm:"Bambu Filament Manager", fmHint:"Bobinas del Filament Manager de Bambu Handy o Bambu Studio. No se sobrescribe nada en su stock: las bobinas existentes conservan sus gramos. Marque lo que se debe añadir.", fmNew:"Bobinas nuevas", fmSame:"Probablemente ya en stock", fmSameHint:"Márquela para añadirla igualmente como otra bobina. Sin marcar, solo se vincula a su bobina.", fmLinked:"{n} bobinas ya se importaron y se omiten.", fmDiff:"Los gramos difieren, se conservan los suyos", fmDone:"Añadidas {a}, vinculadas {l}.", fmUndo:"Deshacer la última importación", fmUndone:"Quitadas {r} bobinas, {k} se mantienen porque se usaron mientras tanto.", fmNothing:"Nada nuevo que importar.", label:"QR / NFC", labelHint:"Pegue la etiqueta en la bobina. Escanee el código QR con la app de Home Assistant o grabe la etiqueta {id} en una pegatina NFC. Tras escanear, el teléfono le pregunta en qué ranura puso la bobina.", print:"Imprimir", copyTag:"Copiar etiqueta", copied:"Copiado", printer:"Impresora", ams:"AMS y bobina externa", low:"Se acaba", shelf:"Estante de bobinas", history:"Impresiones", code:"Código de bobina",
+  es: {title:"Filament Organiser", third:"Tercer color", collapse:"Contraer", fmSimilar:"hay una bobina parecida en stock", printersL:"Impresoras", groupBy:"Agrupar por", byMat:"Material", byBrand:"Marca", allBrands:"Todas las marcas", noBrand:"Sin marca", fm:"Bambu Filament Manager", fmHint:"Bobinas del Filament Manager de Bambu Handy o Bambu Studio. No se sobrescribe nada en su stock: las bobinas existentes conservan sus gramos. Marque lo que se debe añadir.", fmNew:"Bobinas nuevas", fmSame:"Probablemente ya en stock", fmSameHint:"Márquela para añadirla igualmente como otra bobina. Sin marcar, solo se vincula a su bobina.", fmLinked:"{n} bobinas ya se importaron y se omiten.", fmDiff:"Los gramos difieren, se conservan los suyos", fmDone:"Añadidas {a}, vinculadas {l}.", fmUndo:"Deshacer la última importación", fmUndone:"Quitadas {r} bobinas, {k} se mantienen porque se usaron mientras tanto.", fmNothing:"Nada nuevo que importar.", label:"QR / NFC", labelHint:"Pegue la etiqueta en la bobina. Escanee el código QR con la app de Home Assistant o grabe la etiqueta {id} en una pegatina NFC. Tras escanear, el teléfono le pregunta en qué ranura puso la bobina.", print:"Imprimir", copyTag:"Copiar etiqueta", copied:"Copiado", printer:"Impresora", ams:"AMS y bobina externa", low:"Se acaba", shelf:"Estante de bobinas", history:"Impresiones", code:"Código de bobina",
     add:"Añadir bobina", edit:"Editar", weigh:"Pesar", save:"Guardar", cancel:"Cancelar", del:"Borrar", archive:"Archivar", close:"Cerrar", search:"Buscar color, marca, código…",
     none:"— sin asignar —", reports:"En el AMS", unknown:"El AMS indica {t}, pero la ranura no tiene bobina del inventario.", changed:"El AMS indica otro color que {n}. ¿Se cambió la bobina?",
     isIt:"¿Es {n}?", addAms:"Bobina nueva según el AMS", empty:"Vacía", showEmpty:"vacías", gross:"Peso en báscula (g)", tare:"Bobina vacía (g)", remember:"Recordar para la marca",
@@ -157,7 +157,7 @@ const L = {
     notEnough:"No alcanza: faltan unos {g} g", feeds:"alimenta {s}", materials:"Materiales", newMaterial:"+ Material nuevo", matName:"Nombre del material", codeStart:"Inicio del código", codeStartHint:"Los códigos de este material empiezan por {p}, p. ej. {p}-NEG-BL", matsHint:"Materiales integrados y materiales propios. Pulsa un material propio para cambiar el inicio de su código.", removeMat:"Eliminar", grp:{basic:"Habituales", tech:"Técnicos (impresora cerrada)", hot:"Alta temperatura", support:"Soporte", own:"Propios", other:"Otro"}, need:{enclosure:"mejor en impresora cerrada", hardened:"boquilla endurecida", dry:"secar antes de imprimir", hot:"necesita una impresora de alta temperatura"}, scheme:"Esquema de colores", schemes:{default:"Home Assistant", bambu:"Bambu oscuro", bambu_light:"Bambu claro"}, sectionsL:"Secciones", cardTitle:"Título", bySlot:"Por ranura · en la bobina / aún necesario",
     codePh:"Código de bobina, p. ej. A-NEG-BL-2", codeHint:"Escribe el código de la etiqueta para encontrar la bobina y ponerla en una ranura.", notFound:"La bobina {c} no está en el inventario.",
     newWithCode:"Añadir bobina nueva {c}", toSlot:"A la ranura", inSlot:"en {s}", allAbove:"Todos los colores están por encima de {g}.", spool1:"bobina", spoolsN:"bobinas", fromAms:"Cargar desde el AMS"},
-  zh: {title:"Filament Organiser", fmSimilar:"库存中有类似料盘", printersL:"打印机", groupBy:"分组方式", byMat:"材料", byBrand:"品牌", allBrands:"所有品牌", noBrand:"无品牌", fm:"Bambu 耗材管理器", fmHint:"来自 Bambu Handy 或 Bambu Studio 耗材管理器的料盘。不会覆盖您库存中的任何内容：已有料盘保留原有重量。勾选要添加的料盘。", fmNew:"新料盘", fmSame:"可能已在库存中", fmSameHint:"勾选则仍作为另一个料盘添加。不勾选则只与您的料盘关联。", fmLinked:"{n} 个料盘之前已导入，将跳过。", fmDiff:"重量不同，保留您的重量", fmDone:"已添加 {a}，已关联 {l}。", fmUndo:"撤销上次导入", fmUndone:"已删除 {r} 个料盘，{k} 个因期间已使用而保留。", fmNothing:"没有新的可导入内容。", label:"二维码 / NFC", labelHint:"把标签贴在料盘上。用 Home Assistant 应用扫描二维码，或把标签 {id} 写入 NFC 贴纸。扫描后手机会询问料盘放进了哪个槽位。", print:"打印", copyTag:"复制标签", copied:"已复制", printer:"打印机", ams:"AMS 和外挂料盘", low:"即将用完", shelf:"料盘架", history:"打印记录", code:"料盘代码",
+  zh: {title:"Filament Organiser", third:"第三种颜色", collapse:"收起", fmSimilar:"库存中有类似料盘", printersL:"打印机", groupBy:"分组方式", byMat:"材料", byBrand:"品牌", allBrands:"所有品牌", noBrand:"无品牌", fm:"Bambu 耗材管理器", fmHint:"来自 Bambu Handy 或 Bambu Studio 耗材管理器的料盘。不会覆盖您库存中的任何内容：已有料盘保留原有重量。勾选要添加的料盘。", fmNew:"新料盘", fmSame:"可能已在库存中", fmSameHint:"勾选则仍作为另一个料盘添加。不勾选则只与您的料盘关联。", fmLinked:"{n} 个料盘之前已导入，将跳过。", fmDiff:"重量不同，保留您的重量", fmDone:"已添加 {a}，已关联 {l}。", fmUndo:"撤销上次导入", fmUndone:"已删除 {r} 个料盘，{k} 个因期间已使用而保留。", fmNothing:"没有新的可导入内容。", label:"二维码 / NFC", labelHint:"把标签贴在料盘上。用 Home Assistant 应用扫描二维码，或把标签 {id} 写入 NFC 贴纸。扫描后手机会询问料盘放进了哪个槽位。", print:"打印", copyTag:"复制标签", copied:"已复制", printer:"打印机", ams:"AMS 和外挂料盘", low:"即将用完", shelf:"料盘架", history:"打印记录", code:"料盘代码",
     add:"添加料盘", edit:"编辑", weigh:"称重", save:"保存", cancel:"取消", del:"删除", archive:"归档", close:"关闭", search:"搜索颜色、品牌、代码…",
     none:"— 无料盘 —", reports:"AMS 中", unknown:"AMS 报告 {t}，但该槽位没有库存中的料盘。", changed:"AMS 报告的颜色与 {n} 不同。是否换过料盘？",
     isIt:"是 {n} 吗？", addAms:"从 AMS 新建料盘", empty:"已用完", showEmpty:"已用完", gross:"秤上重量（g）", tare:"空盘（g）", remember:"为品牌记住",
@@ -174,7 +174,7 @@ const L = {
     notEnough:"不够：约缺 {g} g", feeds:"供料 {s}", materials:"材料", newMaterial:"+ 新材料", matName:"材料名称", codeStart:"代码开头", codeStartHint:"此材料的代码以 {p} 开头，例如 {p}-BLA-BL", matsHint:"内置材料和自定义材料。点击自定义材料可修改其代码开头。", removeMat:"移除", grp:{basic:"常用", tech:"工程材料（封闭式打印机）", hot:"高温", support:"支撑", own:"自定义", other:"其他"}, need:{enclosure:"最好使用封闭式打印机", hardened:"需要硬化钢喷嘴", dry:"打印前需烘干", hot:"需要高温打印机"}, scheme:"配色方案", schemes:{default:"Home Assistant", bambu:"Bambu 深色", bambu_light:"Bambu 浅色"}, sectionsL:"板块", cardTitle:"标题", bySlot:"按槽位 · 料盘剩余 / 还需要",
     codePh:"料盘代码，例如 A-BLA-BL-2", codeHint:"输入料盘标签上的代码，即可找到料盘并放入槽位。", notFound:"库存中没有料盘 {c}。",
     newWithCode:"添加新料盘 {c}", toSlot:"放入槽位", inSlot:"在 {s}", allAbove:"所有颜色都高于 {g}。", spool1:"个料盘", spoolsN:"个料盘", fromAms:"从 AMS 读取"},
-  ja: {title:"Filament Organiser", fmSimilar:"似たスプールが在庫にあります", printersL:"プリンター", groupBy:"グループ化", byMat:"素材", byBrand:"ブランド", allBrands:"すべてのブランド", noBrand:"ブランドなし", fm:"Bambu フィラメントマネージャー", fmHint:"Bambu Handy または Bambu Studio のフィラメントマネージャーのスプールです。在庫は上書きされず、既存のスプールは重さをそのまま保ちます。追加するものにチェックを入れてください。", fmNew:"新しいスプール", fmSame:"すでに在庫にある可能性", fmSameHint:"チェックすると別のスプールとして追加します。チェックなしの場合は、お使いのスプールとリンクするだけです。", fmLinked:"{n} 個のスプールは以前にインポート済みのためスキップします。", fmDiff:"重さが違います。お使いの重さを保持します", fmDone:"追加 {a}、リンク {l}。", fmUndo:"前回のインポートを元に戻す", fmUndone:"{r} 個のスプールを削除し、{k} 個はその間に使われたため残しました。", fmNothing:"新しくインポートするものはありません。", label:"QR / NFC", labelHint:"ラベルをスプールに貼ってください。Home Assistant アプリで QR コードを読み取るか、タグ {id} を NFC シールに書き込みます。読み取り後、スプールを入れたスロットをスマホが尋ねます。", print:"印刷", copyTag:"タグをコピー", copied:"コピーしました", printer:"プリンター", ams:"AMS と外部スプール", low:"残りわずか", shelf:"スプール棚", history:"印刷履歴", code:"スプールコード",
+  ja: {title:"Filament Organiser", third:"3番目の色", collapse:"折りたたむ", fmSimilar:"似たスプールが在庫にあります", printersL:"プリンター", groupBy:"グループ化", byMat:"素材", byBrand:"ブランド", allBrands:"すべてのブランド", noBrand:"ブランドなし", fm:"Bambu フィラメントマネージャー", fmHint:"Bambu Handy または Bambu Studio のフィラメントマネージャーのスプールです。在庫は上書きされず、既存のスプールは重さをそのまま保ちます。追加するものにチェックを入れてください。", fmNew:"新しいスプール", fmSame:"すでに在庫にある可能性", fmSameHint:"チェックすると別のスプールとして追加します。チェックなしの場合は、お使いのスプールとリンクするだけです。", fmLinked:"{n} 個のスプールは以前にインポート済みのためスキップします。", fmDiff:"重さが違います。お使いの重さを保持します", fmDone:"追加 {a}、リンク {l}。", fmUndo:"前回のインポートを元に戻す", fmUndone:"{r} 個のスプールを削除し、{k} 個はその間に使われたため残しました。", fmNothing:"新しくインポートするものはありません。", label:"QR / NFC", labelHint:"ラベルをスプールに貼ってください。Home Assistant アプリで QR コードを読み取るか、タグ {id} を NFC シールに書き込みます。読み取り後、スプールを入れたスロットをスマホが尋ねます。", print:"印刷", copyTag:"タグをコピー", copied:"コピーしました", printer:"プリンター", ams:"AMS と外部スプール", low:"残りわずか", shelf:"スプール棚", history:"印刷履歴", code:"スプールコード",
     add:"スプールを追加", edit:"編集", weigh:"計量", save:"保存", cancel:"キャンセル", del:"削除", archive:"アーカイブ", close:"閉じる", search:"色、ブランド、コードで検索…",
     none:"— スプールなし —", reports:"AMS 内", unknown:"AMS は {t} を報告していますが、スロットに在庫のスプールがありません。", changed:"AMS が {n} と違う色を報告しています。スプールを交換しましたか？",
     isIt:"{n} ですか？", addAms:"AMS から新しいスプール", empty:"空", showEmpty:"空", gross:"はかりの重さ（g）", tare:"空スプール（g）", remember:"ブランドに記憶",
@@ -198,7 +198,7 @@ const num = v => { const n = Number(v); return Number.isFinite(n) ? n : null; };
 const g0 = v => `${Math.round(num(v) || 0).toLocaleString().replace(/,/g, " ")} g`;
 const hex = v => /^#[0-9a-f]{6}/i.test(v || "") ? v.slice(0, 7) : "#888888";
 const GENERIC_TARE = 200;
-const CSV_COLS = ["code","brand","material","finish","color_name","color","net_g","remaining_g","tare_g","price","location","low_g","note","empty","archived","slot"];
+const CSV_COLS = ["code","brand","material","finish","color_name","color","colors","net_g","remaining_g","tare_g","price","location","low_g","note","empty","archived","slot"];
 const CSV_NUM = ["net_g","remaining_g","tare_g","price","low_g"];
 function csvParse(text) {
   text = String(text || "").replace(/^\uFEFF/, "");
@@ -241,6 +241,7 @@ function qrSvg(text) {
   return qrLoad.then(() => { const q = window.qrcode(0, "M"); q.addData(text); q.make(); return q.createSvgTag({cellSize: 4, margin: 2, scalable: true}); });
 }
 const tagOf = s => `bfo-${s.id}`;
+const stackKey = x => [String(x.brand || "").trim().toLowerCase(), String(x.material || "").toLowerCase(), x.finish || "", hex(x.color), String(x.colors || "").toLowerCase(), String(x.color_name || "").trim().toLowerCase()].join("|");
 const PRINTER_SVCS = ["add_spool", "update_spool", "assign_slot", "add_spool_from_slot", "revert_print"];
 const extName = (t, slot) => t.ext + (slot === "ext2" ? " 2" : "");
 const fmt = (s, o) => s.replace(/\{(\w+)\}/g, (_, k) => o[k] ?? "");
@@ -268,63 +269,106 @@ function fromCode(code, mats) {
   return out;
 }
 
-// SVG spool: coloured filament ring that shrinks with the remaining grams
-// finish pattern on top of the wound filament (galaxy, wood, marble, silk, matte, rainbow, neon, clear)
+// Realistic spool: the wound filament is layered CSS backgrounds (finish texture, winding, depth, gloss) masked to a ring
+// that shrinks with the remaining grams; a dark reusable flange with four windows lies on top.
 function seeded(str) { let h = 2166136261; for (const c of String(str)) { h ^= c.codePointAt(0); h = Math.imul(h, 16777619); } return () => { h += 0x6D2B79F5; let t = h; t = Math.imul(t ^ t >>> 15, t | 1); t ^= t + Math.imul(t ^ t >>> 7, t | 61); return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
-const MAT_FINISH = {"PLA WOOD": "wood", "PLA MARBLE": "marble", "PLA SILK": "silk", "PLA MATTE": "matte"};
-function finishLayer(kind, rCore, rFil, seed, uid) {
-  if (!kind || rFil <= rCore + 1) return "";
-  // ids depend only on the spool and size, so the same spool always draws the same html
-  const id = "fx" + uid, rnd = seeded(seed || kind), clip = `<clipPath id="${id}c"><circle cx="50" cy="50" r="${rFil.toFixed(1)}"/></clipPath>`;
-  const pt = (r, a) => `${(50 + r * Math.cos(a)).toFixed(1)} ${(50 + r * Math.sin(a)).toFixed(1)}`;
-  let body = "", defs = clip;
-  if (kind === "silk") {
-    defs += `<linearGradient id="${id}g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".7"/><stop offset=".35" stop-color="#fff" stop-opacity="0"/><stop offset=".55" stop-color="#fff" stop-opacity=".45"/><stop offset=".7" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".25"/></linearGradient>`;
-    body = `<circle cx="50" cy="50" r="${rFil.toFixed(1)}" fill="url(#${id}g)"/>`;
-  } else if (kind === "matte") {
-    body = `<circle cx="50" cy="50" r="${rFil.toFixed(1)}" fill="#808080" opacity=".22"/>`;
-  } else if (kind === "wood") {
-    for (let r = rCore + 2; r < rFil; r += 2 + rnd() * 2.5) body += `<circle cx="50" cy="50" r="${r.toFixed(1)}" fill="none" stroke="#3b2208" stroke-opacity="${(.18 + rnd() * .25).toFixed(2)}" stroke-width="${(.5 + rnd() * 1.3).toFixed(1)}"/>`;
-  } else if (kind === "marble") {
-    for (let i = 0; i < 5; i++) { const a = rnd() * 6.28, b = a + 1 + rnd() * 2, r1 = rCore + rnd() * (rFil - rCore), r2 = rCore + rnd() * (rFil - rCore);
-      body += `<path d="M${pt(r1, a)} Q ${pt(rFil * (.6 + rnd() * .6), (a + b) / 2)} ${pt(r2, b)}" fill="none" stroke="${i % 2 ? "#fff" : "#3a3a3a"}" stroke-opacity="${i % 2 ? .75 : .45}" stroke-width="${(.6 + rnd() * 1.6).toFixed(1)}" stroke-linecap="round"/>`; }
-  } else if (kind === "galaxy") {
-    for (let i = 0; i < 26; i++) { const r = rCore + 1 + rnd() * (rFil - rCore - 1), a = rnd() * 6.28, [x, y] = pt(r, a).split(" "); body += `<circle cx="${x}" cy="${y}" r="${(.35 + rnd() * .9).toFixed(2)}" fill="#fff" opacity="${(.5 + rnd() * .5).toFixed(2)}"/>`; }
-  } else if (kind === "rainbow") {
-    ["#e53935","#fb8c00","#fdd835","#43a047","#1e88e5","#8e24aa"].forEach((h, i) => { const a1 = i / 6 * 6.283, a2 = (i + 1) / 6 * 6.283; body += `<path d="M50 50 L${pt(rFil + 1, a1)} A ${rFil + 1} ${rFil + 1} 0 0 1 ${pt(rFil + 1, a2)} Z" fill="${h}"/>`; });
-  } else if (kind === "neon") {
-    defs += `<radialGradient id="${id}n"><stop offset=".55" stop-color="#fff" stop-opacity="0"/><stop offset=".9" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>`;
-    body = `<circle cx="50" cy="50" r="${rFil.toFixed(1)}" fill="url(#${id}n)"/>`;
-  } else if (kind === "clear") {
-    body = `<circle cx="50" cy="50" r="${rFil.toFixed(1)}" fill="#fff" opacity=".45"/>` + [.35, .65, .9].map(f => `<circle cx="50" cy="50" r="${(rCore + (rFil - rCore) * f).toFixed(1)}" fill="none" stroke="#fff" stroke-opacity=".8" stroke-width=".7"/>`).join("");
-  } else return "";
-  return `<defs>${defs}</defs><g clip-path="url(#${id}c)">${body}</g>`;
+const MAT_FINISH = {"PLA WOOD": "wood", "PLA MARBLE": "marble", "PLA SILK": "silk", "PLA MATTE": "matte", "PLA STONE": "stone", "PLA GALAXY": "galaxy", "PLA GRADIENT": "gradient", "PLA SILK DUAL": "dual", "PLA SILK TRI": "tri"};
+const MULTI = {dual: 2, tri: 3, gradient: 3};
+const svgURI = s => `url('data:image/svg+xml,${encodeURIComponent(s).replace(/'/g, "%27")}')`;
+// speckles and veins from SVG noise, tiled
+const noise = (freq, oct, rgb, a, b, seed = 3) => svgURI(`<svg xmlns='http://www.w3.org/2000/svg' width='300' height='300'><filter id='f' x='0' y='0'><feTurbulence type='fractalNoise' baseFrequency='${freq}' numOctaves='${oct}' seed='${seed}'/><feColorMatrix values='0 0 0 0 ${rgb[0]} 0 0 0 0 ${rgb[1]} 0 0 0 0 ${rgb[2]} ${a} 0 0 0 ${b}'/></filter><rect width='300' height='300' filter='url(#f)'/></svg>`);
+const NZ = {
+  matte: noise(0.9, 2, [0, 0, 0], 0.35, -0.12),
+  wood1: noise(0.75, 2, [0.22, 0.12, 0.05], 2.4, -1.25, 7), wood2: noise("0.012 0.09", 3, [0.45, 0.28, 0.12], 1.1, -0.35, 4),
+  marble1: noise(0.55, 3, [0.08, 0.08, 0.09], 3.2, -1.75, 11), marble2: noise(0.9, 1, [1, 1, 1], 1.6, -0.9, 5),
+  stone1: noise(1.1, 2, [0.12, 0.11, 0.1], 3.4, -1.7, 2), stone2: noise(1.3, 1, [0.62, 0.52, 0.42], 2.6, -1.45, 9), stone3: noise(1.2, 1, [0.95, 0.95, 0.92], 2.6, -1.55, 13),
+};
+function glitter(n, seed) {
+  const rnd = seeded(seed), out = [];
+  for (let i = 0; i < n; i++) { const x = (rnd() * 100).toFixed(1), y = (rnd() * 100).toFixed(1), s = (0.4 + rnd() * 0.9).toFixed(2), c = ["#fff", "#ffe9b0", "#bfe3ff"][i % 3];
+    out.push(`radial-gradient(circle at ${x}% ${y}%, ${c} 0 ${s}px, transparent ${(+s + 0.8).toFixed(2)}px)`); }
+  return out.join(",");
+}
+const WIND = "repeating-radial-gradient(circle closest-side at 50% 50%, rgba(0,0,0,.16) 0 .8px, rgba(255,255,255,.05) .8px 1.6px, transparent 1.6px 2.6px)";
+const DEPTH = "radial-gradient(circle closest-side, rgba(0,0,0,.55) 30%, rgba(0,0,0,.08) 42%, transparent 60%, rgba(0,0,0,.08) 80%, rgba(0,0,0,.45) 93%)";
+const GLOSS = a => `linear-gradient(140deg, rgba(255,255,255,${a}), rgba(255,255,255,0) 38%, rgba(0,0,0,0) 62%, rgba(0,0,0,.25))`;
+const SILK = "conic-gradient(from 20deg, rgba(255,255,255,.65), rgba(0,0,0,.30) 12%, rgba(255,255,255,.55) 25%, rgba(0,0,0,.30) 37%, rgba(255,255,255,.65) 50%, rgba(0,0,0,.30) 62%, rgba(255,255,255,.55) 75%, rgba(0,0,0,.30) 87%, rgba(255,255,255,.65))";
+// coextruded dual and tri colour: the colours lie side by side along the strand, seen as fine alternating bands
+function bands(cs) {
+  const n = cs.length * 6, seg = 360 / n;
+  const conic = `conic-gradient(from 10deg, ${Array.from({length: n}, (_, i) => `${cs[i % cs.length]} ${(i * seg).toFixed(2)}deg ${((i + 1) * seg).toFixed(2)}deg`).join(",")})`;
+  const rings = `repeating-radial-gradient(circle closest-side, ${cs.map((x, i) => `${x}aa ${(i * 1.3).toFixed(1)}px ${((i + 1) * 1.3).toFixed(1)}px`).join(",")})`;
+  return `${rings}, ${conic}`;
+}
+const FX = {
+  "": c => [WIND, GLOSS(.32), DEPTH, c[0]],
+  matte: c => [WIND, DEPTH, NZ.matte, c[0]],
+  silk: c => [WIND, SILK, DEPTH, c[0]],
+  wood: c => [WIND, NZ.wood1, NZ.wood2, GLOSS(.12), DEPTH, c[0]],
+  marble: c => [WIND, NZ.marble1, NZ.marble2, GLOSS(.18), DEPTH, c[0]],
+  stone: c => [WIND, NZ.stone1, NZ.stone2, NZ.stone3, DEPTH, c[0]],
+  galaxy: (c, id) => [WIND, glitter(60, id), GLOSS(.32), DEPTH, c[0]],
+  rainbow: () => [WIND, SILK, DEPTH, "conic-gradient(#ff3b30,#ff9500,#ffcc00,#34c759,#0a84ff,#5e5ce6,#bf5af2,#ff3b30)"],
+  clear: c => [WIND, GLOSS(.32), "radial-gradient(circle closest-side, rgba(255,255,255,0) 40%, rgba(255,255,255,.25) 92%)", c[0]],
+  neon: c => [WIND, GLOSS(.32), DEPTH, c[0]],
+  dual: c => [WIND, SILK, DEPTH, bands(c)],
+  tri: c => [WIND, SILK, DEPTH, bands(c)],
+  // the colour changes along the length: inner layers one colour, outer layers the next
+  gradient: c => [WIND, GLOSS(.32), DEPTH, `radial-gradient(circle closest-side, ${c.map((x, i, a) => `${x} ${(30 + i * 58 / (a.length - 1)).toFixed(1)}%`).join(",")})`],
+};
+// all colours of a spool: the main colour, then the extra ones of dual, tri-colour and gradient filament
+function spoolColors(s, fin) {
+  const extra = String(s?.colors || "").split(",").map(x => x.trim()).filter(x => /^#?[0-9a-f]{6}$/i.test(x)).map(hex);
+  return [hex(s?.color), ...extra].slice(0, MULTI[fin] || 1);
+}
+function flangeSvg() {
+  const R = 75, ri = 25, ro = 68, w = 72, p = (r, a) => `${(R + r * Math.cos(a)).toFixed(2)} ${(R + r * Math.sin(a)).toFixed(2)}`;
+  let win = "";
+  for (let k = 0; k < 4; k++) {
+    const a0 = (k * 90 - w / 2 - 45) * Math.PI / 180, a1 = (k * 90 + w / 2 - 45) * Math.PI / 180;
+    win += `M${p(ri, a0)} L${p(ro, a0)} A${ro} ${ro} 0 0 1 ${p(ro, a1)} L${p(ri, a1)} A${ri} ${ri} 0 0 0 ${p(ri, a0)} Z `;
+  }
+  return svgURI(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 150 150'><defs><radialGradient id='m' cx='.45' cy='.4'><stop offset='0' stop-color='#3d3d43'/><stop offset='1' stop-color='#17171a'/></radialGradient></defs>
+    <path fill='url(#m)' fill-opacity='.92' fill-rule='evenodd' d='M${R} 0 a${R} ${R} 0 1 0 .01 0 Z ${win}'/>
+    <circle cx='75' cy='75' r='73.5' fill='none' stroke='#5a5a62' stroke-width='1.5'/><circle cx='75' cy='75' r='67' fill='none' stroke='#000' stroke-opacity='.5'/>
+    <circle cx='75' cy='75' r='27' fill='#232327' stroke='#4a4a52'/><circle cx='75' cy='75' r='15' fill='#0b0b0c' stroke='#666' stroke-width='1.2'/>
+    <circle cx='75' cy='57' r='2.2' fill='#0b0b0c'/><circle cx='75' cy='93' r='2.2' fill='#0b0b0c'/><circle cx='57' cy='75' r='2.2' fill='#0b0b0c'/><circle cx='93' cy='75' r='2.2' fill='#0b0b0c'/>
+    <path d='M30 40 A55 55 0 0 1 75 18' fill='none' stroke='#fff' stroke-opacity='.18' stroke-width='3' stroke-linecap='round'/></svg>`);
+}
+const FLANGE = flangeSvg();
+const finishOf = (s, opts = {}) => s ? (opts.finish || s.finish || MAT_FINISH[String(s.material || "").toUpperCase()] || "") : "";
+
+// one spool: the filament shrinks with the remaining grams; an unknown spool in the AMS shows its colour faintly
+function reel(s, size = 96, opts = {}) {
+  const pct = s ? Math.max(0, Math.min(1, (num(s.remaining_g) || 0) / (num(s.net_g) || 1000))) : (opts.ams ? 1 : 0);
+  let fin = finishOf(s, opts);
+  let cs = s ? spoolColors(s, fin) : (opts.ams ? [hex(opts.ams)] : []);
+  if (MULTI[fin] && cs.length < 2) fin = fin === "gradient" ? "" : "silk";
+  let fil = "";
+  if (cs.length && pct > 0) {
+    const hub = 30, wound = hub + 58 * Math.max(0.06, pct);
+    const mask = `radial-gradient(circle closest-side, transparent ${hub}%, #000 ${hub + .6}%, #000 ${wound.toFixed(1)}%, transparent ${(wound + .8).toFixed(1)}%)`;
+    const st = [!s ? "opacity:.38" : fin === "clear" ? "opacity:.72" : "", fin === "neon" ? `filter:drop-shadow(0 0 ${Math.max(2, size / 25).toFixed(0)}px ${cs[0]})` : ""].filter(Boolean).join(";");
+    // a thin rim on the outermost layer shows how much is left, also for black filament on the black spool
+    const rim = `radial-gradient(circle closest-side, transparent ${(wound - 2.2).toFixed(1)}%, ${light(cs[0]) ? "rgba(0,0,0,.28)" : "rgba(255,255,255,.3)"} ${(wound - .6).toFixed(1)}%, transparent ${(wound + .2).toFixed(1)}%)`;
+    fil = `<div class="fil" style="${st};background:${[rim, ...(FX[fin] || FX[""])(cs, s?.id || "x")].join(",")};-webkit-mask:${mask};mask:${mask}"></div>`;
+  }
+  return `<div class="reel ${opts.spin ? "spin" : ""} ${opts.cls || ""}" style="width:${size}px;height:${size}px;${opts.style || ""}" aria-hidden="true"><div class="rot">${fil}<div class="fl"></div></div></div>`;
 }
 
-// SVG spool: coloured filament ring that shrinks with the remaining grams, with the finish drawn on it
-function reel(s, size = 96, opts = {}) {
-  const pct = s ? Math.max(0, Math.min(1, (num(s.remaining_g) || 0) / (num(s.net_g) || 1000))) : 0;
-  const c = s ? hex(s.color) : (opts.ams ? hex(opts.ams) : null);
-  const R = 48, hub = 15, fil = s ? hub + 4 + (R - 6 - hub - 4) * Math.max(0.06, pct) : (c ? R - 6 : 0);
-  const stroke = c && light(c) ? "rgba(0,0,0,.25)" : "rgba(0,0,0,.15)";
-  const fin = s ? (opts.finish || s.finish || MAT_FINISH[String(s.material || "").toUpperCase()] || "") : "";
-  const uid = `${String(s?.id || "x").replace(/[^A-Za-z0-9_-]/g, "")}-${size}`;
-  const holes = [0, 60, 120, 180, 240, 300].map(a => { const r = 9, x = 50 + r * Math.cos(a * Math.PI / 180), y = 50 + r * Math.sin(a * Math.PI / 180); return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="2" fill="var(--bfo-hole)"/>`; }).join("");
-  return `<svg class="reel ${opts.spin ? "spin" : ""}" width="${size}" height="${size}" viewBox="0 0 100 100" aria-hidden="true"><g class="rot">
-    <circle cx="50" cy="50" r="${R}" fill="var(--bfo-flange)" stroke="var(--divider-color)" stroke-width="1.5"/>
-    ${c && fin === "neon" ? `<circle cx="50" cy="50" r="${fil.toFixed(1)}" fill="none" stroke="${c}" stroke-width="4" opacity=".7" style="filter:blur(2.5px)"/>` : ""}
-    ${c ? `<circle cx="50" cy="50" r="${fil.toFixed(1)}" fill="${c}" stroke="${stroke}" stroke-width="1" ${s ? "" : `opacity=".35"`}/>` : ""}
-    ${c && s ? finishLayer(fin, hub + 2, fil, s.id, uid) : ""}
-    ${c && s && fin !== "matte" ? `<circle cx="50" cy="50" r="${Math.max(hub + 3, fil - 5).toFixed(1)}" fill="none" stroke="rgba(255,255,255,.28)" stroke-width="2" stroke-dasharray="18 70"/>` : ""}
-    <circle cx="50" cy="50" r="${hub}" fill="var(--bfo-hub)" stroke="rgba(0,0,0,.2)" stroke-width="1"/>
-    <circle cx="50" cy="50" r="4" fill="var(--bfo-hole)"/>${holes}
-  </g></svg>`;
+// identical spools on one pile: the current one in front, up to two behind it, slightly darker
+function pile(items, size, cur) {
+  const back = Math.min(items.length - 1, 2), dx = Math.round(size * .08), dy = Math.round(size * .04);
+  let out = "";
+  for (let k = back; k >= 1; k--) out += reel({...cur, remaining_g: cur.net_g || 1000}, size, {cls: "back", style: `left:${k * dx}px;top:${(back - k) * dy}px`});
+  out += reel(cur, size, {style: `left:0;top:${back * dy}px`});
+  return `<div class="pile" style="width:${size + back * dx}px;height:${size + back * dy}px">${out}</div>`;
 }
 
 const STYLE = `
   :host{--bfo-flange:var(--secondary-background-color,#f3f3f3);--bfo-hub:#e8e8e8;--bfo-hole:#9a9a9a;--bfo-accent:#d9541e;display:block}
   ha-card{display:block;padding:16px;overflow:hidden;container-type:inline-size}
-  @media (prefers-reduced-motion:no-preference){.reel.spin .rot{animation:bfo-spin 7s linear infinite;transform-origin:50% 50%;transform-box:fill-box}@keyframes bfo-spin{to{transform:rotate(360deg)}}}
+  @media (prefers-reduced-motion:no-preference){.reel.spin .rot{animation:bfo-spin 7s linear infinite}@keyframes bfo-spin{to{transform:rotate(360deg)}}}
   /* colour schemes in the style of Bambu Studio: green accent, dark or light */
   :host([scheme=bambu]){--bfo-accent:#00ae42;--primary-color:#00ae42;--card-background-color:#242428;--ha-card-background:#242428;--secondary-background-color:#2f2f35;
     --primary-text-color:#efeff0;--secondary-text-color:#a3a3ab;--divider-color:#3e3e45;--bfo-flange:#2f2f35;--bfo-hub:#45454c;--bfo-hole:#77777f;color-scheme:dark}
@@ -332,6 +376,13 @@ const STYLE = `
     --primary-text-color:#262e30;--secondary-text-color:#6b7075;--divider-color:#dcdee2;--bfo-flange:#eef0f2;--bfo-hub:#e2e4e8;--bfo-hole:#9a9ea4;color-scheme:light}
   :host([scheme]) ha-card{background:var(--card-background-color);color:var(--primary-text-color)}
   :host([scheme=bambu]) .badge{filter:brightness(1.7) saturate(.9)}
+  .reel{position:relative;display:inline-block;flex:none;vertical-align:middle}.reel .rot,.reel .fil,.reel .fl{position:absolute;inset:0}
+  .reel .fil{border-radius:50%}.reel .fl{background:${FLANGE} center/100% 100% no-repeat}
+  .pile{position:relative;flex:none}.pile .reel{position:absolute}.reel.back{filter:brightness(.55) saturate(.8)}
+  .sp-item .cnt{display:inline-block;background:var(--bfo-accent);color:#fff;border-radius:9px;padding:0 6px;font-size:10.5px;font-weight:700;margin-left:4px;vertical-align:1px}
+  .sp-item .bar{width:70%;height:4px;border-radius:2px;background:var(--divider-color);overflow:hidden;margin-top:2px}.sp-item .bar i{display:block;height:100%;border-radius:2px}
+  .sp-item.stk.on{background:var(--secondary-background-color)}
+  .xc{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.xc input[type=color]{width:56px;height:34px;padding:2px}.xc .ck{display:flex;gap:6px;align-items:center}.xc[hidden],.xc [hidden]{display:none!important}
   .sec{margin-bottom:22px}.sec:last-child{margin-bottom:0}
   .lay{display:flex;flex-direction:column;gap:22px}.lay .sec{margin:0}.lay .col{display:contents}
   @container (min-width:1200px){
@@ -422,7 +473,7 @@ const STYLE = `
   .tools input[type=search]{flex:1 1 180px;width:auto}
   .group{margin-bottom:14px}
   .group .gh{display:flex;gap:8px;align-items:center;margin-bottom:6px}
-  .shelf{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px 6px;padding:8px 4px 10px;border-bottom:6px solid var(--divider-color);border-radius:0 0 4px 4px}
+  .shelf{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px 6px;padding:8px 4px 10px;border-bottom:6px solid var(--divider-color);border-radius:0 0 4px 4px}
   .sp-item{display:flex;flex-direction:column;align-items:center;text-align:center;gap:2px;cursor:pointer;border:0;background:none;color:inherit;font:inherit;padding:4px;border-radius:10px}
   .sp-item:hover{background:var(--secondary-background-color)}
   .sp-item .nm{font-size:12px;line-height:1.2}
@@ -466,7 +517,7 @@ class FilamentOrganiserCard extends HTMLElement {
   constructor() {
     super();
     this.attachShadow({mode: "open"});
-    this._data = null; this._q = ""; this._mat = ""; this._brand = ""; this._by = (() => { try { return localStorage.getItem("bfo-group-by") || "mat"; } catch (e) { return "mat"; } })(); this._showEmpty = false; this._dlg = null; this._err = ""; this._code = ""; this._codeRes = null;
+    this._data = null; this._q = ""; this._mat = ""; this._brand = ""; this._by = (() => { try { return localStorage.getItem("bfo-group-by") || "mat"; } catch (e) { return "mat"; } })(); this._showEmpty = false; this._open = new Set(); this._dlg = null; this._err = ""; this._code = ""; this._codeRes = null;
   }
   static getStubConfig() { return {sections: [...ALL_SECTIONS]}; }
   static getConfigElement() { return document.createElement(TAG + "-editor"); }
@@ -764,6 +815,29 @@ class FilamentOrganiserCard extends HTMLElement {
         : `<div class="muted">${esc(fmt(t.allAbove, {g: g0(this._data.threshold)}))}</div>`}</div>`;
   }
 
+  // identical spools (brand, material, finish, colours) in stock lie on one pile; empty ones stay single
+  piles(items) {
+    const out = [], at = {};
+    for (const x of items) {
+      if (!isActive(x)) { out.push([x]); continue; }
+      const k = stackKey(x);
+      if (at[k] == null) { at[k] = out.length; out.push([]); }
+      out[at[k]].push(x);
+    }
+    return out;
+  }
+
+  pileTile(b, low, byBrand, open = false) {
+    const t = this.t, x = b[0], total = b.reduce((a, y) => a + (num(y.remaining_g) || 0), 0);
+    // in front: the spool in a slot, else the open one with the least left
+    const cur = b.find(y => y.slot) || b.slice().sort((p, q) => (num(p.remaining_g) || 0) - (num(q.remaining_g) || 0))[0];
+    const pct = Math.max(0, Math.min(100, (num(cur.remaining_g) || 0) / (num(cur.net_g) || 1000) * 100));
+    const isLow = (num(cur.remaining_g) || 0) <= (num(cur.low_g) ?? num(this._data.threshold) ?? 0);
+    return `<button class="sp-item stk ${open ? "on" : ""}" data-stack="${esc(stackKey(x))}" title="${esc(open ? t.collapse : b.map(y => `${y.code} · ${g0(y.remaining_g)}`).join("\n"))}">${pile(b, 72, cur)}
+      <span class="nm">${esc(x.color_name || x.material)}<span class="cnt">${open ? "▴ " : ""}×${b.length}</span></span><span class="cd mono">${esc(byBrand ? x.material || "" : x.brand || x.material || "")}</span>
+      <span class="gg mono ${low.has(x.line) ? "lo" : ""}">${g0(total)}</span><span class="bar"><i style="width:${pct.toFixed(0)}%;background:${isLow ? "#e5484d" : "#30a46c"}"></i></span>${cur.slot ? `<span class="sl">${esc(this.slotName(cur.slot))}</span>` : ""}</button>`;
+  }
+
   sec_shelf() {
     const t = this.t, d = this._data, q = this._q.trim().toLowerCase(), s = d.summary || {};
     const all = (d.spools || []).filter(x => !x.archived);
@@ -778,13 +852,14 @@ class FilamentOrganiserCard extends HTMLElement {
     const groups = {};
     for (const x of list) (groups[(byBrand ? brandOf(x) || "\uffff" : matBase(x.material)) || "?"] ||= []).push(x);
     const low = new Set((d.low || []).map(g => g.key));
+    const tile = x => `<button class="sp-item ${isActive(x) ? "" : "off"}" data-open="${esc(x.id)}">${reel(x, 72)}
+          <span class="nm">${esc(x.color_name || x.material)}</span><span class="cd mono">${esc(x.code || "")}${byBrand ? ` · ${esc(x.material || "")}` : x.brand ? ` · ${esc(x.brand)}` : ""}</span>
+          <span class="gg mono ${low.has(x.line) ? "lo" : ""}">${g0(x.remaining_g)}</span>${x.slot ? `<span class="sl">${esc(this.slotName(x.slot))}</span>` : x.elsewhere ? `<span class="sl muted">${esc(x.elsewhere)}</span>` : ""}</button>`;
     const html = Object.keys(groups).sort().map(m => {
       const items = groups[m].sort((a, b) => (byBrand ? String(a.material).localeCompare(String(b.material)) : 0) || String(a.color_name).localeCompare(String(b.color_name)) || String(a.code).localeCompare(String(b.code)));
       const total = items.filter(isActive).reduce((a, x) => a + (num(x.remaining_g) || 0), 0);
       return `<div class="group"><div class="gh">${byBrand ? `<b>${esc(m === "\uffff" ? t.noBrand : m)}</b>` : `<span class="badge ${esc(m)}">${esc(m)}</span>`}<span class="muted mono">${items.length} · ${g0(total)}</span></div>
-        <div class="shelf">${items.map(x => `<button class="sp-item ${isActive(x) ? "" : "off"}" data-open="${esc(x.id)}">${reel(x, 60, {finish: x.finish})}
-          <span class="nm">${esc(x.color_name || x.material)}</span><span class="cd mono">${esc(x.code || "")}${byBrand ? ` · ${esc(x.material || "")}` : x.brand ? ` · ${esc(x.brand)}` : ""}</span>
-          <span class="gg mono ${low.has(x.line) ? "lo" : ""}">${g0(x.remaining_g)}</span>${x.slot ? `<span class="sl">${esc(this.slotName(x.slot))}</span>` : x.elsewhere ? `<span class="sl muted">${esc(x.elsewhere)}</span>` : ""}</button>`).join("")}</div></div>`;
+        <div class="shelf">${this.piles(items).map(b => b.length === 1 || this._open.has(stackKey(b[0])) ? (b.length > 1 ? this.pileTile(b, low, byBrand, true) : "") + b.map(tile).join("") : this.pileTile(b, low, byBrand)).join("")}</div></div>`;
     }).join("");
     return `<div class="sec"><h2>${t.shelf} <span class="n mono">· ${s.spools ?? 0} ${t.spools} · ${g0(s.total_g)}${s.value ? ` · ${this.money(s.value)}` : ""}</span></h2>
       <div class="tools"><input type="search" id="q" placeholder="${esc(t.search)}" value="${esc(this._q)}">
@@ -826,6 +901,7 @@ class FilamentOrganiserCard extends HTMLElement {
     $$("[data-fm]").forEach(el => el.onclick = () => this.openFm());
     $$("[data-revert]").forEach(el => el.onclick = () => this.call("revert_print", {print_id: el.dataset.revert}));
     $$("[data-mat]").forEach(el => el.onclick = () => { this._mat = el.dataset.mat; this.render(); });
+    $$("[data-stack]").forEach(el => el.onclick = () => { const k = el.dataset.stack; this._open.has(k) ? this._open.delete(k) : this._open.add(k); this.render(); });
     $$("[data-printer]").forEach(el => el.onclick = () => this.pickPrinter(el.dataset.printer));
     const br = $("#brand"); if (br) br.onchange = () => { this._brand = br.value; this.render(); };
     const by = $("#by"); if (by) by.onchange = () => { this._by = by.value; try { localStorage.setItem("bfo-group-by", by.value); } catch (e) { /* private mode */ } this.render(); };
@@ -897,6 +973,7 @@ class FilamentOrganiserCard extends HTMLElement {
     if (s.brand && !this.brand(s.brand)) brands.push({name: s.brand, abbr: autoAbbr(s.brand)});
     const cur = this.brand(s.brand)?.name || s.brand || "";
     const slots = Object.entries(this._data.slots || {});
+    const xs = String(s.colors || "").split(",").map(x => x.trim()).filter(Boolean);
     this.dialog(`<h3>${id ? `${t.edit}: ${esc(s.code)}` : t.add}</h3>
       <form class="form" id="f">
         ${f("code", "text", `placeholder="auto" style="text-transform:uppercase"`)}
@@ -915,6 +992,8 @@ class FilamentOrganiserCard extends HTMLElement {
         <div class="full muted needs" id="mh"></div>
         ${f("color_name")}
         <label>${esc(this.field("color"))}<input name="color" type="color" value="${hex(s.color)}" style="height:38px;padding:2px"></label>
+        <div class="full xc" id="xc" hidden><span>${esc(this.field("colors"))}</span><input name="c2" type="color" value="${hex(xs[0] || "#ffffff")}">
+          <label class="ck" id="c3w"><input type="checkbox" name="use3" style="width:auto" ${xs[1] ? "checked" : ""}>${esc(t.third)}</label><input name="c3" type="color" value="${hex(xs[1] || "#ffffff")}">${reel({...s, remaining_g: 1000, net_g: 1000}, 44, {cls: "xprev"})}</div>
         ${f("net_g", "number", `min="0" step="1"`)}${f("remaining_g", "number", `min="0" step="0.1"`)}
         <label>${esc(t.gross)}<input name="gross_g" type="number" min="0" step="1" inputmode="decimal"></label>
         ${f("tare_g", "number", `min="0" step="1" placeholder="${esc(s.tare_eff ?? "")}"`)}
@@ -939,6 +1018,15 @@ class FilamentOrganiserCard extends HTMLElement {
         mh.textContent = isNewMat() ? "" : this.needsText(E.material.value);
       };
       E.material.onchange = () => { matUi(); if (isNewMat()) E.nm_name.focus(); };
+      const xc = dlg.querySelector("#xc"), c3w = dlg.querySelector("#c3w");
+      const extra = () => { const f = E.finish.value, three = f === "tri" || (f === "gradient" && E.use3.checked); return MULTI[f] ? [E.c2.value, ...(three ? [E.c3.value] : [])].join(",") : ""; };
+      const xcUi = () => {
+        const f = E.finish.value;
+        xc.hidden = !MULTI[f]; c3w.hidden = f !== "gradient"; E.c3.hidden = f === "dual" || (f === "gradient" && !E.use3.checked);
+        if (MULTI[f]) xc.querySelector(".reel").outerHTML = reel({...s, color: E.color.value, colors: extra(), finish: f, remaining_g: 1000, net_g: 1000}, 44, {cls: "xprev"});
+      };
+      E.finish.onchange = E.use3.onchange = E.c2.oninput = E.c3.oninput = E.color.oninput = xcUi;
+      xcUi();
       E.nm_name.oninput = E.nm_prefix.oninput = matUi;
       matUi();
       let abbrTouched = false;
@@ -969,6 +1057,7 @@ class FilamentOrganiserCard extends HTMLElement {
       dlg.querySelector("#save").onclick = async () => {
         const fd = new FormData(form), data = {};
         for (const k of ["code","brand","material","finish","color_name","location","note"]) data[k] = (fd.get(k) || "").toString().trim();
+        data.colors = extra();
         if (isNew()) {
           data.brand = (fd.get("nb_name") || "").toString().trim();
           const nbt = fd.get("nb_tare");

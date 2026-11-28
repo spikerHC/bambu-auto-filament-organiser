@@ -92,7 +92,11 @@
         "galaxy": "Galaxy",
         "rainbow": "Arc-en-ciel",
         "neon": "Néon",
-        "clear": "Transparent"
+        "clear": "Transparent",
+        "stone": "Pierre",
+        "dual": "Bicolore",
+        "tri": "Tricolore",
+        "gradient": "Dégradé"
       }
     }
   },
@@ -223,6 +227,10 @@
           "name": "Finition",
           "description": "Surface du filament."
         },
+        "colors": {
+          "name": "Autres couleurs",
+          "description": "Deuxième et troisième couleur d'un filament bicolore, tricolore ou dégradé, en valeurs hex séparées par des virgules, p. ex. #D4A640,#C8CCD2."
+        },
         "net_g": {
           "name": "Poids net",
           "description": "Poids du filament d'une bobine pleine."
@@ -296,6 +304,10 @@
         "finish": {
           "name": "Finition",
           "description": "Surface du filament."
+        },
+        "colors": {
+          "name": "Autres couleurs",
+          "description": "Deuxième et troisième couleur d'un filament bicolore, tricolore ou dégradé, en valeurs hex séparées par des virgules, p. ex. #D4A640,#C8CCD2."
         },
         "net_g": {
           "name": "Poids net",

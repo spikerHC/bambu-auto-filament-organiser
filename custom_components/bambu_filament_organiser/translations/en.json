@@ -92,7 +92,11 @@
         "galaxy": "Galaxy",
         "rainbow": "Rainbow",
         "neon": "Neon",
-        "clear": "Clear"
+        "clear": "Clear",
+        "stone": "Stone",
+        "dual": "Dual colour",
+        "tri": "Tri-colour",
+        "gradient": "Gradient"
       }
     }
   },
@@ -223,6 +227,10 @@
           "name": "Finish",
           "description": "Surface of the filament."
         },
+        "colors": {
+          "name": "More colours",
+          "description": "Second and third colour of dual, tri-colour or gradient filament, as hex values separated by commas, e.g. #D4A640,#C8CCD2."
+        },
         "net_g": {
           "name": "Net weight",
           "description": "Filament weight of a full spool."
@@ -296,6 +304,10 @@
         "finish": {
           "name": "Finish",
           "description": "Surface of the filament."
+        },
+        "colors": {
+          "name": "More colours",
+          "description": "Second and third colour of dual, tri-colour or gradient filament, as hex values separated by commas, e.g. #D4A640,#C8CCD2."
         },
         "net_g": {
           "name": "Net weight",

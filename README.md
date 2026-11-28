@@ -96,10 +96,10 @@ sections: [printer, ams, code, low, shelf, history]   # pick and order what you 
 ```
 
 - **printer**: live progress, layer, time left and finish time, expected cost, the grams of the job per slot (on the spool / still needed), nozzle and bed temperature, and a warning when a spool will not have enough filament.
-- **ams**: every AMS slot and the external spool, drawn as spools that empty as the filament runs out, with their finish (silk, marble, wood, galaxy, rainbow, neon, clear …). The slot that is printing is highlighted. Warnings with "Is it …?" suggestions and *New spool from AMS*.
+- **ams**: every AMS slot and the external spool, drawn as real spools whose filament winds down as it runs out, with their finish (see [Spools that look like yours](#spools-that-look-like-yours)). The slot that is printing is highlighted. Warnings with "Is it …?" suggestions and *New spool from AMS*.
 - **code**: type the code from the spool label (for example `A-BLA-BL-2`) to find the spool and put it into a slot with one tap. An unknown code opens *Add spool* with material and finish filled in from the code.
 - **low**: colours at or under the warning limit.
-- **shelf**: all spools grouped by material or by brand, with search and filters by material and brand; tap a spool for details, weighing, editing and moving it to a slot. *Brands* and *Materials* edit code abbreviations and empty spool weights, *Export CSV* and *Import CSV* save and load the inventory, *Bambu Filament Manager* imports from the Bambu cloud. In the spool details, *QR / NFC* shows and prints the spool label.
+- **shelf**: all spools grouped by material or by brand, identical spools on one pile, with search and filters by material and brand; tap a spool for details, weighing, editing and moving it to a slot. *Brands* and *Materials* edit code abbreviations and empty spool weights, *Export CSV* and *Import CSV* save and load the inventory, *Bambu Filament Manager* imports from the Bambu cloud. In the spool details, *QR / NFC* shows and prints the spool label.
 - **history**: grams and cost of this month, recent prints with the grams per spool, the cost and an undo button.
 
 The *Filament* side panel shows the same card with every section and has a colour scheme picker in its header.
@@ -111,6 +111,24 @@ The *Filament* side panel shows the same card with every section and has a colou
 The *Bambu dark* colour scheme:
 
 ![The card in the Bambu dark colour scheme](https://raw.githubusercontent.com/spikerHC/bambu-auto-filament-organiser/main/docs/images/card-bambu.png)
+
+### Spools that look like yours
+
+Every spool is drawn as a reusable spool with four windows. The wound filament shrinks with the grams that are left, and its surface shows the finish you set in the spool editor:
+
+- **Matte, Silk, Wood, Marble, Stone, Galaxy, Rainbow, Neon, Clear**: each with its own texture (speckles, sheen, wood grain, veins, glitter …).
+- **Dual colour** and **Tri-colour**: coextruded silk filament with two or three colours side by side along the strand.
+- **Gradient**: the colour changes along the length, so the inner layers have one colour and the outer layers the next (two or three colours).
+
+For dual, tri-colour and gradient filament, choose the finish and the editor shows pickers for the second and third colour, with a small preview. In actions the extra colours go in `colors`, for example `colors: "#C8CCD2"` or `colors: "#FF6A2B,#B0207A"`.
+
+**Piles.** Spools of the same brand, material, finish and colour that are not empty lie on one pile with their count (×3), the grams of all of them together and a bar for the spool in front (the one in a slot, otherwise the one with the least left; red under the warning limit). Tap the pile to open it and see every spool, tap it again to close it.
+
+![The spool shelf: piles of identical spools, finishes from matte to stone, dual, tri-colour and gradient filament](https://raw.githubusercontent.com/spikerHC/bambu-auto-filament-organiser/main/docs/images/shelf.png)
+
+| An open pile | Second and third colour in the spool editor |
+|---|---|
+| <img src="https://raw.githubusercontent.com/spikerHC/bambu-auto-filament-organiser/main/docs/images/pile-open.png" alt="A pile of three black spools opened to show each spool" width="520"> | <img src="https://raw.githubusercontent.com/spikerHC/bambu-auto-filament-organiser/main/docs/images/multicolour-editor.png" alt="Spool editor of a tri-colour filament with the extra colours and a preview" width="300"> |
 
 On a wide screen (card wider than about 1200 px) the card splits into two columns, with the shelf across the whole width below. To give the card the whole page, put it in its own view with the view type **Panel (single card)**. In a Sections view it takes the full width of its section. More examples are in [`examples/dashboard-card.yaml`](examples/dashboard-card.yaml).
 
@@ -135,7 +153,7 @@ Spools that look like ones you already have (same material, colour and brand) ar
 `<material><variant>-<colour>-<brand>[-n]`
 
 - **Material:** A = PLA, G = PETG, L = PCTG, T = TPU, B = ABS, S = ASA, C = PC, N = PA (N6 = PA6, N12 = PA12, NH = PAHT), Q = PPA, E = PET, F = PPS, Y = PP, M = POM, K = PEEK, J = PEKK, I = PEI, V = PVA, O = BVOH, H = HIPS. Materials of your own use the code start you give them.
-- **Variant:** P = PLA+, K = carbon fibre, F = glass fibre, B = PC-ABS, H = HF, M = matte, S = silk, W = wood, R = marble, G = galaxy, D = rainbow, N = neon, C = clear.
+- **Variant:** P = PLA+, K = carbon fibre, F = glass fibre, B = PC-ABS, H = HF, M = matte, S = silk, W = wood, R = marble, G = galaxy, D = rainbow, N = neon, C = clear. Stone, dual, tri-colour and gradient have no letter of their own.
 - **Colour:** the first three letters of the colour name. Colour names in Chinese, Japanese or Russian get English letters (黑色 → `BLA`, 赤 → `RED`).
 - **Brand:** the brand abbreviation (BL = Bambu Lab, PRU = Prusament, POL = Polymaker, SUN = Sunlu …), left out for spools without a brand.
 - A second full spool of the same colour and brand gets `-2`.

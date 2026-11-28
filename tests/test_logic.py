@@ -200,3 +200,9 @@ def test_filament_manager_pairs_generic_spools_by_colour_and_weight() -> None:
     add = {r["fm_id"]: r for r in plan["add"]}
     assert set(add) == {"f4", "f5"} and add["f4"]["similar"] and not add["f5"]["similar"]
     assert add["f5"]["brand"] == ""
+
+
+def test_extra_colors():
+    assert logic.extra_colors("#d4a640, c8ccd2") == "#D4A640,#C8CCD2"
+    assert logic.extra_colors(["#111111", "bad", "#222222", "#333333"]) == "#111111,#222222"
+    assert logic.extra_colors(None) == ""

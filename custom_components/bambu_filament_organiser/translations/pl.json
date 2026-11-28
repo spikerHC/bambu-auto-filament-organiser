@@ -92,7 +92,11 @@
         "galaxy": "Galaxy",
         "rainbow": "Tęcza",
         "neon": "Neon",
-        "clear": "Przezroczysty"
+        "clear": "Przezroczysty",
+        "stone": "Kamień",
+        "dual": "Dwukolorowy",
+        "tri": "Trójkolorowy",
+        "gradient": "Gradient"
       }
     }
   },
@@ -223,6 +227,10 @@
           "name": "Wykończenie",
           "description": "Powierzchnia filamentu."
         },
+        "colors": {
+          "name": "Dodatkowe kolory",
+          "description": "Drugi i trzeci kolor filamentu dwukolorowego, trójkolorowego lub gradientowego, jako wartości hex oddzielone przecinkami, np. #D4A640,#C8CCD2."
+        },
         "net_g": {
           "name": "Waga netto",
           "description": "Waga filamentu na pełnej szpuli."
@@ -296,6 +304,10 @@
         "finish": {
           "name": "Wykończenie",
           "description": "Powierzchnia filamentu."
+        },
+        "colors": {
+          "name": "Dodatkowe kolory",
+          "description": "Drugi i trzeci kolor filamentu dwukolorowego, trójkolorowego lub gradientowego, jako wartości hex oddzielone przecinkami, np. #D4A640,#C8CCD2."
         },
         "net_g": {
           "name": "Waga netto",

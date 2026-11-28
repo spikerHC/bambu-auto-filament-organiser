@@ -28,7 +28,11 @@ add_spool:
       selector:
         select:
           translation_key: finish
-          options: [matte, silk, wood, marble, galaxy, rainbow, neon, clear]
+          options: [matte, silk, wood, marble, stone, galaxy, rainbow, neon, clear, dual, tri, gradient]
+    colors: &colors
+      example: "#D4A640,#C8CCD2"
+      selector:
+        text:
     net_g: &net_g
       default: 1000
       selector:
@@ -76,6 +80,7 @@ update_spool:
     color_name: *color_name
     color: *color
     finish: *finish
+    colors: *colors
     net_g: *net_g
     remaining_g: *remaining_g
     gross_g: *gross_g

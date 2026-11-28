@@ -85,6 +85,7 @@ SPOOL_FIELDS = {
     "color_name": str,
     "color": str,
     "finish": str,
+    "colors": str,
     "net_g": float,
     "remaining_g": float,
     "tare_g": float,
@@ -983,6 +984,8 @@ class FilamentManager:
             out["color"] = logic.hex_color(out["color"]) or "#888888"
         if "finish" in out and out["finish"] not in FINISHES:
             out["finish"] = ""
+        if "colors" in fields:
+            out["colors"] = logic.extra_colors(fields["colors"])
         return out
 
     async def async_add_spool(self, fields: dict[str, Any]) -> dict:

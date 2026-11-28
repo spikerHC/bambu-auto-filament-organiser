@@ -74,7 +74,9 @@ MATERIAL_GROUPS: dict[str, list[str]] = {
     "support": ["PVA", "BVOH", "HIPS"],
 }
 MATERIALS = [m for group in MATERIAL_GROUPS.values() for m in group] + ["Other"]
-FINISHES = ["", "matte", "silk", "wood", "marble", "galaxy", "rainbow", "neon", "clear"]
+FINISHES = ["", "matte", "silk", "wood", "marble", "stone", "galaxy", "rainbow", "neon", "clear", "dual", "tri", "gradient"]
+# finishes with more than one colour: how many colours they hold
+MULTI_COLOR = {"dual": 2, "tri": 3, "gradient": 3}
 
 # well known filament brands: abbreviation used in spool codes, empty spool weight in g when known
 # (measured by users on forums; everything else uses GENERIC_TARE until the user weighs one)

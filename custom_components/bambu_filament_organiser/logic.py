@@ -21,6 +21,13 @@ def num(value: Any) -> float | None:
     return out if math.isfinite(out) else None
 
 
+def extra_colors(value: Any, limit: int = 2) -> str:
+    """Extra colours of a dual, tri-colour or gradient spool as '#RRGGBB,#RRGGBB' (from a list or a comma separated text)."""
+    items = value if isinstance(value, (list, tuple)) else re.split(r"[,;\s]+", str(value or ""))
+    out = [c for c in (hex_color(x) for x in items) if c]
+    return ",".join(out[:limit])
+
+
 def hex_color(value: Any) -> str | None:
     """'#RRGGBB' from '#RRGGBBAA', 'RRGGBB' and similar, else None."""
     if not isinstance(value, str):

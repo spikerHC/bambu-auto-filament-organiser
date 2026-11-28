@@ -43,6 +43,7 @@ _SPOOL_SCHEMA = {
     vol.Optional("color_name"): cv.string,
     vol.Optional("color"): vol.Any(cv.string, [vol.Coerce(int)]),
     vol.Optional("finish"): cv.string,
+    vol.Optional("colors"): vol.Any(None, cv.string, [cv.string]),
     vol.Optional("net_g"): vol.Coerce(float),
     vol.Optional("remaining_g"): vol.Coerce(float),
     vol.Optional("gross_g"): vol.Coerce(float),

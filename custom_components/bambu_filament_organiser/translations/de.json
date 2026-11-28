@@ -92,7 +92,11 @@
         "galaxy": "Galaxy",
         "rainbow": "Regenbogen",
         "neon": "Neon",
-        "clear": "Transparent"
+        "clear": "Transparent",
+        "stone": "Stein",
+        "dual": "Zweifarbig",
+        "tri": "Dreifarbig",
+        "gradient": "Farbverlauf"
       }
     }
   },
@@ -223,6 +227,10 @@
           "name": "Oberfläche",
           "description": "Oberfläche des Filaments."
         },
+        "colors": {
+          "name": "Weitere Farben",
+          "description": "Zweite und dritte Farbe eines zweifarbigen, dreifarbigen oder Farbverlauf-Filaments, als Hex-Werte durch Kommas getrennt, z. B. #D4A640,#C8CCD2."
+        },
         "net_g": {
           "name": "Nettogewicht",
           "description": "Filamentgewicht einer vollen Spule."
@@ -296,6 +304,10 @@
         "finish": {
           "name": "Oberfläche",
           "description": "Oberfläche des Filaments."
+        },
+        "colors": {
+          "name": "Weitere Farben",
+          "description": "Zweite und dritte Farbe eines zweifarbigen, dreifarbigen oder Farbverlauf-Filaments, als Hex-Werte durch Kommas getrennt, z. B. #D4A640,#C8CCD2."
         },
         "net_g": {
           "name": "Nettogewicht",

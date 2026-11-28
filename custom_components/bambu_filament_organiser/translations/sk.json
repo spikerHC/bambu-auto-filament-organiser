@@ -92,7 +92,11 @@
         "galaxy": "Galaxy",
         "rainbow": "Dúha",
         "neon": "Neón",
-        "clear": "Priehľadný"
+        "clear": "Priehľadný",
+        "stone": "Kameň",
+        "dual": "Dvojfarebný",
+        "tri": "Trojfarebný",
+        "gradient": "Gradient"
       }
     }
   },
@@ -223,6 +227,10 @@
           "name": "Povrch",
           "description": "Povrch filamentu."
         },
+        "colors": {
+          "name": "Ďalšie farby",
+          "description": "Druhá a tretia farba dvojfarebného, trojfarebného alebo gradientového filamentu, ako hex hodnoty oddelené čiarkou, napr. #D4A640,#C8CCD2."
+        },
         "net_g": {
           "name": "Čistá váha",
           "description": "Váha filamentu na plnej cievke."
@@ -296,6 +304,10 @@
         "finish": {
           "name": "Povrch",
           "description": "Povrch filamentu."
+        },
+        "colors": {
+          "name": "Ďalšie farby",
+          "description": "Druhá a tretia farba dvojfarebného, trojfarebného alebo gradientového filamentu, ako hex hodnoty oddelené čiarkou, napr. #D4A640,#C8CCD2."
         },
         "net_g": {
           "name": "Čistá váha",

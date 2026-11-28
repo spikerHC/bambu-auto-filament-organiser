@@ -92,7 +92,11 @@
         "galaxy": "Galaxy",
         "rainbow": "Arcoíris",
         "neon": "Neón",
-        "clear": "Transparente"
+        "clear": "Transparente",
+        "stone": "Piedra",
+        "dual": "Bicolor",
+        "tri": "Tricolor",
+        "gradient": "Degradado"
       }
     }
   },
@@ -223,6 +227,10 @@
           "name": "Acabado",
           "description": "Superficie del filamento."
         },
+        "colors": {
+          "name": "Más colores",
+          "description": "Segundo y tercer color de un filamento bicolor, tricolor o degradado, como valores hex separados por comas, p. ej. #D4A640,#C8CCD2."
+        },
         "net_g": {
           "name": "Peso neto",
           "description": "Peso del filamento de una bobina llena."
@@ -296,6 +304,10 @@
         "finish": {
           "name": "Acabado",
           "description": "Superficie del filamento."
+        },
+        "colors": {
+          "name": "Más colores",
+          "description": "Segundo y tercer color de un filamento bicolor, tricolor o degradado, como valores hex separados por comas, p. ej. #D4A640,#C8CCD2."
         },
         "net_g": {
           "name": "Peso neto",

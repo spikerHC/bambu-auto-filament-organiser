@@ -73,6 +73,7 @@ class SlotSensor(FilamentEntity, SensorEntity):
             "color": spool.get("color"),
             "brand": spool.get("brand"),
             "finish": spool.get("finish"),
+            "colors": spool.get("colors") or None,
             "percent": round(rem / net * 100) if rem is not None else None,
             "estimate": spool.get("estimate"),
             "ams_type": tray.get("type"),
