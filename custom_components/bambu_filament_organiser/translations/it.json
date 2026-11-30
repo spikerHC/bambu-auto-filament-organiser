@@ -1,0 +1,563 @@
+{
+  "config": {
+    "step": {
+      "no_printer": {
+        "title": "Stampante Bambu Lab non trovata",
+        "description": "L'integrazione Bambu Lab (ha-bambulab) non è stata trovata o non ha ancora una stampante. Installala prima da HACS, oppure continua e scegli a mano le entità della stampante."
+      },
+      "pick": {
+        "title": "Scegli la stampante",
+        "description": "Sono state trovate più stampanti Bambu Lab. Scegli quella di cui contare il filamento.",
+        "data": {
+          "printer": "Stampante"
+        }
+      },
+      "confirm": {
+        "title": "Stampante trovata",
+        "description": "**{printer}** è stata trovata automaticamente.\n\nStato di stampa: `{status}`\nPeso di stampa: `{weight}`\nSlot AMS ({count}):\n{trays}\n\nI grammi di ogni stampa vengono sottratti dalla bobina nello slot che l'ha stampata.",
+        "data": {
+          "use_found": "Usa le entità trovate"
+        },
+        "data_description": {
+          "use_found": "Disattiva per scegliere le entità a mano."
+        }
+      },
+      "manual": {
+        "title": "Scegli le entità della stampante",
+        "description": "Scegli i sensori dell'integrazione Bambu Lab. Stato di stampa e peso di stampa sono obbligatori, più almeno uno slot AMS.",
+        "data": {
+          "printer_name": "Nome della stampante",
+          "print_status": "Stato di stampa",
+          "print_weight": "Peso di stampa",
+          "print_progress": "Avanzamento della stampa",
+          "subtask_name": "Nome del lavoro",
+          "active_tray": "Slot attivo",
+          "tray_1": "Slot AMS 1",
+          "tray_2": "Slot AMS 2",
+          "tray_3": "Slot AMS 3",
+          "tray_4": "Slot AMS 4",
+          "tray_ext": "Bobina esterna"
+        }
+      }
+    },
+    "error": {
+      "no_trays": "Scegli almeno uno slot AMS o la bobina esterna."
+    },
+    "abort": {
+      "already_configured": "Tutte le stampanti trovate sono già configurate. Ogni stampante si aggiunge una sola volta; tutte condividono lo stesso magazzino di bobine.",
+      "single_instance_allowed": "Per ora è supportata una sola stampante."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Impostazioni di Filament Organiser",
+        "data": {
+          "low_threshold": "Avvisa quando un colore scende a (g)",
+          "notify_targets": "Notifiche sul telefono",
+          "persistent_notification": "Notifiche in Home Assistant",
+          "auto_assign": "Assegna le bobine automaticamente",
+          "count_failed": "Conta le stampe fallite e annullate",
+          "check_before_print": "Controlla il filamento prima di una stampa",
+          "energy_price": "Prezzo dell'elettricità per kWh",
+          "energy_price_entity": "Entità del prezzo dell'elettricità (facoltativa)",
+          "printer_power": "Potenza media della stampante (W)",
+          "energy_sensor": "Contatore di energia della presa della stampante (facoltativo)",
+          "fm_daily": "Controlla il Bambu Filament Manager ogni giorno",
+          "dry_days": "Promemoria di essiccazione dopo (giorni)",
+          "humidity_sensor": "Sensore di umidità (facoltativo)",
+          "humidity_max": "Umidità massima (%)"
+        },
+        "data_description": {
+          "low_threshold": "Grammi totali di un colore (tutte le bobine con lo stesso materiale, colore e finitura) sotto cui ricevi un avviso.",
+          "notify_targets": "Servizi di notifica dell'app Home Assistant sul tuo telefono, ad es. mobile_app_iphone.",
+          "persistent_notification": "Mostra gli avvisi nell'elenco delle notifiche di Home Assistant.",
+          "auto_assign": "Quando l'AMS segnala un filamento che corrisponde chiaramente a una bobina in magazzino, mette da solo quella bobina nello slot.",
+          "count_failed": "Sottrae la parte di filamento stampata prima dell'interruzione, in base all'avanzamento della stampa. I grammi sono una stima; pesa la bobina per un valore esatto.",
+          "check_before_print": "Quando inizia una stampa e una bobina ha meno filamento di quanto serve, ricevi subito una notifica.",
+          "energy_price": "Usato per la parte di energia del costo di stampa, nella valuta di Home Assistant.",
+          "energy_price_entity": "Sensore o numero con il prezzo attuale per kWh, per tariffe a fasce o dinamiche (F1/F2/F3, Tibber, Nord Pool …). L'energia di una stampa viene sommata minuto per minuto al prezzo di quel minuto. Funzionano prezzi per kWh, MWh, Wh e in centesimi. Quando non ha un numero, si usa il prezzo fisso qui sopra.",
+          "printer_power": "Usata quando non è impostato un contatore di energia. Una Bambu Lab A1 o P1 consuma in media circa 100 W con il PLA.",
+          "energy_sensor": "Sensore di energia (kWh) di una presa smart a cui è collegata la stampante. Se impostato, viene misurato il consumo reale di ogni stampa.",
+          "fm_daily": "Una volta al giorno (alle 10:00) il Filament Manager viene controllato per nuove bobine. Ricevi una notifica con un pulsante per aggiungerle; nulla viene aggiunto da solo.",
+          "dry_days": "Ti ricorda di essiccare una bobina nell'AMS dopo questo numero di giorni dalla data di essiccazione impostata nell'editor della bobina. 0 lo disattiva.",
+          "humidity_sensor": "Umidità vicino al filamento, ad es. l'umidità dell'AMS o un sensore nel tuo dry box. Mostrata sulla scheda, con una notifica quando è troppo alta.",
+          "humidity_max": "Oltre questa umidità ricevi una notifica."
+        }
+      }
+    }
+  },
+  "selector": {
+    "printer": {
+      "options": {
+        "manual": "Scegli le entità a mano"
+      }
+    },
+    "finish": {
+      "options": {
+        "matte": "Opaco",
+        "silk": "Seta",
+        "wood": "Legno",
+        "marble": "Marmo",
+        "galaxy": "Galaxy",
+        "rainbow": "Arcobaleno",
+        "neon": "Neon",
+        "clear": "Trasparente",
+        "stone": "Pietra",
+        "dual": "Bicolore",
+        "tri": "Tricolore",
+        "gradient": "Sfumato"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "slot": {
+        "name": "Slot {slot}"
+      },
+      "slot_ext": {
+        "name": "Bobina esterna{n}"
+      },
+      "stock": {
+        "name": "Filamento in magazzino"
+      },
+      "low": {
+        "name": "Colori in esaurimento"
+      },
+      "last_print": {
+        "name": "Ultima stampa"
+      },
+      "print_count": {
+        "name": "Stampe registrate"
+      },
+      "unassigned": {
+        "name": "Filamento senza slot"
+      },
+      "print_cost": {
+        "name": "Costo di stampa"
+      },
+      "month_usage": {
+        "name": "Filamento questo mese"
+      },
+      "month_cost": {
+        "name": "Costi di stampa questo mese"
+      }
+    },
+    "select": {
+      "spool": {
+        "name": "Bobina nello slot {slot}"
+      },
+      "spool_ext": {
+        "name": "Bobina sul supporto esterno{n}"
+      }
+    },
+    "binary_sensor": {
+      "mismatch": {
+        "name": "Controllo slot {slot}"
+      },
+      "mismatch_ext": {
+        "name": "Controllo bobina esterna {n}"
+      }
+    }
+  },
+  "exceptions": {
+    "not_loaded": {
+      "message": "Bambu Auto Filament Organiser non è configurato."
+    },
+    "spool_not_found": {
+      "message": "La bobina {spool} non è stata trovata in magazzino."
+    },
+    "bad_number": {
+      "message": "{field} deve essere un numero pari o superiore a 0."
+    },
+    "brand_required": {
+      "message": "Inserisci la marca."
+    },
+    "slot_empty": {
+      "message": "Lo slot {slot} è vuoto oppure l'AMS non ne segnala il filamento."
+    },
+    "unknown_slot": {
+      "message": "Slot {slot} sconosciuto. Disponibili: {slots}."
+    },
+    "print_not_found": {
+      "message": "Non è stata trovata nessuna stampa da annullare."
+    },
+    "bad_abbr": {
+      "message": "L'abbreviazione {abbr} non è valida. Usa da 1 a 4 lettere o cifre, con almeno una lettera."
+    },
+    "abbr_taken": {
+      "message": "L'abbreviazione {abbr} è già usata da {brand}."
+    },
+    "material_required": {
+      "message": "Inserisci il materiale."
+    },
+    "material_builtin": {
+      "message": "{material} è già nell'elenco dei materiali."
+    },
+    "fm_not_found": {
+      "message": "Il Bambu Filament Manager non è stato trovato. Aggiungi la voce Filament Inventory nell'integrazione Bambu Lab (versione 3.0 o successiva)."
+    },
+    "fm_nothing_to_undo": {
+      "message": "Non c'è nessuna importazione da annullare."
+    },
+    "printer_not_found": {
+      "message": "La stampante {printer} non è stata trovata. Stampanti: {printers}."
+    }
+  },
+  "services": {
+    "add_spool": {
+      "name": "Aggiungi bobina",
+      "description": "Aggiunge una bobina al magazzino del filamento. Se lasciato vuoto, il codice viene creato automaticamente.",
+      "fields": {
+        "printer": {
+          "name": "Stampante",
+          "description": "Solo con più stampanti: nome, numero di serie o id della voce della stampante. Senza, viene usata la prima stampante."
+        },
+        "code": {
+          "name": "Codice",
+          "description": "Codice breve della bobina come A-CIE-BL. Creato automaticamente se vuoto. Un codice automatico segue il cambio di marca (A-CIE diventa A-CIE-BL); il vecchio codice continua a trovare la bobina."
+        },
+        "brand": {
+          "name": "Marca",
+          "description": "Produttore, ad es. Bambu Lab, Sunlu, Prusament."
+        },
+        "material": {
+          "name": "Materiale",
+          "description": "PLA, PETG, ASA…"
+        },
+        "color_name": {
+          "name": "Nome del colore",
+          "description": "Nome del colore, ad es. Nero."
+        },
+        "color": {
+          "name": "Colore",
+          "description": "Colore del filamento."
+        },
+        "finish": {
+          "name": "Finitura",
+          "description": "Superficie del filamento."
+        },
+        "colors": {
+          "name": "Altri colori",
+          "description": "Secondo e terzo colore di un filamento bicolore, tricolore o sfumato, come valori esadecimali separati da virgole, ad es. #D4A640,#C8CCD2."
+        },
+        "dried": {
+          "name": "Essiccata",
+          "description": "Data dell'ultima essiccazione della bobina (AAAA-MM-GG)."
+        },
+        "net_g": {
+          "name": "Peso netto",
+          "description": "Peso del filamento di una bobina piena."
+        },
+        "remaining_g": {
+          "name": "Rimanente",
+          "description": "Filamento rimasto sulla bobina."
+        },
+        "gross_g": {
+          "name": "Peso sulla bilancia",
+          "description": "Bobina con il filamento sulla bilancia. Il peso della bobina vuota viene sottratto."
+        },
+        "tare_g": {
+          "name": "Peso bobina vuota",
+          "description": "Peso della bobina vuota. Se vuoto: valore noto per la marca, oppure 200 g."
+        },
+        "price": {
+          "name": "Prezzo",
+          "description": "Prezzo della bobina."
+        },
+        "location": {
+          "name": "Posizione",
+          "description": "Dove è conservata la bobina."
+        },
+        "low_g": {
+          "name": "Limite di avviso proprio",
+          "description": "Limite di avviso per questo colore al posto di quello generale."
+        },
+        "note": {
+          "name": "Nota",
+          "description": "Qualsiasi nota."
+        },
+        "slot": {
+          "name": "Slot",
+          "description": "Slot AMS: 1–4, 2-1 per l'AMS 2, ext per la bobina esterna. Vuoto lo libera."
+        }
+      }
+    },
+    "update_spool": {
+      "name": "Modifica bobina",
+      "description": "Cambia i dati di una bobina in magazzino.",
+      "fields": {
+        "printer": {
+          "name": "Stampante",
+          "description": "Solo con più stampanti: nome, numero di serie o id della voce della stampante. Senza, viene usata la prima stampante."
+        },
+        "spool": {
+          "name": "Bobina",
+          "description": "Codice della bobina (ad es. A-CIE-BL) o id."
+        },
+        "code": {
+          "name": "Codice",
+          "description": "Codice breve della bobina come A-CIE-BL. Creato automaticamente se vuoto. Un codice automatico segue il cambio di marca (A-CIE diventa A-CIE-BL); il vecchio codice continua a trovare la bobina."
+        },
+        "brand": {
+          "name": "Marca",
+          "description": "Produttore, ad es. Bambu Lab, Sunlu, Prusament."
+        },
+        "material": {
+          "name": "Materiale",
+          "description": "PLA, PETG, ASA…"
+        },
+        "color_name": {
+          "name": "Nome del colore",
+          "description": "Nome del colore, ad es. Nero."
+        },
+        "color": {
+          "name": "Colore",
+          "description": "Colore del filamento."
+        },
+        "finish": {
+          "name": "Finitura",
+          "description": "Superficie del filamento."
+        },
+        "colors": {
+          "name": "Altri colori",
+          "description": "Secondo e terzo colore di un filamento bicolore, tricolore o sfumato, come valori esadecimali separati da virgole, ad es. #D4A640,#C8CCD2."
+        },
+        "dried": {
+          "name": "Essiccata",
+          "description": "Data dell'ultima essiccazione della bobina (AAAA-MM-GG)."
+        },
+        "net_g": {
+          "name": "Peso netto",
+          "description": "Peso del filamento di una bobina piena."
+        },
+        "remaining_g": {
+          "name": "Rimanente",
+          "description": "Filamento rimasto sulla bobina."
+        },
+        "gross_g": {
+          "name": "Peso sulla bilancia",
+          "description": "Bobina con il filamento sulla bilancia. Il peso della bobina vuota viene sottratto."
+        },
+        "tare_g": {
+          "name": "Peso bobina vuota",
+          "description": "Peso della bobina vuota. Se vuoto: valore noto per la marca, oppure 200 g."
+        },
+        "price": {
+          "name": "Prezzo",
+          "description": "Prezzo della bobina."
+        },
+        "location": {
+          "name": "Posizione",
+          "description": "Dove è conservata la bobina."
+        },
+        "low_g": {
+          "name": "Limite di avviso proprio",
+          "description": "Limite di avviso per questo colore al posto di quello generale."
+        },
+        "note": {
+          "name": "Nota",
+          "description": "Qualsiasi nota."
+        },
+        "slot": {
+          "name": "Slot",
+          "description": "Slot AMS: 1–4, 2-1 per l'AMS 2, ext per la bobina esterna. Vuoto lo libera."
+        },
+        "empty": {
+          "name": "Vuota",
+          "description": "La bobina è finita."
+        },
+        "archived": {
+          "name": "Archiviata",
+          "description": "Nasconde la bobina dal magazzino."
+        }
+      }
+    },
+    "remove_spool": {
+      "name": "Rimuovi bobina",
+      "description": "Archivia una bobina (o la elimina definitivamente).",
+      "fields": {
+        "spool": {
+          "name": "Bobina",
+          "description": "Codice della bobina (ad es. A-CIE-BL) o id."
+        },
+        "delete": {
+          "name": "Elimina definitivamente",
+          "description": "Elimina invece di archiviare."
+        }
+      }
+    },
+    "assign_slot": {
+      "name": "Assegna bobina allo slot",
+      "description": "Indica quale bobina del magazzino si trova in uno slot AMS. Lascia vuota la bobina per liberare lo slot.",
+      "fields": {
+        "printer": {
+          "name": "Stampante",
+          "description": "Solo con più stampanti: nome, numero di serie o id della voce della stampante. Senza, viene usata la prima stampante."
+        },
+        "slot": {
+          "name": "Slot",
+          "description": "Slot AMS: 1–4, 2-1 per l'AMS 2, ext per la bobina esterna. Vuoto lo libera."
+        },
+        "spool": {
+          "name": "Bobina",
+          "description": "Codice della bobina (ad es. A-CIE-BL) o id."
+        }
+      }
+    },
+    "weigh_spool": {
+      "name": "Pesa bobina",
+      "description": "Imposta il filamento rimasto dal peso della bobina sulla bilancia, meno la bobina vuota.",
+      "fields": {
+        "spool": {
+          "name": "Bobina",
+          "description": "Codice della bobina (ad es. A-CIE-BL) o id."
+        },
+        "gross_g": {
+          "name": "Peso sulla bilancia",
+          "description": "Bobina con il filamento sulla bilancia. Il peso della bobina vuota viene sottratto."
+        },
+        "tare_g": {
+          "name": "Peso bobina vuota",
+          "description": "Peso della bobina vuota. Se vuoto: valore noto per la marca, oppure 200 g."
+        },
+        "remember_tare": {
+          "name": "Ricorda per la marca",
+          "description": "Usa questo peso della bobina vuota per ogni bobina della marca."
+        }
+      }
+    },
+    "set_empty_spool_weight": {
+      "name": "Imposta peso bobina vuota",
+      "description": "Ricorda quanto pesa una bobina vuota di una marca.",
+      "fields": {
+        "brand": {
+          "name": "Marca",
+          "description": "Produttore, ad es. Bambu Lab, Sunlu, Prusament."
+        },
+        "tare_g": {
+          "name": "Peso bobina vuota",
+          "description": "Peso della bobina vuota. Se vuoto: valore noto per la marca, oppure 200 g."
+        }
+      }
+    },
+    "import_spools": {
+      "name": "Importa bobine",
+      "description": "Aggiunge bobine da un elenco, ad es. un file CSV letto dalla scheda della dashboard. Le bobine il cui codice è già in magazzino vengono aggiornate.",
+      "fields": {
+        "spools": {
+          "name": "Bobine",
+          "description": "Elenco di bobine con gli stessi campi di Aggiungi bobina."
+        },
+        "update_existing": {
+          "name": "Aggiorna esistenti",
+          "description": "Aggiorna le bobine il cui codice è già in magazzino invece di saltarle."
+        }
+      }
+    },
+    "filament_manager_preview": {
+      "name": "Filament Manager: anteprima importazione",
+      "description": "Mostra cosa aggiungerebbe un'importazione dal Bambu Filament Manager, quali bobine hai già e dove i pesi differiscono. Non cambia nulla."
+    },
+    "filament_manager_import": {
+      "name": "Filament Manager: importa",
+      "description": "Aggiunge bobine dal Bambu Filament Manager (sensore Filament inventory dell'integrazione Bambu Lab). Le bobine che hai già non vengono mai sovrascritte e mantengono il loro peso.",
+      "fields": {
+        "add": {
+          "name": "Aggiungi",
+          "description": "Id del Filament Manager delle bobine da aggiungere. Ometti per aggiungere tutte le bobine nuove."
+        },
+        "link": {
+          "name": "Collega",
+          "description": "Id del Filament Manager collegato all'id della nostra bobina, per bobine che sono la stessa bobina. Il loro peso non cambia."
+        }
+      }
+    },
+    "filament_manager_undo": {
+      "name": "Filament Manager: annulla importazione",
+      "description": "Rimuove le bobine aggiunte dall'ultima importazione, a meno che nel frattempo siano state usate in una stampa o messe in uno slot."
+    },
+    "set_brand": {
+      "name": "Imposta marca",
+      "description": "Aggiunge una marca propria o ne cambia l'abbreviazione nel codice e il peso della bobina vuota.",
+      "fields": {
+        "brand": {
+          "name": "Marca",
+          "description": "Produttore, ad es. Bambu Lab, Sunlu, Prusament."
+        },
+        "abbreviation": {
+          "name": "Abbreviazione",
+          "description": "Parte del codice bobina per la marca, 1–4 lettere o cifre, ad es. BL in A-CIE-BL. Vuoto: ricavata dal nome."
+        },
+        "tare_g": {
+          "name": "Peso bobina vuota",
+          "description": "Peso della bobina vuota. Se vuoto: valore noto per la marca, oppure 200 g."
+        }
+      }
+    },
+    "set_material": {
+      "name": "Imposta materiale",
+      "description": "Aggiunge un materiale proprio con l'inizio del suo codice bobina, cambia quell'inizio di codice o rimuove il materiale.",
+      "fields": {
+        "material": {
+          "name": "Materiale",
+          "description": "PLA, PETG, ASA…"
+        },
+        "code_prefix": {
+          "name": "Inizio del codice",
+          "description": "Prima parte del codice bobina per questo materiale, 1–4 lettere o cifre, ad es. PEB in PEB-BLA-BL. Vuoto: ricavato dal nome."
+        },
+        "remove": {
+          "name": "Rimuovi",
+          "description": "Rimuove questo materiale proprio dall'elenco. Le bobine mantengono materiale e codice."
+        }
+      }
+    },
+    "add_spool_from_slot": {
+      "name": "Aggiungi bobina dallo slot AMS",
+      "description": "Aggiunge al magazzino la bobina che l'AMS segnala in uno slot e la assegna.",
+      "fields": {
+        "printer": {
+          "name": "Stampante",
+          "description": "Solo con più stampanti: nome, numero di serie o id della voce della stampante. Senza, viene usata la prima stampante."
+        },
+        "slot": {
+          "name": "Slot",
+          "description": "Slot AMS: 1–4, 2-1 per l'AMS 2, ext per la bobina esterna. Vuoto lo libera."
+        },
+        "remaining_g": {
+          "name": "Rimanente",
+          "description": "Filamento rimasto sulla bobina."
+        },
+        "brand": {
+          "name": "Marca",
+          "description": "Produttore, ad es. Bambu Lab, Sunlu, Prusament."
+        }
+      }
+    },
+    "revert_print": {
+      "name": "Annulla stampa",
+      "description": "Restituisce il filamento sottratto da una stampa (l'ultima, se non indichi un id).",
+      "fields": {
+        "printer": {
+          "name": "Stampante",
+          "description": "Solo con più stampanti: nome, numero di serie o id della voce della stampante. Senza, viene usata la prima stampante."
+        },
+        "print_id": {
+          "name": "Id della stampa",
+          "description": "Id dal sensore dell'ultima stampa. Vuoto: l'ultima stampa."
+        }
+      }
+    },
+    "get_inventory": {
+      "name": "Leggi magazzino",
+      "description": "Restituisce tutte le bobine, gli slot e le stampe recenti.",
+      "fields": {
+        "printer": {
+          "name": "Stampante",
+          "description": "Solo con più stampanti: nome, numero di serie o id della voce della stampante. Senza, viene usata la prima stampante."
+        }
+      }
+    }
+  }
+}

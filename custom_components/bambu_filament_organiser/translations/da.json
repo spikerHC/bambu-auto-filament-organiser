@@ -1,0 +1,563 @@
+{
+  "config": {
+    "step": {
+      "no_printer": {
+        "title": "Ingen Bambu Lab-printer fundet",
+        "description": "Bambu Lab-integrationen (ha-bambulab) blev ikke fundet eller har endnu ingen printer. Installer den først fra HACS, eller fortsæt og vælg printerens enheder manuelt."
+      },
+      "pick": {
+        "title": "Vælg printeren",
+        "description": "Der blev fundet flere Bambu Lab-printere. Vælg den, hvis filament skal tælles.",
+        "data": {
+          "printer": "Printer"
+        }
+      },
+      "confirm": {
+        "title": "Printer fundet",
+        "description": "**{printer}** blev fundet automatisk.\n\nPrintstatus: `{status}`\nPrintvægt: `{weight}`\nAMS-pladser ({count}):\n{trays}\n\nGrammene fra hvert print trækkes fra spolen på den plads, der printede det.",
+        "data": {
+          "use_found": "Brug de fundne enheder"
+        },
+        "data_description": {
+          "use_found": "Slå fra for at vælge enhederne manuelt."
+        }
+      },
+      "manual": {
+        "title": "Vælg printerens enheder",
+        "description": "Vælg sensorerne fra Bambu Lab-integrationen. Printstatus og printvægt er påkrævet, plus mindst én AMS-plads.",
+        "data": {
+          "printer_name": "Printerens navn",
+          "print_status": "Printstatus",
+          "print_weight": "Printvægt",
+          "print_progress": "Printforløb",
+          "subtask_name": "Opgavens navn",
+          "active_tray": "Aktiv plads",
+          "tray_1": "AMS-plads 1",
+          "tray_2": "AMS-plads 2",
+          "tray_3": "AMS-plads 3",
+          "tray_4": "AMS-plads 4",
+          "tray_ext": "Ekstern spole"
+        }
+      }
+    },
+    "error": {
+      "no_trays": "Vælg mindst én AMS-plads eller den eksterne spole."
+    },
+    "abort": {
+      "already_configured": "Alle fundne printere er allerede sat op. Hver printer tilføjes én gang; de deler alle ét spolelager.",
+      "single_instance_allowed": "Indtil videre understøttes kun én printer."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Indstillinger for Filament Organiser",
+        "data": {
+          "low_threshold": "Advar, når en farve falder til (g)",
+          "notify_targets": "Notifikationer på mobilen",
+          "persistent_notification": "Notifikationer i Home Assistant",
+          "auto_assign": "Tildel spoler automatisk",
+          "count_failed": "Tæl mislykkede og annullerede print med",
+          "check_before_print": "Kontrollér filamentet før et print",
+          "energy_price": "Elpris pr. kWh",
+          "energy_price_entity": "Enhed med elprisen (valgfrit)",
+          "printer_power": "Printerens gennemsnitlige effekt (W)",
+          "energy_sensor": "Energimåler i printerens stik (valgfrit)",
+          "fm_daily": "Kontrollér Bambu Filament Manager hver dag",
+          "dry_days": "Påmindelse om tørring efter (dage)",
+          "humidity_sensor": "Fugtsensor (valgfrit)",
+          "humidity_max": "Højeste luftfugtighed (%)"
+        },
+        "data_description": {
+          "low_threshold": "Samlet antal gram af én farve (alle spoler med samme materiale, farve og overflade), hvor du får en advarsel.",
+          "notify_targets": "Notifikationstjenester for Home Assistant-appen på din telefon, f.eks. mobile_app_iphone.",
+          "persistent_notification": "Vis advarsler på notifikationslisten i Home Assistant.",
+          "auto_assign": "Når AMS melder et filament, der tydeligt passer til én spole på lager, sættes den spole selv på pladsen.",
+          "count_failed": "Trækker den del af filamentet fra, der blev printet, før printet stoppede, ud fra printforløbet. Grammene er et skøn; vej spolen for en præcis værdi.",
+          "check_before_print": "Når et print starter, og en spole har mindre filament, end printet kræver, får du straks en notifikation.",
+          "energy_price": "Bruges til energidelen af printprisen, i Home Assistants valuta.",
+          "energy_price_entity": "Sensor eller tal med den aktuelle pris pr. kWh, til tidstariffer eller timepris (Tibber, Nord Pool, Energi Data Service …). Energien for et print lægges sammen minut for minut til prisen i det minut. Priser pr. kWh, MWh, Wh og i øre virker. Når den ikke har et tal, bruges den faste pris ovenfor.",
+          "printer_power": "Bruges, når der ikke er valgt en energimåler. En Bambu Lab A1 eller P1 bruger i gennemsnit ca. 100 W med PLA.",
+          "energy_sensor": "Energisensor (kWh) i et smart stik, som printeren sidder i. Når den er valgt, måles det faktiske forbrug for hvert print.",
+          "fm_daily": "Én gang om dagen (kl. 10:00) kontrolleres Filament Manager for nye spoler. Du får en notifikation med en knap til at tilføje dem; intet tilføjes af sig selv.",
+          "dry_days": "Minder dig om at tørre en spole i AMS så mange dage efter tørringsdatoen, der er angivet i spoleeditoren. 0 slår det fra.",
+          "humidity_sensor": "Luftfugtigheden ved dit filament, f.eks. AMS-fugtigheden eller en sensor i din tørreboks. Vises på kortet med en notifikation, når den er for høj.",
+          "humidity_max": "Over denne luftfugtighed får du en notifikation."
+        }
+      }
+    }
+  },
+  "selector": {
+    "printer": {
+      "options": {
+        "manual": "Vælg enheder manuelt"
+      }
+    },
+    "finish": {
+      "options": {
+        "matte": "Mat",
+        "silk": "Silke",
+        "wood": "Træ",
+        "marble": "Marmor",
+        "galaxy": "Galaxy",
+        "rainbow": "Regnbue",
+        "neon": "Neon",
+        "clear": "Transparent",
+        "stone": "Sten",
+        "dual": "Tofarvet",
+        "tri": "Trefarvet",
+        "gradient": "Farveovergang"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "slot": {
+        "name": "Plads {slot}"
+      },
+      "slot_ext": {
+        "name": "Ekstern spole{n}"
+      },
+      "stock": {
+        "name": "Filament på lager"
+      },
+      "low": {
+        "name": "Farver, der er ved at slippe op"
+      },
+      "last_print": {
+        "name": "Seneste print"
+      },
+      "print_count": {
+        "name": "Registrerede print"
+      },
+      "unassigned": {
+        "name": "Filament uden plads"
+      },
+      "print_cost": {
+        "name": "Printpris"
+      },
+      "month_usage": {
+        "name": "Filament denne måned"
+      },
+      "month_cost": {
+        "name": "Printudgifter denne måned"
+      }
+    },
+    "select": {
+      "spool": {
+        "name": "Spole på plads {slot}"
+      },
+      "spool_ext": {
+        "name": "Spole på ekstern holder{n}"
+      }
+    },
+    "binary_sensor": {
+      "mismatch": {
+        "name": "Kontrol af plads {slot}"
+      },
+      "mismatch_ext": {
+        "name": "Kontrol af ekstern spole {n}"
+      }
+    }
+  },
+  "exceptions": {
+    "not_loaded": {
+      "message": "Bambu Auto Filament Organiser er ikke sat op."
+    },
+    "spool_not_found": {
+      "message": "Spolen {spool} blev ikke fundet på lageret."
+    },
+    "bad_number": {
+      "message": "{field} skal være et tal på 0 eller mere."
+    },
+    "brand_required": {
+      "message": "Angiv mærket."
+    },
+    "slot_empty": {
+      "message": "Plads {slot} er tom, eller AMS melder ikke dens filament."
+    },
+    "unknown_slot": {
+      "message": "Ukendt plads {slot}. Tilgængelige: {slots}."
+    },
+    "print_not_found": {
+      "message": "Der blev ikke fundet noget print at fortryde."
+    },
+    "bad_abbr": {
+      "message": "Forkortelsen {abbr} er ikke gyldig. Brug 1–4 bogstaver eller cifre med mindst ét bogstav."
+    },
+    "abbr_taken": {
+      "message": "Forkortelsen {abbr} bruges allerede af {brand}."
+    },
+    "material_required": {
+      "message": "Angiv materialet."
+    },
+    "material_builtin": {
+      "message": "{material} findes allerede på listen over materialer."
+    },
+    "fm_not_found": {
+      "message": "Bambu Filament Manager blev ikke fundet. Tilføj posten Filament Inventory i Bambu Lab-integrationen (version 3.0 eller nyere)."
+    },
+    "fm_nothing_to_undo": {
+      "message": "Der er ingen import at fortryde."
+    },
+    "printer_not_found": {
+      "message": "Printeren {printer} blev ikke fundet. Printere: {printers}."
+    }
+  },
+  "services": {
+    "add_spool": {
+      "name": "Tilføj spole",
+      "description": "Tilføjer en spole til filamentlageret. Koden oprettes automatisk, hvis den er tom.",
+      "fields": {
+        "printer": {
+          "name": "Printer",
+          "description": "Kun med flere printere: printerens navn, serienummer eller post-id. Uden det bruges den første printer."
+        },
+        "code": {
+          "name": "Kode",
+          "description": "Kort spolekode som A-CIE-BL. Oprettes automatisk, hvis den er tom. En automatisk kode følger med, når mærket ændres (A-CIE bliver til A-CIE-BL); den gamle kode finder stadig spolen."
+        },
+        "brand": {
+          "name": "Mærke",
+          "description": "Producent, f.eks. Bambu Lab, Sunlu, Prusament."
+        },
+        "material": {
+          "name": "Materiale",
+          "description": "PLA, PETG, ASA…"
+        },
+        "color_name": {
+          "name": "Farvenavn",
+          "description": "Farvens navn, f.eks. Sort."
+        },
+        "color": {
+          "name": "Farve",
+          "description": "Filamentets farve."
+        },
+        "finish": {
+          "name": "Overflade",
+          "description": "Filamentets overflade."
+        },
+        "colors": {
+          "name": "Flere farver",
+          "description": "Anden og tredje farve for tofarvet, trefarvet filament eller filament med farveovergang, som hex-værdier adskilt af kommaer, f.eks. #D4A640,#C8CCD2."
+        },
+        "dried": {
+          "name": "Tørret",
+          "description": "Dato, hvor spolen sidst blev tørret (ÅÅÅÅ-MM-DD)."
+        },
+        "net_g": {
+          "name": "Nettovægt",
+          "description": "Filamentvægt for en fuld spole."
+        },
+        "remaining_g": {
+          "name": "Tilbage",
+          "description": "Filament, der er tilbage på spolen."
+        },
+        "gross_g": {
+          "name": "Vægt på vægten",
+          "description": "Spole med filament på en vægt. Vægten af den tomme spole trækkes fra."
+        },
+        "tare_g": {
+          "name": "Vægt af tom spole",
+          "description": "Vægten af den tomme spole. Tom: kendt værdi for mærket eller 200 g."
+        },
+        "price": {
+          "name": "Pris",
+          "description": "Spolens pris."
+        },
+        "location": {
+          "name": "Placering",
+          "description": "Hvor spolen opbevares."
+        },
+        "low_g": {
+          "name": "Egen advarselsgrænse",
+          "description": "Advarselsgrænse for denne farve i stedet for den generelle."
+        },
+        "note": {
+          "name": "Note",
+          "description": "Valgfri note."
+        },
+        "slot": {
+          "name": "Plads",
+          "description": "AMS-plads: 1–4, 2-1 for AMS 2, ext for den eksterne spole. Tom rydder pladsen."
+        }
+      }
+    },
+    "update_spool": {
+      "name": "Opdater spole",
+      "description": "Ændrer oplysningerne om en spole på lageret.",
+      "fields": {
+        "printer": {
+          "name": "Printer",
+          "description": "Kun med flere printere: printerens navn, serienummer eller post-id. Uden det bruges den første printer."
+        },
+        "spool": {
+          "name": "Spole",
+          "description": "Spolekode (f.eks. A-CIE-BL) eller id."
+        },
+        "code": {
+          "name": "Kode",
+          "description": "Kort spolekode som A-CIE-BL. Oprettes automatisk, hvis den er tom. En automatisk kode følger med, når mærket ændres (A-CIE bliver til A-CIE-BL); den gamle kode finder stadig spolen."
+        },
+        "brand": {
+          "name": "Mærke",
+          "description": "Producent, f.eks. Bambu Lab, Sunlu, Prusament."
+        },
+        "material": {
+          "name": "Materiale",
+          "description": "PLA, PETG, ASA…"
+        },
+        "color_name": {
+          "name": "Farvenavn",
+          "description": "Farvens navn, f.eks. Sort."
+        },
+        "color": {
+          "name": "Farve",
+          "description": "Filamentets farve."
+        },
+        "finish": {
+          "name": "Overflade",
+          "description": "Filamentets overflade."
+        },
+        "colors": {
+          "name": "Flere farver",
+          "description": "Anden og tredje farve for tofarvet, trefarvet filament eller filament med farveovergang, som hex-værdier adskilt af kommaer, f.eks. #D4A640,#C8CCD2."
+        },
+        "dried": {
+          "name": "Tørret",
+          "description": "Dato, hvor spolen sidst blev tørret (ÅÅÅÅ-MM-DD)."
+        },
+        "net_g": {
+          "name": "Nettovægt",
+          "description": "Filamentvægt for en fuld spole."
+        },
+        "remaining_g": {
+          "name": "Tilbage",
+          "description": "Filament, der er tilbage på spolen."
+        },
+        "gross_g": {
+          "name": "Vægt på vægten",
+          "description": "Spole med filament på en vægt. Vægten af den tomme spole trækkes fra."
+        },
+        "tare_g": {
+          "name": "Vægt af tom spole",
+          "description": "Vægten af den tomme spole. Tom: kendt værdi for mærket eller 200 g."
+        },
+        "price": {
+          "name": "Pris",
+          "description": "Spolens pris."
+        },
+        "location": {
+          "name": "Placering",
+          "description": "Hvor spolen opbevares."
+        },
+        "low_g": {
+          "name": "Egen advarselsgrænse",
+          "description": "Advarselsgrænse for denne farve i stedet for den generelle."
+        },
+        "note": {
+          "name": "Note",
+          "description": "Valgfri note."
+        },
+        "slot": {
+          "name": "Plads",
+          "description": "AMS-plads: 1–4, 2-1 for AMS 2, ext for den eksterne spole. Tom rydder pladsen."
+        },
+        "empty": {
+          "name": "Tom",
+          "description": "Spolen er brugt op."
+        },
+        "archived": {
+          "name": "Arkiveret",
+          "description": "Skjuler spolen på lageret."
+        }
+      }
+    },
+    "remove_spool": {
+      "name": "Fjern spole",
+      "description": "Arkiverer en spole (eller sletter den for altid).",
+      "fields": {
+        "spool": {
+          "name": "Spole",
+          "description": "Spolekode (f.eks. A-CIE-BL) eller id."
+        },
+        "delete": {
+          "name": "Slet for altid",
+          "description": "Slet i stedet for at arkivere."
+        }
+      }
+    },
+    "assign_slot": {
+      "name": "Tildel spole til plads",
+      "description": "Angiver, hvilken spole fra lageret der sidder på en AMS-plads. Lad spolen være tom for at rydde pladsen.",
+      "fields": {
+        "printer": {
+          "name": "Printer",
+          "description": "Kun med flere printere: printerens navn, serienummer eller post-id. Uden det bruges den første printer."
+        },
+        "slot": {
+          "name": "Plads",
+          "description": "AMS-plads: 1–4, 2-1 for AMS 2, ext for den eksterne spole. Tom rydder pladsen."
+        },
+        "spool": {
+          "name": "Spole",
+          "description": "Spolekode (f.eks. A-CIE-BL) eller id."
+        }
+      }
+    },
+    "weigh_spool": {
+      "name": "Vej spole",
+      "description": "Sætter det resterende filament ud fra spolens vægt på en vægt, minus den tomme spole.",
+      "fields": {
+        "spool": {
+          "name": "Spole",
+          "description": "Spolekode (f.eks. A-CIE-BL) eller id."
+        },
+        "gross_g": {
+          "name": "Vægt på vægten",
+          "description": "Spole med filament på en vægt. Vægten af den tomme spole trækkes fra."
+        },
+        "tare_g": {
+          "name": "Vægt af tom spole",
+          "description": "Vægten af den tomme spole. Tom: kendt værdi for mærket eller 200 g."
+        },
+        "remember_tare": {
+          "name": "Husk for mærket",
+          "description": "Brug denne vægt for tom spole til alle spoler fra mærket."
+        }
+      }
+    },
+    "set_empty_spool_weight": {
+      "name": "Angiv vægt for tom spole",
+      "description": "Husker, hvor meget en tom spole fra et mærke vejer.",
+      "fields": {
+        "brand": {
+          "name": "Mærke",
+          "description": "Producent, f.eks. Bambu Lab, Sunlu, Prusament."
+        },
+        "tare_g": {
+          "name": "Vægt af tom spole",
+          "description": "Vægten af den tomme spole. Tom: kendt værdi for mærket eller 200 g."
+        }
+      }
+    },
+    "import_spools": {
+      "name": "Importér spoler",
+      "description": "Tilføjer spoler fra en liste, f.eks. en CSV-fil, som dashboardkortet har indlæst. Spoler, hvis kode allerede er på lager, opdateres.",
+      "fields": {
+        "spools": {
+          "name": "Spoler",
+          "description": "Liste over spoler med de samme felter som Tilføj spole."
+        },
+        "update_existing": {
+          "name": "Opdater eksisterende",
+          "description": "Opdater spoler, hvis kode allerede er på lager, i stedet for at springe dem over."
+        }
+      }
+    },
+    "filament_manager_preview": {
+      "name": "Filament Manager: forhåndsvis import",
+      "description": "Viser, hvad en import fra Bambu Filament Manager ville tilføje, hvilke spoler du allerede har, og hvor vægtene er forskellige. Intet ændres."
+    },
+    "filament_manager_import": {
+      "name": "Filament Manager: importér",
+      "description": "Tilføjer spoler fra Bambu Filament Manager (sensoren Filament inventory i Bambu Lab-integrationen). Spoler, du allerede har, overskrives aldrig og beholder deres vægt.",
+      "fields": {
+        "add": {
+          "name": "Tilføj",
+          "description": "Filament Manager-id'er for de spoler, der skal tilføjes. Udelad for at tilføje alle nye spoler."
+        },
+        "link": {
+          "name": "Forbind",
+          "description": "Filament Manager-id til id'et for vores spole, for spoler, der er den samme spole. Deres vægt ændres ikke."
+        }
+      }
+    },
+    "filament_manager_undo": {
+      "name": "Filament Manager: fortryd import",
+      "description": "Fjerner de spoler, der blev tilføjet ved den seneste import, medmindre de i mellemtiden er brugt i et print eller sat på en plads."
+    },
+    "set_brand": {
+      "name": "Angiv mærke",
+      "description": "Tilføjer et eget mærke eller ændrer dets kodeforkortelse og vægt for tom spole.",
+      "fields": {
+        "brand": {
+          "name": "Mærke",
+          "description": "Producent, f.eks. Bambu Lab, Sunlu, Prusament."
+        },
+        "abbreviation": {
+          "name": "Forkortelse",
+          "description": "Mærkets del af spolekoden, 1–4 bogstaver eller cifre, f.eks. BL i A-CIE-BL. Tom: dannes ud fra navnet."
+        },
+        "tare_g": {
+          "name": "Vægt af tom spole",
+          "description": "Vægten af den tomme spole. Tom: kendt værdi for mærket eller 200 g."
+        }
+      }
+    },
+    "set_material": {
+      "name": "Angiv materiale",
+      "description": "Tilføjer et eget materiale med starten på dets spolekode, ændrer kodestarten eller fjerner materialet.",
+      "fields": {
+        "material": {
+          "name": "Materiale",
+          "description": "PLA, PETG, ASA…"
+        },
+        "code_prefix": {
+          "name": "Kodestart",
+          "description": "Første del af spolekoden for dette materiale, 1–4 bogstaver eller cifre, f.eks. PEB i PEB-BLA-BL. Tom: dannes ud fra navnet."
+        },
+        "remove": {
+          "name": "Fjern",
+          "description": "Fjern dette egne materiale fra listen. Spolerne beholder deres materiale og kode."
+        }
+      }
+    },
+    "add_spool_from_slot": {
+      "name": "Tilføj spole fra AMS-plads",
+      "description": "Tilføjer den spole, som AMS melder på en plads, til lageret og tildeler den.",
+      "fields": {
+        "printer": {
+          "name": "Printer",
+          "description": "Kun med flere printere: printerens navn, serienummer eller post-id. Uden det bruges den første printer."
+        },
+        "slot": {
+          "name": "Plads",
+          "description": "AMS-plads: 1–4, 2-1 for AMS 2, ext for den eksterne spole. Tom rydder pladsen."
+        },
+        "remaining_g": {
+          "name": "Tilbage",
+          "description": "Filament, der er tilbage på spolen."
+        },
+        "brand": {
+          "name": "Mærke",
+          "description": "Producent, f.eks. Bambu Lab, Sunlu, Prusament."
+        }
+      }
+    },
+    "revert_print": {
+      "name": "Fortryd print",
+      "description": "Giver det filament tilbage, som et print trak fra (det seneste, hvis der ikke angives et id).",
+      "fields": {
+        "printer": {
+          "name": "Printer",
+          "description": "Kun med flere printere: printerens navn, serienummer eller post-id. Uden det bruges den første printer."
+        },
+        "print_id": {
+          "name": "Print-id",
+          "description": "Id fra sensoren for seneste print. Tom: det seneste print."
+        }
+      }
+    },
+    "get_inventory": {
+      "name": "Hent lager",
+      "description": "Returnerer alle spoler, pladser og seneste print.",
+      "fields": {
+        "printer": {
+          "name": "Printer",
+          "description": "Kun med flere printere: printerens navn, serienummer eller post-id. Uden det bruges den første printer."
+        }
+      }
+    }
+  }
+}

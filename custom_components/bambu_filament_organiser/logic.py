@@ -57,9 +57,13 @@ def mat_base(material: Any) -> str:
     return re.split(r"[\s+\-]", str(material or "").upper().strip())[0] if material else ""
 
 
+# Nordic letters that have no accent to strip (Rød, Grøn, Grænt)
+_NORDIC = str.maketrans({"ø": "o", "Ø": "O", "æ": "ae", "Æ": "AE", "ð": "d", "Ð": "D", "þ": "th", "Þ": "TH", "œ": "oe", "Œ": "OE"})
+
+
 def deacc(value: Any) -> str:
     """Upper case without diacritics."""
-    text = unicodedata.normalize("NFD", str(value or ""))
+    text = unicodedata.normalize("NFD", str(value or "").translate(_NORDIC))
     return "".join(c for c in text if unicodedata.category(c) != "Mn").upper()
 
 
@@ -228,9 +232,13 @@ CODE_LETTER = {
 }
 FIN_LETTER = {"silk": "S", "matte": "M", "wood": "W", "marble": "R", "galaxy": "G", "rainbow": "D", "neon": "N", "clear": "C"}
 MAT_FINISH = {"PLA WOOD": "wood", "PLA MARBLE": "marble", "PLA SILK": "silk", "PLA MATTE": "matte"}
-_SHADE = re.compile(r"^(TMAVO|SVETLO|TMAVA|SVETLA|TMAVY|SVETLY|DARK|LIGHT|DUNKEL|HELL)\s*(.*)$")
+_SHADE = re.compile(
+    r"^(TMAVO|SVETLO|TMAVA|SVETLA|TMAVY|SVETLY|DARK|LIGHT|DUNKEL|HELL|LICHT|DONKER|LJUS|MORKE|MORK|LYSE|VAALEAN|TUMMAN|LJOS|DOKK)\s*(.*)$"
+)
+# light and dark written after the colour: Rosso chiaro, Gri deschis, Azul claro, Bleu foncé
+_SHADE_AFTER = re.compile(r"^(.+?)\s+(CHIAR[OA]|SCUR[OA]|DESCHISA?|INCHISA?|CLAR[OA]|ESCUR[OA]|OSCUR[OA]|CLAIRE?|FONCEE?)$")
 _FIN_WORDS = re.compile(
-    r"\b(GALAXY|MARBLE|MATNA|MATNY|MATTE|MATT|SILK|LESKLA|LESKLY|NEON|RAINBOW)\b"
+    r"\b(GALAXY|MARBLE|MATNA|MATNY|MATTE|MATT|MAT|MATE|MATTA|OPACO|FOSCO|SILK|SETA|SILKE|SILKI|SILKKI|ZIJDE|MATASE|LESKLA|LESKLY|NEON|RAINBOW)\b"
 )
 
 
@@ -335,6 +343,9 @@ def color_abbr(name: Any) -> str:
     m = _SHADE.match(t)
     if m and m.group(2):
         return m.group(1)[0] + m.group(2).replace(" ", "")[:2]
+    m = _SHADE_AFTER.match(t)
+    if m:
+        return m.group(2)[0] + m.group(1).replace(" ", "")[:2]
     return (t.replace(" ", "") + "XXX")[:3]
 
 
@@ -668,13 +679,37 @@ _COLOR_NAMES = {
     "es": ["Blanco", "Negro", "Gris claro", "Gris", "Rojo", "Naranja", "Amarillo", "Verde", "Turquesa", "Azul", "Morado", "Rosa", "Claro"],
     "zh": ["白色", "黑色", "浅灰色", "灰色", "红色", "橙色", "黄色", "绿色", "青色", "蓝色", "紫色", "粉色", "浅"],
     "ja": ["白", "黒", "ライトグレー", "グレー", "赤", "オレンジ", "黄", "緑", "ターコイズ", "青", "紫", "ピンク", "明るい"],
+    "it": ["Bianco", "Nero", "Grigio chiaro", "Grigio", "Rosso", "Arancione", "Giallo", "Verde", "Turchese", "Blu", "Viola", "Rosa", "Chiaro"],
+    "ro": ["Alb", "Negru", "Gri deschis", "Gri", "Roșu", "Portocaliu", "Galben", "Verde", "Turcoaz", "Albastru", "Mov", "Roz", "Deschis"],
+    "pt": ["Branco", "Preto", "Cinzento claro", "Cinzento", "Vermelho", "Laranja", "Amarelo", "Verde", "Turquesa", "Azul", "Roxo", "Rosa", "Claro"],
+    "pt-BR": ["Branco", "Preto", "Cinza claro", "Cinza", "Vermelho", "Laranja", "Amarelo", "Verde", "Turquesa", "Azul", "Roxo", "Rosa", "Claro"],
+    "nl": ["Wit", "Zwart", "Lichtgrijs", "Grijs", "Rood", "Oranje", "Geel", "Groen", "Turquoise", "Blauw", "Paars", "Roze", "Licht"],
+    "sv": ["Vit", "Svart", "Ljusgrå", "Grå", "Röd", "Orange", "Gul", "Grön", "Turkos", "Blå", "Lila", "Rosa", "Ljus"],
+    "da": ["Hvid", "Sort", "Lysegrå", "Grå", "Rød", "Orange", "Gul", "Grøn", "Turkis", "Blå", "Lilla", "Rosa", "Lyse"],
+    "nb": ["Hvit", "Svart", "Lysegrå", "Grå", "Rød", "Oransje", "Gul", "Grønn", "Turkis", "Blå", "Lilla", "Rosa", "Lyse"],
+    "fi": ["Valkoinen", "Musta", "Vaaleanharmaa", "Harmaa", "Punainen", "Oranssi", "Keltainen", "Vihreä", "Turkoosi", "Sininen", "Violetti", "Pinkki", "Vaalean"],
+    "is": ["Hvítt", "Svart", "Ljósgrátt", "Grátt", "Rautt", "Appelsínugult", "Gult", "Grænt", "Grænblátt", "Blátt", "Fjólublátt", "Bleikt", "Ljós"],
 }
 _NO_SPACE = {"zh", "ja"}
+# where "light" goes: after the colour (Rosso chiaro), or joined to it (Hellrot)
+_LIGHT_AFTER = {"fr", "es", "it", "ro", "pt", "pt-BR"}
+_LIGHT_JOINED = {"de", "nl", "sv", "da", "nb", "fi", "is"}
+_LANG_ALIAS = {"nn": "nb", "no": "nb"}
+
+
+def lang_key(language: str | None, table: dict) -> str:
+    """The key of `table` for a Home Assistant language code: pt-BR, then pt, then en."""
+    code = language or "en"
+    for k in (code, code.split("-")[0].lower()):
+        k = _LANG_ALIAS.get(k, k)
+        if k in table:
+            return k
+    return "en"
 
 
 def guess_color_name(hex_value: Any, language: str = "en") -> str:
-    lang = (language or "en").split("-")[0].lower()
-    names = _COLOR_NAMES.get(lang, _COLOR_NAMES["en"])
+    lang = lang_key(language, _COLOR_NAMES)
+    names = _COLOR_NAMES[lang]
     h = hex_color(hex_value)
     if not h:
         return "?"
@@ -700,7 +735,14 @@ def guess_color_name(hex_value: Any, language: str = "en") -> str:
     idx = next(i for limit, i in bounds if hue < limit)
     name = names[idx]
     if light > 0.65 and idx != 6:
-        name = f"{names[12]}{name}" if lang in _NO_SPACE else f"{names[12]} {name[0].lower()}{name[1:]}"
+        if lang in _NO_SPACE:
+            name = f"{names[12]}{name}"
+        elif lang in _LIGHT_AFTER:
+            name = f"{name} {names[12].lower()}"
+        elif lang in _LIGHT_JOINED:
+            name = f"{names[12]}{name.lower()}"
+        else:
+            name = f"{names[12]} {name[0].lower()}{name[1:]}"
     return name
 
 
@@ -879,7 +921,7 @@ def migrate_codes(spools: list[dict], custom: dict[str, str] | None = None) -> l
     return out
 
 
-_TRUE = {"1", "true", "yes", "y", "x", "ano", "áno", "ja", "oui", "si", "sí", "tak", "да", "on", "是", "はい"}
+_TRUE = {"1", "true", "yes", "y", "x", "ano", "áno", "ja", "oui", "si", "sí", "tak", "да", "on", "是", "はい", "da", "já", "kyllä", "sim", "sì"}
 
 
 def truthy(value: Any) -> bool:

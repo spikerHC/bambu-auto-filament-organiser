@@ -1,0 +1,563 @@
+{
+  "config": {
+    "step": {
+      "no_printer": {
+        "title": "Impressora Bambu Lab não encontrada",
+        "description": "A integração Bambu Lab (ha-bambulab) não foi encontrada ou ainda não tem nenhuma impressora. Instale-a primeiro pelo HACS ou continue e escolha as entidades da impressora manualmente."
+      },
+      "pick": {
+        "title": "Escolha a impressora",
+        "description": "Foram encontradas várias impressoras Bambu Lab. Escolha aquela cujo filamento deve ser contado.",
+        "data": {
+          "printer": "Impressora"
+        }
+      },
+      "confirm": {
+        "title": "Impressora encontrada",
+        "description": "**{printer}** foi encontrada automaticamente.\n\nStatus da impressão: `{status}`\nPeso da impressão: `{weight}`\nSlots do AMS ({count}):\n{trays}\n\nOs gramas de cada impressão são descontados do carretel no slot que a imprimiu.",
+        "data": {
+          "use_found": "Usar as entidades encontradas"
+        },
+        "data_description": {
+          "use_found": "Desative para escolher as entidades manualmente."
+        }
+      },
+      "manual": {
+        "title": "Escolha as entidades da impressora",
+        "description": "Escolha os sensores da integração Bambu Lab. Status e peso da impressão são obrigatórios, além de pelo menos um slot do AMS.",
+        "data": {
+          "printer_name": "Nome da impressora",
+          "print_status": "Status da impressão",
+          "print_weight": "Peso da impressão",
+          "print_progress": "Progresso da impressão",
+          "subtask_name": "Nome da tarefa",
+          "active_tray": "Slot ativo",
+          "tray_1": "Slot 1 do AMS",
+          "tray_2": "Slot 2 do AMS",
+          "tray_3": "Slot 3 do AMS",
+          "tray_4": "Slot 4 do AMS",
+          "tray_ext": "Carretel externo"
+        }
+      }
+    },
+    "error": {
+      "no_trays": "Escolha pelo menos um slot do AMS ou o carretel externo."
+    },
+    "abort": {
+      "already_configured": "Todas as impressoras encontradas já estão configuradas. Cada impressora é adicionada uma vez; todas compartilham o mesmo estoque de carretéis.",
+      "single_instance_allowed": "Por enquanto só uma impressora é suportada."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Configurações do Filament Organiser",
+        "data": {
+          "low_threshold": "Avisar quando uma cor cair para (g)",
+          "notify_targets": "Notificações no celular",
+          "persistent_notification": "Notificações no Home Assistant",
+          "auto_assign": "Atribuir carretéis automaticamente",
+          "count_failed": "Contar impressões com falha e canceladas",
+          "check_before_print": "Verificar o filamento antes de uma impressão",
+          "energy_price": "Preço da energia por kWh",
+          "energy_price_entity": "Entidade do preço da energia (opcional)",
+          "printer_power": "Potência média da impressora (W)",
+          "energy_sensor": "Medidor de energia da tomada da impressora (opcional)",
+          "fm_daily": "Verificar o Bambu Filament Manager todos os dias",
+          "dry_days": "Lembrete de secagem após (dias)",
+          "humidity_sensor": "Sensor de umidade (opcional)",
+          "humidity_max": "Umidade máxima (%)"
+        },
+        "data_description": {
+          "low_threshold": "Total de gramas de uma cor (todos os carretéis do mesmo material, cor e acabamento) a partir do qual você recebe um aviso.",
+          "notify_targets": "Serviços de notificação do app Home Assistant no seu celular, por ex. mobile_app_iphone.",
+          "persistent_notification": "Mostra os avisos na lista de notificações do Home Assistant.",
+          "auto_assign": "Quando o AMS informa um filamento que corresponde claramente a um carretel do estoque, coloca esse carretel no slot sozinho.",
+          "count_failed": "Desconta a parte do filamento impressa antes de a impressão parar, pelo progresso da impressão. Os gramas são uma estimativa; pese o carretel para um valor exato.",
+          "check_before_print": "Quando uma impressão começa e um carretel tem menos filamento do que a impressão precisa, você recebe uma notificação na hora.",
+          "energy_price": "Usado na parte de energia do custo da impressão, na moeda do Home Assistant.",
+          "energy_price_entity": "Sensor ou número com o preço atual por kWh, para tarifas por horário ou dinâmicas (Tarifa Branca, ponta/fora de ponta, Tibber …). A energia de uma impressão é somada minuto a minuto pelo preço daquele minuto. Preços por kWh, MWh, Wh e em centavos funcionam. Quando não tem um número, é usado o preço fixo acima.",
+          "printer_power": "Usada quando nenhum medidor de energia está definido. Uma Bambu Lab A1 ou P1 consome em média cerca de 100 W com PLA.",
+          "energy_sensor": "Sensor de energia (kWh) de uma tomada inteligente em que a impressora está ligada. Quando definido, o consumo real de cada impressão é medido.",
+          "fm_daily": "Uma vez por dia (às 10:00) o Filament Manager é verificado em busca de carretéis novos. Você recebe uma notificação com um botão para adicioná-los; nada é adicionado sozinho.",
+          "dry_days": "Lembra você de secar um carretel no AMS esse número de dias após a data de secagem definida no editor do carretel. 0 desativa.",
+          "humidity_sensor": "Umidade junto ao filamento, por ex. a umidade do AMS ou um sensor na sua caixa secadora. Mostrada no cartão, com uma notificação quando está alta demais.",
+          "humidity_max": "Acima desta umidade você recebe uma notificação."
+        }
+      }
+    }
+  },
+  "selector": {
+    "printer": {
+      "options": {
+        "manual": "Escolher entidades manualmente"
+      }
+    },
+    "finish": {
+      "options": {
+        "matte": "Fosco",
+        "silk": "Seda",
+        "wood": "Madeira",
+        "marble": "Mármore",
+        "galaxy": "Galaxy",
+        "rainbow": "Arco-íris",
+        "neon": "Neon",
+        "clear": "Transparente",
+        "stone": "Pedra",
+        "dual": "Bicolor",
+        "tri": "Tricolor",
+        "gradient": "Degradê"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "slot": {
+        "name": "Slot {slot}"
+      },
+      "slot_ext": {
+        "name": "Carretel externo{n}"
+      },
+      "stock": {
+        "name": "Filamento em estoque"
+      },
+      "low": {
+        "name": "Cores acabando"
+      },
+      "last_print": {
+        "name": "Última impressão"
+      },
+      "print_count": {
+        "name": "Impressões registradas"
+      },
+      "unassigned": {
+        "name": "Filamento sem slot"
+      },
+      "print_cost": {
+        "name": "Custo da impressão"
+      },
+      "month_usage": {
+        "name": "Filamento neste mês"
+      },
+      "month_cost": {
+        "name": "Custos de impressão neste mês"
+      }
+    },
+    "select": {
+      "spool": {
+        "name": "Carretel no slot {slot}"
+      },
+      "spool_ext": {
+        "name": "Carretel no suporte externo{n}"
+      }
+    },
+    "binary_sensor": {
+      "mismatch": {
+        "name": "Verificação do slot {slot}"
+      },
+      "mismatch_ext": {
+        "name": "Verificação do carretel externo {n}"
+      }
+    }
+  },
+  "exceptions": {
+    "not_loaded": {
+      "message": "O Bambu Auto Filament Organiser não está configurado."
+    },
+    "spool_not_found": {
+      "message": "O carretel {spool} não foi encontrado no estoque."
+    },
+    "bad_number": {
+      "message": "{field} deve ser um número igual ou maior que 0."
+    },
+    "brand_required": {
+      "message": "Informe a marca."
+    },
+    "slot_empty": {
+      "message": "O slot {slot} está vazio ou o AMS não informa o filamento dele."
+    },
+    "unknown_slot": {
+      "message": "Slot {slot} desconhecido. Disponíveis: {slots}."
+    },
+    "print_not_found": {
+      "message": "Nenhuma impressão para desfazer foi encontrada."
+    },
+    "bad_abbr": {
+      "message": "A abreviação {abbr} não é válida. Use de 1 a 4 letras ou dígitos, com pelo menos uma letra."
+    },
+    "abbr_taken": {
+      "message": "A abreviação {abbr} já é usada por {brand}."
+    },
+    "material_required": {
+      "message": "Informe o material."
+    },
+    "material_builtin": {
+      "message": "{material} já está na lista de materiais."
+    },
+    "fm_not_found": {
+      "message": "O Bambu Filament Manager não foi encontrado. Adicione a entrada Filament Inventory na integração Bambu Lab (versão 3.0 ou mais recente)."
+    },
+    "fm_nothing_to_undo": {
+      "message": "Não há importação para desfazer."
+    },
+    "printer_not_found": {
+      "message": "A impressora {printer} não foi encontrada. Impressoras: {printers}."
+    }
+  },
+  "services": {
+    "add_spool": {
+      "name": "Adicionar carretel",
+      "description": "Adiciona um carretel ao estoque de filamento. O código é criado automaticamente quando deixado vazio.",
+      "fields": {
+        "printer": {
+          "name": "Impressora",
+          "description": "Só com várias impressoras: o nome, o número de série ou o id da entrada da impressora. Sem ele, a primeira impressora é usada."
+        },
+        "code": {
+          "name": "Código",
+          "description": "Código curto do carretel, como A-CIE-BL. Criado automaticamente quando vazio. Um código automático acompanha a mudança de marca (A-CIE vira A-CIE-BL); o código antigo continua encontrando o carretel."
+        },
+        "brand": {
+          "name": "Marca",
+          "description": "Fabricante, por ex. Bambu Lab, Sunlu, Prusament."
+        },
+        "material": {
+          "name": "Material",
+          "description": "PLA, PETG, ASA…"
+        },
+        "color_name": {
+          "name": "Nome da cor",
+          "description": "Nome da cor, por ex. Preto."
+        },
+        "color": {
+          "name": "Cor",
+          "description": "Cor do filamento."
+        },
+        "finish": {
+          "name": "Acabamento",
+          "description": "Superfície do filamento."
+        },
+        "colors": {
+          "name": "Mais cores",
+          "description": "Segunda e terceira cor de filamento bicolor, tricolor ou degradê, como valores hex separados por vírgulas, por ex. #D4A640,#C8CCD2."
+        },
+        "dried": {
+          "name": "Secado",
+          "description": "Data em que o carretel foi secado pela última vez (AAAA-MM-DD)."
+        },
+        "net_g": {
+          "name": "Peso líquido",
+          "description": "Peso do filamento de um carretel cheio."
+        },
+        "remaining_g": {
+          "name": "Restante",
+          "description": "Filamento que resta no carretel."
+        },
+        "gross_g": {
+          "name": "Peso na balança",
+          "description": "Carretel com filamento na balança. O peso do carretel vazio é descontado."
+        },
+        "tare_g": {
+          "name": "Peso do carretel vazio",
+          "description": "Peso do carretel vazio. Se vazio: valor conhecido da marca, ou 200 g."
+        },
+        "price": {
+          "name": "Preço",
+          "description": "Preço do carretel."
+        },
+        "location": {
+          "name": "Local",
+          "description": "Onde o carretel está guardado."
+        },
+        "low_g": {
+          "name": "Limite de aviso próprio",
+          "description": "Limite de aviso para esta cor em vez do geral."
+        },
+        "note": {
+          "name": "Observação",
+          "description": "Qualquer observação."
+        },
+        "slot": {
+          "name": "Slot",
+          "description": "Slot do AMS: 1–4, 2-1 para o AMS 2, ext para o carretel externo. Vazio libera o slot."
+        }
+      }
+    },
+    "update_spool": {
+      "name": "Atualizar carretel",
+      "description": "Altera os dados de um carretel do estoque.",
+      "fields": {
+        "printer": {
+          "name": "Impressora",
+          "description": "Só com várias impressoras: o nome, o número de série ou o id da entrada da impressora. Sem ele, a primeira impressora é usada."
+        },
+        "spool": {
+          "name": "Carretel",
+          "description": "Código do carretel (por ex. A-CIE-BL) ou id."
+        },
+        "code": {
+          "name": "Código",
+          "description": "Código curto do carretel, como A-CIE-BL. Criado automaticamente quando vazio. Um código automático acompanha a mudança de marca (A-CIE vira A-CIE-BL); o código antigo continua encontrando o carretel."
+        },
+        "brand": {
+          "name": "Marca",
+          "description": "Fabricante, por ex. Bambu Lab, Sunlu, Prusament."
+        },
+        "material": {
+          "name": "Material",
+          "description": "PLA, PETG, ASA…"
+        },
+        "color_name": {
+          "name": "Nome da cor",
+          "description": "Nome da cor, por ex. Preto."
+        },
+        "color": {
+          "name": "Cor",
+          "description": "Cor do filamento."
+        },
+        "finish": {
+          "name": "Acabamento",
+          "description": "Superfície do filamento."
+        },
+        "colors": {
+          "name": "Mais cores",
+          "description": "Segunda e terceira cor de filamento bicolor, tricolor ou degradê, como valores hex separados por vírgulas, por ex. #D4A640,#C8CCD2."
+        },
+        "dried": {
+          "name": "Secado",
+          "description": "Data em que o carretel foi secado pela última vez (AAAA-MM-DD)."
+        },
+        "net_g": {
+          "name": "Peso líquido",
+          "description": "Peso do filamento de um carretel cheio."
+        },
+        "remaining_g": {
+          "name": "Restante",
+          "description": "Filamento que resta no carretel."
+        },
+        "gross_g": {
+          "name": "Peso na balança",
+          "description": "Carretel com filamento na balança. O peso do carretel vazio é descontado."
+        },
+        "tare_g": {
+          "name": "Peso do carretel vazio",
+          "description": "Peso do carretel vazio. Se vazio: valor conhecido da marca, ou 200 g."
+        },
+        "price": {
+          "name": "Preço",
+          "description": "Preço do carretel."
+        },
+        "location": {
+          "name": "Local",
+          "description": "Onde o carretel está guardado."
+        },
+        "low_g": {
+          "name": "Limite de aviso próprio",
+          "description": "Limite de aviso para esta cor em vez do geral."
+        },
+        "note": {
+          "name": "Observação",
+          "description": "Qualquer observação."
+        },
+        "slot": {
+          "name": "Slot",
+          "description": "Slot do AMS: 1–4, 2-1 para o AMS 2, ext para o carretel externo. Vazio libera o slot."
+        },
+        "empty": {
+          "name": "Vazio",
+          "description": "O carretel acabou."
+        },
+        "archived": {
+          "name": "Arquivado",
+          "description": "Oculta o carretel do estoque."
+        }
+      }
+    },
+    "remove_spool": {
+      "name": "Remover carretel",
+      "description": "Arquiva um carretel (ou o exclui de vez).",
+      "fields": {
+        "spool": {
+          "name": "Carretel",
+          "description": "Código do carretel (por ex. A-CIE-BL) ou id."
+        },
+        "delete": {
+          "name": "Excluir de vez",
+          "description": "Excluir em vez de arquivar."
+        }
+      }
+    },
+    "assign_slot": {
+      "name": "Atribuir carretel ao slot",
+      "description": "Informa qual carretel do estoque está em um slot do AMS. Deixe o carretel vazio para liberar o slot.",
+      "fields": {
+        "printer": {
+          "name": "Impressora",
+          "description": "Só com várias impressoras: o nome, o número de série ou o id da entrada da impressora. Sem ele, a primeira impressora é usada."
+        },
+        "slot": {
+          "name": "Slot",
+          "description": "Slot do AMS: 1–4, 2-1 para o AMS 2, ext para o carretel externo. Vazio libera o slot."
+        },
+        "spool": {
+          "name": "Carretel",
+          "description": "Código do carretel (por ex. A-CIE-BL) ou id."
+        }
+      }
+    },
+    "weigh_spool": {
+      "name": "Pesar carretel",
+      "description": "Define o filamento restante pelo peso do carretel na balança, menos o carretel vazio.",
+      "fields": {
+        "spool": {
+          "name": "Carretel",
+          "description": "Código do carretel (por ex. A-CIE-BL) ou id."
+        },
+        "gross_g": {
+          "name": "Peso na balança",
+          "description": "Carretel com filamento na balança. O peso do carretel vazio é descontado."
+        },
+        "tare_g": {
+          "name": "Peso do carretel vazio",
+          "description": "Peso do carretel vazio. Se vazio: valor conhecido da marca, ou 200 g."
+        },
+        "remember_tare": {
+          "name": "Lembrar para a marca",
+          "description": "Usa este peso de carretel vazio para todos os carretéis da marca."
+        }
+      }
+    },
+    "set_empty_spool_weight": {
+      "name": "Definir peso do carretel vazio",
+      "description": "Lembra quanto pesa um carretel vazio de uma marca.",
+      "fields": {
+        "brand": {
+          "name": "Marca",
+          "description": "Fabricante, por ex. Bambu Lab, Sunlu, Prusament."
+        },
+        "tare_g": {
+          "name": "Peso do carretel vazio",
+          "description": "Peso do carretel vazio. Se vazio: valor conhecido da marca, ou 200 g."
+        }
+      }
+    },
+    "import_spools": {
+      "name": "Importar carretéis",
+      "description": "Adiciona carretéis de uma lista, por ex. um arquivo CSV lido pelo cartão do painel. Carretéis cujo código já está no estoque são atualizados.",
+      "fields": {
+        "spools": {
+          "name": "Carretéis",
+          "description": "Lista de carretéis com os mesmos campos de Adicionar carretel."
+        },
+        "update_existing": {
+          "name": "Atualizar existentes",
+          "description": "Atualiza os carretéis cujo código já está no estoque em vez de ignorá-los."
+        }
+      }
+    },
+    "filament_manager_preview": {
+      "name": "Filament Manager: prévia da importação",
+      "description": "Mostra o que uma importação do Bambu Filament Manager adicionaria, quais carretéis você já tem e onde os pesos diferem. Nada é alterado."
+    },
+    "filament_manager_import": {
+      "name": "Filament Manager: importar",
+      "description": "Adiciona carretéis do Bambu Filament Manager (sensor Filament inventory da integração Bambu Lab). Os carretéis que você já tem nunca são sobrescritos e mantêm o peso.",
+      "fields": {
+        "add": {
+          "name": "Adicionar",
+          "description": "Ids do Filament Manager dos carretéis a adicionar. Omita para adicionar todos os carretéis novos."
+        },
+        "link": {
+          "name": "Vincular",
+          "description": "Id do Filament Manager para o id do nosso carretel, para carretéis que são o mesmo carretel. O peso deles não é alterado."
+        }
+      }
+    },
+    "filament_manager_undo": {
+      "name": "Filament Manager: desfazer importação",
+      "description": "Remove os carretéis adicionados pela última importação, a menos que tenham sido usados em uma impressão ou colocados em um slot nesse meio-tempo."
+    },
+    "set_brand": {
+      "name": "Definir marca",
+      "description": "Adiciona uma marca própria ou altera a abreviação no código e o peso do carretel vazio.",
+      "fields": {
+        "brand": {
+          "name": "Marca",
+          "description": "Fabricante, por ex. Bambu Lab, Sunlu, Prusament."
+        },
+        "abbreviation": {
+          "name": "Abreviação",
+          "description": "Parte da marca no código do carretel, 1–4 letras ou dígitos, por ex. BL em A-CIE-BL. Vazio: criada a partir do nome."
+        },
+        "tare_g": {
+          "name": "Peso do carretel vazio",
+          "description": "Peso do carretel vazio. Se vazio: valor conhecido da marca, ou 200 g."
+        }
+      }
+    },
+    "set_material": {
+      "name": "Definir material",
+      "description": "Adiciona um material próprio com o início do código do carretel, altera esse início de código ou remove o material.",
+      "fields": {
+        "material": {
+          "name": "Material",
+          "description": "PLA, PETG, ASA…"
+        },
+        "code_prefix": {
+          "name": "Início do código",
+          "description": "Primeira parte do código do carretel para este material, 1–4 letras ou dígitos, por ex. PEB em PEB-BLA-BL. Vazio: criado a partir do nome."
+        },
+        "remove": {
+          "name": "Remover",
+          "description": "Remove este material próprio da lista. Os carretéis mantêm o material e o código."
+        }
+      }
+    },
+    "add_spool_from_slot": {
+      "name": "Adicionar carretel do slot do AMS",
+      "description": "Adiciona ao estoque o carretel que o AMS informa em um slot e o atribui.",
+      "fields": {
+        "printer": {
+          "name": "Impressora",
+          "description": "Só com várias impressoras: o nome, o número de série ou o id da entrada da impressora. Sem ele, a primeira impressora é usada."
+        },
+        "slot": {
+          "name": "Slot",
+          "description": "Slot do AMS: 1–4, 2-1 para o AMS 2, ext para o carretel externo. Vazio libera o slot."
+        },
+        "remaining_g": {
+          "name": "Restante",
+          "description": "Filamento que resta no carretel."
+        },
+        "brand": {
+          "name": "Marca",
+          "description": "Fabricante, por ex. Bambu Lab, Sunlu, Prusament."
+        }
+      }
+    },
+    "revert_print": {
+      "name": "Desfazer impressão",
+      "description": "Devolve o filamento descontado por uma impressão (a última, quando nenhum id é informado).",
+      "fields": {
+        "printer": {
+          "name": "Impressora",
+          "description": "Só com várias impressoras: o nome, o número de série ou o id da entrada da impressora. Sem ele, a primeira impressora é usada."
+        },
+        "print_id": {
+          "name": "Id da impressão",
+          "description": "Id do sensor da última impressão. Vazio: a última impressão."
+        }
+      }
+    },
+    "get_inventory": {
+      "name": "Obter estoque",
+      "description": "Retorna todos os carretéis, slots e impressões recentes.",
+      "fields": {
+        "printer": {
+          "name": "Impressora",
+          "description": "Só com várias impressoras: o nome, o número de série ou o id da entrada da impressora. Sem ele, a primeira impressora é usada."
+        }
+      }
+    }
+  }
+}

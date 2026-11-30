@@ -1,0 +1,22 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Card preview</title><style>
+body{margin:0;padding:16px;font-family:Roboto,"Segoe UI",Helvetica,Arial,sans-serif;background:#f2f2f0;--primary-color:#03a9f4;--primary-text-color:#212121;--secondary-text-color:#727272;--card-background-color:#fff;--secondary-background-color:#ececea;--divider-color:#dcdcdc;--error-color:#db4437;color:#212121}
+ha-card{display:block;background:var(--card-background-color);border-radius:12px;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+</style></head><body>
+<!-- Preview of the dashboard card with demo data, without Home Assistant.
+     Serve the repository root:  python3 -m http.server 8766
+     Open:  http://localhost:8766/tools/preview/index.html?lang=sk&scheme=bambu   (lang: any file in translations/, scheme: default|bambu|bambu_light) -->
+<script src="demo.js"></script>
+<script>const A={PLA:"A",PETG:"G",ABS:"B",ASA:"S",TPU:"T",PA:"N",PC:"C",PVA:"V",PCTG:"L",PPA:"Q",PPS:"F",PP:"Y",POM:"M",PEEK:"K",PEKK:"J",PEI:"I",HIPS:"H",BVOH:"O",PET:"E"};window.DATA.materials=Object.entries(window.MATS).flatMap(([g,l])=>l.map(n=>({name:n,prefix:A[n.split(/[ +-]/)[0]]||n.slice(0,1),group:g})));</script>
+<script type="module">
+const q = new URLSearchParams(location.search), LANG = q.get("lang") || "en", SCHEME = q.get("scheme");
+const COMP = "../../custom_components/bambu_filament_organiser";
+window.EN = await (await fetch(`${COMP}/translations/${LANG}.json`)).json();
+await import(`${COMP}/frontend/card.js?${Date.now()}`);
+const get = (o, path) => path.split(".").reduce((a, k) => a && a[k], o);
+const localize = k => { const m = k.match(/^component\.bambu_filament_organiser\.(.*)$/); const v = m && get(window.EN, m[1]); return typeof v === "string" ? v : k; };
+const el = document.createElement("bambu-filament-organiser-card");
+el.setConfig(SCHEME ? {scheme: SCHEME} : {});
+el.hass = {language: LANG, states: window.STATES, localize, loadBackendTranslation: async () => {}, connection: {subscribeMessage: async cb => { setTimeout(() => cb(window.DATA), 30); return () => {}; }}, callService: async () => ({response: {}})};
+document.body.appendChild(el);
+window.card = () => el.shadowRoot;
+</script></body></html>

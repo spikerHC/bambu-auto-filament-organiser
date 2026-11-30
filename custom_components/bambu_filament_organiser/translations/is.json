@@ -1,0 +1,563 @@
+{
+  "config": {
+    "step": {
+      "no_printer": {
+        "title": "Enginn Bambu Lab-prentari fannst",
+        "description": "Bambu Lab-samþættingin (ha-bambulab) fannst ekki eða er ekki enn með prentara. Settu hana fyrst upp úr HACS, eða haltu áfram og veldu einingar prentarans handvirkt."
+      },
+      "pick": {
+        "title": "Veldu prentara",
+        "description": "Fleiri en einn Bambu Lab-prentari fannst. Veldu þann sem á að telja filamentið fyrir.",
+        "data": {
+          "printer": "Prentari"
+        }
+      },
+      "confirm": {
+        "title": "Prentari fannst",
+        "description": "**{printer}** fannst sjálfkrafa.\n\nStaða prentunar: `{status}`\nÞyngd prentunar: `{weight}`\nAMS-hólf ({count}):\n{trays}\n\nGrömm hverrar prentunar eru dregin frá keflinu í hólfinu sem prentaði hana.",
+        "data": {
+          "use_found": "Nota einingarnar sem fundust"
+        },
+        "data_description": {
+          "use_found": "Slökktu á þessu til að velja einingarnar handvirkt."
+        }
+      },
+      "manual": {
+        "title": "Veldu einingar prentarans",
+        "description": "Veldu skynjara Bambu Lab-samþættingarinnar. Staða og þyngd prentunar eru nauðsynleg, auk að minnsta kosti eins AMS-hólfs.",
+        "data": {
+          "printer_name": "Heiti prentara",
+          "print_status": "Staða prentunar",
+          "print_weight": "Þyngd prentunar",
+          "print_progress": "Framvinda prentunar",
+          "subtask_name": "Heiti verks",
+          "active_tray": "Virkt hólf",
+          "tray_1": "AMS-hólf 1",
+          "tray_2": "AMS-hólf 2",
+          "tray_3": "AMS-hólf 3",
+          "tray_4": "AMS-hólf 4",
+          "tray_ext": "Ytra kefli"
+        }
+      }
+    },
+    "error": {
+      "no_trays": "Veldu að minnsta kosti eitt AMS-hólf eða ytra keflið."
+    },
+    "abort": {
+      "already_configured": "Allir prentarar sem fundust eru þegar uppsettir. Hver prentari er settur inn einu sinni; þeir deila allir einum keflalager.",
+      "single_instance_allowed": "Enn sem komið er er aðeins einn prentari studdur."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Stillingar Filament Organiser",
+        "data": {
+          "low_threshold": "Vara við þegar litur fer niður í (g)",
+          "notify_targets": "Tilkynningar í síma",
+          "persistent_notification": "Tilkynningar í Home Assistant",
+          "auto_assign": "Úthluta keflum sjálfkrafa",
+          "count_failed": "Telja misheppnaðar og hætt við prentanir",
+          "check_before_print": "Athuga filamentið fyrir prentun",
+          "energy_price": "Rafmagnsverð á kWh",
+          "energy_price_entity": "Eining með rafmagnsverði (valfrjálst)",
+          "printer_power": "Meðalafl prentara (W)",
+          "energy_sensor": "Orkumælir í innstungu prentarans (valfrjálst)",
+          "fm_daily": "Athuga Bambu Filament Manager daglega",
+          "dry_days": "Áminning um þurrkun eftir (daga)",
+          "humidity_sensor": "Rakaskynjari (valfrjálst)",
+          "humidity_max": "Hámarksrakastig (%)"
+        },
+        "data_description": {
+          "low_threshold": "Heildargrömm eins litar (öll kefli með sama efni, lit og áferð) þegar þú færð viðvörun.",
+          "notify_targets": "Tilkynningaþjónustur Home Assistant-forritsins í símanum þínum, t.d. mobile_app_iphone.",
+          "persistent_notification": "Sýna viðvaranir á tilkynningalista Home Assistant.",
+          "auto_assign": "Þegar AMS tilkynnir filament sem passar greinilega við eitt kefli á lager er það kefli sett sjálfkrafa í hólfið.",
+          "count_failed": "Dregur frá þann hluta filamentsins sem var prentaður áður en prentunin stöðvaðist, eftir framvindu prentunar. Grömmin eru áætlun; vigtaðu keflið til að fá nákvæmt gildi.",
+          "check_before_print": "Þegar prentun hefst og kefli hefur minna filament en prentunin þarf færðu strax tilkynningu.",
+          "energy_price": "Notað fyrir orkuhluta prentkostnaðar, í gjaldmiðli Home Assistant.",
+          "energy_price_entity": "Skynjari eða tala með núverandi verði á kWh, fyrir tímaháða eða breytilega gjaldskrá (Tibber, Nord Pool …). Orka prentunar er lögð saman mínútu fyrir mínútu á verði þeirrar mínútu. Verð á kWh, MWh, Wh og í aurum virka. Þegar hún hefur enga tölu er fasta verðið hér að ofan notað.",
+          "printer_power": "Notað þegar enginn orkumælir er valinn. Bambu Lab A1 eða P1 notar að meðaltali um 100 W með PLA.",
+          "energy_sensor": "Orkuskynjari (kWh) í snjallinnstungu sem prentarinn er tengdur við. Þegar hann er valinn er raunveruleg notkun hverrar prentunar mæld.",
+          "fm_daily": "Einu sinni á dag (kl. 10:00) er Filament Manager athugaður með tilliti til nýrra kefla. Þú færð tilkynningu með hnappi til að bæta þeim við; engu er bætt við sjálfkrafa.",
+          "dry_days": "Minnir þig á að þurrka kefli í AMS þetta mörgum dögum eftir þurrkunardaginn sem er stilltur í keflaritlinum. 0 slekkur á því.",
+          "humidity_sensor": "Rakastig við filamentið, t.d. raki í AMS eða skynjari í þurrkboxinu þínu. Sýnt á spjaldinu, með tilkynningu þegar það er of hátt.",
+          "humidity_max": "Yfir þessu rakastigi færðu tilkynningu."
+        }
+      }
+    }
+  },
+  "selector": {
+    "printer": {
+      "options": {
+        "manual": "Velja einingar handvirkt"
+      }
+    },
+    "finish": {
+      "options": {
+        "matte": "Matt",
+        "silk": "Silki",
+        "wood": "Viður",
+        "marble": "Marmari",
+        "galaxy": "Galaxy",
+        "rainbow": "Regnbogi",
+        "neon": "Neon",
+        "clear": "Gegnsætt",
+        "stone": "Steinn",
+        "dual": "Tvílitt",
+        "tri": "Þrílitt",
+        "gradient": "Litaskipti"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "slot": {
+        "name": "Hólf {slot}"
+      },
+      "slot_ext": {
+        "name": "Ytra kefli{n}"
+      },
+      "stock": {
+        "name": "Filament á lager"
+      },
+      "low": {
+        "name": "Litir sem eru að klárast"
+      },
+      "last_print": {
+        "name": "Síðasta prentun"
+      },
+      "print_count": {
+        "name": "Skráðar prentanir"
+      },
+      "unassigned": {
+        "name": "Filament án hólfs"
+      },
+      "print_cost": {
+        "name": "Prentkostnaður"
+      },
+      "month_usage": {
+        "name": "Filament í þessum mánuði"
+      },
+      "month_cost": {
+        "name": "Prentkostnaður í þessum mánuði"
+      }
+    },
+    "select": {
+      "spool": {
+        "name": "Kefli í hólfi {slot}"
+      },
+      "spool_ext": {
+        "name": "Kefli á ytri haldara{n}"
+      }
+    },
+    "binary_sensor": {
+      "mismatch": {
+        "name": "Athugun hólfs {slot}"
+      },
+      "mismatch_ext": {
+        "name": "Athugun ytra keflis {n}"
+      }
+    }
+  },
+  "exceptions": {
+    "not_loaded": {
+      "message": "Bambu Auto Filament Organiser er ekki uppsett."
+    },
+    "spool_not_found": {
+      "message": "Keflið {spool} fannst ekki á lager."
+    },
+    "bad_number": {
+      "message": "{field} verður að vera tala, 0 eða hærri."
+    },
+    "brand_required": {
+      "message": "Sláðu inn vörumerkið."
+    },
+    "slot_empty": {
+      "message": "Hólf {slot} er tómt eða AMS tilkynnir ekki filamentið í því."
+    },
+    "unknown_slot": {
+      "message": "Óþekkt hólf {slot}. Í boði: {slots}."
+    },
+    "print_not_found": {
+      "message": "Engin prentun fannst til að afturkalla."
+    },
+    "bad_abbr": {
+      "message": "Skammstöfunin {abbr} er ekki gild. Notaðu 1–4 bókstafi eða tölustafi, þar af að minnsta kosti einn bókstaf."
+    },
+    "abbr_taken": {
+      "message": "Skammstöfunin {abbr} er þegar notuð af {brand}."
+    },
+    "material_required": {
+      "message": "Sláðu inn efnið."
+    },
+    "material_builtin": {
+      "message": "{material} er þegar á efnislistanum."
+    },
+    "fm_not_found": {
+      "message": "Bambu Filament Manager fannst ekki. Bættu færslunni Filament Inventory við í Bambu Lab-samþættingunni (útgáfa 3.0 eða nýrri)."
+    },
+    "fm_nothing_to_undo": {
+      "message": "Það er enginn innflutningur til að afturkalla."
+    },
+    "printer_not_found": {
+      "message": "Prentarinn {printer} fannst ekki. Prentarar: {printers}."
+    }
+  },
+  "services": {
+    "add_spool": {
+      "name": "Bæta við kefli",
+      "description": "Bætir kefli við filamentlagerinn. Kóðinn er búinn til sjálfkrafa ef hann er auður.",
+      "fields": {
+        "printer": {
+          "name": "Prentari",
+          "description": "Aðeins með fleiri prentara: heiti, raðnúmer eða færsluauðkenni prentarans. Án þess er fyrsti prentarinn notaður."
+        },
+        "code": {
+          "name": "Kóði",
+          "description": "Stuttur keflakóði eins og A-CIE-BL. Búinn til sjálfkrafa ef auður. Sjálfvirkur kóði breytist með vörumerkinu (A-CIE verður A-CIE-BL); gamli kóðinn finnur keflið áfram."
+        },
+        "brand": {
+          "name": "Vörumerki",
+          "description": "Framleiðandi, t.d. Bambu Lab, Sunlu, Prusament."
+        },
+        "material": {
+          "name": "Efni",
+          "description": "PLA, PETG, ASA…"
+        },
+        "color_name": {
+          "name": "Heiti litar",
+          "description": "Heiti litarins, t.d. Svart."
+        },
+        "color": {
+          "name": "Litur",
+          "description": "Litur filamentsins."
+        },
+        "finish": {
+          "name": "Áferð",
+          "description": "Yfirborð filamentsins."
+        },
+        "colors": {
+          "name": "Fleiri litir",
+          "description": "Annar og þriðji litur tvílits, þrílits filaments eða filaments með litaskiptum, sem hex-gildi aðskilin með kommum, t.d. #D4A640,#C8CCD2."
+        },
+        "dried": {
+          "name": "Þurrkað",
+          "description": "Dagsetning þegar keflið var síðast þurrkað (ÁÁÁÁ-MM-DD)."
+        },
+        "net_g": {
+          "name": "Nettóþyngd",
+          "description": "Þyngd filaments á fullu kefli."
+        },
+        "remaining_g": {
+          "name": "Eftir",
+          "description": "Filament sem er eftir á keflinu."
+        },
+        "gross_g": {
+          "name": "Þyngd á vog",
+          "description": "Kefli með filamenti á vog. Þyngd tóma keflisins er dregin frá."
+        },
+        "tare_g": {
+          "name": "Þyngd tóms keflis",
+          "description": "Þyngd tóma keflisins. Autt: þekkt gildi vörumerkisins, eða 200 g."
+        },
+        "price": {
+          "name": "Verð",
+          "description": "Verð keflisins."
+        },
+        "location": {
+          "name": "Staðsetning",
+          "description": "Hvar keflið er geymt."
+        },
+        "low_g": {
+          "name": "Eigin viðvörunarmörk",
+          "description": "Viðvörunarmörk fyrir þennan lit í stað almennu markanna."
+        },
+        "note": {
+          "name": "Athugasemd",
+          "description": "Hvaða athugasemd sem er."
+        },
+        "slot": {
+          "name": "Hólf",
+          "description": "AMS-hólf: 1–4, 2-1 fyrir AMS 2, ext fyrir ytra keflið. Autt tæmir hólfið."
+        }
+      }
+    },
+    "update_spool": {
+      "name": "Uppfæra kefli",
+      "description": "Breytir upplýsingum um kefli á lager.",
+      "fields": {
+        "printer": {
+          "name": "Prentari",
+          "description": "Aðeins með fleiri prentara: heiti, raðnúmer eða færsluauðkenni prentarans. Án þess er fyrsti prentarinn notaður."
+        },
+        "spool": {
+          "name": "Kefli",
+          "description": "Keflakóði (t.d. A-CIE-BL) eða auðkenni."
+        },
+        "code": {
+          "name": "Kóði",
+          "description": "Stuttur keflakóði eins og A-CIE-BL. Búinn til sjálfkrafa ef auður. Sjálfvirkur kóði breytist með vörumerkinu (A-CIE verður A-CIE-BL); gamli kóðinn finnur keflið áfram."
+        },
+        "brand": {
+          "name": "Vörumerki",
+          "description": "Framleiðandi, t.d. Bambu Lab, Sunlu, Prusament."
+        },
+        "material": {
+          "name": "Efni",
+          "description": "PLA, PETG, ASA…"
+        },
+        "color_name": {
+          "name": "Heiti litar",
+          "description": "Heiti litarins, t.d. Svart."
+        },
+        "color": {
+          "name": "Litur",
+          "description": "Litur filamentsins."
+        },
+        "finish": {
+          "name": "Áferð",
+          "description": "Yfirborð filamentsins."
+        },
+        "colors": {
+          "name": "Fleiri litir",
+          "description": "Annar og þriðji litur tvílits, þrílits filaments eða filaments með litaskiptum, sem hex-gildi aðskilin með kommum, t.d. #D4A640,#C8CCD2."
+        },
+        "dried": {
+          "name": "Þurrkað",
+          "description": "Dagsetning þegar keflið var síðast þurrkað (ÁÁÁÁ-MM-DD)."
+        },
+        "net_g": {
+          "name": "Nettóþyngd",
+          "description": "Þyngd filaments á fullu kefli."
+        },
+        "remaining_g": {
+          "name": "Eftir",
+          "description": "Filament sem er eftir á keflinu."
+        },
+        "gross_g": {
+          "name": "Þyngd á vog",
+          "description": "Kefli með filamenti á vog. Þyngd tóma keflisins er dregin frá."
+        },
+        "tare_g": {
+          "name": "Þyngd tóms keflis",
+          "description": "Þyngd tóma keflisins. Autt: þekkt gildi vörumerkisins, eða 200 g."
+        },
+        "price": {
+          "name": "Verð",
+          "description": "Verð keflisins."
+        },
+        "location": {
+          "name": "Staðsetning",
+          "description": "Hvar keflið er geymt."
+        },
+        "low_g": {
+          "name": "Eigin viðvörunarmörk",
+          "description": "Viðvörunarmörk fyrir þennan lit í stað almennu markanna."
+        },
+        "note": {
+          "name": "Athugasemd",
+          "description": "Hvaða athugasemd sem er."
+        },
+        "slot": {
+          "name": "Hólf",
+          "description": "AMS-hólf: 1–4, 2-1 fyrir AMS 2, ext fyrir ytra keflið. Autt tæmir hólfið."
+        },
+        "empty": {
+          "name": "Tómt",
+          "description": "Keflið er búið."
+        },
+        "archived": {
+          "name": "Í safni",
+          "description": "Felur keflið á lagernum."
+        }
+      }
+    },
+    "remove_spool": {
+      "name": "Fjarlægja kefli",
+      "description": "Setur kefli í safn (eða eyðir því endanlega).",
+      "fields": {
+        "spool": {
+          "name": "Kefli",
+          "description": "Keflakóði (t.d. A-CIE-BL) eða auðkenni."
+        },
+        "delete": {
+          "name": "Eyða endanlega",
+          "description": "Eyða í stað þess að setja í safn."
+        }
+      }
+    },
+    "assign_slot": {
+      "name": "Setja kefli í hólf",
+      "description": "Segir hvaða kefli af lager er í AMS-hólfi. Skildu keflið eftir autt til að tæma hólfið.",
+      "fields": {
+        "printer": {
+          "name": "Prentari",
+          "description": "Aðeins með fleiri prentara: heiti, raðnúmer eða færsluauðkenni prentarans. Án þess er fyrsti prentarinn notaður."
+        },
+        "slot": {
+          "name": "Hólf",
+          "description": "AMS-hólf: 1–4, 2-1 fyrir AMS 2, ext fyrir ytra keflið. Autt tæmir hólfið."
+        },
+        "spool": {
+          "name": "Kefli",
+          "description": "Keflakóði (t.d. A-CIE-BL) eða auðkenni."
+        }
+      }
+    },
+    "weigh_spool": {
+      "name": "Vigta kefli",
+      "description": "Stillir eftirstandandi filament út frá þyngd keflisins á vog, að frádregnu tómu kefli.",
+      "fields": {
+        "spool": {
+          "name": "Kefli",
+          "description": "Keflakóði (t.d. A-CIE-BL) eða auðkenni."
+        },
+        "gross_g": {
+          "name": "Þyngd á vog",
+          "description": "Kefli með filamenti á vog. Þyngd tóma keflisins er dregin frá."
+        },
+        "tare_g": {
+          "name": "Þyngd tóms keflis",
+          "description": "Þyngd tóma keflisins. Autt: þekkt gildi vörumerkisins, eða 200 g."
+        },
+        "remember_tare": {
+          "name": "Muna fyrir vörumerki",
+          "description": "Nota þessa þyngd tóms keflis fyrir öll kefli vörumerkisins."
+        }
+      }
+    },
+    "set_empty_spool_weight": {
+      "name": "Stilla þyngd tóms keflis",
+      "description": "Man hvað tómt kefli frá vörumerki vegur.",
+      "fields": {
+        "brand": {
+          "name": "Vörumerki",
+          "description": "Framleiðandi, t.d. Bambu Lab, Sunlu, Prusament."
+        },
+        "tare_g": {
+          "name": "Þyngd tóms keflis",
+          "description": "Þyngd tóma keflisins. Autt: þekkt gildi vörumerkisins, eða 200 g."
+        }
+      }
+    },
+    "import_spools": {
+      "name": "Flytja inn kefli",
+      "description": "Bætir við keflum af lista, t.d. CSV-skrá sem mælaborðsspjaldið las inn. Kefli sem eru þegar með kóðann á lager eru uppfærð.",
+      "fields": {
+        "spools": {
+          "name": "Kefli",
+          "description": "Listi yfir kefli með sömu reitum og Bæta við kefli."
+        },
+        "update_existing": {
+          "name": "Uppfæra fyrirliggjandi",
+          "description": "Uppfæra kefli sem eru þegar með kóðann á lager í stað þess að sleppa þeim."
+        }
+      }
+    },
+    "filament_manager_preview": {
+      "name": "Filament Manager: forskoða innflutning",
+      "description": "Sýnir hvað innflutningur úr Bambu Filament Manager myndi bæta við, hvaða kefli þú átt nú þegar og hvar þyngdir eru ólíkar. Engu er breytt."
+    },
+    "filament_manager_import": {
+      "name": "Filament Manager: flytja inn",
+      "description": "Bætir við keflum úr Bambu Filament Manager (skynjarinn Filament inventory í Bambu Lab-samþættingunni). Kefli sem þú átt nú þegar eru aldrei yfirskrifuð og halda þyngd sinni.",
+      "fields": {
+        "add": {
+          "name": "Bæta við",
+          "description": "Auðkenni keflanna í Filament Manager sem á að bæta við. Slepptu til að bæta við öllum nýjum keflum."
+        },
+        "link": {
+          "name": "Tengja",
+          "description": "Auðkenni úr Filament Manager við auðkenni okkar keflis, fyrir kefli sem eru sama keflið. Þyngd þeirra breytist ekki."
+        }
+      }
+    },
+    "filament_manager_undo": {
+      "name": "Filament Manager: afturkalla innflutning",
+      "description": "Fjarlægir keflin sem síðasti innflutningur bætti við, nema þau hafi í millitíðinni verið notuð í prentun eða sett í hólf."
+    },
+    "set_brand": {
+      "name": "Stilla vörumerki",
+      "description": "Bætir við eigin vörumerki eða breytir skammstöfun þess í kóðanum og þyngd tóms keflis.",
+      "fields": {
+        "brand": {
+          "name": "Vörumerki",
+          "description": "Framleiðandi, t.d. Bambu Lab, Sunlu, Prusament."
+        },
+        "abbreviation": {
+          "name": "Skammstöfun",
+          "description": "Hluti vörumerkisins í keflakóðanum, 1–4 bókstafir eða tölustafir, t.d. BL í A-CIE-BL. Autt: búið til úr heitinu."
+        },
+        "tare_g": {
+          "name": "Þyngd tóms keflis",
+          "description": "Þyngd tóma keflisins. Autt: þekkt gildi vörumerkisins, eða 200 g."
+        }
+      }
+    },
+    "set_material": {
+      "name": "Stilla efni",
+      "description": "Bætir við eigin efni með upphafi keflakóðans, breytir því upphafi eða fjarlægir efnið.",
+      "fields": {
+        "material": {
+          "name": "Efni",
+          "description": "PLA, PETG, ASA…"
+        },
+        "code_prefix": {
+          "name": "Upphaf kóða",
+          "description": "Fyrsti hluti keflakóðans fyrir þetta efni, 1–4 bókstafir eða tölustafir, t.d. PEB í PEB-BLA-BL. Autt: búið til úr heitinu."
+        },
+        "remove": {
+          "name": "Fjarlægja",
+          "description": "Fjarlægja þetta eigið efni af listanum. Keflin halda efni sínu og kóða."
+        }
+      }
+    },
+    "add_spool_from_slot": {
+      "name": "Bæta við kefli úr AMS-hólfi",
+      "description": "Bætir keflinu sem AMS tilkynnir í hólfi á lager og setur það í hólfið.",
+      "fields": {
+        "printer": {
+          "name": "Prentari",
+          "description": "Aðeins með fleiri prentara: heiti, raðnúmer eða færsluauðkenni prentarans. Án þess er fyrsti prentarinn notaður."
+        },
+        "slot": {
+          "name": "Hólf",
+          "description": "AMS-hólf: 1–4, 2-1 fyrir AMS 2, ext fyrir ytra keflið. Autt tæmir hólfið."
+        },
+        "remaining_g": {
+          "name": "Eftir",
+          "description": "Filament sem er eftir á keflinu."
+        },
+        "brand": {
+          "name": "Vörumerki",
+          "description": "Framleiðandi, t.d. Bambu Lab, Sunlu, Prusament."
+        }
+      }
+    },
+    "revert_print": {
+      "name": "Afturkalla prentun",
+      "description": "Skilar filamentinu sem prentun dró frá (síðustu prentun ef ekkert auðkenni er gefið).",
+      "fields": {
+        "printer": {
+          "name": "Prentari",
+          "description": "Aðeins með fleiri prentara: heiti, raðnúmer eða færsluauðkenni prentarans. Án þess er fyrsti prentarinn notaður."
+        },
+        "print_id": {
+          "name": "Auðkenni prentunar",
+          "description": "Auðkenni úr skynjara síðustu prentunar. Autt: síðasta prentun."
+        }
+      }
+    },
+    "get_inventory": {
+      "name": "Sækja lager",
+      "description": "Skilar öllum keflum, hólfum og nýlegum prentunum.",
+      "fields": {
+        "printer": {
+          "name": "Prentari",
+          "description": "Aðeins með fleiri prentara: heiti, raðnúmer eða færsluauðkenni prentarans. Án þess er fyrsti prentarinn notaður."
+        }
+      }
+    }
+  }
+}

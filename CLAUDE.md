@@ -1,0 +1,83 @@
+# CLAUDE.md
+
+Notes for working on this repository without reading all of it. Read this first, then open only the part of a file you change (`grep -n` for the name, then read that range). Keep this file current: when you add, move or rename a file, a function, a stored field or a language, update the matching section here in the same commit.
+
+## What it is
+
+Home Assistant custom integration (HACS Default) that keeps a filament inventory and subtracts the grams of every Bambu Lab print from the spool in the AMS slot that printed it. Domain `bambu_filament_organiser`. It only **reads** the printer through ha-bambulab (`bambu_lab`); it never controls the printer or writes AMS slots (Bambu Lab A1 firmware blocks that, and LAN mode is not wanted).
+
+Owner: Tomas (GitHub `spikerHC`). Chat with him in Slovak; code, comments, README, release notes and translations source are English.
+
+## Files
+
+`custom_components/bambu_filament_organiser/`
+
+| File | Lines | What is in it |
+|---|---|---|
+| `manager.py` | ~1700 | All behaviour. `Inventory` (one per HA: spools, brands, tares, materials, shared by all printers; QR/NFC tag handling `_on_tag`, `_on_tag_action`; daily Filament Manager check `_fm_daily`). `PrinterData` (per printer view; keys in `SHARED_KEYS` live in the inventory). `FilamentManager` (one per printer entry): state listeners `_on_change`/`_on_status`, print start/finish `_start_job`/`_finish_job`/`_apply_usage`, energy `price_now`/`_energy_tick`/`_cost`, AMS checks `_check_tray`, low stock `_check_low`, drying `_check_dry`, humidity `_on_humidity`, notifications `_notify`, spool CRUD `async_add_spool`…, Filament Manager import `fm_preview`/`async_fm_import`/`async_fm_undo`, statistics `stats`, card payload `snapshot_for_panel`/`_snapshot`. |
+| `logic.py` | ~1000 | Pure functions, no HA (tested in `tests/test_logic.py`): grams per slot `weights_by_slot`/`split_print`/`split_by_swaps`, slot ids `slot_from_unit`, spool codes `code_prefix`/`color_abbr`/`next_code`/`is_auto_code`/`migrate_codes`, brand abbreviations, pairing `candidates`/`pick_auto`/`exact_matches`, Filament Manager plan `fm_plan`, colour names `_COLOR_NAMES`/`guess_color_name`/`lang_key`, costs `material_cost`/`energy_cost`/`to_per_kwh`/`price_slice`, statistics `add_to_month`/`add_breakdown`/`backfill_breakdown`, CSV yes/no `truthy`. |
+| `__init__.py` | ~340 | Service handlers (`add_spool`, `update_spool`, … `filament_manager_*`, `set_brand`, `set_material`) with voluptuous schemas, websocket `ws_subscribe` (pushes the snapshot to the card), entry setup/unload, panel registration `_register_panel`. |
+| `config_flow.py` | ~260 | Finds ha-bambulab printers (`discovery.py`), manual entity pick, options flow (`_default_options` lists every option). |
+| `discovery.py` | ~100 | Finds printer and AMS entities of ha-bambulab by unique_id (entity names can be in any language). |
+| `const.py` | ~150 | Option keys `CONF_*`/`DEFAULT_*`, `MATERIALS`, `FINISHES`, `MULTI_COLOR`, `BRANDS`, tares, `COLOR_MATCH`. |
+| `sensor.py`, `select.py`, `binary_sensor.py`, `entity.py` | small | Entities: slot, stock, low, last print, count, unassigned, print cost, month usage/cost; slot spool select; slot mismatch problem sensor. |
+| `messages.py` | ~670 | Notification texts `MESSAGES[lang][key]` and `text()`, `slot_label()`. |
+| `services.yaml` | | Action fields (names and descriptions come from translations). |
+| `translations/*.json` | | Config, options, entities, actions, exceptions, selector options. 21 files. `strings.json` is generated locally and git-ignored; never commit it. |
+| `frontend/card.js` | ~1500 | Lovelace card `custom:bambu-filament-organiser-card` and its editor. Top: constants, `langOf`, the text table `L` (one entry per language), helpers, spool drawing (`reel`, `pile`, `FX`, `FLANGE`), `STYLE` (CSS). Class `FilamentOrganiserCard`: `render` (full) and `_renderLive` (only changed sections), sections `liveHtml`/`sec_ams`/`sec_code`/`sec_low`/`sec_shelf`/`sec_history`, `bind` (event handlers), dialogs `openSpool`/`openEdit`/`openWeigh`/`openStats`/`openLabels`/`openBrands`/`openMaterials`/`openImport`. |
+| `frontend/panel.js` | 50 | Sidebar panel: the card with all sections plus a colour scheme switch. |
+| `frontend/qrcode.js` | | Third-party QR generator (MIT). Do not edit or read. |
+
+Other: `tests/` (pytest, `conftest.py` fakes a Bambu A1 with AMS lite), `tools/check.py` (quick check, see below), `tools/preview/` (card preview with demo data), `docs/images/` (README screenshots), `.github/workflows/validate.yml` (hassfest, HACS, pytest).
+
+## Data flow
+
+1. ha-bambulab entities (print status, print weight, per-slot weights, AMS trays, progress, temperatures) change.
+2. `FilamentManager._on_change`/`_on_status` start a job (`_start_job`, energy counted each minute by `_energy_tick`) and at the end `_finish_job` splits the grams per slot (`logic.split_print`, swaps by progress) and subtracts them from the assigned spools (`_apply_usage`), records the print with its cost, updates monthly statistics, checks low stock and saves.
+3. `_update` pushes a new snapshot (`_snapshot`) to every subscribed card over the websocket; the card re-renders only changed sections.
+4. Card actions call the services in `__init__.py`, which call `FilamentManager`/`Inventory` methods.
+
+Storage: one HA `Store` for the domain. Inventory data (spools, brands, tares, materials, `fm_seen`, `fm_offer` …) is shared; slots, prints, months, current job are per printer entry. Add new stored fields with a default in `_empty_data` and, for spools, in `SPOOL_FIELDS`; old stores must keep loading.
+
+## Languages (21 files, 20 languages)
+
+en, de, fr, es, it, pt, pt-BR, ro, nl, sv, da, nb, nn, fi, is, pl, cs, sk, ru, zh-Hans, ja. `nn` is a copy of `nb`. Tomas does not want Hindi.
+
+Every new or changed user-visible text goes into **all** of these places, never with English left in another language:
+
+1. `translations/<lang>.json` – all 21 files, same keys and same `{placeholders}` as `en.json`.
+2. `messages.py` `MESSAGES` – keys en, de, fr, sk, cs, pl, ru, es, zh, ja, it, ro, pt, pt-BR, nl, sv, da, nb, fi, is.
+3. `frontend/card.js` `L` – same keys as `messages.py` (zh for zh-Hans, `"pt-BR"` quoted).
+4. Colour names for spools from the AMS: `logic._COLOR_NAMES` (13 entries per language) and, for a new language, `_LIGHT_AFTER`/`_LIGHT_JOINED`; CSV yes words in `logic._TRUE`.
+
+Lookup: full code first (pt-BR), then the base (pt), `nn`/`no` → `nb`, else en (`logic.lang_key`, `langOf` in card.js). CSV column names in the import hint stay English (they are the real headers).
+
+## Versions and releases
+
+- Version is `version` in `manifest.json` (semver). Every change users should get needs a bump.
+- Claude commits and pushes to `main`. **Tomas creates the GitHub release/tag** (`vX.Y.Z`) himself. HACS installs only releases and shows the README of the release, so nothing reaches users until he releases.
+- Write the release text to `/mnt/project-files/bambu-auto-filament-organiser/release-vX.Y.Z.md` (Tag, Title, then "What's new"; end with the HACS update line) and attach it in the reply.
+- Commit messages: `X.Y.Z: what changed`. GitHub GraphQL is blocked here, so `gh release list`/`gh pr` fail; use `gh api repos/spikerHC/bambu-auto-filament-organiser/...` (REST). CI status: `gh api repos/spikerHC/bambu-auto-filament-organiser/commits/<sha>/check-runs`.
+- Do not ask HACS maintainers for reviews.
+
+## Known pitfalls
+
+- **Card CSS lives in one shadow DOM.** Class names collide across sections: `.stats` is the print figures in the printer section, the statistics dialog list is `.statl`. Search `STYLE` for a class before adding one.
+- `display:flex` on a class overrides the `hidden` attribute; the card has `[hidden]{display:none!important}`, keep it.
+- Long texts in other languages (Finnish, Icelandic, Portuguese) must wrap; check the card at phone width (390 px) after layout changes.
+- The card file is cached by browsers and the HA app; the panel loads `card.js` with the version query, so a version bump is what makes users see a new card.
+- Grams per slot on AMS 3H/3P racks (slots 5–9) are not verified yet; do not change that mapping without a report from a user with such a printer.
+- The Filament Manager import needs ha-bambulab 3.0 (`Filament Inventory` entry); it must never overwrite spools or weights the user already has.
+- Spool codes: `color_abbr` must keep giving the same code for names that already worked (existing labels are printed); add new behaviour only for cases that were not handled.
+- `qrcode.js` is vendored; leave it alone.
+
+## Mandatory last step of every session that changed code
+
+Before the final reply, always:
+
+1. `python tools/check.py` – Python and JS syntax, manifest version, every translation file, `messages.py` and the card text tables in every language. Must print `ok`.
+2. `python -m pytest -q -p no:logging` if `pytest-homeassistant-custom-component` is installed (`pip install pytest-homeassistant-custom-component` takes a few minutes). If it cannot run here, say so and rely on step 4.
+3. When the card changed: serve the repo root (`python3 -m http.server 8766`) and run `node tools/preview/shot.js <lang> <scheme> <width> <out.png>` for at least `en` at 1470 and `fi` at 390; it fails on page errors, buttons outside the card or horizontal scrolling. Look at the screenshot.
+4. After pushing, check that the GitHub checks (hassfest, HACS, tests) pass for the commit and fix them before telling Tomas the version is ready.
+
+Report what was checked in the reply. Never say something works without having run it.

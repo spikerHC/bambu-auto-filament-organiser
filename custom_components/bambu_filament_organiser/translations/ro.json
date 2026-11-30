@@ -1,0 +1,563 @@
+{
+  "config": {
+    "step": {
+      "no_printer": {
+        "title": "Imprimanta Bambu Lab nu a fost găsită",
+        "description": "Integrarea Bambu Lab (ha-bambulab) nu a fost găsită sau nu are încă nicio imprimantă. Instalați-o mai întâi din HACS sau continuați și alegeți manual entitățile imprimantei."
+      },
+      "pick": {
+        "title": "Alegeți imprimanta",
+        "description": "Au fost găsite mai multe imprimante Bambu Lab. Alegeți-o pe cea al cărei filament trebuie numărat.",
+        "data": {
+          "printer": "Imprimantă"
+        }
+      },
+      "confirm": {
+        "title": "Imprimantă găsită",
+        "description": "**{printer}** a fost găsită automat.\n\nStarea imprimării: `{status}`\nGreutatea imprimării: `{weight}`\nSloturi AMS ({count}):\n{trays}\n\nGramele fiecărei imprimări se scad din bobina din slotul care a imprimat.",
+        "data": {
+          "use_found": "Folosiți entitățile găsite"
+        },
+        "data_description": {
+          "use_found": "Dezactivați pentru a alege entitățile manual."
+        }
+      },
+      "manual": {
+        "title": "Alegeți entitățile imprimantei",
+        "description": "Alegeți senzorii integrării Bambu Lab. Starea și greutatea imprimării sunt obligatorii, plus cel puțin un slot AMS.",
+        "data": {
+          "printer_name": "Numele imprimantei",
+          "print_status": "Starea imprimării",
+          "print_weight": "Greutatea imprimării",
+          "print_progress": "Progresul imprimării",
+          "subtask_name": "Numele lucrării",
+          "active_tray": "Slot activ",
+          "tray_1": "Slot AMS 1",
+          "tray_2": "Slot AMS 2",
+          "tray_3": "Slot AMS 3",
+          "tray_4": "Slot AMS 4",
+          "tray_ext": "Bobină externă"
+        }
+      }
+    },
+    "error": {
+      "no_trays": "Alegeți cel puțin un slot AMS sau bobina externă."
+    },
+    "abort": {
+      "already_configured": "Toate imprimantele găsite sunt deja configurate. Fiecare imprimantă se adaugă o singură dată; toate folosesc același stoc de bobine.",
+      "single_instance_allowed": "Deocamdată este acceptată o singură imprimantă."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Setări Filament Organiser",
+        "data": {
+          "low_threshold": "Avertizare când o culoare scade la (g)",
+          "notify_targets": "Notificări pe telefon",
+          "persistent_notification": "Notificări în Home Assistant",
+          "auto_assign": "Atribuie bobinele automat",
+          "count_failed": "Numără imprimările eșuate și anulate",
+          "check_before_print": "Verifică filamentul înainte de imprimare",
+          "energy_price": "Prețul energiei electrice pe kWh",
+          "energy_price_entity": "Entitate pentru prețul energiei (opțional)",
+          "printer_power": "Puterea medie a imprimantei (W)",
+          "energy_sensor": "Contorul de energie al prizei imprimantei (opțional)",
+          "fm_daily": "Verifică zilnic Bambu Filament Manager",
+          "dry_days": "Memento de uscare după (zile)",
+          "humidity_sensor": "Senzor de umiditate (opțional)",
+          "humidity_max": "Umiditate maximă (%)"
+        },
+        "data_description": {
+          "low_threshold": "Gramele totale ale unei culori (toate bobinele cu același material, culoare și finisaj) la care primiți o avertizare.",
+          "notify_targets": "Servicii de notificare ale aplicației Home Assistant de pe telefon, de ex. mobile_app_iphone.",
+          "persistent_notification": "Afișează avertizările în lista de notificări din Home Assistant.",
+          "auto_assign": "Când AMS raportează un filament care se potrivește clar cu o bobină din stoc, pune singur acea bobină în slot.",
+          "count_failed": "Scade partea de filament imprimată înainte de oprirea imprimării, după progresul imprimării. Gramele sunt o estimare; cântăriți bobina pentru o valoare exactă.",
+          "check_before_print": "Când începe o imprimare și o bobină are mai puțin filament decât are nevoie imprimarea, primiți imediat o notificare.",
+          "energy_price": "Folosit pentru partea de energie din costul imprimării, în moneda din Home Assistant.",
+          "energy_price_entity": "Senzor sau număr cu prețul curent pe kWh, pentru tarife pe intervale orare sau dinamice (zi/noapte, Tibber, Nord Pool …). Energia unei imprimări se adună minut cu minut la prețul din acel minut. Funcționează prețuri pe kWh, MWh, Wh și în bani/cenți. Când nu are un număr, se folosește prețul fix de mai sus.",
+          "printer_power": "Folosită când nu este setat un contor de energie. O Bambu Lab A1 sau P1 consumă în medie aproximativ 100 W cu PLA.",
+          "energy_sensor": "Senzor de energie (kWh) al unei prize inteligente la care este conectată imprimanta. Când este setat, se măsoară consumul real al fiecărei imprimări.",
+          "fm_daily": "O dată pe zi (la 10:00) Filament Manager este verificat pentru bobine noi. Primiți o notificare cu un buton pentru a le adăuga; nimic nu se adaugă singur.",
+          "dry_days": "Vă amintește să uscați o bobină din AMS după atâtea zile de la data uscării setată în editorul bobinei. 0 îl dezactivează.",
+          "humidity_sensor": "Umiditatea la filament, de ex. umiditatea din AMS sau un senzor din cutia de uscare. Afișată pe card, cu o notificare când este prea mare.",
+          "humidity_max": "Peste această umiditate primiți o notificare."
+        }
+      }
+    }
+  },
+  "selector": {
+    "printer": {
+      "options": {
+        "manual": "Alegeți entitățile manual"
+      }
+    },
+    "finish": {
+      "options": {
+        "matte": "Mat",
+        "silk": "Mătase",
+        "wood": "Lemn",
+        "marble": "Marmură",
+        "galaxy": "Galaxy",
+        "rainbow": "Curcubeu",
+        "neon": "Neon",
+        "clear": "Transparent",
+        "stone": "Piatră",
+        "dual": "Bicolor",
+        "tri": "Tricolor",
+        "gradient": "Degradeu"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "slot": {
+        "name": "Slot {slot}"
+      },
+      "slot_ext": {
+        "name": "Bobină externă{n}"
+      },
+      "stock": {
+        "name": "Filament în stoc"
+      },
+      "low": {
+        "name": "Culori pe terminate"
+      },
+      "last_print": {
+        "name": "Ultima imprimare"
+      },
+      "print_count": {
+        "name": "Imprimări înregistrate"
+      },
+      "unassigned": {
+        "name": "Filament fără slot"
+      },
+      "print_cost": {
+        "name": "Costul imprimării"
+      },
+      "month_usage": {
+        "name": "Filament luna aceasta"
+      },
+      "month_cost": {
+        "name": "Costuri de imprimare luna aceasta"
+      }
+    },
+    "select": {
+      "spool": {
+        "name": "Bobina din slotul {slot}"
+      },
+      "spool_ext": {
+        "name": "Bobina de pe suportul extern{n}"
+      }
+    },
+    "binary_sensor": {
+      "mismatch": {
+        "name": "Verificare slot {slot}"
+      },
+      "mismatch_ext": {
+        "name": "Verificare bobină externă {n}"
+      }
+    }
+  },
+  "exceptions": {
+    "not_loaded": {
+      "message": "Bambu Auto Filament Organiser nu este configurat."
+    },
+    "spool_not_found": {
+      "message": "Bobina {spool} nu a fost găsită în stoc."
+    },
+    "bad_number": {
+      "message": "{field} trebuie să fie un număr de 0 sau mai mare."
+    },
+    "brand_required": {
+      "message": "Introduceți marca."
+    },
+    "slot_empty": {
+      "message": "Slotul {slot} este gol sau AMS nu îi raportează filamentul."
+    },
+    "unknown_slot": {
+      "message": "Slot necunoscut {slot}. Disponibile: {slots}."
+    },
+    "print_not_found": {
+      "message": "Nu a fost găsită nicio imprimare de anulat."
+    },
+    "bad_abbr": {
+      "message": "Abrevierea {abbr} nu este validă. Folosiți 1–4 litere sau cifre, cu cel puțin o literă."
+    },
+    "abbr_taken": {
+      "message": "Abrevierea {abbr} este deja folosită de {brand}."
+    },
+    "material_required": {
+      "message": "Introduceți materialul."
+    },
+    "material_builtin": {
+      "message": "{material} este deja în lista de materiale."
+    },
+    "fm_not_found": {
+      "message": "Bambu Filament Manager nu a fost găsit. Adăugați intrarea Filament Inventory în integrarea Bambu Lab (versiunea 3.0 sau mai nouă)."
+    },
+    "fm_nothing_to_undo": {
+      "message": "Nu există niciun import de anulat."
+    },
+    "printer_not_found": {
+      "message": "Imprimanta {printer} nu a fost găsită. Imprimante: {printers}."
+    }
+  },
+  "services": {
+    "add_spool": {
+      "name": "Adaugă bobină",
+      "description": "Adaugă o bobină în stocul de filament. Dacă rămâne gol, codul se creează automat.",
+      "fields": {
+        "printer": {
+          "name": "Imprimantă",
+          "description": "Doar cu mai multe imprimante: numele, numărul de serie sau id-ul intrării imprimantei. Fără el se folosește prima imprimantă."
+        },
+        "code": {
+          "name": "Cod",
+          "description": "Cod scurt al bobinei, de ex. A-CIE-BL. Se creează automat dacă e gol. Un cod automat urmează schimbarea mărcii (A-CIE devine A-CIE-BL); vechiul cod găsește în continuare bobina."
+        },
+        "brand": {
+          "name": "Marcă",
+          "description": "Producător, de ex. Bambu Lab, Sunlu, Prusament."
+        },
+        "material": {
+          "name": "Material",
+          "description": "PLA, PETG, ASA…"
+        },
+        "color_name": {
+          "name": "Numele culorii",
+          "description": "Numele culorii, de ex. Negru."
+        },
+        "color": {
+          "name": "Culoare",
+          "description": "Culoarea filamentului."
+        },
+        "finish": {
+          "name": "Finisaj",
+          "description": "Suprafața filamentului."
+        },
+        "colors": {
+          "name": "Mai multe culori",
+          "description": "A doua și a treia culoare a unui filament bicolor, tricolor sau degradeu, ca valori hex separate prin virgulă, de ex. #D4A640,#C8CCD2."
+        },
+        "dried": {
+          "name": "Uscată",
+          "description": "Data la care bobina a fost uscată ultima dată (AAAA-LL-ZZ)."
+        },
+        "net_g": {
+          "name": "Greutate netă",
+          "description": "Greutatea filamentului unei bobine pline."
+        },
+        "remaining_g": {
+          "name": "Rămas",
+          "description": "Filamentul rămas pe bobină."
+        },
+        "gross_g": {
+          "name": "Greutate pe cântar",
+          "description": "Bobina cu filament pe cântar. Greutatea bobinei goale se scade."
+        },
+        "tare_g": {
+          "name": "Greutatea bobinei goale",
+          "description": "Greutatea bobinei goale. Dacă e gol: valoarea cunoscută pentru marcă sau 200 g."
+        },
+        "price": {
+          "name": "Preț",
+          "description": "Prețul bobinei."
+        },
+        "location": {
+          "name": "Locație",
+          "description": "Unde este păstrată bobina."
+        },
+        "low_g": {
+          "name": "Limită proprie de avertizare",
+          "description": "Limita de avertizare pentru această culoare în locul celei generale."
+        },
+        "note": {
+          "name": "Notă",
+          "description": "Orice notă."
+        },
+        "slot": {
+          "name": "Slot",
+          "description": "Slot AMS: 1–4, 2-1 pentru AMS 2, ext pentru bobina externă. Gol îl eliberează."
+        }
+      }
+    },
+    "update_spool": {
+      "name": "Modifică bobina",
+      "description": "Schimbă datele unei bobine din stoc.",
+      "fields": {
+        "printer": {
+          "name": "Imprimantă",
+          "description": "Doar cu mai multe imprimante: numele, numărul de serie sau id-ul intrării imprimantei. Fără el se folosește prima imprimantă."
+        },
+        "spool": {
+          "name": "Bobină",
+          "description": "Codul bobinei (de ex. A-CIE-BL) sau id."
+        },
+        "code": {
+          "name": "Cod",
+          "description": "Cod scurt al bobinei, de ex. A-CIE-BL. Se creează automat dacă e gol. Un cod automat urmează schimbarea mărcii (A-CIE devine A-CIE-BL); vechiul cod găsește în continuare bobina."
+        },
+        "brand": {
+          "name": "Marcă",
+          "description": "Producător, de ex. Bambu Lab, Sunlu, Prusament."
+        },
+        "material": {
+          "name": "Material",
+          "description": "PLA, PETG, ASA…"
+        },
+        "color_name": {
+          "name": "Numele culorii",
+          "description": "Numele culorii, de ex. Negru."
+        },
+        "color": {
+          "name": "Culoare",
+          "description": "Culoarea filamentului."
+        },
+        "finish": {
+          "name": "Finisaj",
+          "description": "Suprafața filamentului."
+        },
+        "colors": {
+          "name": "Mai multe culori",
+          "description": "A doua și a treia culoare a unui filament bicolor, tricolor sau degradeu, ca valori hex separate prin virgulă, de ex. #D4A640,#C8CCD2."
+        },
+        "dried": {
+          "name": "Uscată",
+          "description": "Data la care bobina a fost uscată ultima dată (AAAA-LL-ZZ)."
+        },
+        "net_g": {
+          "name": "Greutate netă",
+          "description": "Greutatea filamentului unei bobine pline."
+        },
+        "remaining_g": {
+          "name": "Rămas",
+          "description": "Filamentul rămas pe bobină."
+        },
+        "gross_g": {
+          "name": "Greutate pe cântar",
+          "description": "Bobina cu filament pe cântar. Greutatea bobinei goale se scade."
+        },
+        "tare_g": {
+          "name": "Greutatea bobinei goale",
+          "description": "Greutatea bobinei goale. Dacă e gol: valoarea cunoscută pentru marcă sau 200 g."
+        },
+        "price": {
+          "name": "Preț",
+          "description": "Prețul bobinei."
+        },
+        "location": {
+          "name": "Locație",
+          "description": "Unde este păstrată bobina."
+        },
+        "low_g": {
+          "name": "Limită proprie de avertizare",
+          "description": "Limita de avertizare pentru această culoare în locul celei generale."
+        },
+        "note": {
+          "name": "Notă",
+          "description": "Orice notă."
+        },
+        "slot": {
+          "name": "Slot",
+          "description": "Slot AMS: 1–4, 2-1 pentru AMS 2, ext pentru bobina externă. Gol îl eliberează."
+        },
+        "empty": {
+          "name": "Goală",
+          "description": "Bobina s-a terminat."
+        },
+        "archived": {
+          "name": "Arhivată",
+          "description": "Ascunde bobina din stoc."
+        }
+      }
+    },
+    "remove_spool": {
+      "name": "Elimină bobina",
+      "description": "Arhivează o bobină (sau o șterge definitiv).",
+      "fields": {
+        "spool": {
+          "name": "Bobină",
+          "description": "Codul bobinei (de ex. A-CIE-BL) sau id."
+        },
+        "delete": {
+          "name": "Șterge definitiv",
+          "description": "Șterge în loc să arhiveze."
+        }
+      }
+    },
+    "assign_slot": {
+      "name": "Atribuie bobina unui slot",
+      "description": "Spune ce bobină din stoc se află într-un slot AMS. Lăsați bobina goală pentru a elibera slotul.",
+      "fields": {
+        "printer": {
+          "name": "Imprimantă",
+          "description": "Doar cu mai multe imprimante: numele, numărul de serie sau id-ul intrării imprimantei. Fără el se folosește prima imprimantă."
+        },
+        "slot": {
+          "name": "Slot",
+          "description": "Slot AMS: 1–4, 2-1 pentru AMS 2, ext pentru bobina externă. Gol îl eliberează."
+        },
+        "spool": {
+          "name": "Bobină",
+          "description": "Codul bobinei (de ex. A-CIE-BL) sau id."
+        }
+      }
+    },
+    "weigh_spool": {
+      "name": "Cântărește bobina",
+      "description": "Setează filamentul rămas din greutatea bobinei pe cântar, minus bobina goală.",
+      "fields": {
+        "spool": {
+          "name": "Bobină",
+          "description": "Codul bobinei (de ex. A-CIE-BL) sau id."
+        },
+        "gross_g": {
+          "name": "Greutate pe cântar",
+          "description": "Bobina cu filament pe cântar. Greutatea bobinei goale se scade."
+        },
+        "tare_g": {
+          "name": "Greutatea bobinei goale",
+          "description": "Greutatea bobinei goale. Dacă e gol: valoarea cunoscută pentru marcă sau 200 g."
+        },
+        "remember_tare": {
+          "name": "Reține pentru marcă",
+          "description": "Folosește această greutate a bobinei goale pentru fiecare bobină a mărcii."
+        }
+      }
+    },
+    "set_empty_spool_weight": {
+      "name": "Setează greutatea bobinei goale",
+      "description": "Reține cât cântărește o bobină goală a unei mărci.",
+      "fields": {
+        "brand": {
+          "name": "Marcă",
+          "description": "Producător, de ex. Bambu Lab, Sunlu, Prusament."
+        },
+        "tare_g": {
+          "name": "Greutatea bobinei goale",
+          "description": "Greutatea bobinei goale. Dacă e gol: valoarea cunoscută pentru marcă sau 200 g."
+        }
+      }
+    },
+    "import_spools": {
+      "name": "Importă bobine",
+      "description": "Adaugă bobine dintr-o listă, de ex. un fișier CSV citit de cardul din tabloul de bord. Bobinele al căror cod este deja în stoc sunt actualizate.",
+      "fields": {
+        "spools": {
+          "name": "Bobine",
+          "description": "Listă de bobine cu aceleași câmpuri ca la Adaugă bobină."
+        },
+        "update_existing": {
+          "name": "Actualizează existente",
+          "description": "Actualizează bobinele al căror cod este deja în stoc în loc să le sară."
+        }
+      }
+    },
+    "filament_manager_preview": {
+      "name": "Filament Manager: previzualizare import",
+      "description": "Arată ce ar adăuga un import din Bambu Filament Manager, ce bobine aveți deja și unde diferă greutățile. Nu se schimbă nimic."
+    },
+    "filament_manager_import": {
+      "name": "Filament Manager: import",
+      "description": "Adaugă bobine din Bambu Filament Manager (senzorul Filament inventory al integrării Bambu Lab). Bobinele pe care le aveți deja nu sunt niciodată suprascrise și își păstrează greutatea.",
+      "fields": {
+        "add": {
+          "name": "Adaugă",
+          "description": "Id-urile din Filament Manager ale bobinelor de adăugat. Omiteți pentru a adăuga toate bobinele noi."
+        },
+        "link": {
+          "name": "Leagă",
+          "description": "Id din Filament Manager către id-ul bobinei noastre, pentru bobine care sunt aceeași bobină. Greutatea lor nu se schimbă."
+        }
+      }
+    },
+    "filament_manager_undo": {
+      "name": "Filament Manager: anulează importul",
+      "description": "Elimină bobinele adăugate de ultimul import, cu excepția celor folosite între timp la o imprimare sau puse într-un slot."
+    },
+    "set_brand": {
+      "name": "Setează marca",
+      "description": "Adaugă o marcă proprie sau îi schimbă abrevierea din cod și greutatea bobinei goale.",
+      "fields": {
+        "brand": {
+          "name": "Marcă",
+          "description": "Producător, de ex. Bambu Lab, Sunlu, Prusament."
+        },
+        "abbreviation": {
+          "name": "Abreviere",
+          "description": "Partea mărcii din codul bobinei, 1–4 litere sau cifre, de ex. BL în A-CIE-BL. Gol: se formează din nume."
+        },
+        "tare_g": {
+          "name": "Greutatea bobinei goale",
+          "description": "Greutatea bobinei goale. Dacă e gol: valoarea cunoscută pentru marcă sau 200 g."
+        }
+      }
+    },
+    "set_material": {
+      "name": "Setează materialul",
+      "description": "Adaugă un material propriu cu începutul codului său de bobină, schimbă acel început de cod sau elimină materialul.",
+      "fields": {
+        "material": {
+          "name": "Material",
+          "description": "PLA, PETG, ASA…"
+        },
+        "code_prefix": {
+          "name": "Începutul codului",
+          "description": "Prima parte a codului de bobină pentru acest material, 1–4 litere sau cifre, de ex. PEB în PEB-BLA-BL. Gol: se formează din nume."
+        },
+        "remove": {
+          "name": "Elimină",
+          "description": "Elimină acest material propriu din listă. Bobinele își păstrează materialul și codul."
+        }
+      }
+    },
+    "add_spool_from_slot": {
+      "name": "Adaugă bobina din slotul AMS",
+      "description": "Adaugă în stoc bobina pe care AMS o raportează într-un slot și o atribuie.",
+      "fields": {
+        "printer": {
+          "name": "Imprimantă",
+          "description": "Doar cu mai multe imprimante: numele, numărul de serie sau id-ul intrării imprimantei. Fără el se folosește prima imprimantă."
+        },
+        "slot": {
+          "name": "Slot",
+          "description": "Slot AMS: 1–4, 2-1 pentru AMS 2, ext pentru bobina externă. Gol îl eliberează."
+        },
+        "remaining_g": {
+          "name": "Rămas",
+          "description": "Filamentul rămas pe bobină."
+        },
+        "brand": {
+          "name": "Marcă",
+          "description": "Producător, de ex. Bambu Lab, Sunlu, Prusament."
+        }
+      }
+    },
+    "revert_print": {
+      "name": "Anulează imprimarea",
+      "description": "Returnează filamentul scăzut de o imprimare (ultima, dacă nu se dă un id).",
+      "fields": {
+        "printer": {
+          "name": "Imprimantă",
+          "description": "Doar cu mai multe imprimante: numele, numărul de serie sau id-ul intrării imprimantei. Fără el se folosește prima imprimantă."
+        },
+        "print_id": {
+          "name": "Id imprimare",
+          "description": "Id din senzorul ultimei imprimări. Gol: ultima imprimare."
+        }
+      }
+    },
+    "get_inventory": {
+      "name": "Citește stocul",
+      "description": "Returnează toate bobinele, sloturile și imprimările recente.",
+      "fields": {
+        "printer": {
+          "name": "Imprimantă",
+          "description": "Doar cu mai multe imprimante: numele, numărul de serie sau id-ul intrării imprimantei. Fără el se folosește prima imprimantă."
+        }
+      }
+    }
+  }
+}

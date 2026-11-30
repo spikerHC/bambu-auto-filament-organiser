@@ -8,7 +8,7 @@ A filament inventory for Home Assistant that **counts down the grams after every
 
 No helpers, no automations, no YAML: install it from HACS, pick your printer, add your spools.
 
-**Languages:** English · Deutsch · Français · Español · Slovenčina · Čeština · Polski · Русский · 简体中文 · 日本語. The integration, the dashboard card, the side panel and the notifications follow the language of your Home Assistant profile.
+**20 languages:** English · Deutsch · Français · Español · Italiano · Português · Português (Brasil) · Română · Nederlands · Svenska · Dansk · Norsk · Suomi · Íslenska · Polski · Čeština · Slovenčina · Русский · 简体中文 · 日本語. The integration, the dashboard card, the side panel and the notifications follow the language of your Home Assistant profile. Norwegian Nynorsk shows the Bokmål texts.
 
 ![Dashboard card on a wide screen: live print with cost and grams per slot, AMS slots, spool code, colours running low, prints of the month and the spool shelf](https://raw.githubusercontent.com/spikerHC/bambu-auto-filament-organiser/main/docs/images/card-wide.png)
 
@@ -166,7 +166,7 @@ Spools that look like ones you already have (same material, colour and brand) ar
 
 - **Material:** A = PLA, G = PETG, L = PCTG, T = TPU, B = ABS, S = ASA, C = PC, N = PA (N6 = PA6, N12 = PA12, NH = PAHT), Q = PPA, E = PET, F = PPS, Y = PP, M = POM, K = PEEK, J = PEKK, I = PEI, V = PVA, O = BVOH, H = HIPS. Materials of your own use the code start you give them.
 - **Variant:** P = PLA+, K = carbon fibre, F = glass fibre, B = PC-ABS, H = HF, M = matte, S = silk, W = wood, R = marble, G = galaxy, D = rainbow, N = neon, C = clear. Stone, dual, tri-colour and gradient have no letter of their own.
-- **Colour:** the first three letters of the colour name. Colour names in Chinese, Japanese or Russian get English letters (黑色 → `BLA`, 赤 → `RED`).
+- **Colour:** the first three letters of the colour name. Colour names in Chinese, Japanese or Russian get English letters (黑色 → `BLA`, 赤 → `RED`), and ø, æ, ð, þ become o, ae, d, th (Rød → `ROD`). A light or dark shade puts its first letter in front (Light blue → `LBL`, Lichtblauw → `LBL`, Rosso chiaro → `CRO`).
 - **Brand:** the brand abbreviation (BL = Bambu Lab, PRU = Prusament, POL = Polymaker, SUN = Sunlu …), left out for spools without a brand.
 - A second full spool of the same colour and brand gets `-2`.
 

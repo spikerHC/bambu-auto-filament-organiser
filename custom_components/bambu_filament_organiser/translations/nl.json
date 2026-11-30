@@ -1,0 +1,563 @@
+{
+  "config": {
+    "step": {
+      "no_printer": {
+        "title": "Bambu Lab-printer niet gevonden",
+        "description": "De Bambu Lab-integratie (ha-bambulab) is niet gevonden of heeft nog geen printer. Installeer die eerst via HACS, of ga verder en kies de entiteiten van de printer zelf."
+      },
+      "pick": {
+        "title": "Kies de printer",
+        "description": "Er zijn meerdere Bambu Lab-printers gevonden. Kies de printer waarvan het filament geteld moet worden.",
+        "data": {
+          "printer": "Printer"
+        }
+      },
+      "confirm": {
+        "title": "Printer gevonden",
+        "description": "**{printer}** is automatisch gevonden.\n\nPrintstatus: `{status}`\nPrintgewicht: `{weight}`\nAMS-slots ({count}):\n{trays}\n\nDe grammen van elke print worden afgetrokken van de spoel in het slot dat hem geprint heeft.",
+        "data": {
+          "use_found": "Gevonden entiteiten gebruiken"
+        },
+        "data_description": {
+          "use_found": "Zet uit om de entiteiten zelf te kiezen."
+        }
+      },
+      "manual": {
+        "title": "Kies de entiteiten van de printer",
+        "description": "Kies de sensoren van de Bambu Lab-integratie. Printstatus en printgewicht zijn verplicht, plus minstens één AMS-slot.",
+        "data": {
+          "printer_name": "Naam van de printer",
+          "print_status": "Printstatus",
+          "print_weight": "Printgewicht",
+          "print_progress": "Printvoortgang",
+          "subtask_name": "Naam van de taak",
+          "active_tray": "Actief slot",
+          "tray_1": "AMS-slot 1",
+          "tray_2": "AMS-slot 2",
+          "tray_3": "AMS-slot 3",
+          "tray_4": "AMS-slot 4",
+          "tray_ext": "Externe spoel"
+        }
+      }
+    },
+    "error": {
+      "no_trays": "Kies minstens één AMS-slot of de externe spoel."
+    },
+    "abort": {
+      "already_configured": "Elke gevonden printer is al ingesteld. Elke printer wordt één keer toegevoegd; ze delen allemaal één spoelvoorraad.",
+      "single_instance_allowed": "Voorlopig wordt maar één printer ondersteund."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Instellingen van Filament Organiser",
+        "data": {
+          "low_threshold": "Waarschuwen als een kleur zakt tot (g)",
+          "notify_targets": "Meldingen op de telefoon",
+          "persistent_notification": "Meldingen in Home Assistant",
+          "auto_assign": "Spoelen automatisch toewijzen",
+          "count_failed": "Mislukte en geannuleerde prints meetellen",
+          "check_before_print": "Filament controleren vóór een print",
+          "energy_price": "Stroomprijs per kWh",
+          "energy_price_entity": "Entiteit met de stroomprijs (optioneel)",
+          "printer_power": "Gemiddeld vermogen van de printer (W)",
+          "energy_sensor": "Energiemeter van het printerstopcontact (optioneel)",
+          "fm_daily": "De Bambu Filament Manager elke dag controleren",
+          "dry_days": "Droogherinnering na (dagen)",
+          "humidity_sensor": "Vochtigheidssensor (optioneel)",
+          "humidity_max": "Hoogste luchtvochtigheid (%)"
+        },
+        "data_description": {
+          "low_threshold": "Totaal aantal grammen van één kleur (alle spoelen met hetzelfde materiaal, dezelfde kleur en afwerking) waarbij je een waarschuwing krijgt.",
+          "notify_targets": "Meldingsdiensten van de Home Assistant-app op je telefoon, bijv. mobile_app_iphone.",
+          "persistent_notification": "Waarschuwingen tonen in de meldingenlijst van Home Assistant.",
+          "auto_assign": "Als de AMS een filament meldt dat duidelijk bij één spoel uit de voorraad past, wordt die spoel vanzelf in het slot gezet.",
+          "count_failed": "Trekt het deel van het filament af dat geprint is voordat de print stopte, op basis van de printvoortgang. De grammen zijn een schatting; weeg de spoel voor een exacte waarde.",
+          "check_before_print": "Als een print start en een spoel minder filament heeft dan de print nodig heeft, krijg je meteen een melding.",
+          "energy_price": "Gebruikt voor het energiedeel van de printkosten, in de valuta van Home Assistant.",
+          "energy_price_entity": "Sensor of getal met de huidige prijs per kWh, voor dal-/piektarieven of dynamische tarieven (Tibber, Frank Energie, Nord Pool, ENTSO-E …). De energie van een print wordt minuut voor minuut opgeteld tegen de prijs van die minuut. Prijzen per kWh, MWh, Wh en in centen werken. Als er geen getal is, wordt de vaste prijs hierboven gebruikt.",
+          "printer_power": "Gebruikt als er geen energiemeter is ingesteld. Een Bambu Lab A1 of P1 gebruikt met PLA gemiddeld ongeveer 100 W.",
+          "energy_sensor": "Energiesensor (kWh) van een slimme stekker waar de printer aan hangt. Als die is ingesteld, wordt het echte verbruik van elke print gemeten.",
+          "fm_daily": "Eén keer per dag (om 10:00) wordt de Filament Manager op nieuwe spoelen gecontroleerd. Je krijgt een melding met een knop om ze toe te voegen; er wordt niets vanzelf toegevoegd.",
+          "dry_days": "Herinnert je eraan een spoel in de AMS te drogen, zoveel dagen na de droogdatum die in de spoeleditor is ingesteld. 0 zet het uit.",
+          "humidity_sensor": "Luchtvochtigheid bij je filament, bijv. de AMS-vochtigheid of een sensor in je droogbox. Getoond op de kaart, met een melding als die te hoog is.",
+          "humidity_max": "Boven deze luchtvochtigheid krijg je een melding."
+        }
+      }
+    }
+  },
+  "selector": {
+    "printer": {
+      "options": {
+        "manual": "Entiteiten zelf kiezen"
+      }
+    },
+    "finish": {
+      "options": {
+        "matte": "Mat",
+        "silk": "Zijde",
+        "wood": "Hout",
+        "marble": "Marmer",
+        "galaxy": "Galaxy",
+        "rainbow": "Regenboog",
+        "neon": "Neon",
+        "clear": "Transparant",
+        "stone": "Steen",
+        "dual": "Tweekleurig",
+        "tri": "Driekleurig",
+        "gradient": "Kleurverloop"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "slot": {
+        "name": "Slot {slot}"
+      },
+      "slot_ext": {
+        "name": "Externe spoel{n}"
+      },
+      "stock": {
+        "name": "Filament op voorraad"
+      },
+      "low": {
+        "name": "Kleuren die opraken"
+      },
+      "last_print": {
+        "name": "Laatste print"
+      },
+      "print_count": {
+        "name": "Geregistreerde prints"
+      },
+      "unassigned": {
+        "name": "Filament zonder slot"
+      },
+      "print_cost": {
+        "name": "Printkosten"
+      },
+      "month_usage": {
+        "name": "Filament deze maand"
+      },
+      "month_cost": {
+        "name": "Printkosten deze maand"
+      }
+    },
+    "select": {
+      "spool": {
+        "name": "Spoel in slot {slot}"
+      },
+      "spool_ext": {
+        "name": "Spoel op externe houder{n}"
+      }
+    },
+    "binary_sensor": {
+      "mismatch": {
+        "name": "Controle slot {slot}"
+      },
+      "mismatch_ext": {
+        "name": "Controle externe spoel {n}"
+      }
+    }
+  },
+  "exceptions": {
+    "not_loaded": {
+      "message": "Bambu Auto Filament Organiser is niet ingesteld."
+    },
+    "spool_not_found": {
+      "message": "Spoel {spool} is niet gevonden in de voorraad."
+    },
+    "bad_number": {
+      "message": "{field} moet een getal van 0 of meer zijn."
+    },
+    "brand_required": {
+      "message": "Vul het merk in."
+    },
+    "slot_empty": {
+      "message": "Slot {slot} is leeg of de AMS meldt het filament niet."
+    },
+    "unknown_slot": {
+      "message": "Onbekend slot {slot}. Beschikbaar: {slots}."
+    },
+    "print_not_found": {
+      "message": "Er is geen print gevonden om terug te draaien."
+    },
+    "bad_abbr": {
+      "message": "Afkorting {abbr} is niet geldig. Gebruik 1 tot 4 letters of cijfers met minstens één letter."
+    },
+    "abbr_taken": {
+      "message": "Afkorting {abbr} wordt al gebruikt door {brand}."
+    },
+    "material_required": {
+      "message": "Vul het materiaal in."
+    },
+    "material_builtin": {
+      "message": "{material} staat al in de lijst met materialen."
+    },
+    "fm_not_found": {
+      "message": "De Bambu Filament Manager is niet gevonden. Voeg de Filament Inventory-vermelding toe in de Bambu Lab-integratie (versie 3.0 of nieuwer)."
+    },
+    "fm_nothing_to_undo": {
+      "message": "Er is geen import om ongedaan te maken."
+    },
+    "printer_not_found": {
+      "message": "Printer {printer} is niet gevonden. Printers: {printers}."
+    }
+  },
+  "services": {
+    "add_spool": {
+      "name": "Spoel toevoegen",
+      "description": "Voegt een spoel toe aan de filamentvoorraad. De code wordt automatisch gemaakt als die leeg blijft.",
+      "fields": {
+        "printer": {
+          "name": "Printer",
+          "description": "Alleen bij meerdere printers: de naam, het serienummer of het vermeldings-id van de printer. Zonder dit wordt de eerste printer gebruikt."
+        },
+        "code": {
+          "name": "Code",
+          "description": "Korte spoelcode zoals A-CIE-BL. Wordt automatisch gemaakt als die leeg is. Een automatische code volgt een wijziging van het merk (A-CIE wordt A-CIE-BL); de oude code vindt de spoel nog steeds."
+        },
+        "brand": {
+          "name": "Merk",
+          "description": "Fabrikant, bijv. Bambu Lab, Sunlu, Prusament."
+        },
+        "material": {
+          "name": "Materiaal",
+          "description": "PLA, PETG, ASA…"
+        },
+        "color_name": {
+          "name": "Kleurnaam",
+          "description": "Naam van de kleur, bijv. Zwart."
+        },
+        "color": {
+          "name": "Kleur",
+          "description": "Kleur van het filament."
+        },
+        "finish": {
+          "name": "Afwerking",
+          "description": "Oppervlak van het filament."
+        },
+        "colors": {
+          "name": "Meer kleuren",
+          "description": "Tweede en derde kleur van tweekleurig, driekleurig of kleurverloop-filament, als hexwaarden gescheiden door komma's, bijv. #D4A640,#C8CCD2."
+        },
+        "dried": {
+          "name": "Gedroogd",
+          "description": "Datum waarop de spoel voor het laatst is gedroogd (JJJJ-MM-DD)."
+        },
+        "net_g": {
+          "name": "Nettogewicht",
+          "description": "Filamentgewicht van een volle spoel."
+        },
+        "remaining_g": {
+          "name": "Resterend",
+          "description": "Filament dat nog op de spoel zit."
+        },
+        "gross_g": {
+          "name": "Gewicht op weegschaal",
+          "description": "Spoel met filament op een weegschaal. Het gewicht van de lege spoel wordt afgetrokken."
+        },
+        "tare_g": {
+          "name": "Gewicht lege spoel",
+          "description": "Gewicht van de lege spoel. Leeg gelaten: bekende waarde voor het merk, of 200 g."
+        },
+        "price": {
+          "name": "Prijs",
+          "description": "Prijs van de spoel."
+        },
+        "location": {
+          "name": "Locatie",
+          "description": "Waar de spoel bewaard wordt."
+        },
+        "low_g": {
+          "name": "Eigen waarschuwingsgrens",
+          "description": "Waarschuwingsgrens voor deze kleur in plaats van de algemene."
+        },
+        "note": {
+          "name": "Notitie",
+          "description": "Een willekeurige notitie."
+        },
+        "slot": {
+          "name": "Slot",
+          "description": "AMS-slot: 1–4, 2-1 voor AMS 2, ext voor de externe spoel. Leeg maakt het slot vrij."
+        }
+      }
+    },
+    "update_spool": {
+      "name": "Spoel bijwerken",
+      "description": "Wijzigt de gegevens van een spoel in de voorraad.",
+      "fields": {
+        "printer": {
+          "name": "Printer",
+          "description": "Alleen bij meerdere printers: de naam, het serienummer of het vermeldings-id van de printer. Zonder dit wordt de eerste printer gebruikt."
+        },
+        "spool": {
+          "name": "Spoel",
+          "description": "Spoelcode (bijv. A-CIE-BL) of id."
+        },
+        "code": {
+          "name": "Code",
+          "description": "Korte spoelcode zoals A-CIE-BL. Wordt automatisch gemaakt als die leeg is. Een automatische code volgt een wijziging van het merk (A-CIE wordt A-CIE-BL); de oude code vindt de spoel nog steeds."
+        },
+        "brand": {
+          "name": "Merk",
+          "description": "Fabrikant, bijv. Bambu Lab, Sunlu, Prusament."
+        },
+        "material": {
+          "name": "Materiaal",
+          "description": "PLA, PETG, ASA…"
+        },
+        "color_name": {
+          "name": "Kleurnaam",
+          "description": "Naam van de kleur, bijv. Zwart."
+        },
+        "color": {
+          "name": "Kleur",
+          "description": "Kleur van het filament."
+        },
+        "finish": {
+          "name": "Afwerking",
+          "description": "Oppervlak van het filament."
+        },
+        "colors": {
+          "name": "Meer kleuren",
+          "description": "Tweede en derde kleur van tweekleurig, driekleurig of kleurverloop-filament, als hexwaarden gescheiden door komma's, bijv. #D4A640,#C8CCD2."
+        },
+        "dried": {
+          "name": "Gedroogd",
+          "description": "Datum waarop de spoel voor het laatst is gedroogd (JJJJ-MM-DD)."
+        },
+        "net_g": {
+          "name": "Nettogewicht",
+          "description": "Filamentgewicht van een volle spoel."
+        },
+        "remaining_g": {
+          "name": "Resterend",
+          "description": "Filament dat nog op de spoel zit."
+        },
+        "gross_g": {
+          "name": "Gewicht op weegschaal",
+          "description": "Spoel met filament op een weegschaal. Het gewicht van de lege spoel wordt afgetrokken."
+        },
+        "tare_g": {
+          "name": "Gewicht lege spoel",
+          "description": "Gewicht van de lege spoel. Leeg gelaten: bekende waarde voor het merk, of 200 g."
+        },
+        "price": {
+          "name": "Prijs",
+          "description": "Prijs van de spoel."
+        },
+        "location": {
+          "name": "Locatie",
+          "description": "Waar de spoel bewaard wordt."
+        },
+        "low_g": {
+          "name": "Eigen waarschuwingsgrens",
+          "description": "Waarschuwingsgrens voor deze kleur in plaats van de algemene."
+        },
+        "note": {
+          "name": "Notitie",
+          "description": "Een willekeurige notitie."
+        },
+        "slot": {
+          "name": "Slot",
+          "description": "AMS-slot: 1–4, 2-1 voor AMS 2, ext voor de externe spoel. Leeg maakt het slot vrij."
+        },
+        "empty": {
+          "name": "Leeg",
+          "description": "De spoel is op."
+        },
+        "archived": {
+          "name": "Gearchiveerd",
+          "description": "Verbergt de spoel in de voorraad."
+        }
+      }
+    },
+    "remove_spool": {
+      "name": "Spoel verwijderen",
+      "description": "Archiveert een spoel (of verwijdert hem definitief).",
+      "fields": {
+        "spool": {
+          "name": "Spoel",
+          "description": "Spoelcode (bijv. A-CIE-BL) of id."
+        },
+        "delete": {
+          "name": "Definitief verwijderen",
+          "description": "Verwijderen in plaats van archiveren."
+        }
+      }
+    },
+    "assign_slot": {
+      "name": "Spoel aan slot toewijzen",
+      "description": "Geeft aan welke spoel uit de voorraad in een AMS-slot zit. Laat de spoel leeg om het slot vrij te maken.",
+      "fields": {
+        "printer": {
+          "name": "Printer",
+          "description": "Alleen bij meerdere printers: de naam, het serienummer of het vermeldings-id van de printer. Zonder dit wordt de eerste printer gebruikt."
+        },
+        "slot": {
+          "name": "Slot",
+          "description": "AMS-slot: 1–4, 2-1 voor AMS 2, ext voor de externe spoel. Leeg maakt het slot vrij."
+        },
+        "spool": {
+          "name": "Spoel",
+          "description": "Spoelcode (bijv. A-CIE-BL) of id."
+        }
+      }
+    },
+    "weigh_spool": {
+      "name": "Spoel wegen",
+      "description": "Stelt het resterende filament in op basis van het gewicht van de spoel op een weegschaal, min de lege spoel.",
+      "fields": {
+        "spool": {
+          "name": "Spoel",
+          "description": "Spoelcode (bijv. A-CIE-BL) of id."
+        },
+        "gross_g": {
+          "name": "Gewicht op weegschaal",
+          "description": "Spoel met filament op een weegschaal. Het gewicht van de lege spoel wordt afgetrokken."
+        },
+        "tare_g": {
+          "name": "Gewicht lege spoel",
+          "description": "Gewicht van de lege spoel. Leeg gelaten: bekende waarde voor het merk, of 200 g."
+        },
+        "remember_tare": {
+          "name": "Onthouden voor het merk",
+          "description": "Dit gewicht van de lege spoel gebruiken voor elke spoel van het merk."
+        }
+      }
+    },
+    "set_empty_spool_weight": {
+      "name": "Gewicht lege spoel instellen",
+      "description": "Onthoudt hoeveel een lege spoel van een merk weegt.",
+      "fields": {
+        "brand": {
+          "name": "Merk",
+          "description": "Fabrikant, bijv. Bambu Lab, Sunlu, Prusament."
+        },
+        "tare_g": {
+          "name": "Gewicht lege spoel",
+          "description": "Gewicht van de lege spoel. Leeg gelaten: bekende waarde voor het merk, of 200 g."
+        }
+      }
+    },
+    "import_spools": {
+      "name": "Spoelen importeren",
+      "description": "Voegt spoelen toe uit een lijst, bijv. een CSV-bestand dat de dashboardkaart heeft ingelezen. Spoelen waarvan de code al op voorraad is, worden bijgewerkt.",
+      "fields": {
+        "spools": {
+          "name": "Spoelen",
+          "description": "Lijst met spoelen met dezelfde velden als Spoel toevoegen."
+        },
+        "update_existing": {
+          "name": "Bestaande bijwerken",
+          "description": "Spoelen waarvan de code al op voorraad is bijwerken in plaats van overslaan."
+        }
+      }
+    },
+    "filament_manager_preview": {
+      "name": "Filament Manager: import bekijken",
+      "description": "Toont wat een import uit de Bambu Filament Manager zou toevoegen, welke spoelen je al hebt en waar de gewichten verschillen. Er verandert niets."
+    },
+    "filament_manager_import": {
+      "name": "Filament Manager: importeren",
+      "description": "Voegt spoelen toe uit de Bambu Filament Manager (sensor Filament inventory van de Bambu Lab-integratie). Spoelen die je al hebt, worden nooit overschreven en houden hun gewicht.",
+      "fields": {
+        "add": {
+          "name": "Toevoegen",
+          "description": "Filament Manager-id's van de spoelen die toegevoegd moeten worden. Weglaten om alle nieuwe spoelen toe te voegen."
+        },
+        "link": {
+          "name": "Koppelen",
+          "description": "Filament Manager-id naar het id van onze spoel, voor spoelen die dezelfde spoel zijn. Hun gewicht verandert niet."
+        }
+      }
+    },
+    "filament_manager_undo": {
+      "name": "Filament Manager: import ongedaan maken",
+      "description": "Verwijdert de spoelen die bij de laatste import zijn toegevoegd, tenzij ze intussen in een print zijn gebruikt of in een slot zijn gezet."
+    },
+    "set_brand": {
+      "name": "Merk instellen",
+      "description": "Voegt een eigen merk toe of wijzigt de afkorting in de code en het gewicht van de lege spoel.",
+      "fields": {
+        "brand": {
+          "name": "Merk",
+          "description": "Fabrikant, bijv. Bambu Lab, Sunlu, Prusament."
+        },
+        "abbreviation": {
+          "name": "Afkorting",
+          "description": "Merkdeel van de spoelcode, 1–4 letters of cijfers, bijv. BL in A-CIE-BL. Leeg: gemaakt uit de naam."
+        },
+        "tare_g": {
+          "name": "Gewicht lege spoel",
+          "description": "Gewicht van de lege spoel. Leeg gelaten: bekende waarde voor het merk, of 200 g."
+        }
+      }
+    },
+    "set_material": {
+      "name": "Materiaal instellen",
+      "description": "Voegt een eigen materiaal toe met het begin van de spoelcode, wijzigt dat codebegin of verwijdert het materiaal.",
+      "fields": {
+        "material": {
+          "name": "Materiaal",
+          "description": "PLA, PETG, ASA…"
+        },
+        "code_prefix": {
+          "name": "Codebegin",
+          "description": "Eerste deel van de spoelcode voor dit materiaal, 1–4 letters of cijfers, bijv. PEB in PEB-BLA-BL. Leeg: gemaakt uit de naam."
+        },
+        "remove": {
+          "name": "Verwijderen",
+          "description": "Dit eigen materiaal uit de lijst verwijderen. Spoelen houden hun materiaal en code."
+        }
+      }
+    },
+    "add_spool_from_slot": {
+      "name": "Spoel uit AMS-slot toevoegen",
+      "description": "Voegt de spoel die de AMS in een slot meldt toe aan de voorraad en wijst hem toe.",
+      "fields": {
+        "printer": {
+          "name": "Printer",
+          "description": "Alleen bij meerdere printers: de naam, het serienummer of het vermeldings-id van de printer. Zonder dit wordt de eerste printer gebruikt."
+        },
+        "slot": {
+          "name": "Slot",
+          "description": "AMS-slot: 1–4, 2-1 voor AMS 2, ext voor de externe spoel. Leeg maakt het slot vrij."
+        },
+        "remaining_g": {
+          "name": "Resterend",
+          "description": "Filament dat nog op de spoel zit."
+        },
+        "brand": {
+          "name": "Merk",
+          "description": "Fabrikant, bijv. Bambu Lab, Sunlu, Prusament."
+        }
+      }
+    },
+    "revert_print": {
+      "name": "Print terugdraaien",
+      "description": "Geeft het filament terug dat een print heeft afgetrokken (de laatste als er geen id is opgegeven).",
+      "fields": {
+        "printer": {
+          "name": "Printer",
+          "description": "Alleen bij meerdere printers: de naam, het serienummer of het vermeldings-id van de printer. Zonder dit wordt de eerste printer gebruikt."
+        },
+        "print_id": {
+          "name": "Print-id",
+          "description": "Id uit de sensor van de laatste print. Leeg: de laatste print."
+        }
+      }
+    },
+    "get_inventory": {
+      "name": "Voorraad ophalen",
+      "description": "Geeft alle spoelen, slots en recente prints terug.",
+      "fields": {
+        "printer": {
+          "name": "Printer",
+          "description": "Alleen bij meerdere printers: de naam, het serienummer of het vermeldings-id van de printer. Zonder dit wordt de eerste printer gebruikt."
+        }
+      }
+    }
+  }
+}

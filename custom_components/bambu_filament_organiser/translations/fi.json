@@ -1,0 +1,563 @@
+{
+  "config": {
+    "step": {
+      "no_printer": {
+        "title": "Bambu Lab -tulostinta ei löytynyt",
+        "description": "Bambu Lab -integraatiota (ha-bambulab) ei löytynyt tai siinä ei ole vielä tulostinta. Asenna se ensin HACSista tai jatka ja valitse tulostimen entiteetit itse."
+      },
+      "pick": {
+        "title": "Valitse tulostin",
+        "description": "Löytyi useita Bambu Lab -tulostimia. Valitse se, jonka filamenttia lasketaan.",
+        "data": {
+          "printer": "Tulostin"
+        }
+      },
+      "confirm": {
+        "title": "Tulostin löytyi",
+        "description": "**{printer}** löytyi automaattisesti.\n\nTulostuksen tila: `{status}`\nTulostuksen paino: `{weight}`\nAMS-paikat ({count}):\n{trays}\n\nJokaisen tulostuksen grammat vähennetään siitä kelasta, joka on tulostaneessa paikassa.",
+        "data": {
+          "use_found": "Käytä löydettyjä entiteettejä"
+        },
+        "data_description": {
+          "use_found": "Poista käytöstä, jos haluat valita entiteetit itse."
+        }
+      },
+      "manual": {
+        "title": "Valitse tulostimen entiteetit",
+        "description": "Valitse Bambu Lab -integraation anturit. Tulostuksen tila ja paino ovat pakollisia, lisäksi vähintään yksi AMS-paikka.",
+        "data": {
+          "printer_name": "Tulostimen nimi",
+          "print_status": "Tulostuksen tila",
+          "print_weight": "Tulostuksen paino",
+          "print_progress": "Tulostuksen edistyminen",
+          "subtask_name": "Työn nimi",
+          "active_tray": "Aktiivinen paikka",
+          "tray_1": "AMS-paikka 1",
+          "tray_2": "AMS-paikka 2",
+          "tray_3": "AMS-paikka 3",
+          "tray_4": "AMS-paikka 4",
+          "tray_ext": "Ulkoinen kela"
+        }
+      }
+    },
+    "error": {
+      "no_trays": "Valitse vähintään yksi AMS-paikka tai ulkoinen kela."
+    },
+    "abort": {
+      "already_configured": "Kaikki löydetyt tulostimet on jo määritetty. Jokainen tulostin lisätään kerran; kaikilla on yhteinen kelavarasto.",
+      "single_instance_allowed": "Toistaiseksi tuetaan vain yhtä tulostinta."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Filament Organiserin asetukset",
+        "data": {
+          "low_threshold": "Varoita, kun väri laskee määrään (g)",
+          "notify_targets": "Ilmoitukset puhelimeen",
+          "persistent_notification": "Ilmoitukset Home Assistantissa",
+          "auto_assign": "Määritä kelat automaattisesti",
+          "count_failed": "Laske epäonnistuneet ja perutut tulostukset",
+          "check_before_print": "Tarkista filamentti ennen tulostusta",
+          "energy_price": "Sähkön hinta kWh:lta",
+          "energy_price_entity": "Sähkön hinnan entiteetti (valinnainen)",
+          "printer_power": "Tulostimen keskiteho (W)",
+          "energy_sensor": "Tulostimen pistorasian energiamittari (valinnainen)",
+          "fm_daily": "Tarkista Bambu Filament Manager joka päivä",
+          "dry_days": "Kuivausmuistutus (päivää)",
+          "humidity_sensor": "Kosteusanturi (valinnainen)",
+          "humidity_max": "Suurin kosteus (%)"
+        },
+        "data_description": {
+          "low_threshold": "Yhden värin grammat yhteensä (kaikki kelat, joilla on sama materiaali, väri ja pinta), joiden kohdalla saat varoituksen.",
+          "notify_targets": "Puhelimesi Home Assistant -sovelluksen ilmoituspalvelut, esim. mobile_app_iphone.",
+          "persistent_notification": "Näytä varoitukset Home Assistantin ilmoitusluettelossa.",
+          "auto_assign": "Kun AMS ilmoittaa filamentin, joka vastaa selvästi yhtä varaston kelaa, se kela asetetaan paikkaan itsestään.",
+          "count_failed": "Vähentää sen osan filamentista, joka tulostettiin ennen tulostuksen pysähtymistä, tulostuksen edistymisen mukaan. Grammat ovat arvio; punnitse kela tarkkaa arvoa varten.",
+          "check_before_print": "Kun tulostus alkaa ja kelalla on vähemmän filamenttia kuin tulostus tarvitsee, saat heti ilmoituksen.",
+          "energy_price": "Käytetään tulostuksen kustannuksen energiaosuuteen Home Assistantin valuutassa.",
+          "energy_price_entity": "Anturi tai numero, jossa on nykyinen hinta kWh:lta, aikasidonnaisiin tai pörssisähkösopimuksiin (Tibber, Nord Pool, ENTSO-E …). Tulostuksen energia lasketaan yhteen minuutti minuutilta kunkin minuutin hinnalla. Hinnat kWh:lta, MWh:lta, Wh:lta ja sentteinä toimivat. Kun siinä ei ole lukua, käytetään yllä olevaa kiinteää hintaa.",
+          "printer_power": "Käytetään, kun energiamittaria ei ole valittu. Bambu Lab A1 tai P1 kuluttaa PLA:lla keskimäärin noin 100 W.",
+          "energy_sensor": "Älypistorasian energia-anturi (kWh), johon tulostin on kytketty. Kun se on valittu, jokaisen tulostuksen todellinen kulutus mitataan.",
+          "fm_daily": "Kerran päivässä (klo 10.00) Filament Managerista tarkistetaan uudet kelat. Saat ilmoituksen, jossa on painike niiden lisäämiseen; mitään ei lisätä itsestään.",
+          "dry_days": "Muistuttaa kuivaamaan AMS:ssä olevan kelan näin monen päivän kuluttua kelaeditorissa asetetusta kuivauspäivästä. 0 poistaa käytöstä.",
+          "humidity_sensor": "Kosteus filamentin luona, esim. AMS:n kosteus tai kuivauslaatikon anturi. Näytetään kortilla, ja saat ilmoituksen, kun se on liian korkea.",
+          "humidity_max": "Tätä kosteampana saat ilmoituksen."
+        }
+      }
+    }
+  },
+  "selector": {
+    "printer": {
+      "options": {
+        "manual": "Valitse entiteetit itse"
+      }
+    },
+    "finish": {
+      "options": {
+        "matte": "Matta",
+        "silk": "Silkki",
+        "wood": "Puu",
+        "marble": "Marmori",
+        "galaxy": "Galaxy",
+        "rainbow": "Sateenkaari",
+        "neon": "Neon",
+        "clear": "Läpinäkyvä",
+        "stone": "Kivi",
+        "dual": "Kaksivärinen",
+        "tri": "Kolmivärinen",
+        "gradient": "Liukuväri"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "slot": {
+        "name": "Paikka {slot}"
+      },
+      "slot_ext": {
+        "name": "Ulkoinen kela{n}"
+      },
+      "stock": {
+        "name": "Filamenttia varastossa"
+      },
+      "low": {
+        "name": "Loppumassa olevat värit"
+      },
+      "last_print": {
+        "name": "Viimeisin tulostus"
+      },
+      "print_count": {
+        "name": "Kirjatut tulostukset"
+      },
+      "unassigned": {
+        "name": "Filamentti ilman paikkaa"
+      },
+      "print_cost": {
+        "name": "Tulostuksen hinta"
+      },
+      "month_usage": {
+        "name": "Filamentti tässä kuussa"
+      },
+      "month_cost": {
+        "name": "Tulostuskulut tässä kuussa"
+      }
+    },
+    "select": {
+      "spool": {
+        "name": "Kela paikassa {slot}"
+      },
+      "spool_ext": {
+        "name": "Kela ulkoisessa pidikkeessä{n}"
+      }
+    },
+    "binary_sensor": {
+      "mismatch": {
+        "name": "Paikan {slot} tarkistus"
+      },
+      "mismatch_ext": {
+        "name": "Ulkoisen kelan {n} tarkistus"
+      }
+    }
+  },
+  "exceptions": {
+    "not_loaded": {
+      "message": "Bambu Auto Filament Organiseria ei ole määritetty."
+    },
+    "spool_not_found": {
+      "message": "Kelaa {spool} ei löytynyt varastosta."
+    },
+    "bad_number": {
+      "message": "Kentän {field} on oltava luku, joka on 0 tai suurempi."
+    },
+    "brand_required": {
+      "message": "Anna merkki."
+    },
+    "slot_empty": {
+      "message": "Paikka {slot} on tyhjä, tai AMS ei ilmoita sen filamenttia."
+    },
+    "unknown_slot": {
+      "message": "Tuntematon paikka {slot}. Käytettävissä: {slots}."
+    },
+    "print_not_found": {
+      "message": "Peruttavaa tulostusta ei löytynyt."
+    },
+    "bad_abbr": {
+      "message": "Lyhenne {abbr} ei kelpaa. Käytä 1–4 kirjainta tai numeroa, joista vähintään yksi on kirjain."
+    },
+    "abbr_taken": {
+      "message": "Lyhenne {abbr} on jo merkin {brand} käytössä."
+    },
+    "material_required": {
+      "message": "Anna materiaali."
+    },
+    "material_builtin": {
+      "message": "{material} on jo materiaaliluettelossa."
+    },
+    "fm_not_found": {
+      "message": "Bambu Filament Manageria ei löytynyt. Lisää Filament Inventory -merkintä Bambu Lab -integraatiossa (versio 3.0 tai uudempi)."
+    },
+    "fm_nothing_to_undo": {
+      "message": "Peruttavaa tuontia ei ole."
+    },
+    "printer_not_found": {
+      "message": "Tulostinta {printer} ei löytynyt. Tulostimet: {printers}."
+    }
+  },
+  "services": {
+    "add_spool": {
+      "name": "Lisää kela",
+      "description": "Lisää kelan filamenttivarastoon. Koodi luodaan automaattisesti, jos kenttä jätetään tyhjäksi.",
+      "fields": {
+        "printer": {
+          "name": "Tulostin",
+          "description": "Vain useilla tulostimilla: tulostimen nimi, sarjanumero tai merkinnän tunnus. Ilman sitä käytetään ensimmäistä tulostinta."
+        },
+        "code": {
+          "name": "Koodi",
+          "description": "Lyhyt kelakoodi, kuten A-CIE-BL. Luodaan automaattisesti, jos tyhjä. Automaattinen koodi muuttuu merkin mukana (A-CIE muuttuu muotoon A-CIE-BL); vanhalla koodilla kela löytyy edelleen."
+        },
+        "brand": {
+          "name": "Merkki",
+          "description": "Valmistaja, esim. Bambu Lab, Sunlu, Prusament."
+        },
+        "material": {
+          "name": "Materiaali",
+          "description": "PLA, PETG, ASA…"
+        },
+        "color_name": {
+          "name": "Värin nimi",
+          "description": "Värin nimi, esim. Musta."
+        },
+        "color": {
+          "name": "Väri",
+          "description": "Filamentin väri."
+        },
+        "finish": {
+          "name": "Pinta",
+          "description": "Filamentin pinta."
+        },
+        "colors": {
+          "name": "Lisää värejä",
+          "description": "Kaksi- tai kolmivärisen tai liukuvärisen filamentin toinen ja kolmas väri heksa-arvoina pilkuilla erotettuina, esim. #D4A640,#C8CCD2."
+        },
+        "dried": {
+          "name": "Kuivattu",
+          "description": "Päivä, jolloin kela viimeksi kuivattiin (VVVV-KK-PP)."
+        },
+        "net_g": {
+          "name": "Nettopaino",
+          "description": "Täyden kelan filamentin paino."
+        },
+        "remaining_g": {
+          "name": "Jäljellä",
+          "description": "Kelalla jäljellä oleva filamentti."
+        },
+        "gross_g": {
+          "name": "Paino vaa'alla",
+          "description": "Kela filamentteineen vaa'alla. Tyhjän kelan paino vähennetään."
+        },
+        "tare_g": {
+          "name": "Tyhjän kelan paino",
+          "description": "Tyhjän kelan paino. Tyhjä: merkin tunnettu arvo tai 200 g."
+        },
+        "price": {
+          "name": "Hinta",
+          "description": "Kelan hinta."
+        },
+        "location": {
+          "name": "Sijainti",
+          "description": "Missä kelaa säilytetään."
+        },
+        "low_g": {
+          "name": "Oma varoitusraja",
+          "description": "Tämän värin varoitusraja yleisen rajan sijaan."
+        },
+        "note": {
+          "name": "Muistiinpano",
+          "description": "Vapaa muistiinpano."
+        },
+        "slot": {
+          "name": "Paikka",
+          "description": "AMS-paikka: 1–4, 2-1 AMS 2:lle, ext ulkoiselle kelalle. Tyhjä tyhjentää paikan."
+        }
+      }
+    },
+    "update_spool": {
+      "name": "Päivitä kela",
+      "description": "Muuttaa varastossa olevan kelan tietoja.",
+      "fields": {
+        "printer": {
+          "name": "Tulostin",
+          "description": "Vain useilla tulostimilla: tulostimen nimi, sarjanumero tai merkinnän tunnus. Ilman sitä käytetään ensimmäistä tulostinta."
+        },
+        "spool": {
+          "name": "Kela",
+          "description": "Kelakoodi (esim. A-CIE-BL) tai tunnus."
+        },
+        "code": {
+          "name": "Koodi",
+          "description": "Lyhyt kelakoodi, kuten A-CIE-BL. Luodaan automaattisesti, jos tyhjä. Automaattinen koodi muuttuu merkin mukana (A-CIE muuttuu muotoon A-CIE-BL); vanhalla koodilla kela löytyy edelleen."
+        },
+        "brand": {
+          "name": "Merkki",
+          "description": "Valmistaja, esim. Bambu Lab, Sunlu, Prusament."
+        },
+        "material": {
+          "name": "Materiaali",
+          "description": "PLA, PETG, ASA…"
+        },
+        "color_name": {
+          "name": "Värin nimi",
+          "description": "Värin nimi, esim. Musta."
+        },
+        "color": {
+          "name": "Väri",
+          "description": "Filamentin väri."
+        },
+        "finish": {
+          "name": "Pinta",
+          "description": "Filamentin pinta."
+        },
+        "colors": {
+          "name": "Lisää värejä",
+          "description": "Kaksi- tai kolmivärisen tai liukuvärisen filamentin toinen ja kolmas väri heksa-arvoina pilkuilla erotettuina, esim. #D4A640,#C8CCD2."
+        },
+        "dried": {
+          "name": "Kuivattu",
+          "description": "Päivä, jolloin kela viimeksi kuivattiin (VVVV-KK-PP)."
+        },
+        "net_g": {
+          "name": "Nettopaino",
+          "description": "Täyden kelan filamentin paino."
+        },
+        "remaining_g": {
+          "name": "Jäljellä",
+          "description": "Kelalla jäljellä oleva filamentti."
+        },
+        "gross_g": {
+          "name": "Paino vaa'alla",
+          "description": "Kela filamentteineen vaa'alla. Tyhjän kelan paino vähennetään."
+        },
+        "tare_g": {
+          "name": "Tyhjän kelan paino",
+          "description": "Tyhjän kelan paino. Tyhjä: merkin tunnettu arvo tai 200 g."
+        },
+        "price": {
+          "name": "Hinta",
+          "description": "Kelan hinta."
+        },
+        "location": {
+          "name": "Sijainti",
+          "description": "Missä kelaa säilytetään."
+        },
+        "low_g": {
+          "name": "Oma varoitusraja",
+          "description": "Tämän värin varoitusraja yleisen rajan sijaan."
+        },
+        "note": {
+          "name": "Muistiinpano",
+          "description": "Vapaa muistiinpano."
+        },
+        "slot": {
+          "name": "Paikka",
+          "description": "AMS-paikka: 1–4, 2-1 AMS 2:lle, ext ulkoiselle kelalle. Tyhjä tyhjentää paikan."
+        },
+        "empty": {
+          "name": "Tyhjä",
+          "description": "Kela on käytetty loppuun."
+        },
+        "archived": {
+          "name": "Arkistoitu",
+          "description": "Piilottaa kelan varastosta."
+        }
+      }
+    },
+    "remove_spool": {
+      "name": "Poista kela",
+      "description": "Arkistoi kelan (tai poistaa sen pysyvästi).",
+      "fields": {
+        "spool": {
+          "name": "Kela",
+          "description": "Kelakoodi (esim. A-CIE-BL) tai tunnus."
+        },
+        "delete": {
+          "name": "Poista pysyvästi",
+          "description": "Poista arkistoinnin sijaan."
+        }
+      }
+    },
+    "assign_slot": {
+      "name": "Määritä kela paikkaan",
+      "description": "Kertoo, mikä varaston kela on AMS-paikassa. Jätä kela tyhjäksi tyhjentääksesi paikan.",
+      "fields": {
+        "printer": {
+          "name": "Tulostin",
+          "description": "Vain useilla tulostimilla: tulostimen nimi, sarjanumero tai merkinnän tunnus. Ilman sitä käytetään ensimmäistä tulostinta."
+        },
+        "slot": {
+          "name": "Paikka",
+          "description": "AMS-paikka: 1–4, 2-1 AMS 2:lle, ext ulkoiselle kelalle. Tyhjä tyhjentää paikan."
+        },
+        "spool": {
+          "name": "Kela",
+          "description": "Kelakoodi (esim. A-CIE-BL) tai tunnus."
+        }
+      }
+    },
+    "weigh_spool": {
+      "name": "Punnitse kela",
+      "description": "Asettaa jäljellä olevan filamentin vaa'alla olevan kelan painon mukaan, miinus tyhjä kela.",
+      "fields": {
+        "spool": {
+          "name": "Kela",
+          "description": "Kelakoodi (esim. A-CIE-BL) tai tunnus."
+        },
+        "gross_g": {
+          "name": "Paino vaa'alla",
+          "description": "Kela filamentteineen vaa'alla. Tyhjän kelan paino vähennetään."
+        },
+        "tare_g": {
+          "name": "Tyhjän kelan paino",
+          "description": "Tyhjän kelan paino. Tyhjä: merkin tunnettu arvo tai 200 g."
+        },
+        "remember_tare": {
+          "name": "Muista merkille",
+          "description": "Käytä tätä tyhjän kelan painoa kaikille merkin keloille."
+        }
+      }
+    },
+    "set_empty_spool_weight": {
+      "name": "Aseta tyhjän kelan paino",
+      "description": "Muistaa, paljonko merkin tyhjä kela painaa.",
+      "fields": {
+        "brand": {
+          "name": "Merkki",
+          "description": "Valmistaja, esim. Bambu Lab, Sunlu, Prusament."
+        },
+        "tare_g": {
+          "name": "Tyhjän kelan paino",
+          "description": "Tyhjän kelan paino. Tyhjä: merkin tunnettu arvo tai 200 g."
+        }
+      }
+    },
+    "import_spools": {
+      "name": "Tuo keloja",
+      "description": "Lisää keloja luettelosta, esim. kojelaudan kortin lukemasta CSV-tiedostosta. Kelat, joiden koodi on jo varastossa, päivitetään.",
+      "fields": {
+        "spools": {
+          "name": "Kelat",
+          "description": "Luettelo keloista samoilla kentillä kuin Lisää kela."
+        },
+        "update_existing": {
+          "name": "Päivitä olemassa olevat",
+          "description": "Päivitä kelat, joiden koodi on jo varastossa, ohittamisen sijaan."
+        }
+      }
+    },
+    "filament_manager_preview": {
+      "name": "Filament Manager: tuonnin esikatselu",
+      "description": "Näyttää, mitä tuonti Bambu Filament Managerista lisäisi, mitkä kelat sinulla jo on ja missä painot eroavat. Mitään ei muuteta."
+    },
+    "filament_manager_import": {
+      "name": "Filament Manager: tuo",
+      "description": "Lisää keloja Bambu Filament Managerista (Bambu Lab -integraation Filament inventory -anturi). Jo olemassa olevia keloja ei koskaan korvata, ja ne säilyttävät painonsa.",
+      "fields": {
+        "add": {
+          "name": "Lisää",
+          "description": "Lisättävien kelojen Filament Manager -tunnukset. Jätä pois, jos haluat lisätä kaikki uudet kelat."
+        },
+        "link": {
+          "name": "Linkitä",
+          "description": "Filament Manager -tunnus meidän kelamme tunnukseen, keloille jotka ovat sama kela. Niiden painoa ei muuteta."
+        }
+      }
+    },
+    "filament_manager_undo": {
+      "name": "Filament Manager: peru tuonti",
+      "description": "Poistaa viimeisimmässä tuonnissa lisätyt kelat, ellei niitä ole sillä välin käytetty tulostuksessa tai asetettu paikkaan."
+    },
+    "set_brand": {
+      "name": "Aseta merkki",
+      "description": "Lisää oman merkin tai muuttaa sen koodilyhennettä ja tyhjän kelan painoa.",
+      "fields": {
+        "brand": {
+          "name": "Merkki",
+          "description": "Valmistaja, esim. Bambu Lab, Sunlu, Prusament."
+        },
+        "abbreviation": {
+          "name": "Lyhenne",
+          "description": "Merkin osa kelakoodissa, 1–4 kirjainta tai numeroa, esim. BL koodissa A-CIE-BL. Tyhjä: muodostetaan nimestä."
+        },
+        "tare_g": {
+          "name": "Tyhjän kelan paino",
+          "description": "Tyhjän kelan paino. Tyhjä: merkin tunnettu arvo tai 200 g."
+        }
+      }
+    },
+    "set_material": {
+      "name": "Aseta materiaali",
+      "description": "Lisää oman materiaalin kelakoodin alun kanssa, muuttaa koodin alkua tai poistaa materiaalin.",
+      "fields": {
+        "material": {
+          "name": "Materiaali",
+          "description": "PLA, PETG, ASA…"
+        },
+        "code_prefix": {
+          "name": "Koodin alku",
+          "description": "Tämän materiaalin kelakoodin ensimmäinen osa, 1–4 kirjainta tai numeroa, esim. PEB koodissa PEB-BLA-BL. Tyhjä: muodostetaan nimestä."
+        },
+        "remove": {
+          "name": "Poista",
+          "description": "Poista tämä oma materiaali luettelosta. Kelat säilyttävät materiaalinsa ja koodinsa."
+        }
+      }
+    },
+    "add_spool_from_slot": {
+      "name": "Lisää kela AMS-paikasta",
+      "description": "Lisää varastoon kelan, jonka AMS ilmoittaa paikassa, ja määrittää sen.",
+      "fields": {
+        "printer": {
+          "name": "Tulostin",
+          "description": "Vain useilla tulostimilla: tulostimen nimi, sarjanumero tai merkinnän tunnus. Ilman sitä käytetään ensimmäistä tulostinta."
+        },
+        "slot": {
+          "name": "Paikka",
+          "description": "AMS-paikka: 1–4, 2-1 AMS 2:lle, ext ulkoiselle kelalle. Tyhjä tyhjentää paikan."
+        },
+        "remaining_g": {
+          "name": "Jäljellä",
+          "description": "Kelalla jäljellä oleva filamentti."
+        },
+        "brand": {
+          "name": "Merkki",
+          "description": "Valmistaja, esim. Bambu Lab, Sunlu, Prusament."
+        }
+      }
+    },
+    "revert_print": {
+      "name": "Peru tulostus",
+      "description": "Palauttaa filamentin, jonka tulostus vähensi (viimeisimmän, jos tunnusta ei anneta).",
+      "fields": {
+        "printer": {
+          "name": "Tulostin",
+          "description": "Vain useilla tulostimilla: tulostimen nimi, sarjanumero tai merkinnän tunnus. Ilman sitä käytetään ensimmäistä tulostinta."
+        },
+        "print_id": {
+          "name": "Tulostuksen tunnus",
+          "description": "Tunnus viimeisimmän tulostuksen anturista. Tyhjä: viimeisin tulostus."
+        }
+      }
+    },
+    "get_inventory": {
+      "name": "Hae varasto",
+      "description": "Palauttaa kaikki kelat, paikat ja viimeisimmät tulostukset.",
+      "fields": {
+        "printer": {
+          "name": "Tulostin",
+          "description": "Vain useilla tulostimilla: tulostimen nimi, sarjanumero tai merkinnän tunnus. Ilman sitä käytetään ensimmäistä tulostinta."
+        }
+      }
+    }
+  }
+}

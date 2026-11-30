@@ -143,6 +143,65 @@ def test_chinese_japanese_russian_colour_codes() -> None:
         assert keys(json.loads((folder / f"{lang}.json").read_text(encoding="utf-8"))) == keys(en)
 
 
+LANGS = ["en", "de", "fr", "sk", "cs", "pl", "ru", "es", "zh-Hans", "ja", "it", "ro", "pt", "pt-BR", "nl", "sv", "da", "nb", "nn", "fi", "is"]
+
+
+def test_every_language_is_complete() -> None:
+    import json
+    import re
+    from pathlib import Path
+
+    from custom_components.bambu_filament_organiser import messages
+
+    folder = Path(__file__).parent.parent / "custom_components" / "bambu_filament_organiser" / "translations"
+    assert sorted(p.stem for p in folder.glob("*.json")) == sorted(LANGS)
+
+    def flat(d, p=""):
+        out = {}
+        for k, v in d.items():
+            if isinstance(v, dict):
+                out.update(flat(v, p + k + "."))
+            else:
+                out[p + k] = v
+        return out
+
+    ph = re.compile(r"\{(\w+)\}")
+    en = flat(json.loads((folder / "en.json").read_text(encoding="utf-8")))
+    for lang in LANGS:
+        tr = flat(json.loads((folder / f"{lang}.json").read_text(encoding="utf-8")))
+        assert set(tr) == set(en), lang
+        for k, v in en.items():
+            assert sorted(ph.findall(tr[k])) == sorted(ph.findall(v)), (lang, k)
+    for lang, table in messages.MESSAGES.items():
+        assert set(table) == set(messages.MESSAGES["en"]), lang
+        for k, v in messages.MESSAGES["en"].items():
+            assert sorted(ph.findall(table[k])) == sorted(ph.findall(v)), (lang, k)
+    # the card has a text table for every language (zh-Hans uses zh, nn uses nb)
+    card = (folder.parent / "frontend" / "card.js").read_text(encoding="utf-8")
+    for key in ["en", "de", "fr", "sk", "cs", "pl", "ru", "es", "zh", "ja", "it", "ro", "pt", '"pt-BR"', "nl", "sv", "da", "nb", "fi", "is"]:
+        assert f"\n  {key}: {{title:" in card, key
+
+
+def test_new_languages_pick_the_right_table() -> None:
+    from custom_components.bambu_filament_organiser import messages
+
+    assert messages.text("pt-BR", "ext") == "Carretel externo"
+    assert messages.text("pt", "ext") == "Bobina externa"
+    assert messages.text("nn", "slot", n=1) == messages.text("nb", "slot", n=1) == "Plass 1"
+    assert messages.text("it", "slot", n=3) == "Slot 3"
+    assert messages.text("xx", "ext") == "External spool"
+    assert logic.guess_color_name("#ff8080", "it") == "Rosso chiaro"
+    assert logic.guess_color_name("#ff8080", "fr") == "Rouge clair"
+    assert logic.guess_color_name("#ff8080", "de") == "Hellrot"
+    assert logic.guess_color_name("#8080ff", "nl") == "Lichtblauw"
+    assert logic.guess_color_name("#8080ff", "sv") == "Ljusblå"
+    assert logic.guess_color_name("#8080ff", "fi") == "Vaaleansininen"
+    assert logic.guess_color_name("#606060", "pt-BR") == "Cinza"
+    assert logic.guess_color_name("#606060", "pt") == "Cinzento"
+    assert logic.guess_color_name("#ff8080", "en") == "Light red"
+    assert logic.truthy("sì") and logic.truthy("kyllä") and logic.truthy("já")
+
+
 def test_units_ht_rack_and_second_external_spool() -> None:
     slots = {"1", "2-1", "ht1", "ext", "ext2"}
     assert logic.slot_from_unit(0, 2, slots) == "3"
@@ -220,3 +279,18 @@ def test_price_units_and_running_cost():
     cost, avg = logic.energy_cost(2.0, 3.0, acc, 0.5)
     assert round(cost, 3) == 0.9 and round(avg, 3) == 0.3
     assert logic.energy_cost(1.0, 1.0, {}, 0.2) == (0.2, 0.2)
+
+
+def test_colour_codes_in_new_languages() -> None:
+    assert logic.color_abbr("Rød") == "ROD"
+    assert logic.color_abbr("Lysegrøn") == "LGR"
+    assert logic.color_abbr("Grænt") == "GRA"
+    assert logic.color_abbr("Lichtblauw") == "LBL"
+    assert logic.color_abbr("Rosso chiaro") == "CRO"
+    assert logic.color_abbr("Gri deschis") == "DGR"
+    assert logic.color_abbr("Bleu foncé") == "FBL"
+    assert logic.color_abbr("Opaco nero") == "NER"
+    # names that worked before keep their codes
+    assert logic.color_abbr("Light red") == "LRE"
+    assert logic.color_abbr("Hellblau") == "HBL"
+    assert logic.color_abbr("Żółty") == "ZOT"
