@@ -549,6 +549,24 @@
         }
       }
     },
+    "edit_print": {
+      "name": "Print bewerken",
+      "description": "Corrigeert een geregistreerde print: welke spoel elk deel printte en hoeveel gram. De spoelen krijgen hun grammen terug of verliezen ze.",
+      "fields": {
+        "printer": {
+          "name": "Printer",
+          "description": "Alleen bij meerdere printers: de naam, het serienummer of het vermeldings-id van de printer. Zonder dit wordt de eerste printer gebruikt."
+        },
+        "print_id": {
+          "name": "Print-id",
+          "description": "Id uit de sensor van de laatste print of uit de geschiedenis."
+        },
+        "parts": {
+          "name": "Delen",
+          "description": "Lijst van delen: slot, spoel (id of code, leeg voor filament zonder spoel) en gram."
+        }
+      }
+    },
     "get_inventory": {
       "name": "Voorraad ophalen",
       "description": "Geeft alle spoelen, slots en recente prints terug.",

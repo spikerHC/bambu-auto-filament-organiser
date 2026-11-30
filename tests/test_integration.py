@@ -717,3 +717,106 @@ async def test_filament_manager_daily_offer(hass: HomeAssistant, bambu) -> None:
     notes(hass).pop(f"{D}_fm_new")
     await mgr.inv._fm_daily()  # nothing new
     assert f"{D}_fm_new" not in notes(hass)
+
+
+async def test_spool_changed_while_next_print_prepares(hass: HomeAssistant, bambu) -> None:
+    """Until the next print really starts, the printer still shows the last one: 100 % and its grams."""
+    events = []
+    hass.bus.async_listen("bambu_filament_organiser_not_enough_filament", lambda e: events.append(e.data))
+    await setup(hass, bambu, {"count_failed": True})
+    old = (await svc(hass, "add_spool", {"material": "PLA", "color_name": "Čierna", "color": "#000000", "remaining_g": 300, "slot": "1"}, True))["spool"]
+    new = (await svc(hass, "add_spool", {"material": "PLA", "color_name": "Čierna", "color": "#000000", "remaining_g": 1000}, True))["spool"]
+    hass.states.async_set(P + "stav_tlace", "running")
+    hass.states.async_set(P + "vaha_tlace", "180", {"AMS 1 Tray 1": 180})
+    hass.states.async_set(P + "priebeh_tlace", "50")
+    await hass.async_block_till_done()
+    hass.states.async_set(P + "priebeh_tlace", "100")
+    hass.states.async_set(P + "stav_tlace", "finish")
+    await hass.async_block_till_done()
+
+    async def left():
+        inv = await svc(hass, "get_inventory", {}, True)
+        return {s["id"]: s["remaining_g"] for s in inv["spools"]}
+
+    assert (await left())[old["id"]] == 120.0
+    # next print prepares: 100 % and 180 g are still the last print's; the old spool has only 120 g
+    hass.states.async_set(P + "stav_tlace", "prepare")
+    await hass.async_block_till_done()
+    assert events == []  # no check on the grams of the last print
+    await svc(hass, "assign_slot", {"slot": "1", "spool": new["id"]})
+    hass.states.async_set(P + "vaha_tlace", "40", {"AMS 1 Tray 1": 40})
+    hass.states.async_set(P + "priebeh_tlace", "0")
+    hass.states.async_set(P + "stav_tlace", "running")
+    await hass.async_block_till_done()
+    hass.states.async_set(P + "priebeh_tlace", "60")
+    await hass.async_block_till_done()
+    hass.states.async_set(P + "priebeh_tlace", "100")
+    hass.states.async_set(P + "stav_tlace", "finish")
+    await hass.async_block_till_done()
+    spools = await left()
+    assert spools[old["id"]] == 120.0 and spools[new["id"]] == 960.0
+    assert events == []
+
+    # a print cancelled while it still prepares used nothing, although the printer shows 100 %
+    hass.states.async_set(P + "stav_tlace", "prepare")
+    await hass.async_block_till_done()
+    hass.states.async_set(P + "stav_tlace", "failed")
+    await hass.async_block_till_done()
+    assert (await left())[new["id"]] == 960.0
+    assert hass.states.get("sensor.filament_print_count").state == "2"
+    # and the print after it still ignores the 100 % shown while it prepares
+    hass.states.async_set(P + "stav_tlace", "prepare")
+    await hass.async_block_till_done()
+    await svc(hass, "assign_slot", {"slot": "1", "spool": old["id"]})
+    hass.states.async_set(P + "vaha_tlace", "20", {"AMS 1 Tray 1": 20})
+    hass.states.async_set(P + "priebeh_tlace", "0")
+    hass.states.async_set(P + "stav_tlace", "running")
+    await hass.async_block_till_done()
+    hass.states.async_set(P + "priebeh_tlace", "100")
+    hass.states.async_set(P + "stav_tlace", "finish")
+    await hass.async_block_till_done()
+    spools = await left()
+    assert spools[old["id"]] == 100.0 and spools[new["id"]] == 960.0
+
+
+async def test_edit_print(hass: HomeAssistant, bambu) -> None:
+    import pytest
+    from homeassistant.exceptions import ServiceValidationError
+
+    await setup(hass, bambu)
+    a = (await svc(hass, "add_spool", {"material": "PLA", "color_name": "Biela", "color": "#FFFFFF", "remaining_g": 500, "price": 20, "slot": "2"}, True))["spool"]
+    b = (await svc(hass, "add_spool", {"brand": "Sunlu", "material": "PLA", "color_name": "Biela", "color": "#FFFFFF", "remaining_g": 1000, "price": 10}, True))["spool"]
+    hass.states.async_set(P + "stav_tlace", "running")
+    # slot 4 has no spool: its 10 g are filament without a spool
+    hass.states.async_set(P + "vaha_tlace", "30", {"AMS 1 Tray 2": 20, "AMS 1 Tray 4": 10})
+    hass.states.async_set(P + "priebeh_tlace", "50")
+    await hass.async_block_till_done()
+    hass.states.async_set(P + "stav_tlace", "finish")
+    await hass.async_block_till_done()
+    assert float(hass.states.get("sensor.filament_unassigned").state) == 10.0
+    print_id = hass.states.get("sensor.filament_last_print").attributes["print_id"]
+
+    # slot 2 was really printed from spool b, and slot 4 from spool a (12 g, not 10)
+    res = await svc(hass, "edit_print", {"print_id": print_id, "parts": [{"slot": "2", "spool": b["code"], "grams": 20}, {"slot": "4", "spool": a["id"], "grams": 12}]}, True)
+    assert res["print"]["edited"] and res["print"]["total_g"] == 32.0 and res["print"]["unassigned_g"] == 0
+    inv = await svc(hass, "get_inventory", {}, True)
+    by = {s["id"]: s["remaining_g"] for s in inv["spools"]}
+    assert by[a["id"]] == 488.0 and by[b["id"]] == 980.0
+    assert float(hass.states.get("sensor.filament_unassigned").state) == 0.0
+    last = hass.states.get("sensor.filament_last_print")
+    assert float(last.state) == 32.0 and [p["code"] for p in last.attributes["parts"]] == [b["code"], a["code"]]
+    assert float(hass.states.get("sensor.filament_month_usage").state) == 32.0
+    assert hass.states.get("sensor.filament_month_usage").attributes["prints"] == 1
+
+    # a wrong spool changes nothing
+    with pytest.raises(ServiceValidationError):
+        await svc(hass, "edit_print", {"print_id": print_id, "parts": [{"slot": "2", "spool": "NOPE", "grams": 20}]})
+    inv = await svc(hass, "get_inventory", {}, True)
+    assert {s["id"]: s["remaining_g"] for s in inv["spools"]}[b["id"]] == 980.0
+
+    # reverting the edited print gives back what it took now
+    await svc(hass, "revert_print", {"print_id": print_id})
+    inv = await svc(hass, "get_inventory", {}, True)
+    by = {s["id"]: s["remaining_g"] for s in inv["spools"]}
+    assert by[a["id"]] == 500.0 and by[b["id"]] == 1000.0
+    assert float(hass.states.get("sensor.filament_month_usage").state) == 0

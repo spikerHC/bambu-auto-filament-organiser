@@ -549,6 +549,24 @@
         }
       }
     },
+    "edit_print": {
+      "name": "Breyta prentun",
+      "description": "Leiðréttir skráða prentun: hvaða kefli prentaði hvern hluta og hve mörg grömm. Keflin fá grömmin til baka eða missa þau.",
+      "fields": {
+        "printer": {
+          "name": "Prentari",
+          "description": "Aðeins með fleiri prentara: heiti, raðnúmer eða færsluauðkenni prentarans. Án þess er fyrsti prentarinn notaður."
+        },
+        "print_id": {
+          "name": "Auðkenni prentunar",
+          "description": "Auðkenni úr skynjara síðustu prentunar eða úr ferlinum."
+        },
+        "parts": {
+          "name": "Hlutar",
+          "description": "Listi yfir hluta: hólf, kefli (auðkenni eða kóði, autt fyrir filament án keflis) og grömm."
+        }
+      }
+    },
     "get_inventory": {
       "name": "Sækja lager",
       "description": "Skilar öllum keflum, hólfum og nýlegum prentunum.",

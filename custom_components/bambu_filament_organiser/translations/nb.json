@@ -549,6 +549,24 @@
         }
       }
     },
+    "edit_print": {
+      "name": "Rediger utskrift",
+      "description": "Retter en registrert utskrift: hvilken spole som skrev ut hver del, og hvor mange gram. Spolene får grammene tilbake eller mister dem.",
+      "fields": {
+        "printer": {
+          "name": "Printer",
+          "description": "Bare med flere printere: printerens navn, serienummer eller oppførings-id. Uten den brukes den første printeren."
+        },
+        "print_id": {
+          "name": "Utskrifts-id",
+          "description": "Id fra sensoren for siste utskrift eller fra historikken."
+        },
+        "parts": {
+          "name": "Deler",
+          "description": "Liste over deler: plass, spole (id eller kode, tom for filament uten spole) og gram."
+        }
+      }
+    },
     "get_inventory": {
       "name": "Hent lager",
       "description": "Returnerer alle spoler, plasser og nylige utskrifter.",

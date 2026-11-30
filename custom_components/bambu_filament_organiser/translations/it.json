@@ -549,6 +549,24 @@
         }
       }
     },
+    "edit_print": {
+      "name": "Modifica stampa",
+      "description": "Corregge una stampa registrata: quale bobina ha stampato ogni parte e quanti grammi. Le bobine riavranno i grammi o li perderanno.",
+      "fields": {
+        "printer": {
+          "name": "Stampante",
+          "description": "Solo con più stampanti: nome, numero di serie o id della voce della stampante. Senza, viene usata la prima stampante."
+        },
+        "print_id": {
+          "name": "Id della stampa",
+          "description": "Id dal sensore dell'ultima stampa o dalla cronologia."
+        },
+        "parts": {
+          "name": "Parti",
+          "description": "Elenco delle parti: slot, bobina (id o codice, vuoto per filamento senza bobina) e grammi."
+        }
+      }
+    },
     "get_inventory": {
       "name": "Leggi magazzino",
       "description": "Restituisce tutte le bobine, gli slot e le stampe recenti.",

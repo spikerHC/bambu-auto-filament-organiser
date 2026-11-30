@@ -549,6 +549,24 @@
         }
       }
     },
+    "edit_print": {
+      "name": "Editează imprimarea",
+      "description": "Corectează o imprimare înregistrată: ce bobină a imprimat fiecare parte și câte grame. Bobinele primesc gramele înapoi sau le pierd.",
+      "fields": {
+        "printer": {
+          "name": "Imprimantă",
+          "description": "Doar cu mai multe imprimante: numele, numărul de serie sau id-ul intrării imprimantei. Fără el se folosește prima imprimantă."
+        },
+        "print_id": {
+          "name": "Id imprimare",
+          "description": "Id din senzorul ultimei imprimări sau din istoric."
+        },
+        "parts": {
+          "name": "Părți",
+          "description": "Lista părților: slot, bobină (id sau cod, gol pentru filament fără bobină) și grame."
+        }
+      }
+    },
     "get_inventory": {
       "name": "Citește stocul",
       "description": "Returnează toate bobinele, sloturile și imprimările recente.",

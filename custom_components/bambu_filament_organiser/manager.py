@@ -128,6 +128,7 @@ def _empty_data() -> dict[str, Any]:
         "materials": {},
         "codes_v": CODES_VERSION,
         "months": {},
+        "last_job": {},
     }
 
 
@@ -768,7 +769,13 @@ class FilamentManager:
             await self._finish_job("failed")
 
     def _start_job(self) -> None:
+        # until the print really starts, the printer still shows the progress and the grams of the
+        # last print (100 % after a finished one): they must not be taken for this print
+        last = self.data.get("last_job") or {}
+        stale: dict[str, Any] = {k: last[k] for k in ("total", "weights") if k in last}
+        stale["progress"] = logic.num(last.get("progress")) if logic.num(last.get("progress")) is not None else 100.0
         self.data["job"] = {
+            "stale": stale,
             "started": time.time(),
             "name": None,
             "total": 0.0,
@@ -808,6 +815,13 @@ class FilamentManager:
         progress = self._state(ROLE_PROGRESS)
         if _usable(progress):
             p = logic.num(progress.state)
+            stale = job.get("stale") or {}
+            if p is not None and "progress" in stale:
+                if p == stale["progress"]:
+                    p = None  # still the progress of the last print
+                else:
+                    stale.pop("progress")
+                    changed = True
             if p is not None and p > job["progress"]:
                 job["progress"], changed = min(100.0, p), True
         task = self._state(ROLE_TASK)
@@ -831,11 +845,19 @@ class FilamentManager:
                     active.add(s)
         if active != set(job["active"]):
             job["active"], changed = sorted(active), True
-        if not job.get("checked") and job["total"] > 0 and self._check_enough(job):
+        if not job.get("checked") and job["total"] > 0 and self._job_data_fresh(job) and self._check_enough(job):
             changed = True
         if changed:
             self._save()
             self._update()
+
+    @staticmethod
+    def _job_data_fresh(job: dict) -> bool:
+        """True once the weights belong to this print: they changed, or the print really started."""
+        stale = job.get("stale") or {}
+        if "progress" not in stale or "total" not in stale:
+            return True
+        return job["total"] != stale["total"] or job["weights"] != stale.get("weights")
 
     def _check_enough(self, job: dict) -> bool:
         """At the start of a print: warn when a spool has less filament than the print needs."""
@@ -880,6 +902,14 @@ class FilamentManager:
         job = self.data["job"]
         if job is not None:
             self._energy_tick()
+            shown = self._state(ROLE_PROGRESS)
+            shown = logic.num(shown.state) if _usable(shown) else None
+            # what the printer keeps showing until the next print starts
+            self.data["last_job"] = {
+                "total": job.get("total") or 0.0,
+                "weights": job.get("weights") or {},
+                "progress": shown if shown is not None else job.get("progress") or 0.0,
+            }
         self.data["job"] = None
         if job is None:
             return
@@ -1541,6 +1571,73 @@ class FilamentManager:
         rec["reverted"] = True
         if rec.get("ended"):
             logic.add_to_month(self.data["months"], self._month(rec["ended"]), rec, -1)
+        self._after_inventory_change()
+        return rec
+
+    async def async_edit_print(self, print_id: str, parts: list[dict[str, Any]]) -> dict:
+        """Correct a recorded print: which spool printed each part and how many grams.
+
+        The old spools get their grams back, the new ones lose them; costs and the month
+        statistics follow. A part without a spool counts as filament without a slot.
+        """
+        rec = next((p for p in self.data["prints"] if p["id"] == print_id and not p.get("reverted")), None)
+        if rec is None:
+            raise ServiceValidationError(translation_domain=DOMAIN, translation_key="print_not_found")
+        old = {p["spool_id"]: p for p in rec.get("parts", []) if p.get("spool_id")}
+        new_parts: list[dict[str, Any]] = []
+        for item in parts:
+            grams = logic.num(item.get("grams"))
+            if grams is None or grams < 0:
+                raise ServiceValidationError(
+                    translation_domain=DOMAIN, translation_key="bad_number", translation_placeholders={"field": "grams"}
+                )
+            ident = item.get("spool") or None
+            if ident is None:
+                spool_id, code = None, None
+            elif ident in old and ident not in self.data["spools"]:
+                spool_id, code = ident, old[ident].get("code")  # the spool was deleted since: keep it
+            else:
+                spool = self._require(ident)
+                spool_id, code = spool["id"], spool.get("code")
+            if grams > 0:
+                new_parts.append({"slot": str(item.get("slot") or ""), "spool_id": spool_id, "code": code, "grams": round(grams, 2)})
+        month = self._month(rec["ended"]) if rec.get("ended") else None
+        if month:
+            logic.add_to_month(self.data["months"], month, rec, -1)
+        for part in rec.get("parts", []):
+            spool = self.data["spools"].get(part.get("spool_id") or "")
+            if spool is not None:
+                spool["remaining_g"] = round((logic.num(spool.get("remaining_g")) or 0) + part["grams"], 1)
+        unassigned = 0.0
+        for part in new_parts:
+            spool = self.data["spools"].get(part["spool_id"] or "")
+            if part["spool_id"] is None:
+                unassigned += part["grams"]
+            elif spool is not None:
+                spool["remaining_g"] = round(max(0.0, (logic.num(spool.get("remaining_g")) or 0) - part["grams"]), 1)
+        material, guessed, each = logic.material_cost(
+            [(self.data["spools"].get(p["spool_id"] or ""), p["grams"]) for p in new_parts], self.spools()
+        )
+        for part, cost in zip(new_parts, each):
+            sp = self.data["spools"].get(part["spool_id"] or "") or {}
+            part["cost"], part["material"], part["brand"] = cost, sp.get("material") or "", sp.get("brand") or ""
+        cost = dict(rec.get("cost") or {})
+        if cost:
+            cost["material"] = round(material, 2)
+            cost["total"] = round(material + (logic.num(cost.get("energy")) or 0.0), 2)
+            cost["price_guessed"] = guessed
+        self.data["unassigned_g"] = round(max(0.0, self.data.get("unassigned_g", 0.0) - (rec.get("unassigned_g") or 0) + unassigned), 2)
+        rec.update(
+            {
+                "parts": new_parts,
+                "unassigned_g": round(unassigned, 2),
+                "total_g": round(sum(p["grams"] for p in new_parts), 2),
+                "cost": cost or rec.get("cost"),
+                "edited": True,
+            }
+        )
+        if month:
+            logic.add_to_month(self.data["months"], month, rec)
         self._after_inventory_change()
         return rec
 

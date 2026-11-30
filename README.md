@@ -102,7 +102,7 @@ sections: [printer, ams, code, low, shelf, history]   # pick and order what you 
 - **code**: type the code from the spool label (for example `A-BLA-BL-2`) to find the spool and put it into a slot with one tap. An unknown code opens *Add spool* with material and finish filled in from the code.
 - **low**: colours at or under the warning limit.
 - **shelf**: all spools grouped by material or by brand, identical spools on one pile, with search and filters by material and brand; tap a spool for details, weighing, editing and moving it to a slot. *Brands* and *Materials* edit code abbreviations and empty spool weights, *Export CSV* and *Import CSV* save and load the inventory, *Bambu Filament Manager* imports from the Bambu cloud, *Labels* prints the QR labels of many spools at once. In the spool details, *QR / NFC* shows and prints the label of one spool.
-- **history**: grams and cost of this month, recent prints with the grams per spool, the cost and an undo button, and the **Statistics** button.
+- **history**: grams and cost of this month, recent prints with the grams per spool and the cost, an **Edit** button (move the grams to the spool that really printed them, or correct them) and an undo button, and the **Statistics** button.
 
 | Statistics | Drying reminder and humidity |
 |---|---|
@@ -188,7 +188,7 @@ The code is created when you leave the code field empty. Brands of your own get 
 
 ## Actions
 
-`add_spool`, `update_spool`, `remove_spool`, `assign_slot`, `weigh_spool`, `set_empty_spool_weight`, `set_brand`, `set_material`, `import_spools`, `add_spool_from_slot`, `filament_manager_preview`, `filament_manager_import`, `filament_manager_undo`, `revert_print`, `get_inventory` (all under `bambu_filament_organiser.`). With several printers, the slot actions take an optional `printer` (its name or serial number); without it the first printer is used. They are described in **Developer tools → Actions**.
+`add_spool`, `update_spool`, `remove_spool`, `assign_slot`, `weigh_spool`, `set_empty_spool_weight`, `set_brand`, `set_material`, `import_spools`, `add_spool_from_slot`, `filament_manager_preview`, `filament_manager_import`, `filament_manager_undo`, `revert_print`, `edit_print`, `get_inventory` (all under `bambu_filament_organiser.`). With several printers, the slot actions take an optional `printer` (its name or serial number); without it the first printer is used. They are described in **Developer tools → Actions**.
 
 ## Events
 
@@ -203,7 +203,7 @@ The code is created when you leave the code field empty. Brands of your own get 
 3. otherwise the single slot that was active during the print,
 4. otherwise the grams are recorded as *without slot* and you get a notification.
 
-The grams are an estimate: the slicer weight is calculated, not measured, and a stopped print is counted by its progress (time, not filament). For an exact check, put the spool on a kitchen scale and use **Weigh** in the spool details; the empty spool weight is subtracted and the remaining grams are set to the real value. A wrong print can be taken back with the undo button in the print history.
+The grams are an estimate: the slicer weight is calculated, not measured, and a stopped print is counted by its progress (time, not filament). For an exact check, put the spool on a kitchen scale and use **Weigh** in the spool details; the empty spool weight is subtracted and the remaining grams are set to the real value. When a print was counted on the wrong spool, **Edit** in the print history moves its grams to the right spool; a wrong print can also be taken back with the undo button.
 
 ## Limitations
 

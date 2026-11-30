@@ -549,6 +549,24 @@
         }
       }
     },
+    "edit_print": {
+      "name": "Editar impressão",
+      "description": "Corrige uma impressão registrada: qual carretel imprimiu cada parte e quantos gramas. Os carretéis recebem os gramas de volta ou os perdem.",
+      "fields": {
+        "printer": {
+          "name": "Impressora",
+          "description": "Só com várias impressoras: o nome, o número de série ou o id da entrada da impressora. Sem ele, a primeira impressora é usada."
+        },
+        "print_id": {
+          "name": "Id da impressão",
+          "description": "Id do sensor da última impressão ou do histórico."
+        },
+        "parts": {
+          "name": "Partes",
+          "description": "Lista de partes: slot, carretel (id ou código, vazio para filamento sem carretel) e gramas."
+        }
+      }
+    },
     "get_inventory": {
       "name": "Obter estoque",
       "description": "Retorna todos os carretéis, slots e impressões recentes.",

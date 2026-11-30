@@ -549,6 +549,24 @@
         }
       }
     },
+    "edit_print": {
+      "name": "Muokkaa tulostusta",
+      "description": "Korjaa tallennetun tulostuksen: mikä kela tulosti kunkin osan ja kuinka monta grammaa. Kelat saavat grammat takaisin tai menettävät ne.",
+      "fields": {
+        "printer": {
+          "name": "Tulostin",
+          "description": "Vain useilla tulostimilla: tulostimen nimi, sarjanumero tai merkinnän tunnus. Ilman sitä käytetään ensimmäistä tulostinta."
+        },
+        "print_id": {
+          "name": "Tulostuksen tunnus",
+          "description": "Tunnus viimeisimmän tulostuksen anturista tai historiasta."
+        },
+        "parts": {
+          "name": "Osat",
+          "description": "Osien luettelo: paikka, kela (tunnus tai koodi, tyhjä, jos filamentilla ei ole kelaa) ja grammat."
+        }
+      }
+    },
     "get_inventory": {
       "name": "Hae varasto",
       "description": "Palauttaa kaikki kelat, paikat ja viimeisimmät tulostukset.",

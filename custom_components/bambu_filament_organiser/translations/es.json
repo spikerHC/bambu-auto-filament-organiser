@@ -549,6 +549,24 @@
         }
       }
     },
+    "edit_print": {
+      "name": "Editar impresión",
+      "description": "Corrige una impresión registrada: qué bobina imprimió cada parte y cuántos gramos. Las bobinas recuperan sus gramos o los pierden.",
+      "fields": {
+        "printer": {
+          "name": "Impresora",
+          "description": "Solo con varias impresoras: nombre, número de serie o id de entrada de la impresora. Sin él se usa la primera impresora."
+        },
+        "print_id": {
+          "name": "Id de impresión",
+          "description": "Id del sensor última impresión o del historial."
+        },
+        "parts": {
+          "name": "Partes",
+          "description": "Lista de partes: ranura, bobina (id o código, vacío para filamento sin bobina) y gramos."
+        }
+      }
+    },
     "get_inventory": {
       "name": "Leer inventario",
       "description": "Devuelve todas las bobinas, ranuras e impresiones recientes.",

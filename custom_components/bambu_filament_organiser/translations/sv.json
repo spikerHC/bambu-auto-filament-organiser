@@ -549,6 +549,24 @@
         }
       }
     },
+    "edit_print": {
+      "name": "Redigera utskrift",
+      "description": "Rättar en registrerad utskrift: vilken spole som skrev ut varje del och hur många gram. Spolarna får tillbaka sina gram eller förlorar dem.",
+      "fields": {
+        "printer": {
+          "name": "Skrivare",
+          "description": "Bara med flera skrivare: skrivarens namn, serienummer eller post-id. Utan det används den första skrivaren."
+        },
+        "print_id": {
+          "name": "Utskrifts-id",
+          "description": "Id från sensorn för senaste utskrift eller från historiken."
+        },
+        "parts": {
+          "name": "Delar",
+          "description": "Lista över delar: fack, spole (id eller kod, tomt för filament utan spole) och gram."
+        }
+      }
+    },
     "get_inventory": {
       "name": "Hämta lager",
       "description": "Returnerar alla spolar, fack och senaste utskrifter.",

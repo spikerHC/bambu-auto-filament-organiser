@@ -549,6 +549,24 @@
         }
       }
     },
+    "edit_print": {
+      "name": "Upraviť tlač",
+      "description": "Opraví zaznamenanú tlač: ktorá cievka tlačila každú časť a koľko gramov. Cievky dostanú gramy späť alebo o ne prídu.",
+      "fields": {
+        "printer": {
+          "name": "Tlačiareň",
+          "description": "Len pri viacerých tlačiarňach: názov tlačiarne, sériové číslo alebo id položky. Bez neho sa použije prvá tlačiareň."
+        },
+        "print_id": {
+          "name": "Id tlače",
+          "description": "Id zo senzora poslednej tlače alebo z histórie."
+        },
+        "parts": {
+          "name": "Časti",
+          "description": "Zoznam častí: slot, cievka (id alebo kód, prázdne pre filament bez cievky) a gramy."
+        }
+      }
+    },
     "get_inventory": {
       "name": "Načítať sklad",
       "description": "Vráti všetky cievky, sloty a posledné tlače.",

@@ -549,6 +549,24 @@
         }
       }
     },
+    "edit_print": {
+      "name": "Modifier une impression",
+      "description": "Corrige une impression enregistrée : quelle bobine a imprimé chaque partie et combien de grammes. Les bobines récupèrent leurs grammes ou les perdent.",
+      "fields": {
+        "printer": {
+          "name": "Imprimante",
+          "description": "Seulement avec plusieurs imprimantes : nom, numéro de série ou identifiant d'entrée de l'imprimante. Sans valeur, la première imprimante est utilisée."
+        },
+        "print_id": {
+          "name": "Id d'impression",
+          "description": "Id du capteur dernière impression ou de l'historique."
+        },
+        "parts": {
+          "name": "Parties",
+          "description": "Liste des parties : emplacement, bobine (id ou code, vide pour du filament sans bobine) et grammes."
+        }
+      }
+    },
     "get_inventory": {
       "name": "Lire le stock",
       "description": "Renvoie toutes les bobines, emplacements et dernières impressions.",

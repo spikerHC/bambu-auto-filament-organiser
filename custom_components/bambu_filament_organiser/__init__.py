@@ -146,6 +146,14 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
         rec = await mgr.async_revert_print(print_id)
         return {"print": rec}
 
+    async def edit_print(call: ServiceCall) -> ServiceResponse:
+        print_id = call.data["print_id"]
+        mgr = _for(hass, call)
+        if not call.data.get("printer"):
+            mgr = next((m for m in get_inventory(hass).printers() if any(r["id"] == print_id for r in m.data["prints"])), mgr)
+        rec = await mgr.async_edit_print(print_id, call.data["parts"])
+        return {"print": rec}
+
     async def get_inventory_service(call: ServiceCall) -> ServiceResponse:
         return _for(hass, call).snapshot_for_panel()
 
@@ -251,6 +259,16 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
         supports_response=opt,
     )
     reg(DOMAIN, "revert_print", revert_print, vol.Schema({vol.Optional("print_id"): cv.string, **_PRINTER}), supports_response=opt)
+    part = vol.Schema(
+        {vol.Optional("slot"): vol.Any(None, cv.string), vol.Optional("spool"): vol.Any(None, cv.string), vol.Required("grams"): vol.Coerce(float)}
+    )
+    reg(
+        DOMAIN,
+        "edit_print",
+        edit_print,
+        vol.Schema({vol.Required("print_id"): ident, vol.Required("parts"): vol.All(cv.ensure_list, [part]), **_PRINTER}),
+        supports_response=opt,
+    )
     reg(DOMAIN, "get_inventory", get_inventory_service, vol.Schema(_PRINTER), supports_response=SupportsResponse.ONLY)
 
     websocket_api.async_register_command(hass, ws_subscribe)

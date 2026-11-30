@@ -549,6 +549,24 @@
         }
       }
     },
+    "edit_print": {
+      "name": "Edytuj wydruk",
+      "description": "Poprawia zapisany wydruk: która szpula drukowała każdą część i ile gramów. Szpule odzyskują gramy albo je tracą.",
+      "fields": {
+        "printer": {
+          "name": "Drukarka",
+          "description": "Tylko przy kilku drukarkach: nazwa drukarki, numer seryjny lub id wpisu. Bez tego używana jest pierwsza drukarka."
+        },
+        "print_id": {
+          "name": "Id wydruku",
+          "description": "Id z czujnika ostatniego wydruku lub z historii."
+        },
+        "parts": {
+          "name": "Części",
+          "description": "Lista części: slot, szpula (id lub kod, puste dla filamentu bez szpuli) i gramy."
+        }
+      }
+    },
     "get_inventory": {
       "name": "Pobierz magazyn",
       "description": "Zwraca wszystkie szpule, sloty i ostatnie wydruki.",

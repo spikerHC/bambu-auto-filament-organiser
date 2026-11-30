@@ -549,6 +549,24 @@
         }
       }
     },
+    "edit_print": {
+      "name": "Druck bearbeiten",
+      "description": "Korrigiert einen erfassten Druck: welche Spule jeden Teil gedruckt hat und wie viele Gramm. Die Spulen bekommen ihre Gramm zurück oder verlieren sie.",
+      "fields": {
+        "printer": {
+          "name": "Drucker",
+          "description": "Nur bei mehreren Druckern: Name, Seriennummer oder Eintrags-ID des Druckers. Ohne Angabe wird der erste Drucker verwendet."
+        },
+        "print_id": {
+          "name": "Druck-Id",
+          "description": "Id aus dem Sensor letzter Druck oder aus dem Verlauf."
+        },
+        "parts": {
+          "name": "Teile",
+          "description": "Liste der Teile: Slot, Spule (Id oder Code, leer für Filament ohne Spule) und Gramm."
+        }
+      }
+    },
     "get_inventory": {
       "name": "Lager abrufen",
       "description": "Gibt alle Spulen, Slots und letzten Drucke zurück.",

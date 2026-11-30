@@ -549,6 +549,24 @@
         }
       }
     },
+    "edit_print": {
+      "name": "编辑打印",
+      "description": "更正已记录的打印：每个部分由哪个料盘打印以及用了多少克。料盘会退回或扣除相应的克数。",
+      "fields": {
+        "printer": {
+          "name": "打印机",
+          "description": "仅在有多台打印机时使用：打印机名称、序列号或条目 ID。留空则使用第一台打印机。"
+        },
+        "print_id": {
+          "name": "打印 id",
+          "description": "来自上次打印传感器或历史记录的 id。"
+        },
+        "parts": {
+          "name": "部分",
+          "description": "部分列表：槽位、料盘（id 或代码，没有料盘的耗材留空）和克数。"
+        }
+      }
+    },
     "get_inventory": {
       "name": "获取库存",
       "description": "返回所有料盘、槽位和最近的打印。",

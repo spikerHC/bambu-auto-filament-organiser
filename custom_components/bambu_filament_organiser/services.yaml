@@ -220,6 +220,21 @@ revert_print:
     print_id:
       selector:
         text:
+edit_print:
+  fields:
+    printer:
+      example: "Bambu Lab P1S"
+      selector:
+        text:
+    print_id:
+      required: true
+      selector:
+        text:
+    parts:
+      required: true
+      example: '[{"slot": "3", "spool": "A-BEZ-SUN", "grams": 50.97}, {"slot": "2", "spool": "A-SFI-ALZ", "grams": 5.93}]'
+      selector:
+        object:
 get_inventory:
   fields:
     printer:
