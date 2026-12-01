@@ -663,7 +663,7 @@ const STYLE = `
   .hist{overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
   .hist:not(.all) tr:nth-child(n+6){display:none}
   button.b.more{display:block;width:100%;margin-top:8px}
-  @container (max-width:520px){td.pn .parts span{white-space:normal}.pacts .b{padding:6px 9px}td{padding:7px 3px}}
+  @container (max-width:520px){td.pn .parts span{white-space:normal}.pacts .b{padding:6px 9px}}
   @media (max-width:600px){.form{grid-template-columns:1fr}.ring{width:104px;height:104px}.ring svg{width:104px;height:104px}.ams{flex-basis:100%}.ams .slots{grid-template-columns:repeat(2,1fr)}.form3{grid-template-columns:1fr 1fr}.form3 label:first-child{grid-column:1/-1}}
 `;
 
