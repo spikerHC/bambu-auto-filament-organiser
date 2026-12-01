@@ -55,7 +55,7 @@ Copy `custom_components/bambu_filament_organiser` from the [latest release](http
 - **It remembers your spools.** When you pick a spool for a slot by hand, the colour the AMS reports (and the RFID chip of a Bambu Lab spool) is remembered, so next time the same spool is recognised exactly, even when you have several of the same colour. A spool added from the AMS gets the Bambu colour name and brand when the AMS reports them.
 - **QR and NFC spool labels.** Every spool has a label with a QR code. Print it, or write the tag to an NFC sticker. Scan it with the Home Assistant app and your phone asks which slot you put the spool into; one tap and the inventory is right. Scanning a spool that is already in a slot also offers *Took it out*.
 - **Import from the Bambu Filament Manager.** If you keep your spools in the Filament Manager of Bambu Handy or Bambu Studio, import them in one go. You see a preview first: new spools, spools you probably already have, and where the weights differ. Nothing in your inventory is ever overwritten, and the last import can be undone.
-- **Check before a print.** When a print starts and a spool has less filament than the print needs, you get a notification right away, not when it runs out.
+- **Check before a print.** When a print starts and a spool has less filament than the print needs, you get a notification right away, not when it runs out. The check waits until the printer shows the grams and slots of the new print, and a warning that no longer holds (the print's grams changed) is taken back.
 - **Print cost.** Every print gets its cost: the filament it used (spool price divided by its net weight) plus the energy (printer power × print time, or the real use measured by the energy sensor of a smart plug).
 - **Time-of-use and dynamic tariffs.** Instead of one fixed price, pick an entity with the current electricity price (Tempo, peak/off-peak, Tibber, Octopus Agile, Nord Pool, ENTSO-E, a template sensor or an `input_number`). The energy of a print is added up minute by minute at the price of that minute, so a print that runs through a tariff change is counted right. Prices per kWh, MWh, Wh and in cents work. When the entity has no number, the fixed price is used. The print record shows the average price (`energy_price_avg`) and where it came from (`energy_price_source`: `entity` or `fixed`).
 - **Drying reminder and humidity.** Set the date a spool was dried in the spool editor (*Today* button). With *Drying reminder after (days)* in the options, a spool in the AMS dried longer ago gets a *Dry it* mark on the card and one notification. Pick a humidity sensor (the AMS humidity or a sensor in your dry box) to see it on the card and get a notification above your limit.
@@ -194,7 +194,7 @@ The code is created when you leave the code field empty. Brands of your own get 
 
 - `bambu_filament_organiser_print_recorded` after every counted print
 - `bambu_filament_organiser_low_filament` when a colour drops under the limit
-- `bambu_filament_organiser_not_enough_filament` when a print starts and a spool has less filament than it needs (`job`, `slots` with `slot`, `needed_g`, `left_g`)
+- `bambu_filament_organiser_not_enough_filament` when a print starts and a spool has less filament than it needs, again if other slots turn out short while it starts (`job`, `slots` with `slot`, `needed_g`, `left_g`)
 
 ## How the grams are found
 

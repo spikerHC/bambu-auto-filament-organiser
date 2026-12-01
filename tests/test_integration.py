@@ -820,3 +820,81 @@ async def test_edit_print(hass: HomeAssistant, bambu) -> None:
     by = {s["id"]: s["remaining_g"] for s in inv["spools"]}
     assert by[a["id"]] == 500.0 and by[b["id"]] == 1000.0
     assert float(hass.states.get("sensor.filament_month_usage").state) == 0
+
+
+async def test_not_enough_waits_for_the_new_print(hass: HomeAssistant, bambu) -> None:
+    """Issue #2: the printer shows the new name with the last print's AMS mapping and grams for a moment."""
+    calls, events = [], []
+
+    async def fake_notify(call):
+        calls.append(call.data)
+
+    hass.services.async_register("notify", "mobile_app_iphone", fake_notify)
+    hass.bus.async_listen("bambu_filament_organiser_not_enough_filament", lambda e: events.append(e.data))
+    entry = await setup(hass, bambu, {"notify_targets": ["mobile_app_iphone"]})
+    set_tray(hass, 4, "PLA", "#FFFFFFFF")
+    await svc(hass, "add_spool", {"material": "PLA", "color_name": "Čierna", "color": "#000000", "remaining_g": 800, "slot": "1"})
+    red = (await svc(hass, "add_spool", {"material": "PETG", "color_name": "Červená", "color": "#FF0000", "remaining_g": 900, "slot": "3"}, True))["spool"]
+    white = (await svc(hass, "add_spool", {"material": "PLA", "color_name": "Biela", "color": "#FFFFFF", "remaining_g": 10, "slot": "4"}, True))["spool"]
+    await hass.async_block_till_done()
+
+    async def print_on_slot_4():
+        hass.states.async_set(P + "nazov_ulohy", "old job", {"ams_mapping": [None, None, None, {"ams": 0, "tray": 3}]})
+        hass.states.async_set(P + "stav_tlace", "prepare")
+        await hass.async_block_till_done()
+        hass.states.async_set(P + "vaha_tlace", "8.43", {"AMS 1 Tray 4": 8.43})
+        hass.states.async_set(P + "priebeh_tlace", "0")
+        hass.states.async_set(P + "stav_tlace", "running")
+        await hass.async_block_till_done()
+        hass.states.async_set(P + "priebeh_tlace", "100")
+        hass.states.async_set(P + "stav_tlace", "finish")
+        await hass.async_block_till_done()
+
+    async def next_print(steps):
+        for step in steps:
+            step()
+            await hass.async_block_till_done()
+
+    new_name = lambda: hass.states.async_set(P + "nazov_ulohy", "new job", {"ams_mapping": [None, None, None, {"ams": 0, "tray": 3}]})
+    new_mapping = lambda: hass.states.async_set(P + "nazov_ulohy", "new job", {"ams_mapping": [{"ams": 0, "tray": 0}, {"ams": 0, "tray": 2}]})
+    prepare = lambda: hass.states.async_set(P + "stav_tlace", "prepare")
+    progress_0 = lambda: hass.states.async_set(P + "priebeh_tlace", "0")
+    weight_0 = lambda: hass.states.async_set(P + "vaha_tlace", "0", {"unit_of_measurement": "g"})
+    new_weights = lambda: hass.states.async_set(P + "vaha_tlace", "263.44", {"AMS 1 Tray 1": 25.5, "AMS 1 Tray 3": 237.94})
+    running = lambda: hass.states.async_set(P + "stav_tlace", "running")
+    finish = lambda: (hass.states.async_set(P + "priebeh_tlace", "100"), hass.states.async_set(P + "stav_tlace", "finish"))
+
+    await print_on_slot_4()  # leaves 1.57 g on the white spool in slot 4
+    assert events == []
+    # the order of the printer's updates varies; slot 4 must never be checked
+    await next_print([new_name, new_mapping, prepare, progress_0, weight_0, new_weights, running, finish])
+    await next_print([prepare, new_name, progress_0, new_mapping, new_weights, running, finish])
+    # without the last print on record (it ended in an older version)
+    entry.runtime_data.data.pop("last_job")
+    await next_print([new_name, prepare, progress_0, new_mapping, weight_0, new_weights, running, finish])
+    assert events == []
+    assert "bambu_filament_organiser_not_enough" not in notes(hass)
+
+    # a real shortfall is reported once the new print's grams are known
+    await svc(hass, "update_spool", {"spool": white["id"], "remaining_g": 100})
+    await print_on_slot_4()
+    await svc(hass, "update_spool", {"spool": red["id"], "remaining_g": 200})
+    await next_print([new_name, prepare, progress_0, new_mapping, weight_0])
+    assert events == []
+    await next_print([new_weights])
+    assert [s["slot"] for s in events[-1]["slots"]] == ["3"]
+    assert "bambu_filament_organiser_not_enough" in notes(hass)
+    assert calls[-1]["data"]["tag"] == "bambu_filament_organiser_not_enough"
+    # and taken back when the print's grams change and the spool is enough after all
+    smaller = lambda: hass.states.async_set(P + "vaha_tlace", "175.5", {"AMS 1 Tray 1": 25.5, "AMS 1 Tray 3": 150.0})
+    await next_print([smaller, running])
+    assert len(events) == 1
+    assert "bambu_filament_organiser_not_enough" not in notes(hass)
+    assert calls[-1] == {"message": "clear_notification", "data": {"tag": "bambu_filament_organiser_not_enough"}}
+    await next_print([finish])  # 50 g left in slot 3
+
+    # the same print again: its grams look like the last print's, so the check waits until it really runs
+    await next_print([prepare, progress_0, weight_0, smaller])
+    assert len(events) == 1
+    await next_print([running])
+    assert len(events) == 2 and events[-1]["slots"] == [{"slot": "3", "needed_g": 150.0, "left_g": 50.0}]
