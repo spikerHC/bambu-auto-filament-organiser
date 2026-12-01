@@ -61,6 +61,8 @@ DEFAULT_PRINTER_POWER = 100  # W, average draw of a Bambu Lab A1 / P1 while prin
 
 # printer states (lower case, from the Bambu Lab integration)
 RUNNING_STATES = ("running", "pause", "prepare", "slicing", "init")
+# the printer really prints; in the other running states it can still show the last print
+PRINTING_STATES = ("running", "pause")
 DONE_STATES = ("finish", "failed")
 
 UNASSIGNED = "unassigned"

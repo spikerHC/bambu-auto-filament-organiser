@@ -62,6 +62,7 @@ from .const import (
     FINISHES,
     MATERIAL_GROUPS,
     MATERIALS,
+    PRINTING_STATES,
     ROLE_ACTIVE_TRAY,
     ROLE_PROGRESS,
     ROLE_STATUS,
@@ -772,7 +773,11 @@ class FilamentManager:
         # until the print really starts, the printer still shows the progress and the grams of the
         # last print (100 % after a finished one): they must not be taken for this print
         last = self.data.get("last_job") or {}
-        stale: dict[str, Any] = {k: last[k] for k in ("total", "weights") if k in last}
+        stale: dict[str, Any] = {k: last[k] for k in ("total", "weights", "mapping") if k in last}
+        if "total" not in stale or "mapping" not in stale:
+            # not recorded for the last print (it ended in an older version): what the printer shows now may be its
+            for key, value in self._readings().items():
+                stale.setdefault(key, value)
         stale["progress"] = logic.num(last.get("progress")) if logic.num(last.get("progress")) is not None else 100.0
         self.data["job"] = {
             "stale": stale,
@@ -798,24 +803,44 @@ class FilamentManager:
         entity_id = self.entities.get(role)
         return self.hass.states.get(entity_id) if entity_id else None
 
+    def _readings(self) -> dict[str, Any]:
+        """Grams and AMS mapping the printer shows now."""
+        out: dict[str, Any] = {"total": 0.0, "weights": {}, "mapping": []}
+        weight = self._state(ROLE_WEIGHT)
+        if _usable(weight):
+            out["total"] = logic.num(weight.state) or 0.0
+            out["weights"] = logic.weights_by_slot(dict(weight.attributes))
+        task = self._state(ROLE_TASK)
+        if _usable(task) and isinstance(task.attributes.get("ams_mapping"), list):
+            out["mapping"] = list(task.attributes["ams_mapping"])
+        return out
+
+    def _printing(self) -> bool:
+        """The printer really prints (not only prepares the next print)."""
+        status = self._state(ROLE_STATUS)
+        return _usable(status) and status.state.lower() in PRINTING_STATES
+
     def _snapshot(self) -> None:
         """Keep the last useful values of the running job; they are often reset at the end."""
         job = self.data["job"]
         if job is None:
             return
-        changed = False
+        changed = data_changed = False
+        stale = job.get("stale") or {}
         weight = self._state(ROLE_WEIGHT)
         if _usable(weight):
             total = logic.num(weight.state) or 0.0
             breakdown = logic.weights_by_slot(dict(weight.attributes))
             if total > 0 and total != job["total"]:
                 job["total"], changed = total, True
+                if not breakdown and job["weights"] and job["weights"] == stale.get("weights"):
+                    job["weights"] = {}  # the slots of the last print; this one has no breakdown
             if breakdown and breakdown != job["weights"]:
                 job["weights"], changed = breakdown, True
+            data_changed = changed
         progress = self._state(ROLE_PROGRESS)
         if _usable(progress):
             p = logic.num(progress.state)
-            stale = job.get("stale") or {}
             if p is not None and "progress" in stale:
                 if p == stale["progress"]:
                     p = None  # still the progress of the last print
@@ -830,47 +855,64 @@ class FilamentManager:
                 job["name"], changed = task.state, True
             mapping = task.attributes.get("ams_mapping")
             if isinstance(mapping, list) and mapping and mapping != job["mapping"]:
-                job["mapping"], changed = list(mapping), True
+                job["mapping"], changed, data_changed = list(mapping), True, True
+        printing = self._printing()
         active = set(job["active"])
-        for slot, entity_id in self.trays.items():
+        # before the print really starts, the tray of the last print can still be the active one
+        for slot, entity_id in self.trays.items() if printing else ():
             st = self.hass.states.get(entity_id)
             if _usable(st) and st.attributes.get("active") is True:
                 active.add(slot)
         tray = self._state(ROLE_ACTIVE_TRAY)
-        if _usable(tray) and tray.state != "none":
+        if printing and _usable(tray) and tray.state != "none":
             ams, idx = logic.num(tray.attributes.get("ams_index")), logic.num(tray.attributes.get("tray_index"))
             if ams is not None:
                 s = logic.slot_from_unit(ams, idx, self.trays, self.rack)
                 if s in self.trays:
                     active.add(s)
         if active != set(job["active"]):
-            job["active"], changed = sorted(active), True
-        if not job.get("checked") and job["total"] > 0 and self._job_data_fresh(job) and self._check_enough(job):
-            changed = True
+            job["active"], changed, data_changed = sorted(active), True, True
+        if job["total"] > 0 and (not job.get("checked") or data_changed) and self._job_data_fresh(job, printing):
+            changed = self._check_enough(job) or changed
         if changed:
             self._save()
             self._update()
 
-    @staticmethod
-    def _job_data_fresh(job: dict) -> bool:
-        """True once the weights belong to this print: they changed, or the print really started."""
+    def _job_data_fresh(self, job: dict, printing: bool) -> bool:
+        """True once the grams and slots belong to this print, not to the last one the printer still shows."""
         stale = job.get("stale") or {}
-        if "progress" not in stale or "total" not in stale:
-            return True
-        return job["total"] != stale["total"] or job["weights"] != stale.get("weights")
+        if printing and ("progress" not in stale or not _usable(self._state(ROLE_PROGRESS))):
+            return True  # the print really runs: everything shown now is its own
+        if job["weights"]:
+            return job["weights"] != stale.get("weights")
+        if job["total"] == stale.get("total"):
+            return False
+        # no grams per slot: the slots come from the AMS mapping, which also changes a moment later
+        return not job["mapping"] or job["mapping"] != stale.get("mapping")
 
     def _check_enough(self, job: dict) -> bool:
-        """At the start of a print: warn when a spool has less filament than the print needs."""
+        """When a print starts: warn when a spool has less filament than the print needs.
+
+        Runs again when the grams or the slots of the print change; a warning that no longer
+        holds is taken back. Returns True when the job changed.
+        """
         split = logic.split_print(job.get("total"), job.get("weights") or {}, job.get("mapping"), job.get("active"), 1.0, self.trays, self.rack)
         if not split or set(split) == {UNASSIGNED}:
             return False  # not known yet which slots print
+        first = not job.get("checked")
         job["checked"] = True
         remaining = {}
         for slot in split:
             spool = self.spool_in_slot(slot) if slot != UNASSIGNED else None
             remaining[slot] = logic.num(spool.get("remaining_g")) if spool else None
         short = logic.shortfalls(split, remaining)
+        slots = sorted(s for s, _n, _l in short)
+        if not first and slots == job.get("short", []):
+            return False  # nothing new to say
+        job["short"] = slots
         if not short:
+            if not first:
+                self._dismiss("not_enough")
             return True
         lang = self.language
         lines = [
@@ -894,6 +936,7 @@ class FilamentManager:
                 "not_enough",
                 text(lang, "short_title"),
                 text(lang, "short_body", job=job.get("name") or "?") + "\n" + "\n".join(lines),
+                tag=True,
             )
         return True
 
@@ -908,6 +951,7 @@ class FilamentManager:
             self.data["last_job"] = {
                 "total": job.get("total") or 0.0,
                 "weights": job.get("weights") or {},
+                "mapping": job.get("mapping") or [],
                 "progress": shown if shown is not None else job.get("progress") or 0.0,
             }
         self.data["job"] = None
@@ -1121,7 +1165,8 @@ class FilamentManager:
                     data["data"] = {"actions": actions, "tag": f"{DOMAIN}_{notice_id}"}
                 self.hass.async_create_task(self.hass.services.async_call("notify", service, data, blocking=False))
 
-    def _notify(self, notice_id: str, title: str, message: str) -> None:
+    def _notify(self, notice_id: str, title: str, message: str, tag: bool = False) -> None:
+        """tag: phones replace the notification with the same id and it can be taken back (_dismiss)."""
         if self.options.get(CONF_PERSISTENT, DEFAULT_PERSISTENT):
             persistent_notification.async_create(
                 self.hass, message, title=title, notification_id=f"{DOMAIN}_{notice_id}"
@@ -1131,11 +1176,19 @@ class FilamentManager:
             if not self.hass.services.has_service("notify", service):
                 _LOGGER.warning("Notify service notify.%s not found", service)
                 continue
-            self.hass.async_create_task(
-                self.hass.services.async_call(
-                    "notify", service, {"title": title, "message": message}, blocking=False
-                )
-            )
+            data: dict[str, Any] = {"title": title, "message": message}
+            if tag and service.startswith("mobile_app_"):
+                data["data"] = {"tag": f"{DOMAIN}_{notice_id}"}
+            self.hass.async_create_task(self.hass.services.async_call("notify", service, data, blocking=False))
+
+    def _dismiss(self, notice_id: str) -> None:
+        """Take back a notification sent with tag=True."""
+        persistent_notification.async_dismiss(self.hass, f"{DOMAIN}_{notice_id}")
+        for target in self.options.get(CONF_NOTIFY_TARGETS, []) or []:
+            service = target.split(".", 1)[-1]
+            if service.startswith("mobile_app_") and self.hass.services.has_service("notify", service):
+                data = {"message": "clear_notification", "data": {"tag": f"{DOMAIN}_{notice_id}"}}
+                self.hass.async_create_task(self.hass.services.async_call("notify", service, data, blocking=False))
 
     # ------------------------------------------------------------ inventory API
 
