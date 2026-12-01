@@ -24,7 +24,7 @@ Owner: Tomas (GitHub `spikerHC`). Chat with him in Slovak; code, comments, READM
 | `messages.py` | ~670 | Notification texts `MESSAGES[lang][key]` and `text()`, `slot_label()`. |
 | `services.yaml` | | Action fields (names and descriptions come from translations). |
 | `translations/*.json` | | Config, options, entities, actions, exceptions, selector options. 21 files. `strings.json` is generated locally and git-ignored; never commit it. |
-| `frontend/card.js` | ~1500 | Lovelace card `custom:bambu-filament-organiser-card` and its editor. Top: constants, `langOf`, the text table `L` (one entry per language), helpers, spool drawing (`reel`, `pile`, `FX`, `FLANGE`), `STYLE` (CSS). Class `FilamentOrganiserCard`: `render` (full) and `_renderLive` (only changed sections), sections `liveHtml`/`sec_ams`/`sec_code`/`sec_low`/`sec_shelf`/`sec_history`, `bind` (event handlers), dialogs `openSpool`/`openEdit`/`openWeigh`/`openPrint` (edit a print)/`openStats`/`openLabels`/`openBrands`/`openMaterials`/`openImport`. |
+| `frontend/card.js` | ~1500 | Lovelace card `custom:bambu-filament-organiser-card` and its editor. Top: constants, `langOf`, the text table `L` (one entry per language), helpers, spool drawing (`reel`, `pile`, `FX`, `FLANGE`), `STYLE` (CSS). Class `FilamentOrganiserCard`: `render` (full) and `_renderLive` (only changed sections), sections `sec_overview` (tiles on top)/`liveHtml`/`sec_ams` (`slotHtml`: colour glow, remaining ring)/`sec_code`/`sec_low`/`sec_shelf` (colour groups `colorGroup`/`CG`)/`sec_history` (`.hist` scroll window sized by `_fitHistory`, `_observeLayout`), `bind` (event handlers), dialogs `openSpool`/`openEdit`/`openWeigh`/`openPrint` (edit a print)/`openStats`/`openLabels`/`openBrands`/`openMaterials`/`openImport`. |
 | `frontend/panel.js` | 50 | Sidebar panel: the card with all sections plus a colour scheme switch. |
 | `frontend/qrcode.js` | | Third-party QR generator (MIT). Do not edit or read. |
 
@@ -63,6 +63,7 @@ Lookup: full code first (pt-BR), then the base (pt), `nn`/`no` → `nb`, else en
 ## Known pitfalls
 
 - **Card CSS lives in one shadow DOM.** Class names collide across sections: `.stats` is the print figures in the printer section, the statistics dialog list is `.statl`. Search `STYLE` for a class before adding one.
+- **Wide layout heights.** The prints list (`.hist`) gets a `max-height` from `_fitHistory` so the side column ends with the printer/AMS column (min `HIST_MIN`); a ResizeObserver re-fits it. On narrow cards CSS hides rows after the fifth until *Show more* (`HIST_SHORT`, keep the `nth-child(n+6)` rules in sync).
 - `display:flex` on a class overrides the `hidden` attribute; the card has `[hidden]{display:none!important}`, keep it.
 - Long texts in other languages (Finnish, Icelandic, Portuguese) must wrap; check the card at phone width (390 px) after layout changes.
 - The card file is cached by browsers and the HA app; the panel loads `card.js` with the version query, so a version bump is what makes users see a new card.

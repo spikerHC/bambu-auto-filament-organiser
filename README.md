@@ -10,7 +10,7 @@ No helpers, no automations, no YAML: install it from HACS, pick your printer, ad
 
 **20 languages:** English · Deutsch · Français · Español · Italiano · Português · Português (Brasil) · Română · Nederlands · Svenska · Dansk · Norsk · Suomi · Íslenska · Polski · Čeština · Slovenčina · Русский · 简体中文 · 日本語. The integration, the dashboard card, the side panel and the notifications follow the language of your Home Assistant profile. Norwegian Nynorsk shows the Bokmål texts.
 
-![Dashboard card on a wide screen: live print with cost and grams per slot, AMS slots, spool code, colours running low, prints of the month and the spool shelf](https://raw.githubusercontent.com/spikerHC/bambu-auto-filament-organiser/main/docs/images/card-wide.png)
+![A print runs to the end: the grams come off the spools in the AMS, the colours running low and the print history update](https://raw.githubusercontent.com/spikerHC/bambu-auto-filament-organiser/main/docs/images/live-print.gif)
 
 ## Installation
 
@@ -88,21 +88,24 @@ It is tested on an A1 with AMS Lite; reports from other printers are welcome.
 
 The integration brings its own card, nothing else to install. **Edit dashboard → Add card → Bambu Auto Filament Organiser**. The card has a visual editor for the title, the colour scheme and the sections. In YAML:
 
+![Dashboard card on a wide screen: overview tiles, live print with cost and grams per slot, AMS slots, spool code, colours running low, prints of the month and the spool shelf](https://raw.githubusercontent.com/spikerHC/bambu-auto-filament-organiser/main/docs/images/card-wide.png)
+
 ```yaml
 type: custom:bambu-filament-organiser-card
-sections: [printer, ams, code, low, shelf, history]   # pick and order what you want
+sections: [overview, printer, ams, code, low, shelf, history]   # pick and order what you want
 # title: Filament
-# history_rows: 10
+# history_rows: 50       # how many recent prints the list keeps
 # scheme: bambu          # default (Home Assistant), bambu (dark, green accent) or bambu_light
 # printer: P1S           # with several printers: always show this one (otherwise the card has a printer switch)
 ```
 
+- **overview**: four tiles at the top: filament in stock (spools and value), this month (grams, prints, cost), how many colours are running low, and the print running now (progress) or the last print.
 - **printer**: live progress, layer, time left and finish time, expected cost, the grams of the job per slot (on the spool / still needed), nozzle and bed temperature, and a warning when a spool will not have enough filament.
-- **ams**: every AMS slot and the external spool, drawn as real spools whose filament winds down as it runs out, with their finish (see [Spools that look like yours](#spools-that-look-like-yours)). The slot that is printing is highlighted. Warnings with "Is it …?" suggestions and *New spool from AMS*.
+- **ams**: every AMS slot and the external spool, drawn as real spools whose filament winds down as it runs out, with their finish (see [Spools that look like yours](#spools-that-look-like-yours)). Each slot glows in the colour of its filament, and a ring around the spool shows how much is left (green, orange under 35 %, red at the warning limit). The slot that is printing is highlighted. Warnings with "Is it …?" suggestions and *New spool from AMS*.
 - **code**: type the code from the spool label (for example `A-BLA-BL-2`) to find the spool and put it into a slot with one tap. An unknown code opens *Add spool* with material and finish filled in from the code.
 - **low**: colours at or under the warning limit.
-- **shelf**: all spools grouped by material or by brand, identical spools on one pile, with search and filters by material and brand; tap a spool for details, weighing, editing and moving it to a slot. *Brands* and *Materials* edit code abbreviations and empty spool weights, *Export CSV* and *Import CSV* save and load the inventory, *Bambu Filament Manager* imports from the Bambu cloud, *Labels* prints the QR labels of many spools at once. In the spool details, *QR / NFC* shows and prints the label of one spool.
-- **history**: grams and cost of this month, recent prints with the grams per spool and the cost, an **Edit** button (move the grams to the spool that really printed them, or correct them) and an undo button, and the **Statistics** button.
+- **shelf**: all spools grouped by material, brand or colour, identical spools on one pile, with search and filters by material, brand and colour (white, grey, black, beige, brown, red … taken from the spool colour); tap a spool for details, weighing, editing and moving it to a slot. *Brands* and *Materials* edit code abbreviations and empty spool weights, *Export CSV* and *Import CSV* save and load the inventory, *Bambu Filament Manager* imports from the Bambu cloud, *Labels* prints the QR labels of many spools at once. In the spool details, *QR / NFC* shows and prints the label of one spool.
+- **history**: grams and cost of this month, recent prints with the grams per spool and the cost (on a wide screen the list scrolls next to the printer and AMS, on a phone it shows the last five with *Show more*), an **Edit** button (move the grams to the spool that really printed them, or correct them) and an undo button, and the **Statistics** button.
 
 | Statistics | Drying reminder and humidity |
 |---|---|
@@ -131,6 +134,8 @@ For dual, tri-colour and gradient filament, choose the finish and the editor sho
 **Piles.** Spools of the same brand, material, finish and colour that are not empty lie on one pile with their count (×3), the grams of all of them together and a bar for the spool in front (the one in a slot, otherwise the one with the least left; red under the warning limit). Tap the pile to open it and see every spool, tap it again to close it.
 
 ![The spool shelf: piles of identical spools, finishes from matte to stone, dual, tri-colour and gradient filament](https://raw.githubusercontent.com/spikerHC/bambu-auto-filament-organiser/main/docs/images/shelf.png)
+
+![Filter the shelf by material, open a pile, spool details with the QR label, filter by colour and search](https://raw.githubusercontent.com/spikerHC/bambu-auto-filament-organiser/main/docs/images/shelf.gif)
 
 | An open pile | Second and third colour in the spool editor |
 |---|---|

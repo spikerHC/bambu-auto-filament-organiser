@@ -3,3 +3,14 @@ window.DATA={"spools": [{"colors": "", "id": "d00", "brand": "Bambu Lab", "mater
 window.STATES={"sensor.a1_print_status": {"state": "running"}, "sensor.a1_print_progress": {"state": "62"}, "sensor.a1_print_weight": {"state": "64.5", "attributes": {"AMS 1 Tray 3": 46.2, "AMS 1 Tray 1": 18.3}}, "sensor.a1_subtask_name": {"state": "Desk organizer"}, "sensor.a1_remaining_time": {"state": "84", "attributes": {"unit_of_measurement": "min"}}, "sensor.a1_end_time": {"state": "2026-11-28T10:23:00+00:00"}, "sensor.a1_nozzle_temp": {"state": "249"}, "sensor.a1_target_nozzle_temp": {"state": "250"}, "sensor.a1_bed_temp": {"state": "70"}, "sensor.a1_target_bed_temp": {"state": "70"}, "sensor.a1_current_layer": {"state": "112"}, "sensor.a1_total_layers": {"state": "181"}};
 window.MATS={"basic": ["PLA", "PLA+", "PLA Matte", "PLA Silk", "PLA Wood", "PLA Marble", "PLA-CF", "PLA HF", "PETG", "PETG HF", "PETG-CF", "PCTG", "TPU"], "tech": ["ABS", "ABS-GF", "ASA", "ASA-CF", "PC", "PC-CF", "PC-ABS", "PA", "PA-CF", "PA6-CF", "PA6-GF", "PA12-CF", "PAHT-CF", "PPA-CF", "PET-CF", "PPS", "PPS-CF", "PP", "PP-GF", "POM"], "hot": ["PEEK", "PEKK", "PEI"], "support": ["PVA", "BVOH", "HIPS"]};
 
+// older prints, enough for the prints list to scroll next to the AMS
+(() => {
+  const names = ["Hook", "Cable clips x12", "Lamp shade", "Gear set", "Coaster", "Phone stand", "Planter", "Bracket", "Vase", "Keychain", "Box lid", "Box"];
+  const codes = [["A-BLA-BL", "d00", "1"], ["A-WHI-POL", "d01", "2"], ["G-RED-SUN", "d02", "3"], ["AG-BLU-PRU", "d03", "4"]];
+  const t0 = window.DATA.prints[window.DATA.prints.length - 1].ended;
+  names.forEach((name, i) => {
+    const [code, spool_id, slot] = codes[i % codes.length], g = Math.round((8 + (i * 37) % 120) * 10) / 10;
+    window.DATA.prints.push({id: `o${i}`, name, state: "finish", factor: 1, ended: t0 - (i + 1) * 30000, total_g: g, parts: [{code, spool_id, slot, grams: g}], unassigned_g: 0,
+      cost: {material: +(g * 0.02).toFixed(2), energy: 0.04, kwh: 0.2, total: +(g * 0.02 + 0.04).toFixed(2), energy_source: "estimate"}});
+  });
+})();
