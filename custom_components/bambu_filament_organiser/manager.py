@@ -363,7 +363,9 @@ class Inventory:
             offer = list(self.data.get("fm_offer") or [])
             if offer:
                 try:
-                    res = await m.async_fm_import(offer, {})
+                    # only what is still new: an entry matched to a spool in stock meanwhile is not added again
+                    fresh = {r["fm_id"] for r in m.fm_preview()["add"]}
+                    res = await m.async_fm_import([f for f in offer if f in fresh], {})
                 except ServiceValidationError:
                     return
                 self.data["fm_offer"] = []
@@ -1557,7 +1559,11 @@ class FilamentManager:
         return {**plan, "entity_id": self.fm_entity(), "can_undo": bool(last.get("added") or last.get("linked"))}
 
     async def async_fm_import(self, add: list[str] | None, link: dict[str, str] | None) -> dict[str, Any]:
-        """Add the chosen Filament Manager spools; link the others to spools we already have. Our spools keep their grams."""
+        """Add the chosen Filament Manager spools; link the others to spools we already have. Our spools keep their grams.
+
+        A link replaces an fm_id whose entry is gone from the Filament Manager (Bambu replaces entries, for example
+        with an RFID one). An entry that is both added and linked is only linked, so no duplicate is made.
+        """
         plan = logic.fm_plan(self._fm_items(), list(self.data["spools"].values()))
         rows = {r["fm_id"]: r for k in ("add", "same", "linked") for r in plan[k]}
         wanted = [str(x) for x in (add if add is not None else [r["fm_id"] for r in plan["add"]])]
@@ -1565,7 +1571,22 @@ class FilamentManager:
             link = {}
         added: list[str] = []
         linked: list[str] = []
+        before: dict[str, str] = {}
+        taken = {str(sp["fm_id"]) for sp in self.data["spools"].values() if sp.get("fm_id")}
+        for fid, spool_id in link.items():
+            fid = str(fid)
+            spool = self.data["spools"].get(str(spool_id))
+            old = str(spool.get("fm_id") or "") if spool is not None else ""
+            if spool is None or fid not in rows or fid in taken or old in rows:
+                continue
+            if old:
+                before[spool["id"]] = old
+            spool["fm_id"] = fid
+            taken.add(fid)
+            linked.append(spool["id"])
         for fid in wanted:
+            if fid in taken:
+                continue
             row = rows.get(fid)
             if row is None or row in plan["linked"]:
                 continue
@@ -1575,14 +1596,9 @@ class FilamentManager:
             stored = self.data["spools"][spool["id"]]
             stored["fm_id"] = fid
             stored["estimate"] = False
+            taken.add(fid)
             added.append(spool["id"])
-        for fid, spool_id in link.items():
-            spool = self.data["spools"].get(str(spool_id))
-            if spool is None or spool.get("fm_id") or str(fid) not in rows or str(fid) in wanted:
-                continue
-            spool["fm_id"] = str(fid)
-            linked.append(spool["id"])
-        self.data["fm_last"] = {"at": time.time(), "added": added, "linked": linked}
+        self.data["fm_last"] = {"at": time.time(), "added": added, "linked": linked, "before": before}
         self._after_inventory_change()
         return {"added": len(added), "linked": len(linked), "diff": len(plan["diff"])}
 
@@ -1603,9 +1619,14 @@ class FilamentManager:
                 continue
             self.data["spools"].pop(sid)
             removed += 1
+        before = last.get("before") or {}
         for sid in last.get("linked", []):
             spool = self.data["spools"].get(sid)
-            if spool is not None:
+            if spool is None:
+                continue
+            if before.get(sid):
+                spool["fm_id"] = before[sid]
+            else:
                 spool.pop("fm_id", None)
         self.data["fm_last"] = {}
         self._after_inventory_change()

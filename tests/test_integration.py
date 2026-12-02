@@ -558,6 +558,47 @@ async def test_filament_manager_import(hass: HomeAssistant, bambu) -> None:
         await svc(hass, "filament_manager_undo")
 
 
+async def test_filament_manager_entry_replaced_by_bambu(hass: HomeAssistant, bambu) -> None:
+    """Issue #2: the spool was linked to an entry Bambu replaced by a new one with RFID; link it, no duplicate."""
+    from homeassistant.helpers import entity_registry as er
+
+    entry = await setup(hass, bambu, {"fm_daily": True})
+    mgr = entry.runtime_data
+    er.async_get(hass).async_get_or_create(
+        "sensor", "bambu_lab", "filament_inventory_me_filament_inventory", config_entry=bambu, suggested_object_id="filament_inventory"
+    )
+    blue = (await svc(hass, "add_spool", {"brand": "Bambu Lab", "material": "PLA", "color_name": "Modrá", "color": "#0A2989", "remaining_g": 640}, True))["spool"]
+    red = (await svc(hass, "add_spool", {"brand": "Bambu Lab", "material": "PLA", "color_name": "Červená", "color": "#C12E1F", "remaining_g": 300}, True))["spool"]
+    mgr.find(blue["id"])["fm_id"] = "18680513"  # imported before, the entry is gone now
+    mgr.find(red["id"])["fm_id"] = "777"
+    fm = [
+        {"id": "24530856", "vendor": "Bambu Lab", "name": "PLA Basic", "type": "PLA", "color": "0A2989FF", "remaining_g": 1000, "total_g": 1000, "rfid": "A1B2C3D4"},
+        {"id": "31", "vendor": "Bambu Lab", "name": "PLA Basic", "type": "PLA", "color": "C12E1FFF", "remaining_g": 1000, "total_g": 1000, "rfid": "E5F6"},
+    ]
+    hass.states.async_set("sensor.filament_inventory", "2", {"spools": fm})
+    plan = await svc(hass, "filament_manager_preview", response=True)
+    assert {r["fm_id"]: r["spool_id"] for r in plan["same"]} == {"24530856": blue["id"], "31": red["id"]}
+    assert plan["add"] == []
+    # the daily check does not offer them as new spools
+    await mgr.inv._fm_daily()
+    assert f"{D}_fm_new" not in notes(hass)
+    # a link replaces the old id; the same entry in add and link is only linked
+    res = await svc(hass, "filament_manager_import", {"add": ["24530856", "31"], "link": {"24530856": blue["id"], "31": red["id"]}}, response=True)
+    assert res["added"] == 0 and res["linked"] == 2
+    assert len(mgr.spools()) == 2
+    assert mgr.find(blue["id"])["fm_id"] == "24530856" and mgr.find(blue["id"])["remaining_g"] == 640
+    assert mgr.find(red["id"])["fm_id"] == "31"
+    plan = await svc(hass, "filament_manager_preview", response=True)
+    assert plan["add"] == [] and plan["same"] == [] and len(plan["linked"]) == 2
+    # undo puts the old ids back
+    await svc(hass, "filament_manager_undo", response=True)
+    assert mgr.find(blue["id"])["fm_id"] == "18680513" and mgr.find(red["id"])["fm_id"] == "777"
+    # a spool linked to an entry that still exists is not moved to another entry
+    mgr.find(red["id"])["fm_id"] = "31"
+    res = await svc(hass, "filament_manager_import", {"add": [], "link": {"24530856": red["id"]}}, response=True)
+    assert res["linked"] == 0 and mgr.find(red["id"])["fm_id"] == "31"
+
+
 async def test_two_printers_share_the_inventory(hass: HomeAssistant, bambu) -> None:
     from homeassistant.helpers import device_registry as dr, entity_registry as er
 
