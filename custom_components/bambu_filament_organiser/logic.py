@@ -602,16 +602,32 @@ def _generic(brand: Any) -> bool:
     return deacc(brand).lower().strip() in ("", "generic", "unknown", "other", "-")
 
 
+def template_name(t: dict) -> str:
+    """Default name of a spool template, e.g. "Gembird ABS 1 kg"."""
+    net = num(t.get("net_g"))
+    size = ""
+    if net:
+        size = f"{net / 1000:g} kg" if net >= 1000 and net % 100 == 0 else f"{net:g} g"
+    parts = [str(t.get("brand") or "").strip(), str(t.get("material") or "").strip()]
+    finish = str(t.get("finish") or "").strip()
+    if finish and finish.lower() not in parts[1].lower():
+        parts.append(finish)
+    return " ".join(p for p in [*parts, size] if p) or "Template"
+
+
 def fm_plan(items: list[dict], spools: list[dict]) -> dict[str, list[dict]]:
     """What an import from the Filament Manager would do. Nothing in our inventory is ever changed.
 
     linked: imported before (same Filament Manager id or the same RFID chip) -> skipped
-    same:   probably the same spool already in our inventory (material, colour, brand) -> skipped unless chosen
+    same:   probably the same spool already in our inventory (material, colour, brand) -> skipped unless chosen;
+            a spool linked to an entry that is gone from the Filament Manager (Bambu replaced it, for example
+            with an RFID entry) can be paired again
     add:    new spools; "similar" when a spool like it is in stock, so it is not ticked by default
     diff:   linked or same spools whose weight differs; our weight is kept
     """
     plan: dict[str, list[dict]] = {"add": [], "same": [], "linked": [], "diff": []}
     ours = [sp for sp in spools if not sp.get("archived")]
+    current = {str(i["id"]) for i in items if isinstance(i, dict) and i.get("id") not in (None, "")}
     by_fm = {str(sp["fm_id"]): sp for sp in spools if sp.get("fm_id")}
     by_tag = {sp["ams_tag"]: sp for sp in ours if sp.get("ams_tag")}
     rows: list[dict] = []
@@ -643,7 +659,7 @@ def fm_plan(items: list[dict], spools: list[dict]) -> dict[str, list[dict]]:
         if i in hits:
             continue
         for sp in ours:
-            if sp["id"] in used or sp.get("fm_id") or not alike(sp, row):
+            if sp["id"] in used or str(sp.get("fm_id") or "") in current or not alike(sp, row):
                 continue
             d = color_distance(sp.get("color"), row["color"])
             dg = abs((num(sp.get("remaining_g")) or 0) - row["remaining_g"])

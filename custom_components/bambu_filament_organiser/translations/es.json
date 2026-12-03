@@ -202,6 +202,15 @@
     },
     "printer_not_found": {
       "message": "No se encontró la impresora {printer}. Impresoras: {printers}."
+    },
+    "template_not_found": {
+      "message": "No se encontró la plantilla {template}."
+    },
+    "template_fields": {
+      "message": "Indica una bobina, o al menos una marca o un material, para la plantilla."
+    },
+    "template_exists": {
+      "message": "Ya existe una plantilla llamada {template}."
     }
   },
   "services": {
@@ -276,6 +285,10 @@
         "note": {
           "name": "Nota",
           "description": "Cualquier nota."
+        },
+        "template": {
+          "name": "Plantilla",
+          "description": "Plantilla (nombre o id) que rellena todo excepto el color: marca, material, acabado, peso neto, precio y peso de bobina vacía. Los campos indicados aquí tienen prioridad."
         },
         "slot": {
           "name": "Ranura",
@@ -492,6 +505,58 @@
         "tare_g": {
           "name": "Peso de bobina vacía",
           "description": "Peso de la bobina vacía. Vacío: valor conocido de la marca o 200 g."
+        }
+      }
+    },
+    "save_template": {
+      "name": "Guardar plantilla",
+      "description": "Guarda todo de una bobina excepto el color (marca, material, acabado, peso neto, precio, peso de bobina vacía) como plantilla, para añadir rápido bobinas de otros colores.",
+      "fields": {
+        "spool": {
+          "name": "Bobina",
+          "description": "Bobina de la que se toma la plantilla: código (p. ej. B-AMA-GEM) o id."
+        },
+        "template": {
+          "name": "Plantilla",
+          "description": "Plantilla (nombre o id) que se cambia o renombra. Vacío: plantilla nueva; una con el mismo nombre se reemplaza."
+        },
+        "name": {
+          "name": "Nombre",
+          "description": "Nombre de la plantilla, p. ej. Gembird ABS 1 kg. Vacío: se forma con la marca, el material y el peso neto."
+        },
+        "brand": {
+          "name": "Marca",
+          "description": "p. ej. Bambu Lab, Sunlu, Prusament."
+        },
+        "material": {
+          "name": "Material",
+          "description": "PLA, PETG, ASA…"
+        },
+        "finish": {
+          "name": "Acabado",
+          "description": "Superficie del filamento."
+        },
+        "net_g": {
+          "name": "Peso neto",
+          "description": "Peso del filamento de una bobina llena."
+        },
+        "price": {
+          "name": "Precio",
+          "description": "Precio de la bobina."
+        },
+        "tare_g": {
+          "name": "Peso de bobina vacía",
+          "description": "Peso de la bobina vacía. Vacío: valor conocido de la marca o 200 g."
+        }
+      }
+    },
+    "remove_template": {
+      "name": "Quitar plantilla",
+      "description": "Quita una plantilla de bobina. Las bobinas añadidas con ella se quedan como están.",
+      "fields": {
+        "template": {
+          "name": "Plantilla",
+          "description": "Nombre o id de la plantilla."
         }
       }
     },

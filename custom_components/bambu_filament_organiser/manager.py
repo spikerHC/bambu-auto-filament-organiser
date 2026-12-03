@@ -112,6 +112,8 @@ SPOOL_FIELDS = {
     "empty": bool,
     "archived": bool,
 }
+# a template keeps everything of a spool except its colour (shared by all printers)
+TEMPLATE_FIELDS = ("brand", "material", "finish", "net_g", "price", "tare_g")
 
 
 def _empty_data() -> dict[str, Any]:
@@ -127,6 +129,7 @@ def _empty_data() -> dict[str, Any]:
         "print_count": 0,
         "brands": {},
         "materials": {},
+        "templates": {},
         "codes_v": CODES_VERSION,
         "months": {},
         "last_job": {},
@@ -134,7 +137,7 @@ def _empty_data() -> dict[str, Any]:
 
 
 # kept once for all printers; everything else (slots, job, prints, months …) belongs to one printer
-SHARED_KEYS = ("spools", "tares", "low_notified", "brands", "materials", "codes_v", "fm_last", "fm_seen", "fm_offer")
+SHARED_KEYS = ("spools", "tares", "low_notified", "brands", "materials", "templates", "codes_v", "fm_last", "fm_seen", "fm_offer")
 
 
 class PrinterData(dict):
@@ -363,7 +366,9 @@ class Inventory:
             offer = list(self.data.get("fm_offer") or [])
             if offer:
                 try:
-                    res = await m.async_fm_import(offer, {})
+                    # only what is still new: an entry matched to a spool in stock meanwhile is not added again
+                    fresh = {r["fm_id"] for r in m.fm_preview()["add"]}
+                    res = await m.async_fm_import([f for f in offer if f in fresh], {})
                 except ServiceValidationError:
                     return
                 self.data["fm_offer"] = []
@@ -1260,6 +1265,11 @@ class FilamentManager:
         return out
 
     async def async_add_spool(self, fields: dict[str, Any]) -> dict:
+        if fields.get("template"):
+            # everything except the colour from the template; what is given in the call wins
+            tpl = self._template(fields["template"])
+            base = {k: tpl[k] for k in TEMPLATE_FIELDS if tpl.get(k) not in (None, "")}
+            fields = {**base, **{k: v for k, v in fields.items() if k != "template" and v is not None}}
         clean = self._clean(fields)
         spool: dict[str, Any] = {
             "id": uuid.uuid4().hex[:12],
@@ -1470,6 +1480,55 @@ class FilamentManager:
         self._update()
         return {"material": name, "code_prefix": code}
 
+    # ---- templates: everything of a spool except its colour
+
+    def templates(self) -> list[dict[str, Any]]:
+        return sorted((dict(t) for t in self.data["templates"].values()), key=lambda t: str(t.get("name") or "").lower())
+
+    def _template(self, ident: Any) -> dict[str, Any]:
+        key = str(ident or "").strip()
+        tpls = self.data["templates"]
+        tpl = tpls.get(key) or next((t for t in tpls.values() if str(t.get("name") or "").lower() == key.lower()), None)
+        if tpl is None:
+            raise ServiceValidationError(
+                translation_domain=DOMAIN, translation_key="template_not_found", translation_placeholders={"template": key}
+            )
+        return tpl
+
+    async def async_save_template(self, fields: dict[str, Any]) -> dict:
+        """Save a template from a spool and/or the given fields. With `template` that template is changed (renamed);
+        a new template with the name of an existing one replaces it."""
+        old = self._template(fields["template"]) if fields.get("template") else None
+        data: dict[str, Any] = {k: old.get(k) for k in TEMPLATE_FIELDS} if old else {}
+        if fields.get("spool"):
+            spool = self._require(fields["spool"])
+            data.update({k: spool.get(k) for k in TEMPLATE_FIELDS})
+        data.update(self._clean({k: fields[k] for k in TEMPLATE_FIELDS if k in fields}))
+        data = {k: data.get(k) for k in TEMPLATE_FIELDS}
+        for key in ("brand", "material", "finish"):
+            data[key] = data[key] or ""
+        if not old and not data["brand"] and not data["material"]:
+            raise ServiceValidationError(translation_domain=DOMAIN, translation_key="template_fields")
+        name = str(fields.get("name") or "").strip() or (old or {}).get("name") or logic.template_name(data)
+        same = next((t for t in self.data["templates"].values() if str(t.get("name") or "").lower() == name.lower()), None)
+        if old and same and same["id"] != old["id"]:
+            raise ServiceValidationError(
+                translation_domain=DOMAIN, translation_key="template_exists", translation_placeholders={"template": name}
+            )
+        tid = (old or same or {}).get("id") or uuid.uuid4().hex[:8]
+        tpl = {"id": tid, "name": name, **data}
+        self.data["templates"][tid] = tpl
+        self._save()
+        self._update()
+        return {"template": dict(tpl)}
+
+    async def async_remove_template(self, ident: Any) -> dict:
+        tpl = self._template(ident)
+        self.data["templates"].pop(tpl["id"], None)
+        self._save()
+        self._update()
+        return {"removed": tpl["name"]}
+
     def materials(self) -> list[dict[str, Any]]:
         """Built-in materials by group and materials of your own, with the start of their codes."""
         out = [
@@ -1557,7 +1616,11 @@ class FilamentManager:
         return {**plan, "entity_id": self.fm_entity(), "can_undo": bool(last.get("added") or last.get("linked"))}
 
     async def async_fm_import(self, add: list[str] | None, link: dict[str, str] | None) -> dict[str, Any]:
-        """Add the chosen Filament Manager spools; link the others to spools we already have. Our spools keep their grams."""
+        """Add the chosen Filament Manager spools; link the others to spools we already have. Our spools keep their grams.
+
+        A link replaces an fm_id whose entry is gone from the Filament Manager (Bambu replaces entries, for example
+        with an RFID one). An entry that is both added and linked is only linked, so no duplicate is made.
+        """
         plan = logic.fm_plan(self._fm_items(), list(self.data["spools"].values()))
         rows = {r["fm_id"]: r for k in ("add", "same", "linked") for r in plan[k]}
         wanted = [str(x) for x in (add if add is not None else [r["fm_id"] for r in plan["add"]])]
@@ -1565,7 +1628,22 @@ class FilamentManager:
             link = {}
         added: list[str] = []
         linked: list[str] = []
+        before: dict[str, str] = {}
+        taken = {str(sp["fm_id"]) for sp in self.data["spools"].values() if sp.get("fm_id")}
+        for fid, spool_id in link.items():
+            fid = str(fid)
+            spool = self.data["spools"].get(str(spool_id))
+            old = str(spool.get("fm_id") or "") if spool is not None else ""
+            if spool is None or fid not in rows or fid in taken or old in rows:
+                continue
+            if old:
+                before[spool["id"]] = old
+            spool["fm_id"] = fid
+            taken.add(fid)
+            linked.append(spool["id"])
         for fid in wanted:
+            if fid in taken:
+                continue
             row = rows.get(fid)
             if row is None or row in plan["linked"]:
                 continue
@@ -1575,14 +1653,9 @@ class FilamentManager:
             stored = self.data["spools"][spool["id"]]
             stored["fm_id"] = fid
             stored["estimate"] = False
+            taken.add(fid)
             added.append(spool["id"])
-        for fid, spool_id in link.items():
-            spool = self.data["spools"].get(str(spool_id))
-            if spool is None or spool.get("fm_id") or str(fid) not in rows or str(fid) in wanted:
-                continue
-            spool["fm_id"] = str(fid)
-            linked.append(spool["id"])
-        self.data["fm_last"] = {"at": time.time(), "added": added, "linked": linked}
+        self.data["fm_last"] = {"at": time.time(), "added": added, "linked": linked, "before": before}
         self._after_inventory_change()
         return {"added": len(added), "linked": len(linked), "diff": len(plan["diff"])}
 
@@ -1603,9 +1676,14 @@ class FilamentManager:
                 continue
             self.data["spools"].pop(sid)
             removed += 1
+        before = last.get("before") or {}
         for sid in last.get("linked", []):
             spool = self.data["spools"].get(sid)
-            if spool is not None:
+            if spool is None:
+                continue
+            if before.get(sid):
+                spool["fm_id"] = before[sid]
+            else:
                 spool.pop("fm_id", None)
         self.data["fm_last"] = {}
         self._after_inventory_change()
@@ -1784,6 +1862,7 @@ class FilamentManager:
             "tares": self.data["tares"],
             "brands": self.brands(),
             "materials": self.materials(),
+            "templates": self.templates(),
             "low": self.low(),
             "threshold": self.threshold,
             "unassigned_g": self.data["unassigned_g"],

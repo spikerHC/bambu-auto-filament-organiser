@@ -261,6 +261,30 @@ def test_filament_manager_pairs_generic_spools_by_colour_and_weight() -> None:
     assert add["f5"]["brand"] == ""
 
 
+def test_filament_manager_pairs_a_spool_whose_entry_was_replaced() -> None:
+    """Bambu replaced the entry our spool was linked to (new id, now with RFID): pair it again, not as a new spool."""
+    ours = [
+        {"id": "o1", "brand": "Bambu Lab", "material": "PLA", "color": "#0A2989", "remaining_g": 640, "fm_id": "18680513"},
+        {"id": "o2", "brand": "Bambu Lab", "material": "PLA", "color": "#0A2989", "remaining_g": 1000, "fm_id": "f9"},
+    ]
+    fm = [
+        {"id": "24530856", "vendor": "Bambu Lab", "type": "PLA", "name": "PLA Basic", "color": "0A2989FF", "remaining_g": 1000, "rfid": "A1B2C3D4"},
+        {"id": "f9", "vendor": "Bambu Lab", "type": "PLA", "name": "PLA Basic", "color": "0A2989FF", "remaining_g": 1000},
+    ]
+    plan = logic.fm_plan(fm, ours)
+    assert plan["add"] == []
+    assert {r["fm_id"]: r["spool_id"] for r in plan["same"]} == {"24530856": "o1"}
+    assert {r["fm_id"]: r["spool_id"] for r in plan["linked"]} == {"f9": "o2"}
+
+
+def test_template_name() -> None:
+    assert logic.template_name({"brand": "Gembird", "material": "ABS", "net_g": 1000}) == "Gembird ABS 1 kg"
+    assert logic.template_name({"brand": "Sunlu", "material": "PLA", "finish": "silk", "net_g": 250}) == "Sunlu PLA silk 250 g"
+    assert logic.template_name({"material": "PLA Matte", "finish": "matte", "net_g": 1500}) == "PLA Matte 1.5 kg"
+    assert logic.template_name({"brand": "Bambu Lab", "material": "PETG HF"}) == "Bambu Lab PETG HF"
+    assert logic.template_name({}) == "Template"
+
+
 def test_extra_colors():
     assert logic.extra_colors("#d4a640, c8ccd2") == "#D4A640,#C8CCD2"
     assert logic.extra_colors(["#111111", "bad", "#222222", "#333333"]) == "#111111,#222222"

@@ -202,6 +202,15 @@
     },
     "printer_not_found": {
       "message": "La stampante {printer} non è stata trovata. Stampanti: {printers}."
+    },
+    "template_not_found": {
+      "message": "Il modello {template} non è stato trovato."
+    },
+    "template_fields": {
+      "message": "Indica una bobina, o almeno una marca o un materiale, per il modello."
+    },
+    "template_exists": {
+      "message": "Esiste già un modello chiamato {template}."
     }
   },
   "services": {
@@ -276,6 +285,10 @@
         "note": {
           "name": "Nota",
           "description": "Qualsiasi nota."
+        },
+        "template": {
+          "name": "Modello",
+          "description": "Modello (nome o id) che compila tutto tranne il colore: marca, materiale, finitura, peso netto, prezzo e peso bobina vuota. I campi indicati qui hanno la precedenza."
         },
         "slot": {
           "name": "Slot",
@@ -492,6 +505,58 @@
         "tare_g": {
           "name": "Peso bobina vuota",
           "description": "Peso della bobina vuota. Se vuoto: valore noto per la marca, oppure 200 g."
+        }
+      }
+    },
+    "save_template": {
+      "name": "Salva modello",
+      "description": "Salva tutto di una bobina tranne il colore (marca, materiale, finitura, peso netto, prezzo, peso bobina vuota) come modello, per aggiungere in fretta bobine di altri colori.",
+      "fields": {
+        "spool": {
+          "name": "Bobina",
+          "description": "Bobina da cui prendere il modello: codice (es. B-GIA-GEM) o id."
+        },
+        "template": {
+          "name": "Modello",
+          "description": "Modello (nome o id) da modificare o rinominare. Vuoto: nuovo modello; uno con lo stesso nome viene sostituito."
+        },
+        "name": {
+          "name": "Nome",
+          "description": "Nome del modello, es. Gembird ABS 1 kg. Vuoto: composto da marca, materiale e peso netto."
+        },
+        "brand": {
+          "name": "Marca",
+          "description": "Produttore, ad es. Bambu Lab, Sunlu, Prusament."
+        },
+        "material": {
+          "name": "Materiale",
+          "description": "PLA, PETG, ASA…"
+        },
+        "finish": {
+          "name": "Finitura",
+          "description": "Superficie del filamento."
+        },
+        "net_g": {
+          "name": "Peso netto",
+          "description": "Peso del filamento di una bobina piena."
+        },
+        "price": {
+          "name": "Prezzo",
+          "description": "Prezzo della bobina."
+        },
+        "tare_g": {
+          "name": "Peso bobina vuota",
+          "description": "Peso della bobina vuota. Se vuoto: valore noto per la marca, oppure 200 g."
+        }
+      }
+    },
+    "remove_template": {
+      "name": "Rimuovi modello",
+      "description": "Rimuove un modello di bobina. Le bobine aggiunte da esso restano come sono.",
+      "fields": {
+        "template": {
+          "name": "Modello",
+          "description": "Nome o id del modello."
         }
       }
     },

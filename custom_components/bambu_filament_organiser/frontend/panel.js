@@ -21,7 +21,7 @@ class FilamentOrganiserPanel extends HTMLElement {
     </style><header><button id="menu" aria-label="menu">☰</button><h1>Filament Organiser</h1><span class="sp"></span><select id="scheme" aria-label="scheme"></select></header><div class="wrap"></div>`;
     customElements.whenDefined("bambu-filament-organiser-card").then(() => {
       this.card = document.createElement("bambu-filament-organiser-card");
-      this.card.setConfig({sections: ["printer", "ams", "code", "low", "shelf", "history"], scheme: this.scheme});
+      this.card.setConfig({sections: ["overview", "printer", "ams", "code", "low", "shelf", "history"], scheme: this.scheme});
       this._fillSchemes();
       this._paint();
       this.shadowRoot.querySelector(".wrap").appendChild(this.card);
@@ -40,7 +40,7 @@ class FilamentOrganiserPanel extends HTMLElement {
     sel.onchange = () => {
       try { localStorage.setItem("bfo-scheme", sel.value); } catch (e) {}
       this._paint();
-      this.card.setConfig({sections: ["printer", "ams", "code", "low", "shelf", "history"], scheme: sel.value});
+      this.card.setConfig({sections: ["overview", "printer", "ams", "code", "low", "shelf", "history"], scheme: sel.value});
       this.card.hass = this._hass;
     };
   }

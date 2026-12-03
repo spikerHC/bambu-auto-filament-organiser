@@ -202,6 +202,15 @@
     },
     "printer_not_found": {
       "message": "Nie znaleziono drukarki {printer}. Drukarki: {printers}."
+    },
+    "template_not_found": {
+      "message": "Nie znaleziono szablonu {template}."
+    },
+    "template_fields": {
+      "message": "Podaj szpulę albo przynajmniej producenta lub materiał dla szablonu."
+    },
+    "template_exists": {
+      "message": "Szablon o nazwie {template} już istnieje."
     }
   },
   "services": {
@@ -276,6 +285,10 @@
         "note": {
           "name": "Notatka",
           "description": "Dowolna notatka."
+        },
+        "template": {
+          "name": "Szablon",
+          "description": "Szablon (nazwa lub id), który wypełnia wszystko oprócz koloru: producenta, materiał, wykończenie, wagę netto, cenę i wagę pustej szpuli. Pola podane tutaj mają pierwszeństwo."
         },
         "slot": {
           "name": "Slot",
@@ -492,6 +505,58 @@
         "tare_g": {
           "name": "Waga pustej szpuli",
           "description": "Waga pustej szpuli. Puste: znana wartość producenta lub 200 g."
+        }
+      }
+    },
+    "save_template": {
+      "name": "Zapisz szablon",
+      "description": "Zapisuje wszystko ze szpuli oprócz koloru (producent, materiał, wykończenie, waga netto, cena, waga pustej szpuli) jako szablon, żeby szybko dodawać szpule w innych kolorach.",
+      "fields": {
+        "spool": {
+          "name": "Szpula",
+          "description": "Szpula, z której powstaje szablon: kod (np. B-ZOL-GEM) lub id."
+        },
+        "template": {
+          "name": "Szablon",
+          "description": "Szablon (nazwa lub id) do zmiany lub zmiany nazwy. Puste: nowy szablon; szablon o tej samej nazwie zostanie zastąpiony."
+        },
+        "name": {
+          "name": "Nazwa",
+          "description": "Nazwa szablonu, np. Gembird ABS 1 kg. Puste: tworzona z producenta, materiału i wagi netto."
+        },
+        "brand": {
+          "name": "Producent",
+          "description": "np. Bambu Lab, Sunlu, Prusament."
+        },
+        "material": {
+          "name": "Materiał",
+          "description": "PLA, PETG, ASA…"
+        },
+        "finish": {
+          "name": "Wykończenie",
+          "description": "Powierzchnia filamentu."
+        },
+        "net_g": {
+          "name": "Waga netto",
+          "description": "Waga filamentu na pełnej szpuli."
+        },
+        "price": {
+          "name": "Cena",
+          "description": "Cena szpuli."
+        },
+        "tare_g": {
+          "name": "Waga pustej szpuli",
+          "description": "Waga pustej szpuli. Puste: znana wartość producenta lub 200 g."
+        }
+      }
+    },
+    "remove_template": {
+      "name": "Usuń szablon",
+      "description": "Usuwa szablon szpuli. Szpule dodane z niego pozostają bez zmian.",
+      "fields": {
+        "template": {
+          "name": "Szablon",
+          "description": "Nazwa lub id szablonu."
         }
       }
     },

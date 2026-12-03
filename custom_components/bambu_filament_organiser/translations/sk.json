@@ -202,6 +202,15 @@
     },
     "printer_not_found": {
       "message": "Tlačiareň {printer} sa nenašla. Tlačiarne: {printers}."
+    },
+    "template_not_found": {
+      "message": "Šablóna {template} sa nenašla."
+    },
+    "template_fields": {
+      "message": "Pre šablónu zadaj cievku alebo aspoň výrobcu či materiál."
+    },
+    "template_exists": {
+      "message": "Šablóna s názvom {template} už existuje."
     }
   },
   "services": {
@@ -276,6 +285,10 @@
         "note": {
           "name": "Poznámka",
           "description": "Ľubovoľná poznámka."
+        },
+        "template": {
+          "name": "Šablóna",
+          "description": "Šablóna (názov alebo id), ktorá vyplní všetko okrem farby: výrobcu, materiál, povrch, čistú váhu, cenu a váhu prázdnej cievky. Polia zadané tu majú prednosť."
         },
         "slot": {
           "name": "Slot",
@@ -492,6 +505,58 @@
         "tare_g": {
           "name": "Váha prázdnej cievky",
           "description": "Váha prázdnej cievky. Ak je prázdne: známa hodnota výrobcu alebo 200 g."
+        }
+      }
+    },
+    "save_template": {
+      "name": "Uložiť šablónu",
+      "description": "Uloží všetko z cievky okrem farby (výrobcu, materiál, povrch, čistú váhu, cenu, váhu prázdnej cievky) ako šablónu, aby sa cievky v iných farbách pridávali rýchlo.",
+      "fields": {
+        "spool": {
+          "name": "Cievka",
+          "description": "Cievka, z ktorej sa vezme šablóna: kód (napr. B-ZLT-GEM) alebo id."
+        },
+        "template": {
+          "name": "Šablóna",
+          "description": "Šablóna (názov alebo id), ktorá sa zmení alebo premenuje. Ak je prázdne: nová šablóna; šablóna s rovnakým názvom sa nahradí."
+        },
+        "name": {
+          "name": "Názov",
+          "description": "Názov šablóny, napr. Gembird ABS 1 kg. Ak je prázdne: zostaví sa z výrobcu, materiálu a čistej váhy."
+        },
+        "brand": {
+          "name": "Výrobca",
+          "description": "Napr. Bambu Lab, Sunlu, Prusament."
+        },
+        "material": {
+          "name": "Materiál",
+          "description": "PLA, PETG, ASA…"
+        },
+        "finish": {
+          "name": "Povrch",
+          "description": "Povrch filamentu."
+        },
+        "net_g": {
+          "name": "Čistá váha",
+          "description": "Váha filamentu na plnej cievke."
+        },
+        "price": {
+          "name": "Cena",
+          "description": "Cena cievky."
+        },
+        "tare_g": {
+          "name": "Váha prázdnej cievky",
+          "description": "Váha prázdnej cievky. Ak je prázdne: známa hodnota výrobcu alebo 200 g."
+        }
+      }
+    },
+    "remove_template": {
+      "name": "Odstrániť šablónu",
+      "description": "Odstráni šablónu cievky. Cievky pridané z nej ostanú, ako sú.",
+      "fields": {
+        "template": {
+          "name": "Šablóna",
+          "description": "Názov alebo id šablóny."
         }
       }
     },

@@ -202,6 +202,15 @@
     },
     "printer_not_found": {
       "message": "Imprimanta {printer} nu a fost găsită. Imprimante: {printers}."
+    },
+    "template_not_found": {
+      "message": "Șablonul {template} nu a fost găsit."
+    },
+    "template_fields": {
+      "message": "Dă o bobină sau măcar o marcă ori un material pentru șablon."
+    },
+    "template_exists": {
+      "message": "Există deja un șablon numit {template}."
     }
   },
   "services": {
@@ -276,6 +285,10 @@
         "note": {
           "name": "Notă",
           "description": "Orice notă."
+        },
+        "template": {
+          "name": "Șablon",
+          "description": "Șablon (nume sau id) care completează tot în afară de culoare: marcă, material, finisaj, greutate netă, preț și greutatea bobinei goale. Câmpurile date aici au prioritate."
         },
         "slot": {
           "name": "Slot",
@@ -492,6 +505,58 @@
         "tare_g": {
           "name": "Greutatea bobinei goale",
           "description": "Greutatea bobinei goale. Dacă e gol: valoarea cunoscută pentru marcă sau 200 g."
+        }
+      }
+    },
+    "save_template": {
+      "name": "Salvează șablon",
+      "description": "Salvează tot ce ține de o bobină în afară de culoare (marcă, material, finisaj, greutate netă, preț, greutatea bobinei goale) ca șablon, ca bobinele în alte culori să fie adăugate repede.",
+      "fields": {
+        "spool": {
+          "name": "Bobină",
+          "description": "Bobina din care se ia șablonul: cod (de ex. B-GAL-GEM) sau id."
+        },
+        "template": {
+          "name": "Șablon",
+          "description": "Șablonul (nume sau id) de modificat sau redenumit. Gol: șablon nou; unul cu același nume este înlocuit."
+        },
+        "name": {
+          "name": "Nume",
+          "description": "Numele șablonului, de ex. Gembird ABS 1 kg. Gol: format din marcă, material și greutatea netă."
+        },
+        "brand": {
+          "name": "Marcă",
+          "description": "Producător, de ex. Bambu Lab, Sunlu, Prusament."
+        },
+        "material": {
+          "name": "Material",
+          "description": "PLA, PETG, ASA…"
+        },
+        "finish": {
+          "name": "Finisaj",
+          "description": "Suprafața filamentului."
+        },
+        "net_g": {
+          "name": "Greutate netă",
+          "description": "Greutatea filamentului unei bobine pline."
+        },
+        "price": {
+          "name": "Preț",
+          "description": "Prețul bobinei."
+        },
+        "tare_g": {
+          "name": "Greutatea bobinei goale",
+          "description": "Greutatea bobinei goale. Dacă e gol: valoarea cunoscută pentru marcă sau 200 g."
+        }
+      }
+    },
+    "remove_template": {
+      "name": "Elimină șablonul",
+      "description": "Elimină un șablon de bobină. Bobinele adăugate din el rămân neschimbate.",
+      "fields": {
+        "template": {
+          "name": "Șablon",
+          "description": "Numele sau id-ul șablonului."
         }
       }
     },

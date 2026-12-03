@@ -202,6 +202,15 @@
     },
     "printer_not_found": {
       "message": "A impressora {printer} não foi encontrada. Impressoras: {printers}."
+    },
+    "template_not_found": {
+      "message": "O modelo {template} não foi encontrado."
+    },
+    "template_fields": {
+      "message": "Informe um carretel, ou pelo menos uma marca ou um material, para o modelo."
+    },
+    "template_exists": {
+      "message": "Já existe um modelo chamado {template}."
     }
   },
   "services": {
@@ -276,6 +285,10 @@
         "note": {
           "name": "Observação",
           "description": "Qualquer observação."
+        },
+        "template": {
+          "name": "Modelo",
+          "description": "Modelo (nome ou id) que preenche tudo exceto a cor: marca, material, acabamento, peso líquido, preço e peso do carretel vazio. Os campos informados aqui têm prioridade."
         },
         "slot": {
           "name": "Slot",
@@ -492,6 +505,58 @@
         "tare_g": {
           "name": "Peso do carretel vazio",
           "description": "Peso do carretel vazio. Se vazio: valor conhecido da marca, ou 200 g."
+        }
+      }
+    },
+    "save_template": {
+      "name": "Salvar modelo",
+      "description": "Salva tudo de um carretel exceto a cor (marca, material, acabamento, peso líquido, preço, peso do carretel vazio) como modelo, para adicionar rápido carretéis de outras cores.",
+      "fields": {
+        "spool": {
+          "name": "Carretel",
+          "description": "Carretel de onde vem o modelo: código (ex.: B-AMA-GEM) ou id."
+        },
+        "template": {
+          "name": "Modelo",
+          "description": "Modelo (nome ou id) a alterar ou renomear. Vazio: novo modelo; um com o mesmo nome é substituído."
+        },
+        "name": {
+          "name": "Nome",
+          "description": "Nome do modelo, ex.: Gembird ABS 1 kg. Vazio: formado pela marca, material e peso líquido."
+        },
+        "brand": {
+          "name": "Marca",
+          "description": "Fabricante, por ex. Bambu Lab, Sunlu, Prusament."
+        },
+        "material": {
+          "name": "Material",
+          "description": "PLA, PETG, ASA…"
+        },
+        "finish": {
+          "name": "Acabamento",
+          "description": "Superfície do filamento."
+        },
+        "net_g": {
+          "name": "Peso líquido",
+          "description": "Peso do filamento de um carretel cheio."
+        },
+        "price": {
+          "name": "Preço",
+          "description": "Preço do carretel."
+        },
+        "tare_g": {
+          "name": "Peso do carretel vazio",
+          "description": "Peso do carretel vazio. Se vazio: valor conhecido da marca, ou 200 g."
+        }
+      }
+    },
+    "remove_template": {
+      "name": "Remover modelo",
+      "description": "Remove um modelo de carretel. Os carretéis adicionados a partir dele ficam como estão.",
+      "fields": {
+        "template": {
+          "name": "Modelo",
+          "description": "Nome ou id do modelo."
         }
       }
     },

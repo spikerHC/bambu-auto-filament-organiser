@@ -558,6 +558,93 @@ async def test_filament_manager_import(hass: HomeAssistant, bambu) -> None:
         await svc(hass, "filament_manager_undo")
 
 
+async def test_filament_manager_entry_replaced_by_bambu(hass: HomeAssistant, bambu) -> None:
+    """Issue #2: the spool was linked to an entry Bambu replaced by a new one with RFID; link it, no duplicate."""
+    from homeassistant.helpers import entity_registry as er
+
+    entry = await setup(hass, bambu, {"fm_daily": True})
+    mgr = entry.runtime_data
+    er.async_get(hass).async_get_or_create(
+        "sensor", "bambu_lab", "filament_inventory_me_filament_inventory", config_entry=bambu, suggested_object_id="filament_inventory"
+    )
+    blue = (await svc(hass, "add_spool", {"brand": "Bambu Lab", "material": "PLA", "color_name": "Modrá", "color": "#0A2989", "remaining_g": 640}, True))["spool"]
+    red = (await svc(hass, "add_spool", {"brand": "Bambu Lab", "material": "PLA", "color_name": "Červená", "color": "#C12E1F", "remaining_g": 300}, True))["spool"]
+    mgr.find(blue["id"])["fm_id"] = "18680513"  # imported before, the entry is gone now
+    mgr.find(red["id"])["fm_id"] = "777"
+    fm = [
+        {"id": "24530856", "vendor": "Bambu Lab", "name": "PLA Basic", "type": "PLA", "color": "0A2989FF", "remaining_g": 1000, "total_g": 1000, "rfid": "A1B2C3D4"},
+        {"id": "31", "vendor": "Bambu Lab", "name": "PLA Basic", "type": "PLA", "color": "C12E1FFF", "remaining_g": 1000, "total_g": 1000, "rfid": "E5F6"},
+    ]
+    hass.states.async_set("sensor.filament_inventory", "2", {"spools": fm})
+    plan = await svc(hass, "filament_manager_preview", response=True)
+    assert {r["fm_id"]: r["spool_id"] for r in plan["same"]} == {"24530856": blue["id"], "31": red["id"]}
+    assert plan["add"] == []
+    # the daily check does not offer them as new spools
+    await mgr.inv._fm_daily()
+    assert f"{D}_fm_new" not in notes(hass)
+    # a link replaces the old id; the same entry in add and link is only linked
+    res = await svc(hass, "filament_manager_import", {"add": ["24530856", "31"], "link": {"24530856": blue["id"], "31": red["id"]}}, response=True)
+    assert res["added"] == 0 and res["linked"] == 2
+    assert len(mgr.spools()) == 2
+    assert mgr.find(blue["id"])["fm_id"] == "24530856" and mgr.find(blue["id"])["remaining_g"] == 640
+    assert mgr.find(red["id"])["fm_id"] == "31"
+    plan = await svc(hass, "filament_manager_preview", response=True)
+    assert plan["add"] == [] and plan["same"] == [] and len(plan["linked"]) == 2
+    # undo puts the old ids back
+    await svc(hass, "filament_manager_undo", response=True)
+    assert mgr.find(blue["id"])["fm_id"] == "18680513" and mgr.find(red["id"])["fm_id"] == "777"
+    # a spool linked to an entry that still exists is not moved to another entry
+    mgr.find(red["id"])["fm_id"] = "31"
+    res = await svc(hass, "filament_manager_import", {"add": [], "link": {"24530856": red["id"]}}, response=True)
+    assert res["linked"] == 0 and mgr.find(red["id"])["fm_id"] == "31"
+
+
+async def test_spool_templates(hass: HomeAssistant, bambu) -> None:
+    """Issue #5: the same filament in another colour is added from a template; only the colour is new."""
+    from homeassistant.exceptions import ServiceValidationError
+
+    import pytest
+
+    entry = await setup(hass, bambu)
+    mgr = entry.runtime_data
+    yellow = (await svc(hass, "add_spool", {"brand": "Gembird", "material": "ABS", "color_name": "Yellow", "color": "#F5D328",
+                                            "net_g": 1000, "price": 17.9, "tare_g": 180, "remaining_g": 420}, True))["spool"]
+    tpl = (await svc(hass, "save_template", {"spool": yellow["code"]}, True))["template"]
+    assert tpl["name"] == "Gembird ABS 1 kg"
+    assert {k: tpl[k] for k in ("brand", "material", "finish", "net_g", "price", "tare_g")} == {
+        "brand": "Gembird", "material": "ABS", "finish": "", "net_g": 1000.0, "price": 17.9, "tare_g": 180.0}
+    assert "color" not in tpl and "color_name" not in tpl
+    # saving the same spool again does not make a second template
+    again = (await svc(hass, "save_template", {"spool": yellow["id"]}, True))["template"]
+    assert again["id"] == tpl["id"] and len(mgr.templates()) == 1
+    # a new spool from the template: only colour and colour name, a full spool, its own code
+    red = (await svc(hass, "add_spool", {"template": "gembird abs 1 kg", "color_name": "Red", "color": "#C8202A"}, True))["spool"]
+    assert (red["brand"], red["material"], red["net_g"], red["price"], red["tare_g"], red["remaining_g"]) == ("Gembird", "ABS", 1000.0, 17.9, 180.0, 1000.0)
+    assert red["color"] == "#C8202A" and red["code"] != yellow["code"] and red["code"].startswith("B-")
+    # fields given in the call win over the template
+    small = (await svc(hass, "add_spool", {"template": tpl["id"], "color": "#2850E0", "price": 15, "remaining_g": 300}, True))["spool"]
+    assert small["price"] == 15.0 and small["remaining_g"] == 300.0 and small["brand"] == "Gembird"
+    # rename; another template cannot take the same name
+    await svc(hass, "save_template", {"template": tpl["id"], "name": "Gembird ABS"})
+    assert [t["name"] for t in mgr.templates()] == ["Gembird ABS"]
+    other = (await svc(hass, "save_template", {"brand": "Sunlu", "material": "PLA", "net_g": 1000}, True))["template"]
+    assert other["name"] == "Sunlu PLA 1 kg" and other["price"] is None
+    with pytest.raises(ServiceValidationError):
+        await svc(hass, "save_template", {"template": other["id"], "name": "gembird abs"})
+    with pytest.raises(ServiceValidationError):
+        await svc(hass, "save_template", {"name": "Nothing"})
+    # templates are shared by all printers and go to the card
+    assert set(mgr.inv.data["templates"]) == {tpl["id"], other["id"]}
+    assert [t["name"] for t in mgr.snapshot_for_panel()["templates"]] == ["Gembird ABS", "Sunlu PLA 1 kg"]
+    # remove; spools added from it stay
+    assert (await svc(hass, "remove_template", {"template": "Gembird ABS"}, True)) == {"removed": "Gembird ABS"}
+    assert [t["name"] for t in mgr.templates()] == ["Sunlu PLA 1 kg"] and mgr.find(red["id"])
+    with pytest.raises(ServiceValidationError):
+        await svc(hass, "remove_template", {"template": "Gembird ABS"})
+    with pytest.raises(ServiceValidationError):
+        await svc(hass, "add_spool", {"template": "Gembird ABS", "color": "#000000"})
+
+
 async def test_two_printers_share_the_inventory(hass: HomeAssistant, bambu) -> None:
     from homeassistant.helpers import device_registry as dr, entity_registry as er
 

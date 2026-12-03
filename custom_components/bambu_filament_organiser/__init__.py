@@ -160,7 +160,7 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
     ident = vol.All(cv.string, vol.Length(min=1))
     opt = SupportsResponse.OPTIONAL
     reg = hass.services.async_register
-    reg(DOMAIN, "add_spool", add_spool, vol.Schema(_SPOOL_SCHEMA), supports_response=opt)
+    reg(DOMAIN, "add_spool", add_spool, vol.Schema({**_SPOOL_SCHEMA, vol.Optional("template"): cv.string}), supports_response=opt)
     reg(DOMAIN, "update_spool", update_spool, vol.Schema({vol.Required("spool"): ident, **_SPOOL_SCHEMA, vol.Optional("archived"): cv.boolean}), supports_response=opt)
     reg(DOMAIN, "remove_spool", remove_spool, vol.Schema({vol.Required("spool"): ident, vol.Optional("delete", default=False): cv.boolean}))
     reg(DOMAIN, "assign_slot", assign_slot, vol.Schema({vol.Required("slot"): cv.string, vol.Optional("spool"): vol.Any(None, cv.string), **_PRINTER}))
@@ -233,6 +233,34 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
         ),
         supports_response=SupportsResponse.OPTIONAL,
     )
+    async def save_template(call: ServiceCall) -> ServiceResponse:
+        return await _manager(hass).async_save_template(dict(call.data))
+
+    reg(
+        DOMAIN,
+        "save_template",
+        save_template,
+        vol.Schema(
+            {
+                vol.Optional("spool"): cv.string,
+                vol.Optional("template"): cv.string,
+                vol.Optional("name"): cv.string,
+                vol.Optional("brand"): cv.string,
+                vol.Optional("material"): cv.string,
+                vol.Optional("finish"): cv.string,
+                vol.Optional("net_g"): vol.Any(None, vol.Coerce(float)),
+                vol.Optional("price"): vol.Any(None, vol.Coerce(float)),
+                vol.Optional("tare_g"): vol.Any(None, vol.Coerce(float)),
+            }
+        ),
+        supports_response=SupportsResponse.OPTIONAL,
+    )
+
+    async def remove_template(call: ServiceCall) -> ServiceResponse:
+        return await _manager(hass).async_remove_template(call.data["template"])
+
+    reg(DOMAIN, "remove_template", remove_template, vol.Schema({vol.Required("template"): cv.string}), supports_response=SupportsResponse.OPTIONAL)
+
     async def set_material(call: ServiceCall) -> ServiceResponse:
         return await _manager(hass).async_set_material(
             call.data["material"], call.data.get("code_prefix"), call.data.get("remove", False)
