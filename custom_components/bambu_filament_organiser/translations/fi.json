@@ -202,6 +202,15 @@
     },
     "printer_not_found": {
       "message": "Tulostinta {printer} ei löytynyt. Tulostimet: {printers}."
+    },
+    "template_not_found": {
+      "message": "Mallia {template} ei löytynyt."
+    },
+    "template_fields": {
+      "message": "Anna mallille kela tai vähintään merkki tai materiaali."
+    },
+    "template_exists": {
+      "message": "Malli nimeltä {template} on jo olemassa."
     }
   },
   "services": {
@@ -276,6 +285,10 @@
         "note": {
           "name": "Muistiinpano",
           "description": "Vapaa muistiinpano."
+        },
+        "template": {
+          "name": "Malli",
+          "description": "Malli (nimi tai id), joka täyttää kaiken paitsi värin: merkin, materiaalin, pinnan, nettopainon, hinnan ja tyhjän kelan painon. Tässä annetut kentät menevät edelle."
         },
         "slot": {
           "name": "Paikka",
@@ -492,6 +505,58 @@
         "tare_g": {
           "name": "Tyhjän kelan paino",
           "description": "Tyhjän kelan paino. Tyhjä: merkin tunnettu arvo tai 200 g."
+        }
+      }
+    },
+    "save_template": {
+      "name": "Tallenna malli",
+      "description": "Tallentaa kelan kaikki tiedot paitsi värin (merkki, materiaali, pinta, nettopaino, hinta, tyhjän kelan paino) malliksi, jotta erivärisiä keloja voi lisätä nopeasti.",
+      "fields": {
+        "spool": {
+          "name": "Kela",
+          "description": "Kela, josta malli otetaan: koodi (esim. B-KEL-GEM) tai id."
+        },
+        "template": {
+          "name": "Malli",
+          "description": "Malli (nimi tai id), jota muutetaan tai joka nimetään uudelleen. Tyhjä: uusi malli; samanniminen malli korvataan."
+        },
+        "name": {
+          "name": "Nimi",
+          "description": "Mallin nimi, esim. Gembird ABS 1 kg. Tyhjä: muodostetaan merkistä, materiaalista ja nettopainosta."
+        },
+        "brand": {
+          "name": "Merkki",
+          "description": "Valmistaja, esim. Bambu Lab, Sunlu, Prusament."
+        },
+        "material": {
+          "name": "Materiaali",
+          "description": "PLA, PETG, ASA…"
+        },
+        "finish": {
+          "name": "Pinta",
+          "description": "Filamentin pinta."
+        },
+        "net_g": {
+          "name": "Nettopaino",
+          "description": "Täyden kelan filamentin paino."
+        },
+        "price": {
+          "name": "Hinta",
+          "description": "Kelan hinta."
+        },
+        "tare_g": {
+          "name": "Tyhjän kelan paino",
+          "description": "Tyhjän kelan paino. Tyhjä: merkin tunnettu arvo tai 200 g."
+        }
+      }
+    },
+    "remove_template": {
+      "name": "Poista malli",
+      "description": "Poistaa kelamallin. Sen avulla lisätyt kelat pysyvät ennallaan.",
+      "fields": {
+        "template": {
+          "name": "Malli",
+          "description": "Mallin nimi tai id."
         }
       }
     },

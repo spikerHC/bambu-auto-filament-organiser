@@ -63,6 +63,10 @@ add_spool:
       selector:
         text:
           multiline: true
+    template:
+      example: Gembird ABS 1 kg
+      selector:
+        text:
     slot: &slot
       example: "1"
       selector:
@@ -198,6 +202,33 @@ set_material:
       default: false
       selector:
         boolean:
+save_template:
+  fields:
+    spool:
+      example: B-YEL-GEM
+      selector:
+        text:
+    template:
+      example: Gembird ABS 1 kg
+      selector:
+        text:
+    name:
+      example: Gembird ABS 1 kg
+      selector:
+        text:
+    brand: *brand
+    material: *material
+    finish: *finish
+    net_g: *net_g
+    price: *price
+    tare_g: *tare_g
+remove_template:
+  fields:
+    template:
+      required: true
+      example: Gembird ABS 1 kg
+      selector:
+        text:
 add_spool_from_slot:
   fields:
     printer:

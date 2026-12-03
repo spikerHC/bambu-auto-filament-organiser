@@ -277,6 +277,14 @@ def test_filament_manager_pairs_a_spool_whose_entry_was_replaced() -> None:
     assert {r["fm_id"]: r["spool_id"] for r in plan["linked"]} == {"f9": "o2"}
 
 
+def test_template_name() -> None:
+    assert logic.template_name({"brand": "Gembird", "material": "ABS", "net_g": 1000}) == "Gembird ABS 1 kg"
+    assert logic.template_name({"brand": "Sunlu", "material": "PLA", "finish": "silk", "net_g": 250}) == "Sunlu PLA silk 250 g"
+    assert logic.template_name({"material": "PLA Matte", "finish": "matte", "net_g": 1500}) == "PLA Matte 1.5 kg"
+    assert logic.template_name({"brand": "Bambu Lab", "material": "PETG HF"}) == "Bambu Lab PETG HF"
+    assert logic.template_name({}) == "Template"
+
+
 def test_extra_colors():
     assert logic.extra_colors("#d4a640, c8ccd2") == "#D4A640,#C8CCD2"
     assert logic.extra_colors(["#111111", "bad", "#222222", "#333333"]) == "#111111,#222222"

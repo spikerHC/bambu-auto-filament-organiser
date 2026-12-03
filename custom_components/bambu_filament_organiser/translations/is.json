@@ -202,6 +202,15 @@
     },
     "printer_not_found": {
       "message": "Prentarinn {printer} fannst ekki. Prentarar: {printers}."
+    },
+    "template_not_found": {
+      "message": "Sniðmátið {template} fannst ekki."
+    },
+    "template_fields": {
+      "message": "Gefðu upp kefli, eða að minnsta kosti vörumerki eða efni, fyrir sniðmátið."
+    },
+    "template_exists": {
+      "message": "Sniðmát með heitinu {template} er þegar til."
     }
   },
   "services": {
@@ -276,6 +285,10 @@
         "note": {
           "name": "Athugasemd",
           "description": "Hvaða athugasemd sem er."
+        },
+        "template": {
+          "name": "Sniðmát",
+          "description": "Sniðmát (heiti eða id) sem fyllir út allt nema litinn: vörumerki, efni, áferð, nettóþyngd, verð og þyngd tóms keflis. Reitir sem eru gefnir hér ganga fyrir."
         },
         "slot": {
           "name": "Hólf",
@@ -492,6 +505,58 @@
         "tare_g": {
           "name": "Þyngd tóms keflis",
           "description": "Þyngd tóma keflisins. Autt: þekkt gildi vörumerkisins, eða 200 g."
+        }
+      }
+    },
+    "save_template": {
+      "name": "Vista sniðmát",
+      "description": "Vistar allt um kefli nema litinn (vörumerki, efni, áferð, nettóþyngd, verð, þyngd tóms keflis) sem sniðmát, svo kefli í öðrum litum bætist fljótt við.",
+      "fields": {
+        "spool": {
+          "name": "Kefli",
+          "description": "Keflið sem sniðmátið er tekið af: kóði (t.d. B-GUL-GEM) eða id."
+        },
+        "template": {
+          "name": "Sniðmát",
+          "description": "Sniðmát (heiti eða id) sem á að breyta eða endurnefna. Autt: nýtt sniðmát; sniðmáti með sama heiti er skipt út."
+        },
+        "name": {
+          "name": "Heiti",
+          "description": "Heiti sniðmátsins, t.d. Gembird ABS 1 kg. Autt: búið til úr vörumerki, efni og nettóþyngd."
+        },
+        "brand": {
+          "name": "Vörumerki",
+          "description": "Framleiðandi, t.d. Bambu Lab, Sunlu, Prusament."
+        },
+        "material": {
+          "name": "Efni",
+          "description": "PLA, PETG, ASA…"
+        },
+        "finish": {
+          "name": "Áferð",
+          "description": "Yfirborð filamentsins."
+        },
+        "net_g": {
+          "name": "Nettóþyngd",
+          "description": "Þyngd filaments á fullu kefli."
+        },
+        "price": {
+          "name": "Verð",
+          "description": "Verð keflisins."
+        },
+        "tare_g": {
+          "name": "Þyngd tóms keflis",
+          "description": "Þyngd tóma keflisins. Autt: þekkt gildi vörumerkisins, eða 200 g."
+        }
+      }
+    },
+    "remove_template": {
+      "name": "Fjarlægja sniðmát",
+      "description": "Fjarlægir sniðmát fyrir kefli. Kefli sem bætt var við með því haldast óbreytt.",
+      "fields": {
+        "template": {
+          "name": "Sniðmát",
+          "description": "Heiti eða id sniðmátsins."
         }
       }
     },

@@ -202,6 +202,15 @@
     },
     "printer_not_found": {
       "message": "Fant ikke printeren {printer}. Printere: {printers}."
+    },
+    "template_not_found": {
+      "message": "Fant ikke malen {template}."
+    },
+    "template_fields": {
+      "message": "Oppgi en spole, eller minst et merke eller materiale, for malen."
+    },
+    "template_exists": {
+      "message": "Det finnes allerede en mal som heter {template}."
     }
   },
   "services": {
@@ -276,6 +285,10 @@
         "note": {
           "name": "Notat",
           "description": "Valgfritt notat."
+        },
+        "template": {
+          "name": "Mal",
+          "description": "Mal (navn eller id) som fyller ut alt unntatt fargen: merke, materiale, overflate, nettovekt, pris og vekt av tom spole. Felt som oppgis her, går foran."
         },
         "slot": {
           "name": "Plass",
@@ -492,6 +505,58 @@
         "tare_g": {
           "name": "Vekt av tom spole",
           "description": "Vekten av den tomme spolen. Tom: kjent verdi for merket, eller 200 g."
+        }
+      }
+    },
+    "save_template": {
+      "name": "Lagre mal",
+      "description": "Lagrer alt ved en spole unntatt fargen (merke, materiale, overflate, nettovekt, pris, vekt av tom spole) som mal, slik at spoler i andre farger legges til raskt.",
+      "fields": {
+        "spool": {
+          "name": "Spole",
+          "description": "Spolen malen tas fra: kode (f.eks. B-GUL-GEM) eller id."
+        },
+        "template": {
+          "name": "Mal",
+          "description": "Mal (navn eller id) som skal endres eller gis nytt navn. Tomt: ny mal; en mal med samme navn erstattes."
+        },
+        "name": {
+          "name": "Navn",
+          "description": "Navnet på malen, f.eks. Gembird ABS 1 kg. Tomt: lages av merke, materiale og nettovekt."
+        },
+        "brand": {
+          "name": "Merke",
+          "description": "Produsent, f.eks. Bambu Lab, Sunlu, Prusament."
+        },
+        "material": {
+          "name": "Materiale",
+          "description": "PLA, PETG, ASA…"
+        },
+        "finish": {
+          "name": "Overflate",
+          "description": "Overflaten på filamentet."
+        },
+        "net_g": {
+          "name": "Nettovekt",
+          "description": "Filamentvekt for en full spole."
+        },
+        "price": {
+          "name": "Pris",
+          "description": "Prisen på spolen."
+        },
+        "tare_g": {
+          "name": "Vekt av tom spole",
+          "description": "Vekten av den tomme spolen. Tom: kjent verdi for merket, eller 200 g."
+        }
+      }
+    },
+    "remove_template": {
+      "name": "Fjern mal",
+      "description": "Fjerner en spolemal. Spoler lagt til fra den blir som de er.",
+      "fields": {
+        "template": {
+          "name": "Mal",
+          "description": "Navnet eller id-en til malen."
         }
       }
     },

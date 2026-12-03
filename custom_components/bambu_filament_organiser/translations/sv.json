@@ -202,6 +202,15 @@
     },
     "printer_not_found": {
       "message": "Skrivaren {printer} hittades inte. Skrivare: {printers}."
+    },
+    "template_not_found": {
+      "message": "Mallen {template} hittades inte."
+    },
+    "template_fields": {
+      "message": "Ange en spole, eller åtminstone ett märke eller material, för mallen."
+    },
+    "template_exists": {
+      "message": "Det finns redan en mall som heter {template}."
     }
   },
   "services": {
@@ -276,6 +285,10 @@
         "note": {
           "name": "Anteckning",
           "description": "Valfri anteckning."
+        },
+        "template": {
+          "name": "Mall",
+          "description": "Mall (namn eller id) som fyller i allt utom färgen: märke, material, yta, nettovikt, pris och vikt tom spole. Fält som anges här går före."
         },
         "slot": {
           "name": "Fack",
@@ -492,6 +505,58 @@
         "tare_g": {
           "name": "Vikt tom spole",
           "description": "Vikten på den tomma spolen. Tomt: känt värde för märket, eller 200 g."
+        }
+      }
+    },
+    "save_template": {
+      "name": "Spara mall",
+      "description": "Sparar allt för en spole utom färgen (märke, material, yta, nettovikt, pris, vikt tom spole) som en mall, så att spolar i andra färger läggs till snabbt.",
+      "fields": {
+        "spool": {
+          "name": "Spole",
+          "description": "Spolen som mallen tas från: kod (t.ex. B-GUL-GEM) eller id."
+        },
+        "template": {
+          "name": "Mall",
+          "description": "Mall (namn eller id) som ändras eller byter namn. Tomt: ny mall; en mall med samma namn ersätts."
+        },
+        "name": {
+          "name": "Namn",
+          "description": "Mallens namn, t.ex. Gembird ABS 1 kg. Tomt: skapas av märke, material och nettovikt."
+        },
+        "brand": {
+          "name": "Märke",
+          "description": "Tillverkare, t.ex. Bambu Lab, Sunlu, Prusament."
+        },
+        "material": {
+          "name": "Material",
+          "description": "PLA, PETG, ASA…"
+        },
+        "finish": {
+          "name": "Yta",
+          "description": "Filamentets yta."
+        },
+        "net_g": {
+          "name": "Nettovikt",
+          "description": "Filamentvikt för en full spole."
+        },
+        "price": {
+          "name": "Pris",
+          "description": "Spolens pris."
+        },
+        "tare_g": {
+          "name": "Vikt tom spole",
+          "description": "Vikten på den tomma spolen. Tomt: känt värde för märket, eller 200 g."
+        }
+      }
+    },
+    "remove_template": {
+      "name": "Ta bort mall",
+      "description": "Tar bort en spolmall. Spolar som lagts till från den förblir som de är.",
+      "fields": {
+        "template": {
+          "name": "Mall",
+          "description": "Mallens namn eller id."
         }
       }
     },

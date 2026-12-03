@@ -202,6 +202,15 @@
     },
     "printer_not_found": {
       "message": "Imprimante {printer} introuvable. Imprimantes : {printers}."
+    },
+    "template_not_found": {
+      "message": "Le modèle {template} est introuvable."
+    },
+    "template_fields": {
+      "message": "Indiquez une bobine, ou au moins une marque ou un matériau, pour le modèle."
+    },
+    "template_exists": {
+      "message": "Un modèle nommé {template} existe déjà."
     }
   },
   "services": {
@@ -276,6 +285,10 @@
         "note": {
           "name": "Note",
           "description": "Note libre."
+        },
+        "template": {
+          "name": "Modèle",
+          "description": "Modèle (nom ou id) qui remplit tout sauf la couleur : marque, matériau, finition, poids net, prix et poids de la bobine vide. Les champs donnés ici l'emportent."
         },
         "slot": {
           "name": "Emplacement",
@@ -492,6 +505,58 @@
         "tare_g": {
           "name": "Poids de la bobine vide",
           "description": "Poids de la bobine vide. Vide : valeur connue de la marque ou 200 g."
+        }
+      }
+    },
+    "save_template": {
+      "name": "Enregistrer un modèle",
+      "description": "Enregistre tout d'une bobine sauf sa couleur (marque, matériau, finition, poids net, prix, poids de la bobine vide) comme modèle, pour ajouter vite des bobines d'autres couleurs.",
+      "fields": {
+        "spool": {
+          "name": "Bobine",
+          "description": "Bobine dont le modèle est tiré : code (p. ex. B-JAU-GEM) ou id."
+        },
+        "template": {
+          "name": "Modèle",
+          "description": "Modèle (nom ou id) à modifier ou renommer. Vide : nouveau modèle ; un modèle du même nom est remplacé."
+        },
+        "name": {
+          "name": "Nom",
+          "description": "Nom du modèle, p. ex. Gembird ABS 1 kg. Vide : formé à partir de la marque, du matériau et du poids net."
+        },
+        "brand": {
+          "name": "Marque",
+          "description": "p. ex. Bambu Lab, Sunlu, Prusament."
+        },
+        "material": {
+          "name": "Matériau",
+          "description": "PLA, PETG, ASA…"
+        },
+        "finish": {
+          "name": "Finition",
+          "description": "Surface du filament."
+        },
+        "net_g": {
+          "name": "Poids net",
+          "description": "Poids du filament d'une bobine pleine."
+        },
+        "price": {
+          "name": "Prix",
+          "description": "Prix de la bobine."
+        },
+        "tare_g": {
+          "name": "Poids de la bobine vide",
+          "description": "Poids de la bobine vide. Vide : valeur connue de la marque ou 200 g."
+        }
+      }
+    },
+    "remove_template": {
+      "name": "Supprimer un modèle",
+      "description": "Supprime un modèle de bobine. Les bobines ajoutées depuis ce modèle restent telles quelles.",
+      "fields": {
+        "template": {
+          "name": "Modèle",
+          "description": "Nom ou id du modèle."
         }
       }
     },

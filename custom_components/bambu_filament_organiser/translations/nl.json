@@ -202,6 +202,15 @@
     },
     "printer_not_found": {
       "message": "Printer {printer} is niet gevonden. Printers: {printers}."
+    },
+    "template_not_found": {
+      "message": "Sjabloon {template} is niet gevonden."
+    },
+    "template_fields": {
+      "message": "Geef voor het sjabloon een spoel op, of ten minste een merk of materiaal."
+    },
+    "template_exists": {
+      "message": "Er bestaat al een sjabloon met de naam {template}."
     }
   },
   "services": {
@@ -276,6 +285,10 @@
         "note": {
           "name": "Notitie",
           "description": "Een willekeurige notitie."
+        },
+        "template": {
+          "name": "Sjabloon",
+          "description": "Sjabloon (naam of id) dat alles behalve de kleur invult: merk, materiaal, afwerking, nettogewicht, prijs en gewicht lege spoel. Velden die je hier opgeeft, gaan voor."
         },
         "slot": {
           "name": "Slot",
@@ -492,6 +505,58 @@
         "tare_g": {
           "name": "Gewicht lege spoel",
           "description": "Gewicht van de lege spoel. Leeg gelaten: bekende waarde voor het merk, of 200 g."
+        }
+      }
+    },
+    "save_template": {
+      "name": "Sjabloon opslaan",
+      "description": "Slaat alles van een spoel behalve de kleur (merk, materiaal, afwerking, nettogewicht, prijs, gewicht lege spoel) op als sjabloon, zodat spoelen in andere kleuren snel worden toegevoegd.",
+      "fields": {
+        "spool": {
+          "name": "Spoel",
+          "description": "Spoel waaruit het sjabloon komt: code (bijv. B-GEE-GEM) of id."
+        },
+        "template": {
+          "name": "Sjabloon",
+          "description": "Sjabloon (naam of id) om te wijzigen of te hernoemen. Leeg: nieuw sjabloon; een sjabloon met dezelfde naam wordt vervangen."
+        },
+        "name": {
+          "name": "Naam",
+          "description": "Naam van het sjabloon, bijv. Gembird ABS 1 kg. Leeg: gemaakt uit merk, materiaal en nettogewicht."
+        },
+        "brand": {
+          "name": "Merk",
+          "description": "Fabrikant, bijv. Bambu Lab, Sunlu, Prusament."
+        },
+        "material": {
+          "name": "Materiaal",
+          "description": "PLA, PETG, ASA…"
+        },
+        "finish": {
+          "name": "Afwerking",
+          "description": "Oppervlak van het filament."
+        },
+        "net_g": {
+          "name": "Nettogewicht",
+          "description": "Filamentgewicht van een volle spoel."
+        },
+        "price": {
+          "name": "Prijs",
+          "description": "Prijs van de spoel."
+        },
+        "tare_g": {
+          "name": "Gewicht lege spoel",
+          "description": "Gewicht van de lege spoel. Leeg gelaten: bekende waarde voor het merk, of 200 g."
+        }
+      }
+    },
+    "remove_template": {
+      "name": "Sjabloon verwijderen",
+      "description": "Verwijdert een spoelsjabloon. Spoelen die ermee zijn toegevoegd, blijven zoals ze zijn.",
+      "fields": {
+        "template": {
+          "name": "Sjabloon",
+          "description": "Naam of id van het sjabloon."
         }
       }
     },

@@ -202,6 +202,15 @@
     },
     "printer_not_found": {
       "message": "Printeren {printer} blev ikke fundet. Printere: {printers}."
+    },
+    "template_not_found": {
+      "message": "Skabelonen {template} blev ikke fundet."
+    },
+    "template_fields": {
+      "message": "Angiv en spole, eller mindst et mærke eller materiale, til skabelonen."
+    },
+    "template_exists": {
+      "message": "Der findes allerede en skabelon med navnet {template}."
     }
   },
   "services": {
@@ -276,6 +285,10 @@
         "note": {
           "name": "Note",
           "description": "Valgfri note."
+        },
+        "template": {
+          "name": "Skabelon",
+          "description": "Skabelon (navn eller id), der udfylder alt undtagen farven: mærke, materiale, overflade, nettovægt, pris og vægt af tom spole. Felter angivet her går forud."
         },
         "slot": {
           "name": "Plads",
@@ -492,6 +505,58 @@
         "tare_g": {
           "name": "Vægt af tom spole",
           "description": "Vægten af den tomme spole. Tom: kendt værdi for mærket eller 200 g."
+        }
+      }
+    },
+    "save_template": {
+      "name": "Gem skabelon",
+      "description": "Gemmer alt ved en spole undtagen farven (mærke, materiale, overflade, nettovægt, pris, vægt af tom spole) som skabelon, så spoler i andre farver tilføjes hurtigt.",
+      "fields": {
+        "spool": {
+          "name": "Spole",
+          "description": "Spolen, som skabelonen tages fra: kode (f.eks. B-GUL-GEM) eller id."
+        },
+        "template": {
+          "name": "Skabelon",
+          "description": "Skabelon (navn eller id), der skal ændres eller omdøbes. Tom: ny skabelon; en skabelon med samme navn erstattes."
+        },
+        "name": {
+          "name": "Navn",
+          "description": "Skabelonens navn, f.eks. Gembird ABS 1 kg. Tom: dannes af mærke, materiale og nettovægt."
+        },
+        "brand": {
+          "name": "Mærke",
+          "description": "Producent, f.eks. Bambu Lab, Sunlu, Prusament."
+        },
+        "material": {
+          "name": "Materiale",
+          "description": "PLA, PETG, ASA…"
+        },
+        "finish": {
+          "name": "Overflade",
+          "description": "Filamentets overflade."
+        },
+        "net_g": {
+          "name": "Nettovægt",
+          "description": "Filamentvægt for en fuld spole."
+        },
+        "price": {
+          "name": "Pris",
+          "description": "Spolens pris."
+        },
+        "tare_g": {
+          "name": "Vægt af tom spole",
+          "description": "Vægten af den tomme spole. Tom: kendt værdi for mærket eller 200 g."
+        }
+      }
+    },
+    "remove_template": {
+      "name": "Fjern skabelon",
+      "description": "Fjerner en spoleskabelon. Spoler tilføjet fra den forbliver, som de er.",
+      "fields": {
+        "template": {
+          "name": "Skabelon",
+          "description": "Skabelonens navn eller id."
         }
       }
     },

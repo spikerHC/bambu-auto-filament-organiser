@@ -202,6 +202,15 @@
     },
     "printer_not_found": {
       "message": "Printer {printer} was not found. Printers: {printers}."
+    },
+    "template_not_found": {
+      "message": "Template {template} was not found."
+    },
+    "template_fields": {
+      "message": "Give a spool, or at least a brand or material, for the template."
+    },
+    "template_exists": {
+      "message": "A template named {template} already exists."
     }
   },
   "services": {
@@ -276,6 +285,10 @@
         "note": {
           "name": "Note",
           "description": "Any note."
+        },
+        "template": {
+          "name": "Template",
+          "description": "Template (name or id) that fills in everything except the colour: brand, material, finish, net weight, price and empty spool weight. Fields given here win."
         },
         "slot": {
           "name": "Slot",
@@ -492,6 +505,58 @@
         "tare_g": {
           "name": "Empty spool weight",
           "description": "Weight of the empty spool. Left empty: known value for the brand, or 200 g."
+        }
+      }
+    },
+    "save_template": {
+      "name": "Save template",
+      "description": "Saves everything of a spool except its colour (brand, material, finish, net weight, price, empty spool weight) as a template, so spools of other colours are added quickly.",
+      "fields": {
+        "spool": {
+          "name": "Spool",
+          "description": "Spool to take the template from: code (e.g. B-YEL-GEM) or id."
+        },
+        "template": {
+          "name": "Template",
+          "description": "Template (name or id) to change or rename. Empty: a new template; one with the same name is replaced."
+        },
+        "name": {
+          "name": "Name",
+          "description": "Name of the template, e.g. Gembird ABS 1 kg. Empty: made from brand, material and net weight."
+        },
+        "brand": {
+          "name": "Brand",
+          "description": "Manufacturer, e.g. Bambu Lab, Sunlu, Prusament."
+        },
+        "material": {
+          "name": "Material",
+          "description": "PLA, PETG, ASA…"
+        },
+        "finish": {
+          "name": "Finish",
+          "description": "Surface of the filament."
+        },
+        "net_g": {
+          "name": "Net weight",
+          "description": "Filament weight of a full spool."
+        },
+        "price": {
+          "name": "Price",
+          "description": "Price of the spool."
+        },
+        "tare_g": {
+          "name": "Empty spool weight",
+          "description": "Weight of the empty spool. Left empty: known value for the brand, or 200 g."
+        }
+      }
+    },
+    "remove_template": {
+      "name": "Remove template",
+      "description": "Removes a spool template. Spools added from it stay as they are.",
+      "fields": {
+        "template": {
+          "name": "Template",
+          "description": "Name or id of the template."
         }
       }
     },

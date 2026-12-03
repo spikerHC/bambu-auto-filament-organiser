@@ -202,6 +202,15 @@
     },
     "printer_not_found": {
       "message": "A impressora {printer} não foi encontrada. Impressoras: {printers}."
+    },
+    "template_not_found": {
+      "message": "O modelo {template} não foi encontrado."
+    },
+    "template_fields": {
+      "message": "Indique uma bobina, ou pelo menos uma marca ou um material, para o modelo."
+    },
+    "template_exists": {
+      "message": "Já existe um modelo chamado {template}."
     }
   },
   "services": {
@@ -276,6 +285,10 @@
         "note": {
           "name": "Nota",
           "description": "Qualquer nota."
+        },
+        "template": {
+          "name": "Modelo",
+          "description": "Modelo (nome ou id) que preenche tudo exceto a cor: marca, material, acabamento, peso líquido, preço e peso da bobina vazia. Os campos indicados aqui têm prioridade."
         },
         "slot": {
           "name": "Ranhura",
@@ -492,6 +505,58 @@
         "tare_g": {
           "name": "Peso da bobina vazia",
           "description": "Peso da bobina vazia. Se ficar vazio: valor conhecido da marca, ou 200 g."
+        }
+      }
+    },
+    "save_template": {
+      "name": "Guardar modelo",
+      "description": "Guarda tudo de uma bobina exceto a cor (marca, material, acabamento, peso líquido, preço, peso da bobina vazia) como modelo, para adicionar depressa bobinas de outras cores.",
+      "fields": {
+        "spool": {
+          "name": "Bobina",
+          "description": "Bobina de onde vem o modelo: código (p. ex. B-AMA-GEM) ou id."
+        },
+        "template": {
+          "name": "Modelo",
+          "description": "Modelo (nome ou id) a alterar ou renomear. Vazio: novo modelo; um com o mesmo nome é substituído."
+        },
+        "name": {
+          "name": "Nome",
+          "description": "Nome do modelo, p. ex. Gembird ABS 1 kg. Vazio: formado pela marca, material e peso líquido."
+        },
+        "brand": {
+          "name": "Marca",
+          "description": "Fabricante, p. ex. Bambu Lab, Sunlu, Prusament."
+        },
+        "material": {
+          "name": "Material",
+          "description": "PLA, PETG, ASA…"
+        },
+        "finish": {
+          "name": "Acabamento",
+          "description": "Superfície do filamento."
+        },
+        "net_g": {
+          "name": "Peso líquido",
+          "description": "Peso do filamento de uma bobina cheia."
+        },
+        "price": {
+          "name": "Preço",
+          "description": "Preço da bobina."
+        },
+        "tare_g": {
+          "name": "Peso da bobina vazia",
+          "description": "Peso da bobina vazia. Se ficar vazio: valor conhecido da marca, ou 200 g."
+        }
+      }
+    },
+    "remove_template": {
+      "name": "Remover modelo",
+      "description": "Remove um modelo de bobina. As bobinas adicionadas a partir dele ficam como estão.",
+      "fields": {
+        "template": {
+          "name": "Modelo",
+          "description": "Nome ou id do modelo."
         }
       }
     },

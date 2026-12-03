@@ -202,6 +202,15 @@
     },
     "printer_not_found": {
       "message": "未找到打印机 {printer}。打印机：{printers}。"
+    },
+    "template_not_found": {
+      "message": "未找到模板 {template}。"
+    },
+    "template_fields": {
+      "message": "请为模板指定一个料盘，或至少指定品牌或材料。"
+    },
+    "template_exists": {
+      "message": "名为 {template} 的模板已存在。"
     }
   },
   "services": {
@@ -276,6 +285,10 @@
         "note": {
           "name": "备注",
           "description": "任意备注。"
+        },
+        "template": {
+          "name": "模板",
+          "description": "模板（名称或 ID），填入除颜色外的所有信息：品牌、材料、表面、净重、价格和空盘重量。此处填写的字段优先。"
         },
         "slot": {
           "name": "槽位",
@@ -492,6 +505,58 @@
         "tare_g": {
           "name": "空盘重量",
           "description": "空料盘的重量。留空：使用该品牌的已知值或 200 g。"
+        }
+      }
+    },
+    "save_template": {
+      "name": "保存模板",
+      "description": "将料盘除颜色外的所有信息（品牌、材料、表面、净重、价格、空盘重量）保存为模板，便于快速添加其他颜色的料盘。",
+      "fields": {
+        "spool": {
+          "name": "料盘",
+          "description": "作为模板来源的料盘：编码（例如 B-YEL-GEM）或 ID。"
+        },
+        "template": {
+          "name": "模板",
+          "description": "要修改或重命名的模板（名称或 ID）。留空：新建模板；同名模板会被替换。"
+        },
+        "name": {
+          "name": "名称",
+          "description": "模板名称，例如 Gembird ABS 1 kg。留空：由品牌、材料和净重组成。"
+        },
+        "brand": {
+          "name": "品牌",
+          "description": "制造商，例如 Bambu Lab、Sunlu、Prusament。"
+        },
+        "material": {
+          "name": "材料",
+          "description": "PLA、PETG、ASA…"
+        },
+        "finish": {
+          "name": "表面",
+          "description": "耗材的表面效果。"
+        },
+        "net_g": {
+          "name": "净重",
+          "description": "满盘时的耗材重量。"
+        },
+        "price": {
+          "name": "价格",
+          "description": "料盘的价格。"
+        },
+        "tare_g": {
+          "name": "空盘重量",
+          "description": "空料盘的重量。留空：使用该品牌的已知值或 200 g。"
+        }
+      }
+    },
+    "remove_template": {
+      "name": "删除模板",
+      "description": "删除一个料盘模板。用它添加的料盘保持不变。",
+      "fields": {
+        "template": {
+          "name": "模板",
+          "description": "模板的名称或 ID。"
         }
       }
     },

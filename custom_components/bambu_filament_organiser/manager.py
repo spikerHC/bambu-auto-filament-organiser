@@ -112,6 +112,8 @@ SPOOL_FIELDS = {
     "empty": bool,
     "archived": bool,
 }
+# a template keeps everything of a spool except its colour (shared by all printers)
+TEMPLATE_FIELDS = ("brand", "material", "finish", "net_g", "price", "tare_g")
 
 
 def _empty_data() -> dict[str, Any]:
@@ -127,6 +129,7 @@ def _empty_data() -> dict[str, Any]:
         "print_count": 0,
         "brands": {},
         "materials": {},
+        "templates": {},
         "codes_v": CODES_VERSION,
         "months": {},
         "last_job": {},
@@ -134,7 +137,7 @@ def _empty_data() -> dict[str, Any]:
 
 
 # kept once for all printers; everything else (slots, job, prints, months …) belongs to one printer
-SHARED_KEYS = ("spools", "tares", "low_notified", "brands", "materials", "codes_v", "fm_last", "fm_seen", "fm_offer")
+SHARED_KEYS = ("spools", "tares", "low_notified", "brands", "materials", "templates", "codes_v", "fm_last", "fm_seen", "fm_offer")
 
 
 class PrinterData(dict):
@@ -1262,6 +1265,11 @@ class FilamentManager:
         return out
 
     async def async_add_spool(self, fields: dict[str, Any]) -> dict:
+        if fields.get("template"):
+            # everything except the colour from the template; what is given in the call wins
+            tpl = self._template(fields["template"])
+            base = {k: tpl[k] for k in TEMPLATE_FIELDS if tpl.get(k) not in (None, "")}
+            fields = {**base, **{k: v for k, v in fields.items() if k != "template" and v is not None}}
         clean = self._clean(fields)
         spool: dict[str, Any] = {
             "id": uuid.uuid4().hex[:12],
@@ -1471,6 +1479,55 @@ class FilamentManager:
         self._save()
         self._update()
         return {"material": name, "code_prefix": code}
+
+    # ---- templates: everything of a spool except its colour
+
+    def templates(self) -> list[dict[str, Any]]:
+        return sorted((dict(t) for t in self.data["templates"].values()), key=lambda t: str(t.get("name") or "").lower())
+
+    def _template(self, ident: Any) -> dict[str, Any]:
+        key = str(ident or "").strip()
+        tpls = self.data["templates"]
+        tpl = tpls.get(key) or next((t for t in tpls.values() if str(t.get("name") or "").lower() == key.lower()), None)
+        if tpl is None:
+            raise ServiceValidationError(
+                translation_domain=DOMAIN, translation_key="template_not_found", translation_placeholders={"template": key}
+            )
+        return tpl
+
+    async def async_save_template(self, fields: dict[str, Any]) -> dict:
+        """Save a template from a spool and/or the given fields. With `template` that template is changed (renamed);
+        a new template with the name of an existing one replaces it."""
+        old = self._template(fields["template"]) if fields.get("template") else None
+        data: dict[str, Any] = {k: old.get(k) for k in TEMPLATE_FIELDS} if old else {}
+        if fields.get("spool"):
+            spool = self._require(fields["spool"])
+            data.update({k: spool.get(k) for k in TEMPLATE_FIELDS})
+        data.update(self._clean({k: fields[k] for k in TEMPLATE_FIELDS if k in fields}))
+        data = {k: data.get(k) for k in TEMPLATE_FIELDS}
+        for key in ("brand", "material", "finish"):
+            data[key] = data[key] or ""
+        if not old and not data["brand"] and not data["material"]:
+            raise ServiceValidationError(translation_domain=DOMAIN, translation_key="template_fields")
+        name = str(fields.get("name") or "").strip() or (old or {}).get("name") or logic.template_name(data)
+        same = next((t for t in self.data["templates"].values() if str(t.get("name") or "").lower() == name.lower()), None)
+        if old and same and same["id"] != old["id"]:
+            raise ServiceValidationError(
+                translation_domain=DOMAIN, translation_key="template_exists", translation_placeholders={"template": name}
+            )
+        tid = (old or same or {}).get("id") or uuid.uuid4().hex[:8]
+        tpl = {"id": tid, "name": name, **data}
+        self.data["templates"][tid] = tpl
+        self._save()
+        self._update()
+        return {"template": dict(tpl)}
+
+    async def async_remove_template(self, ident: Any) -> dict:
+        tpl = self._template(ident)
+        self.data["templates"].pop(tpl["id"], None)
+        self._save()
+        self._update()
+        return {"removed": tpl["name"]}
 
     def materials(self) -> list[dict[str, Any]]:
         """Built-in materials by group and materials of your own, with the start of their codes."""
@@ -1805,6 +1862,7 @@ class FilamentManager:
             "tares": self.data["tares"],
             "brands": self.brands(),
             "materials": self.materials(),
+            "templates": self.templates(),
             "low": self.low(),
             "threshold": self.threshold,
             "unassigned_g": self.data["unassigned_g"],

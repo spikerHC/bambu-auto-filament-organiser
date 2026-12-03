@@ -202,6 +202,15 @@
     },
     "printer_not_found": {
       "message": "Drucker {printer} wurde nicht gefunden. Drucker: {printers}."
+    },
+    "template_not_found": {
+      "message": "Vorlage {template} wurde nicht gefunden."
+    },
+    "template_fields": {
+      "message": "Gib für die Vorlage eine Spule oder mindestens Hersteller oder Material an."
+    },
+    "template_exists": {
+      "message": "Eine Vorlage namens {template} gibt es schon."
     }
   },
   "services": {
@@ -276,6 +285,10 @@
         "note": {
           "name": "Notiz",
           "description": "Beliebige Notiz."
+        },
+        "template": {
+          "name": "Vorlage",
+          "description": "Vorlage (Name oder Id), die alles außer der Farbe ausfüllt: Hersteller, Material, Oberfläche, Nettogewicht, Preis und Leergewicht der Spule. Hier angegebene Felder haben Vorrang."
         },
         "slot": {
           "name": "Slot",
@@ -492,6 +505,58 @@
         "tare_g": {
           "name": "Leergewicht der Spule",
           "description": "Gewicht der leeren Spule. Leer: bekannter Wert des Herstellers oder 200 g."
+        }
+      }
+    },
+    "save_template": {
+      "name": "Vorlage speichern",
+      "description": "Speichert alles einer Spule außer der Farbe (Hersteller, Material, Oberfläche, Nettogewicht, Preis, Leergewicht der Spule) als Vorlage, damit Spulen in anderen Farben schnell hinzugefügt werden.",
+      "fields": {
+        "spool": {
+          "name": "Spule",
+          "description": "Spule, aus der die Vorlage entsteht: Code (z. B. B-GEL-GEM) oder Id."
+        },
+        "template": {
+          "name": "Vorlage",
+          "description": "Vorlage (Name oder Id), die geändert oder umbenannt wird. Leer: neue Vorlage; eine Vorlage mit demselben Namen wird ersetzt."
+        },
+        "name": {
+          "name": "Name",
+          "description": "Name der Vorlage, z. B. Gembird ABS 1 kg. Leer: aus Hersteller, Material und Nettogewicht gebildet."
+        },
+        "brand": {
+          "name": "Hersteller",
+          "description": "z. B. Bambu Lab, Sunlu, Prusament."
+        },
+        "material": {
+          "name": "Material",
+          "description": "PLA, PETG, ASA…"
+        },
+        "finish": {
+          "name": "Oberfläche",
+          "description": "Oberfläche des Filaments."
+        },
+        "net_g": {
+          "name": "Nettogewicht",
+          "description": "Filamentgewicht einer vollen Spule."
+        },
+        "price": {
+          "name": "Preis",
+          "description": "Preis der Spule."
+        },
+        "tare_g": {
+          "name": "Leergewicht der Spule",
+          "description": "Gewicht der leeren Spule. Leer: bekannter Wert des Herstellers oder 200 g."
+        }
+      }
+    },
+    "remove_template": {
+      "name": "Vorlage entfernen",
+      "description": "Entfernt eine Spulenvorlage. Daraus hinzugefügte Spulen bleiben unverändert.",
+      "fields": {
+        "template": {
+          "name": "Vorlage",
+          "description": "Name oder Id der Vorlage."
         }
       }
     },

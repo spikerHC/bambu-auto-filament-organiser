@@ -602,6 +602,19 @@ def _generic(brand: Any) -> bool:
     return deacc(brand).lower().strip() in ("", "generic", "unknown", "other", "-")
 
 
+def template_name(t: dict) -> str:
+    """Default name of a spool template, e.g. "Gembird ABS 1 kg"."""
+    net = num(t.get("net_g"))
+    size = ""
+    if net:
+        size = f"{net / 1000:g} kg" if net >= 1000 and net % 100 == 0 else f"{net:g} g"
+    parts = [str(t.get("brand") or "").strip(), str(t.get("material") or "").strip()]
+    finish = str(t.get("finish") or "").strip()
+    if finish and finish.lower() not in parts[1].lower():
+        parts.append(finish)
+    return " ".join(p for p in [*parts, size] if p) or "Template"
+
+
 def fm_plan(items: list[dict], spools: list[dict]) -> dict[str, list[dict]]:
     """What an import from the Filament Manager would do. Nothing in our inventory is ever changed.
 

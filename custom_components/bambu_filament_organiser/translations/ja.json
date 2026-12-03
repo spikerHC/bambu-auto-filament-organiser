@@ -202,6 +202,15 @@
     },
     "printer_not_found": {
       "message": "プリンター {printer} が見つかりません。プリンター：{printers}。"
+    },
+    "template_not_found": {
+      "message": "テンプレート {template} が見つかりません。"
+    },
+    "template_fields": {
+      "message": "テンプレートにはスプール、または少なくともブランドか素材を指定してください。"
+    },
+    "template_exists": {
+      "message": "{template} という名前のテンプレートはすでにあります。"
     }
   },
   "services": {
@@ -276,6 +285,10 @@
         "note": {
           "name": "メモ",
           "description": "自由なメモ。"
+        },
+        "template": {
+          "name": "テンプレート",
+          "description": "色以外のすべて（ブランド、素材、仕上げ、正味重量、価格、空スプールの重さ）を入力するテンプレート（名前または ID）。ここで指定した項目が優先されます。"
         },
         "slot": {
           "name": "スロット",
@@ -492,6 +505,58 @@
         "tare_g": {
           "name": "空スプールの重さ",
           "description": "空のスプールの重さ。空欄：ブランドの既知の値、または 200 g。"
+        }
+      }
+    },
+    "save_template": {
+      "name": "テンプレートを保存",
+      "description": "スプールの色以外のすべて（ブランド、素材、仕上げ、正味重量、価格、空スプールの重さ）をテンプレートとして保存し、別の色のスプールをすばやく追加できるようにします。",
+      "fields": {
+        "spool": {
+          "name": "スプール",
+          "description": "テンプレートの元になるスプール：コード（例: B-YEL-GEM）または ID。"
+        },
+        "template": {
+          "name": "テンプレート",
+          "description": "変更または名前を変えるテンプレート（名前または ID）。空欄: 新しいテンプレート。同じ名前のテンプレートは置き換えられます。"
+        },
+        "name": {
+          "name": "名前",
+          "description": "テンプレートの名前（例: Gembird ABS 1 kg）。空欄: ブランド、素材、正味重量から作成。"
+        },
+        "brand": {
+          "name": "ブランド",
+          "description": "メーカー。例：Bambu Lab、Sunlu、Prusament。"
+        },
+        "material": {
+          "name": "素材",
+          "description": "PLA、PETG、ASA…"
+        },
+        "finish": {
+          "name": "仕上げ",
+          "description": "フィラメントの表面。"
+        },
+        "net_g": {
+          "name": "正味重量",
+          "description": "満杯のスプールのフィラメント重量。"
+        },
+        "price": {
+          "name": "価格",
+          "description": "スプールの価格。"
+        },
+        "tare_g": {
+          "name": "空スプールの重さ",
+          "description": "空のスプールの重さ。空欄：ブランドの既知の値、または 200 g。"
+        }
+      }
+    },
+    "remove_template": {
+      "name": "テンプレートを削除",
+      "description": "スプールのテンプレートを削除します。そこから追加したスプールはそのままです。",
+      "fields": {
+        "template": {
+          "name": "テンプレート",
+          "description": "テンプレートの名前または ID。"
         }
       }
     },

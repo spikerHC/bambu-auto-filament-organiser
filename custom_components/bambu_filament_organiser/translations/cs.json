@@ -202,6 +202,15 @@
     },
     "printer_not_found": {
       "message": "Tiskárna {printer} nebyla nalezena. Tiskárny: {printers}."
+    },
+    "template_not_found": {
+      "message": "Šablona {template} nebyla nalezena."
+    },
+    "template_fields": {
+      "message": "Pro šablonu zadej cívku nebo alespoň výrobce či materiál."
+    },
+    "template_exists": {
+      "message": "Šablona s názvem {template} už existuje."
     }
   },
   "services": {
@@ -276,6 +285,10 @@
         "note": {
           "name": "Poznámka",
           "description": "Libovolná poznámka."
+        },
+        "template": {
+          "name": "Šablona",
+          "description": "Šablona (název nebo id), která vyplní vše kromě barvy: výrobce, materiál, povrch, čistou hmotnost, cenu a hmotnost prázdné cívky. Pole zadaná zde mají přednost."
         },
         "slot": {
           "name": "Slot",
@@ -492,6 +505,58 @@
         "tare_g": {
           "name": "Hmotnost prázdné cívky",
           "description": "Hmotnost prázdné cívky. Pokud je prázdné: známá hodnota výrobce nebo 200 g."
+        }
+      }
+    },
+    "save_template": {
+      "name": "Uložit šablonu",
+      "description": "Uloží vše z cívky kromě barvy (výrobce, materiál, povrch, čistou hmotnost, cenu, hmotnost prázdné cívky) jako šablonu, aby se cívky v jiných barvách přidávaly rychle.",
+      "fields": {
+        "spool": {
+          "name": "Cívka",
+          "description": "Cívka, ze které se vezme šablona: kód (např. B-ZLU-GEM) nebo id."
+        },
+        "template": {
+          "name": "Šablona",
+          "description": "Šablona (název nebo id), která se změní nebo přejmenuje. Prázdné: nová šablona; šablona se stejným názvem se nahradí."
+        },
+        "name": {
+          "name": "Název",
+          "description": "Název šablony, např. Gembird ABS 1 kg. Prázdné: sestaví se z výrobce, materiálu a čisté hmotnosti."
+        },
+        "brand": {
+          "name": "Výrobce",
+          "description": "Např. Bambu Lab, Sunlu, Prusament."
+        },
+        "material": {
+          "name": "Materiál",
+          "description": "PLA, PETG, ASA…"
+        },
+        "finish": {
+          "name": "Povrch",
+          "description": "Povrch filamentu."
+        },
+        "net_g": {
+          "name": "Čistá hmotnost",
+          "description": "Hmotnost filamentu na plné cívce."
+        },
+        "price": {
+          "name": "Cena",
+          "description": "Cena cívky."
+        },
+        "tare_g": {
+          "name": "Hmotnost prázdné cívky",
+          "description": "Hmotnost prázdné cívky. Pokud je prázdné: známá hodnota výrobce nebo 200 g."
+        }
+      }
+    },
+    "remove_template": {
+      "name": "Odebrat šablonu",
+      "description": "Odebere šablonu cívky. Cívky přidané z ní zůstanou, jak jsou.",
+      "fields": {
+        "template": {
+          "name": "Šablona",
+          "description": "Název nebo id šablony."
         }
       }
     },

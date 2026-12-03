@@ -14,3 +14,9 @@ window.MATS={"basic": ["PLA", "PLA+", "PLA Matte", "PLA Silk", "PLA Wood", "PLA 
       cost: {material: +(g * 0.02).toFixed(2), energy: 0.04, kwh: 0.2, total: +(g * 0.02 + 0.04).toFixed(2), energy_source: "estimate"}});
   });
 })();
+// spool templates (everything except the colour)
+window.DATA.templates = [
+  {id: "t1", name: "Bambu Lab PLA Basic 1 kg", brand: "Bambu Lab", material: "PLA", finish: "", net_g: 1000, price: 19.99, tare_g: 250},
+  {id: "t2", name: "Gembird ABS 1 kg", brand: "Gembird", material: "ABS", finish: "", net_g: 1000, price: 17.9, tare_g: null},
+  {id: "t3", name: "Polymaker PLA Silk 1 kg", brand: "Polymaker", material: "PLA Silk", finish: "silk", net_g: 1000, price: 24, tare_g: 200},
+];
