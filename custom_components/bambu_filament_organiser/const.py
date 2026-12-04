@@ -94,7 +94,7 @@ MULTI_COLOR = {"dual": 2, "tri": 3, "gradient": 3}
 BRANDS: dict[str, tuple[str, float | None]] = {
     "3DJake": ("3DJ", None),
     "add:north": ("ADN", None),
-    "Alzament": ("ALZ", None),
+    "Alzament": ("ALZ", 146),  # weighed by the author
     "AmazonBasics": ("AMB", None),
     "Amolen": ("AMO", None),
     "Anycubic": ("ANY", None),

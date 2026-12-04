@@ -277,6 +277,13 @@ def test_filament_manager_pairs_a_spool_whose_entry_was_replaced() -> None:
     assert {r["fm_id"]: r["spool_id"] for r in plan["linked"]} == {"f9": "o2"}
 
 
+def test_known_empty_spool_weights() -> None:
+    assert logic.tare_for({"brand": "Alzament"}, {}) == (146.0, "web")
+    assert logic.tare_for({"brand": "alzament"}, {"Alzament": 150}) == (150.0, "brand")
+    assert logic.tare_for({"brand": "Alzament", "tare_g": 140}, {}) == (140.0, "spool")
+    assert logic.tare_for({"brand": "Gembird"}, {}) == (200.0, "generic")
+
+
 def test_template_name() -> None:
     assert logic.template_name({"brand": "Gembird", "material": "ABS", "net_g": 1000}) == "Gembird ABS 1 kg"
     assert logic.template_name({"brand": "Sunlu", "material": "PLA", "finish": "silk", "net_g": 250}) == "Sunlu PLA silk 250 g"
