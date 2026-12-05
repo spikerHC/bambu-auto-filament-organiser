@@ -600,6 +600,24 @@ def fm_spool(item: dict) -> dict:
     }
 
 
+def notice_kind(notice_id: str) -> str | None:
+    """Notification type of a notice id ("low_a-bla", "slot_1" ...); None for notices that always go out."""
+    from .const import NOTIFY_KINDS
+
+    nid = str(notice_id or "")
+    if nid in NOTIFY_KINDS:
+        return nid
+    head = nid.split("_", 1)[0]
+    return head if head in ("low", "empty", "slot") else None
+
+
+def duration_text(seconds: Any) -> str:
+    """1:05 h, or 25 min under an hour."""
+    s = max(0, int(num(seconds) or 0))
+    h, m = divmod(round(s / 60), 60)
+    return f"{h}:{m:02d} h" if h else f"{m} min"
+
+
 def product_name(name: Any, brand: Any, material: Any) -> str:
     """The exact product line, e.g. "PLA Basic", "PLA+ 2.0", "PLA Tough+", from a Filament Manager or AMS name.
 
@@ -912,6 +930,24 @@ def energy_use(
     else:
         used, rate, source = nominal * elapsed_h, nominal, "estimate"
     return used, used + rate * (remaining_h or 0.0), source
+
+
+POWER_GAP_S = 900  # s; a longer gap between two power readings (Home Assistant was off) is not counted
+
+
+def integrate_power(kwh: float, watts: float, since: float | None, now: float) -> float:
+    """kWh counter plus the last power from `since` until `now` (left Riemann sum)."""
+    if since is None or now <= since or now - since > POWER_GAP_S:
+        return kwh
+    return kwh + max(0.0, watts) * (now - since) / 3_600_000
+
+
+def to_watts(value: Any, unit: Any = "W") -> float:
+    """Power in W from a sensor in W or kW; 0 when it has no number."""
+    v = num(value)
+    if v is None:
+        return 0.0
+    return v * 1000 if str(unit or "").strip().lower() == "kw" else v
 
 
 def migrate_codes(spools: list[dict], custom: dict[str, str] | None = None) -> list[tuple[dict, str]]:

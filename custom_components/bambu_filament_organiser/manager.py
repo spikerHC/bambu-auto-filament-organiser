@@ -45,7 +45,11 @@ from .const import (
     FM_DAILY_HOUR,
     CONF_ENTITIES,
     CONF_LOW_THRESHOLD,
+    CONF_NOTIFY_BY_KIND,
+    CONF_NOTIFY_KINDS,
     CONF_NOTIFY_TARGETS,
+    CONF_POWER_SENSOR,
+    DEFAULT_NOTIFY_KINDS,
     CONF_PERSISTENT,
     CONF_PRINTER_POWER,
     DEFAULT_AUTO_ASSIGN,
@@ -498,7 +502,7 @@ class FilamentManager:
             job.update({"e_t": now, "e_last": reading, "e_kwh": 0.0, "e_cost": 0.0})
             return
         kwh = 0.0
-        if self.options.get(CONF_ENERGY_SENSOR):
+        if self.has_meter:
             last = job.get("e_last")
             if reading is not None:
                 if last is not None and reading >= last:
@@ -524,13 +528,41 @@ class FilamentManager:
     def printer_power(self) -> float:
         return float(self.options.get(CONF_PRINTER_POWER, DEFAULT_PRINTER_POWER) or 0)
 
+    @property
+    def has_meter(self) -> bool:
+        """The energy of a print is measured (energy meter or power sensor), not estimated from the average power."""
+        return bool(self.options.get(CONF_ENERGY_SENSOR) or self.options.get(CONF_POWER_SENSOR))
+
     def _energy_reading(self) -> float | None:
-        """Energy meter of the printer's plug in kWh, when one is set in the options."""
+        """Energy meter of the printer's plug in kWh, else the power sensor added up to kWh, when one is set."""
         entity_id = self.options.get(CONF_ENERGY_SENSOR)
+        if not entity_id and self.options.get(CONF_POWER_SENSOR):
+            return self._power_step()
         state = self.hass.states.get(entity_id) if entity_id else None
         if not _usable(state):
             return None
         return logic.to_kwh(state.state, state.attributes.get("unit_of_measurement"))
+
+    @callback
+    def _on_power(self, _event: Event) -> None:
+        self._power_step()
+
+    def _power_step(self) -> float | None:
+        """Add up the power sensor (W) to a kWh counter of our own and return it.
+
+        Called when the power changes, every minute of a print and for every reading. The last power counts
+        until now; a gap of more than 15 minutes (Home Assistant was off) is not counted.
+        """
+        entity_id = self.options.get(CONF_POWER_SENSOR)
+        if not entity_id:
+            return None
+        acc = self.data.setdefault("power", {"kwh": 0.0, "t": None, "w": 0.0})
+        now = time.time()
+        acc["kwh"] = logic.integrate_power(acc.get("kwh") or 0.0, acc.get("w") or 0.0, acc.get("t"), now)
+        state = self.hass.states.get(entity_id)
+        acc["w"] = logic.to_watts(state.state, state.attributes.get("unit_of_measurement")) if _usable(state) else 0.0
+        acc["t"] = now
+        return acc["kwh"]
 
     def _remaining_hours(self) -> float | None:
         entity_id = self.display.get("remaining_time")
@@ -662,6 +694,10 @@ class FilamentManager:
         hum = self.options.get(CONF_HUMIDITY_SENSOR)
         if hum:
             self._unsubs.append(async_track_state_change_event(self.hass, [hum], self._on_humidity))
+        power = self.options.get(CONF_POWER_SENSOR)
+        if power:
+            self._power_step()
+            self._unsubs.append(async_track_state_change_event(self.hass, [power], self._on_power))
         if not self.data.get("stats_v"):
             logic.backfill_breakdown(self.data["months"], self.data["prints"], self.data["spools"], self._month)
             self.data["stats_v"] = 1
@@ -950,7 +986,7 @@ class FilamentManager:
             self._notify(
                 "not_enough",
                 text(lang, "short_title"),
-                text(lang, "short_body", job=job.get("name") or "?") + "\n" + "\n".join(lines),
+                "\n".join([text(lang, "short_body", job=job.get("name") or "?"), *lines, *filter(None, [self._cost_line(self.job_cost())])]),
                 tag=True,
             )
         return True
@@ -1017,9 +1053,34 @@ class FilamentManager:
                     text(self.language, "unassigned_title"),
                     text(self.language, "unassigned_body", job=record["name"] or "?", grams=_g(record["unassigned_g"])),
                 )
+            self._notify_done(record)
             self._check_low()
         self._save()
         self._update()
+
+    def _cost_line(self, cost: dict | None) -> str:
+        if not cost or not cost.get("total"):
+            return ""
+        money = lambda v: f"{logic.num(v) or 0:.2f} {self.currency}"  # noqa: E731
+        return text(self.language, "cost_line", total=money(cost["total"]), material=money(cost.get("material")), energy=money(cost.get("energy")))
+
+    def _notify_done(self, record: dict) -> None:
+        """Optional (off by default): what the print used, from which spools, what is left and what it cost."""
+        if not self.notify_on("print_done"):
+            return
+        lang = self.language
+        took = (record.get("ended") or 0) - (record.get("started") or record.get("ended") or 0)
+        lines = [text(lang, "done_body", job=record.get("name") or "?", grams=_g(record["total_g"]), time=logic.duration_text(took))]
+        for part in record.get("parts", []):
+            spool = self.data["spools"].get(part.get("spool_id") or "")
+            if spool is not None:
+                lines.append(
+                    text(lang, "done_line", slot=slot_label(lang, part["slot"]), spool=_spool_name(spool), grams=f"{part['grams']:.1f}", left=_g(spool.get("remaining_g")))
+                )
+        if line := self._cost_line(record.get("cost")):
+            lines.append(line)
+        title = text(lang, "done_title" if record.get("state") == "finish" else "failed_title")
+        self._notify("print_done", title, "\n".join(lines))
 
     def _apply_usage(self, split: dict[str, float], swaps: list[dict]) -> dict[str, Any]:
         parts: list[dict] = []
@@ -1168,11 +1229,24 @@ class FilamentManager:
     def low(self) -> list[dict]:
         return logic.low_groups(list(self.data["spools"].values()), self.threshold)
 
+    def notify_on(self, notice_id: str) -> bool:
+        """The type of this notice is turned on in the options (notices without a type always are)."""
+        kind = logic.notice_kind(notice_id)
+        return kind is None or kind in (self.options.get(CONF_NOTIFY_KINDS, DEFAULT_NOTIFY_KINDS) or [])
+
+    def notify_targets(self, notice_id: str) -> list[str]:
+        """notify services for this notice: the ones set for its type, else the general ones."""
+        kind = logic.notice_kind(notice_id)
+        own = (self.options.get(CONF_NOTIFY_BY_KIND) or {}).get(kind) if kind else None
+        return list(own or self.options.get(CONF_NOTIFY_TARGETS, []) or [])
+
     def notify_action(self, notice_id: str, title: str, message: str, actions: list[dict]) -> None:
         """A notification with buttons on the phones (the persistent notification has no buttons)."""
+        if not self.notify_on(notice_id):
+            return
         if self.options.get(CONF_PERSISTENT, DEFAULT_PERSISTENT):
             persistent_notification.async_create(self.hass, message, title=title, notification_id=f"{DOMAIN}_{notice_id}")
-        for target in self.options.get(CONF_NOTIFY_TARGETS, []) or []:
+        for target in self.notify_targets(notice_id):
             service = target.split(".", 1)[-1]
             if self.hass.services.has_service("notify", service):
                 data = {"title": title, "message": message}
@@ -1182,11 +1256,13 @@ class FilamentManager:
 
     def _notify(self, notice_id: str, title: str, message: str, tag: bool = False) -> None:
         """tag: phones replace the notification with the same id and it can be taken back (_dismiss)."""
+        if not self.notify_on(notice_id):
+            return
         if self.options.get(CONF_PERSISTENT, DEFAULT_PERSISTENT):
             persistent_notification.async_create(
                 self.hass, message, title=title, notification_id=f"{DOMAIN}_{notice_id}"
             )
-        for target in self.options.get(CONF_NOTIFY_TARGETS, []) or []:
+        for target in self.notify_targets(notice_id):
             service = target.split(".", 1)[-1]
             if not self.hass.services.has_service("notify", service):
                 _LOGGER.warning("Notify service notify.%s not found", service)
@@ -1199,7 +1275,7 @@ class FilamentManager:
     def _dismiss(self, notice_id: str) -> None:
         """Take back a notification sent with tag=True."""
         persistent_notification.async_dismiss(self.hass, f"{DOMAIN}_{notice_id}")
-        for target in self.options.get(CONF_NOTIFY_TARGETS, []) or []:
+        for target in self.notify_targets(notice_id):
             service = target.split(".", 1)[-1]
             if service.startswith("mobile_app_") and self.hass.services.has_service("notify", service):
                 data = {"message": "clear_notification", "data": {"tag": f"{DOMAIN}_{notice_id}"}}
@@ -1688,6 +1764,7 @@ class FilamentManager:
             added.append(spool["id"])
         self.data["fm_last"] = {"at": time.time(), "added": added, "linked": linked, "before": before}
         self._after_inventory_change()
+        self.fm_fill_products()
         return {"added": len(added), "linked": len(linked), "diff": len(plan["diff"])}
 
     async def async_fm_undo(self) -> dict[str, Any]:
@@ -1924,5 +2001,5 @@ def _g(value: Any) -> str:
 def _spool_name(spool: dict | None) -> str:
     if not spool:
         return "-"
-    name = " ".join(x for x in (spool.get("color_name"), spool.get("material")) if x)
+    name = " ".join(x for x in (spool.get("color_name"), spool.get("product") or spool.get("material")) if x)
     return f"{spool.get('code')} {name}".strip()

@@ -8,6 +8,7 @@ import voluptuous as vol
 
 from homeassistant.config_entries import ConfigEntry, ConfigFlow, ConfigFlowResult, OptionsFlow
 from homeassistant.core import callback
+from homeassistant.data_entry_flow import section
 from homeassistant.helpers import selector
 
 from .const import (
@@ -27,8 +28,13 @@ from .const import (
     DEFAULT_HUMIDITY_MAX,
     CONF_ENTITIES,
     CONF_LOW_THRESHOLD,
+    CONF_NOTIFY_BY_KIND,
+    CONF_NOTIFY_KINDS,
     CONF_NOTIFY_TARGETS,
     CONF_PERSISTENT,
+    CONF_POWER_SENSOR,
+    DEFAULT_NOTIFY_KINDS,
+    NOTIFY_KINDS,
     CONF_PRINTER_NAME,
     CONF_PRINTER_POWER,
     DEFAULT_AUTO_ASSIGN,
@@ -199,6 +205,8 @@ def _default_options() -> dict[str, Any]:
         CONF_FM_DAILY: DEFAULT_FM_DAILY,
         CONF_DRY_DAYS: DEFAULT_DRY_DAYS,
         CONF_HUMIDITY_MAX: DEFAULT_HUMIDITY_MAX,
+        CONF_NOTIFY_KINDS: list(DEFAULT_NOTIFY_KINDS),
+        CONF_NOTIFY_BY_KIND: {},
     }
 
 
@@ -217,6 +225,19 @@ class FilamentOrganiserOptionsFlow(OptionsFlow):
         current = [t for t in opts[CONF_NOTIFY_TARGETS] if t in targets] + [
             t for t in opts[CONF_NOTIFY_TARGETS] if t not in targets
         ]
+        all_targets = sorted(set(targets) | set(current), key=lambda s: (not s.startswith("mobile_app_"), s))
+        by_kind = opts.get(CONF_NOTIFY_BY_KIND) or {}
+
+        def target_select(chosen: list[str]) -> selector.SelectSelector:
+            return selector.SelectSelector(
+                selector.SelectSelectorConfig(
+                    options=sorted(set(all_targets) | set(chosen), key=lambda s: (not s.startswith("mobile_app_"), s)),
+                    multiple=True,
+                    custom_value=True,
+                    mode=selector.SelectSelectorMode.DROPDOWN,
+                )
+            )
+
         schema = vol.Schema(
             {
                 vol.Required(CONF_LOW_THRESHOLD, default=opts[CONF_LOW_THRESHOLD]): selector.NumberSelector(
@@ -231,6 +252,15 @@ class FilamentOrganiserOptionsFlow(OptionsFlow):
                     )
                 ),
                 vol.Required(CONF_PERSISTENT, default=opts[CONF_PERSISTENT]): selector.BooleanSelector(),
+                vol.Optional(CONF_NOTIFY_KINDS, default=[k for k in opts[CONF_NOTIFY_KINDS] if k in NOTIFY_KINDS]): selector.SelectSelector(
+                    selector.SelectSelectorConfig(
+                        options=NOTIFY_KINDS, multiple=True, translation_key="notify_kind", mode=selector.SelectSelectorMode.LIST
+                    )
+                ),
+                vol.Optional(CONF_NOTIFY_BY_KIND): section(
+                    vol.Schema({vol.Optional(k, default=list(by_kind.get(k) or [])): target_select(list(by_kind.get(k) or [])) for k in NOTIFY_KINDS}),
+                    {"collapsed": not any(by_kind.values())},
+                ),
                 vol.Required(CONF_AUTO_ASSIGN, default=opts[CONF_AUTO_ASSIGN]): selector.BooleanSelector(),
                 vol.Required(CONF_COUNT_FAILED, default=opts[CONF_COUNT_FAILED]): selector.BooleanSelector(),
                 vol.Required(CONF_CHECK_PRINT, default=opts[CONF_CHECK_PRINT]): selector.BooleanSelector(),
@@ -248,6 +278,9 @@ class FilamentOrganiserOptionsFlow(OptionsFlow):
                 vol.Optional(
                     CONF_ENERGY_SENSOR, description={"suggested_value": opts.get(CONF_ENERGY_SENSOR) or None}
                 ): selector.EntitySelector(selector.EntitySelectorConfig(domain="sensor", device_class="energy")),
+                vol.Optional(
+                    CONF_POWER_SENSOR, description={"suggested_value": opts.get(CONF_POWER_SENSOR) or None}
+                ): selector.EntitySelector(selector.EntitySelectorConfig(domain="sensor", device_class="power")),
                 vol.Required(CONF_FM_DAILY, default=opts[CONF_FM_DAILY]): selector.BooleanSelector(),
                 vol.Required(CONF_DRY_DAYS, default=opts[CONF_DRY_DAYS]): selector.NumberSelector(
                     selector.NumberSelectorConfig(min=0, max=365, step=1, mode=selector.NumberSelectorMode.BOX)

@@ -345,3 +345,14 @@ def test_colour_codes_in_new_languages() -> None:
     assert logic.color_abbr("Light red") == "LRE"
     assert logic.color_abbr("Hellblau") == "HBL"
     assert logic.color_abbr("Żółty") == "ZOT"
+
+
+def test_notice_kinds_duration_and_power() -> None:
+    assert logic.notice_kind("low_a-bla-bl") == "low" and logic.notice_kind("slot_2-1") == "slot"
+    assert logic.notice_kind("not_enough") == "not_enough" and logic.notice_kind("print_done") == "print_done"
+    assert logic.notice_kind("tag_x") is None and logic.notice_kind("lowx") is None
+    assert logic.duration_text(3900) == "1:05 h" and logic.duration_text(1500) == "25 min"
+    assert logic.integrate_power(1.0, 1000, 0, 3600 / 4) == 1.25
+    assert logic.integrate_power(1.0, 1000, 0, 3600) == 1.0  # gap: Home Assistant was off
+    assert logic.integrate_power(1.0, 1000, None, 10) == 1.0
+    assert logic.to_watts("0.12", "kW") == 120 and logic.to_watts("unavailable") == 0.0

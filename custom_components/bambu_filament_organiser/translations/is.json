@@ -56,6 +56,7 @@
           "low_threshold": "Vara við þegar litur fer niður í (g)",
           "notify_targets": "Tilkynningar í síma",
           "persistent_notification": "Tilkynningar í Home Assistant",
+          "notify_kinds": "Tilkynningar sem á að senda",
           "auto_assign": "Úthluta keflum sjálfkrafa",
           "count_failed": "Telja misheppnaðar og hætt við prentanir",
           "check_before_print": "Athuga filamentið fyrir prentun",
@@ -63,6 +64,7 @@
           "energy_price_entity": "Eining með rafmagnsverði (valfrjálst)",
           "printer_power": "Meðalafl prentara (W)",
           "energy_sensor": "Orkumælir í innstungu prentarans (valfrjálst)",
+          "power_sensor": "Aflskynjari innstungu prentarans (valfrjálst)",
           "fm_daily": "Athuga Bambu Filament Manager daglega",
           "dry_days": "Áminning um þurrkun eftir (daga)",
           "humidity_sensor": "Rakaskynjari (valfrjálst)",
@@ -72,6 +74,7 @@
           "low_threshold": "Heildargrömm eins litar (öll kefli með sama efni, lit og áferð) þegar þú færð viðvörun.",
           "notify_targets": "Tilkynningaþjónustur Home Assistant-forritsins í símanum þínum, t.d. mobile_app_iphone.",
           "persistent_notification": "Sýna viðvaranir á tilkynningalista Home Assistant.",
+          "notify_kinds": "Veldu tilkynningarnar sem þú vilt fá. Prentun lokið er slökkt þar til þú kveikir á henni.",
           "auto_assign": "Þegar AMS tilkynnir filament sem passar greinilega við eitt kefli á lager er það kefli sett sjálfkrafa í hólfið.",
           "count_failed": "Dregur frá þann hluta filamentsins sem var prentaður áður en prentunin stöðvaðist, eftir framvindu prentunar. Grömmin eru áætlun; vigtaðu keflið til að fá nákvæmt gildi.",
           "check_before_print": "Þegar prentun hefst og kefli hefur minna filament en prentunin þarf færðu strax tilkynningu.",
@@ -79,10 +82,28 @@
           "energy_price_entity": "Skynjari eða tala með núverandi verði á kWh, fyrir tímaháða eða breytilega gjaldskrá (Tibber, Nord Pool …). Orka prentunar er lögð saman mínútu fyrir mínútu á verði þeirrar mínútu. Verð á kWh, MWh, Wh og í aurum virka. Þegar hún hefur enga tölu er fasta verðið hér að ofan notað.",
           "printer_power": "Notað þegar enginn orkumælir er valinn. Bambu Lab A1 eða P1 notar að meðaltali um 100 W með PLA.",
           "energy_sensor": "Orkuskynjari (kWh) í snjallinnstungu sem prentarinn er tengdur við. Þegar hann er valinn er raunveruleg notkun hverrar prentunar mæld.",
+          "power_sensor": "Aflskynjari (W) snjallinnstungu. Mælingarnar eru lagðar saman í kWst fyrir hverja prentun, fyrir innstungur án orkumælis eða með mæli sem uppfærist sjaldan. Ef orkumælir er líka valinn er mælirinn notaður.",
           "fm_daily": "Einu sinni á dag (kl. 10:00) er Filament Manager athugaður með tilliti til nýrra kefla. Þú færð tilkynningu með hnappi til að bæta þeim við; engu er bætt við sjálfkrafa.",
           "dry_days": "Minnir þig á að þurrka kefli í AMS þetta mörgum dögum eftir þurrkunardaginn sem er stilltur í keflaritlinum. 0 slekkur á því.",
           "humidity_sensor": "Rakastig við filamentið, t.d. raki í AMS eða skynjari í þurrkboxinu þínu. Sýnt á spjaldinu, með tilkynningu þegar það er of hátt.",
           "humidity_max": "Yfir þessu rakastigi færðu tilkynningu."
+        },
+        "sections": {
+          "notify_by_kind": {
+            "name": "Viðtakendur tilkynninga eftir tegund",
+            "description": "Skildu tegund eftir auða til að senda hana í farsímatilkynningarnar hér að ofan. Veldu aðrar notify-þjónustur til að senda tegundina annað.",
+            "data": {
+              "low": "Filament að klárast",
+              "not_enough": "Ekki nóg filament fyrir prentun",
+              "print_done": "Prentun lokið",
+              "empty": "Kefli er tómt",
+              "unassigned": "Notkun án raufar",
+              "slot": "Kefli í AMS (óþekkt eða úthlutað sjálfkrafa)",
+              "dry": "Kominn tími til að þurrka filament",
+              "humidity": "Rakastig er hátt",
+              "fm_new": "Ný kefli í Filament Manager"
+            }
+          }
         }
       }
     }
@@ -107,6 +128,19 @@
         "dual": "Tvílitt",
         "tri": "Þrílitt",
         "gradient": "Litaskipti"
+      }
+    },
+    "notify_kind": {
+      "options": {
+        "low": "Filament að klárast",
+        "not_enough": "Ekki nóg filament fyrir prentun",
+        "print_done": "Prentun lokið",
+        "empty": "Kefli er tómt",
+        "unassigned": "Notkun án raufar",
+        "slot": "Kefli í AMS (óþekkt eða úthlutað sjálfkrafa)",
+        "dry": "Kominn tími til að þurrka filament",
+        "humidity": "Rakastig er hátt",
+        "fm_new": "Ný kefli í Filament Manager"
       }
     }
   },

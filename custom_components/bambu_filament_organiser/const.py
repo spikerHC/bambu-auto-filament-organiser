@@ -58,6 +58,12 @@ DEFAULT_HUMIDITY_MAX = 40
 FM_DAILY_HOUR = 10
 DEFAULT_ENERGY_PRICE = 0.20  # per kWh, in the Home Assistant currency
 DEFAULT_PRINTER_POWER = 100  # W, average draw of a Bambu Lab A1 / P1 while printing PLA
+CONF_POWER_SENSOR = "power_sensor"  # W of the printer plug, added up to kWh when there is no energy meter
+# notification types: each can be turned off and sent to its own notify services (else CONF_NOTIFY_TARGETS)
+CONF_NOTIFY_KINDS = "notify_kinds"
+CONF_NOTIFY_BY_KIND = "notify_by_kind"  # options section {kind: [notify services]}
+NOTIFY_KINDS = ["low", "not_enough", "print_done", "empty", "unassigned", "slot", "dry", "humidity", "fm_new"]
+DEFAULT_NOTIFY_KINDS = [k for k in NOTIFY_KINDS if k != "print_done"]
 
 # printer states (lower case, from the Bambu Lab integration)
 RUNNING_STATES = ("running", "pause", "prepare", "slicing", "init")

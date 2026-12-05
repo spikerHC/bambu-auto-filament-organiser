@@ -56,6 +56,7 @@
           "low_threshold": "Avertir quand une couleur descend à (g)",
           "notify_targets": "Notifications sur le téléphone",
           "persistent_notification": "Notifications dans Home Assistant",
+          "notify_kinds": "Notifications à envoyer",
           "auto_assign": "Associer les bobines automatiquement",
           "count_failed": "Compter les impressions échouées et annulées",
           "check_before_print": "Vérifier le filament avant l'impression",
@@ -63,6 +64,7 @@
           "energy_price_entity": "Entité du prix de l'électricité (facultatif)",
           "printer_power": "Puissance moyenne de l'imprimante (W)",
           "energy_sensor": "Compteur d'énergie de la prise de l'imprimante (facultatif)",
+          "power_sensor": "Capteur de puissance de la prise de l'imprimante (facultatif)",
           "fm_daily": "Vérifier le Bambu Filament Manager chaque jour",
           "dry_days": "Rappel de séchage après (jours)",
           "humidity_sensor": "Capteur d'humidité (facultatif)",
@@ -72,6 +74,7 @@
           "low_threshold": "Total en grammes d'une couleur (toutes les bobines de même matériau, couleur et finition) à partir duquel vous êtes averti.",
           "notify_targets": "Services notify de l'application Home Assistant sur le téléphone, p. ex. mobile_app_iphone.",
           "persistent_notification": "Afficher les avertissements dans la liste des notifications de Home Assistant.",
+          "notify_kinds": "Choisissez les notifications souhaitées. Impression terminée est désactivée tant que vous ne l'activez pas.",
           "auto_assign": "Quand l'AMS signale un filament qui correspond clairement à une bobine du stock, elle est placée seule dans l'emplacement.",
           "count_failed": "Déduit la part de filament imprimée avant l'arrêt, selon la progression. Les grammes sont une estimation ; pesez la bobine pour une valeur exacte.",
           "check_before_print": "Quand une impression démarre et qu'une bobine a moins de filament que nécessaire, vous êtes prévenu tout de suite.",
@@ -79,10 +82,28 @@
           "energy_price_entity": "Capteur ou nombre avec le prix actuel par kWh, pour les tarifs horaires ou dynamiques (Tempo, HP/HC, Tibber, Nord Pool …). L'énergie d'une impression est additionnée minute par minute au prix de cette minute. Les unités par kWh, MWh, Wh et en centimes fonctionnent. Sans nombre, le prix fixe ci-dessus est utilisé.",
           "printer_power": "Utilisée quand aucun compteur d'énergie n'est défini. Une Bambu Lab A1 ou P1 consomme en moyenne environ 100 W avec du PLA.",
           "energy_sensor": "Capteur d'énergie (kWh) de la prise connectée de l'imprimante. S'il est défini, la consommation réelle de chaque impression est mesurée.",
+          "power_sensor": "Capteur de puissance (W) d'une prise connectée. Ses valeurs sont additionnées en kWh pour chaque impression, pour les prises sans compteur d'énergie ou dont le compteur se met rarement à jour. Si un compteur d'énergie est aussi défini, c'est lui qui est utilisé.",
           "fm_daily": "Une fois par jour (10:00), le Filament Manager est vérifié pour trouver de nouvelles bobines. Vous recevez une notification avec un bouton pour les ajouter ; rien n'est ajouté tout seul.",
           "dry_days": "Rappelle de sécher une bobine dans l'AMS ce nombre de jours après la date de séchage indiquée dans l'éditeur de bobine. 0 le désactive.",
           "humidity_sensor": "Humidité près du filament, p. ex. l'humidité de l'AMS ou un capteur dans votre boîte sèche. Affichée sur la carte, avec une notification si elle est trop élevée.",
           "humidity_max": "Au-dessus de cette humidité, vous recevez une notification."
+        },
+        "sections": {
+          "notify_by_kind": {
+            "name": "Destinataires des notifications par type",
+            "description": "Laissez un type vide pour l'envoyer aux notifications mobiles ci-dessus. Choisissez d'autres services notify pour envoyer ce type ailleurs.",
+            "data": {
+              "low": "Filament bientôt épuisé",
+              "not_enough": "Pas assez de filament pour une impression",
+              "print_done": "Impression terminée",
+              "empty": "Bobine vide",
+              "unassigned": "Consommation non attribuée",
+              "slot": "Bobine dans l'AMS (inconnue ou attribuée automatiquement)",
+              "dry": "Il est temps de sécher le filament",
+              "humidity": "Humidité élevée",
+              "fm_new": "Nouvelles bobines dans le Filament Manager"
+            }
+          }
         }
       }
     }
@@ -107,6 +128,19 @@
         "dual": "Bicolore",
         "tri": "Tricolore",
         "gradient": "Dégradé"
+      }
+    },
+    "notify_kind": {
+      "options": {
+        "low": "Filament bientôt épuisé",
+        "not_enough": "Pas assez de filament pour une impression",
+        "print_done": "Impression terminée",
+        "empty": "Bobine vide",
+        "unassigned": "Consommation non attribuée",
+        "slot": "Bobine dans l'AMS (inconnue ou attribuée automatiquement)",
+        "dry": "Il est temps de sécher le filament",
+        "humidity": "Humidité élevée",
+        "fm_new": "Nouvelles bobines dans le Filament Manager"
       }
     }
   },

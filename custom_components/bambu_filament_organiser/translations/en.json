@@ -56,6 +56,7 @@
           "low_threshold": "Warn when a colour drops to (g)",
           "notify_targets": "Mobile notifications",
           "persistent_notification": "Notifications in Home Assistant",
+          "notify_kinds": "Notifications to send",
           "auto_assign": "Assign spools automatically",
           "count_failed": "Count failed and cancelled prints",
           "check_before_print": "Check the filament before a print",
@@ -63,6 +64,7 @@
           "energy_price_entity": "Electricity price entity (optional)",
           "printer_power": "Average printer power (W)",
           "energy_sensor": "Energy meter of the printer plug (optional)",
+          "power_sensor": "Power sensor of the printer plug (optional)",
           "fm_daily": "Check the Bambu Filament Manager every day",
           "dry_days": "Drying reminder after (days)",
           "humidity_sensor": "Humidity sensor (optional)",
@@ -72,6 +74,7 @@
           "low_threshold": "Total grams of one colour (all spools of the same material, colour and finish) at which you get a warning.",
           "notify_targets": "Notify services of the Home Assistant app on your phone, e.g. mobile_app_iphone.",
           "persistent_notification": "Show warnings in the Home Assistant notification list.",
+          "notify_kinds": "Pick the notifications you want. Print finished is off until you turn it on.",
           "auto_assign": "When the AMS reports a filament that clearly matches one spool in stock, put that spool into the slot by itself.",
           "count_failed": "Subtract the part of the filament that was printed before the print stopped, by the print progress. The grams are an estimate; weigh the spool for an exact value.",
           "check_before_print": "When a print starts and a spool has less filament than the print needs, you get a notification right away.",
@@ -79,10 +82,28 @@
           "energy_price_entity": "Sensor or number with the current price per kWh, for time-of-use or dynamic tariffs (Tempo, peak/off-peak, Tibber, Nord Pool …). The energy of a print is added up minute by minute at the price of that minute. Units per kWh, MWh, Wh and in cents work. When it has no number, the fixed price above is used.",
           "printer_power": "Used when no energy meter is set. A Bambu Lab A1 or P1 uses about 100 W on average with PLA.",
           "energy_sensor": "Energy sensor (kWh) of a smart plug the printer is on. When set, the real energy use of each print is measured.",
+          "power_sensor": "Power sensor (W) of a smart plug. Its readings are added up to kWh for every print, for plugs without an energy meter or with one that updates only rarely. When an energy meter is set too, the meter is used.",
           "fm_daily": "Once a day (10:00) the Filament Manager is checked for new spools. You get a notification with a button to add them; nothing is added on its own.",
           "dry_days": "Reminds you to dry a spool in the AMS this many days after the drying date set in the spool editor. 0 turns it off.",
           "humidity_sensor": "Humidity at your filament, e.g. the AMS humidity or a sensor in your dry box. Shown on the card, with a notification when it is too high.",
           "humidity_max": "Above this humidity you get a notification."
+        },
+        "sections": {
+          "notify_by_kind": {
+            "name": "Notification targets per type",
+            "description": "Leave a type empty to send it to the mobile notifications above. Pick other notify services to send that type somewhere else.",
+            "data": {
+              "low": "Filament running low",
+              "not_enough": "Not enough filament for a print",
+              "print_done": "Print finished",
+              "empty": "Spool is empty",
+              "unassigned": "Filament use not assigned",
+              "slot": "Spool in the AMS (unknown or assigned automatically)",
+              "dry": "Time to dry filament",
+              "humidity": "Humidity is high",
+              "fm_new": "New spools in the Filament Manager"
+            }
+          }
         }
       }
     }
@@ -107,6 +128,19 @@
         "dual": "Dual colour",
         "tri": "Tri-colour",
         "gradient": "Gradient"
+      }
+    },
+    "notify_kind": {
+      "options": {
+        "low": "Filament running low",
+        "not_enough": "Not enough filament for a print",
+        "print_done": "Print finished",
+        "empty": "Spool is empty",
+        "unassigned": "Filament use not assigned",
+        "slot": "Spool in the AMS (unknown or assigned automatically)",
+        "dry": "Time to dry filament",
+        "humidity": "Humidity is high",
+        "fm_new": "New spools in the Filament Manager"
       }
     }
   },

@@ -56,6 +56,7 @@
           "low_threshold": "Avertizare când o culoare scade la (g)",
           "notify_targets": "Notificări pe telefon",
           "persistent_notification": "Notificări în Home Assistant",
+          "notify_kinds": "Notificări de trimis",
           "auto_assign": "Atribuie bobinele automat",
           "count_failed": "Numără imprimările eșuate și anulate",
           "check_before_print": "Verifică filamentul înainte de imprimare",
@@ -63,6 +64,7 @@
           "energy_price_entity": "Entitate pentru prețul energiei (opțional)",
           "printer_power": "Puterea medie a imprimantei (W)",
           "energy_sensor": "Contorul de energie al prizei imprimantei (opțional)",
+          "power_sensor": "Senzor de putere al prizei imprimantei (opțional)",
           "fm_daily": "Verifică zilnic Bambu Filament Manager",
           "dry_days": "Memento de uscare după (zile)",
           "humidity_sensor": "Senzor de umiditate (opțional)",
@@ -72,6 +74,7 @@
           "low_threshold": "Gramele totale ale unei culori (toate bobinele cu același material, culoare și finisaj) la care primiți o avertizare.",
           "notify_targets": "Servicii de notificare ale aplicației Home Assistant de pe telefon, de ex. mobile_app_iphone.",
           "persistent_notification": "Afișează avertizările în lista de notificări din Home Assistant.",
+          "notify_kinds": "Alegeți notificările dorite. Imprimare terminată este oprită până o porniți.",
           "auto_assign": "Când AMS raportează un filament care se potrivește clar cu o bobină din stoc, pune singur acea bobină în slot.",
           "count_failed": "Scade partea de filament imprimată înainte de oprirea imprimării, după progresul imprimării. Gramele sunt o estimare; cântăriți bobina pentru o valoare exactă.",
           "check_before_print": "Când începe o imprimare și o bobină are mai puțin filament decât are nevoie imprimarea, primiți imediat o notificare.",
@@ -79,10 +82,28 @@
           "energy_price_entity": "Senzor sau număr cu prețul curent pe kWh, pentru tarife pe intervale orare sau dinamice (zi/noapte, Tibber, Nord Pool …). Energia unei imprimări se adună minut cu minut la prețul din acel minut. Funcționează prețuri pe kWh, MWh, Wh și în bani/cenți. Când nu are un număr, se folosește prețul fix de mai sus.",
           "printer_power": "Folosită când nu este setat un contor de energie. O Bambu Lab A1 sau P1 consumă în medie aproximativ 100 W cu PLA.",
           "energy_sensor": "Senzor de energie (kWh) al unei prize inteligente la care este conectată imprimanta. Când este setat, se măsoară consumul real al fiecărei imprimări.",
+          "power_sensor": "Senzor de putere (W) al unei prize inteligente. Valorile lui sunt adunate în kWh pentru fiecare imprimare, pentru prize fără contor de energie sau cu unul care se actualizează rar. Dacă este setat și un contor de energie, se folosește contorul.",
           "fm_daily": "O dată pe zi (la 10:00) Filament Manager este verificat pentru bobine noi. Primiți o notificare cu un buton pentru a le adăuga; nimic nu se adaugă singur.",
           "dry_days": "Vă amintește să uscați o bobină din AMS după atâtea zile de la data uscării setată în editorul bobinei. 0 îl dezactivează.",
           "humidity_sensor": "Umiditatea la filament, de ex. umiditatea din AMS sau un senzor din cutia de uscare. Afișată pe card, cu o notificare când este prea mare.",
           "humidity_max": "Peste această umiditate primiți o notificare."
+        },
+        "sections": {
+          "notify_by_kind": {
+            "name": "Destinatari notificări pe tip",
+            "description": "Lăsați un tip gol ca să ajungă la notificările mobile de mai sus. Alegeți alte servicii notify ca să trimiteți acel tip în altă parte.",
+            "data": {
+              "low": "Filamentul se termină",
+              "not_enough": "Filament insuficient pentru o imprimare",
+              "print_done": "Imprimare terminată",
+              "empty": "Bobina este goală",
+              "unassigned": "Consum nealocat",
+              "slot": "Bobină în AMS (necunoscută sau alocată automat)",
+              "dry": "E timpul să uscați filamentul",
+              "humidity": "Umiditate ridicată",
+              "fm_new": "Bobine noi în Filament Manager"
+            }
+          }
         }
       }
     }
@@ -107,6 +128,19 @@
         "dual": "Bicolor",
         "tri": "Tricolor",
         "gradient": "Degradeu"
+      }
+    },
+    "notify_kind": {
+      "options": {
+        "low": "Filamentul se termină",
+        "not_enough": "Filament insuficient pentru o imprimare",
+        "print_done": "Imprimare terminată",
+        "empty": "Bobina este goală",
+        "unassigned": "Consum nealocat",
+        "slot": "Bobină în AMS (necunoscută sau alocată automat)",
+        "dry": "E timpul să uscați filamentul",
+        "humidity": "Umiditate ridicată",
+        "fm_new": "Bobine noi în Filament Manager"
       }
     }
   },

@@ -56,6 +56,7 @@
           "low_threshold": "Waarschuwen als een kleur zakt tot (g)",
           "notify_targets": "Meldingen op de telefoon",
           "persistent_notification": "Meldingen in Home Assistant",
+          "notify_kinds": "Te versturen meldingen",
           "auto_assign": "Spoelen automatisch toewijzen",
           "count_failed": "Mislukte en geannuleerde prints meetellen",
           "check_before_print": "Filament controleren vóór een print",
@@ -63,6 +64,7 @@
           "energy_price_entity": "Entiteit met de stroomprijs (optioneel)",
           "printer_power": "Gemiddeld vermogen van de printer (W)",
           "energy_sensor": "Energiemeter van het printerstopcontact (optioneel)",
+          "power_sensor": "Vermogenssensor van de printerstekker (optioneel)",
           "fm_daily": "De Bambu Filament Manager elke dag controleren",
           "dry_days": "Droogherinnering na (dagen)",
           "humidity_sensor": "Vochtigheidssensor (optioneel)",
@@ -72,6 +74,7 @@
           "low_threshold": "Totaal aantal grammen van één kleur (alle spoelen met hetzelfde materiaal, dezelfde kleur en afwerking) waarbij je een waarschuwing krijgt.",
           "notify_targets": "Meldingsdiensten van de Home Assistant-app op je telefoon, bijv. mobile_app_iphone.",
           "persistent_notification": "Waarschuwingen tonen in de meldingenlijst van Home Assistant.",
+          "notify_kinds": "Kies de meldingen die je wilt. Print klaar staat uit tot je het aanzet.",
           "auto_assign": "Als de AMS een filament meldt dat duidelijk bij één spoel uit de voorraad past, wordt die spoel vanzelf in het slot gezet.",
           "count_failed": "Trekt het deel van het filament af dat geprint is voordat de print stopte, op basis van de printvoortgang. De grammen zijn een schatting; weeg de spoel voor een exacte waarde.",
           "check_before_print": "Als een print start en een spoel minder filament heeft dan de print nodig heeft, krijg je meteen een melding.",
@@ -79,10 +82,28 @@
           "energy_price_entity": "Sensor of getal met de huidige prijs per kWh, voor dal-/piektarieven of dynamische tarieven (Tibber, Frank Energie, Nord Pool, ENTSO-E …). De energie van een print wordt minuut voor minuut opgeteld tegen de prijs van die minuut. Prijzen per kWh, MWh, Wh en in centen werken. Als er geen getal is, wordt de vaste prijs hierboven gebruikt.",
           "printer_power": "Gebruikt als er geen energiemeter is ingesteld. Een Bambu Lab A1 of P1 gebruikt met PLA gemiddeld ongeveer 100 W.",
           "energy_sensor": "Energiesensor (kWh) van een slimme stekker waar de printer aan hangt. Als die is ingesteld, wordt het echte verbruik van elke print gemeten.",
+          "power_sensor": "Vermogenssensor (W) van een slimme stekker. De metingen worden per print opgeteld tot kWh, voor stekkers zonder energiemeter of met een meter die zelden bijwerkt. Is er ook een energiemeter ingesteld, dan wordt de meter gebruikt.",
           "fm_daily": "Eén keer per dag (om 10:00) wordt de Filament Manager op nieuwe spoelen gecontroleerd. Je krijgt een melding met een knop om ze toe te voegen; er wordt niets vanzelf toegevoegd.",
           "dry_days": "Herinnert je eraan een spoel in de AMS te drogen, zoveel dagen na de droogdatum die in de spoeleditor is ingesteld. 0 zet het uit.",
           "humidity_sensor": "Luchtvochtigheid bij je filament, bijv. de AMS-vochtigheid of een sensor in je droogbox. Getoond op de kaart, met een melding als die te hoog is.",
           "humidity_max": "Boven deze luchtvochtigheid krijg je een melding."
+        },
+        "sections": {
+          "notify_by_kind": {
+            "name": "Meldingsdoelen per type",
+            "description": "Laat een type leeg om het naar de mobiele meldingen hierboven te sturen. Kies andere notify-diensten om dat type ergens anders heen te sturen.",
+            "data": {
+              "low": "Filament raakt op",
+              "not_enough": "Te weinig filament voor een print",
+              "print_done": "Print klaar",
+              "empty": "Spoel is leeg",
+              "unassigned": "Verbruik zonder slot",
+              "slot": "Spoel in de AMS (onbekend of automatisch toegewezen)",
+              "dry": "Tijd om filament te drogen",
+              "humidity": "Luchtvochtigheid is hoog",
+              "fm_new": "Nieuwe spoelen in de Filament Manager"
+            }
+          }
         }
       }
     }
@@ -107,6 +128,19 @@
         "dual": "Tweekleurig",
         "tri": "Driekleurig",
         "gradient": "Kleurverloop"
+      }
+    },
+    "notify_kind": {
+      "options": {
+        "low": "Filament raakt op",
+        "not_enough": "Te weinig filament voor een print",
+        "print_done": "Print klaar",
+        "empty": "Spoel is leeg",
+        "unassigned": "Verbruik zonder slot",
+        "slot": "Spoel in de AMS (onbekend of automatisch toegewezen)",
+        "dry": "Tijd om filament te drogen",
+        "humidity": "Luchtvochtigheid is hoog",
+        "fm_new": "Nieuwe spoelen in de Filament Manager"
       }
     }
   },
