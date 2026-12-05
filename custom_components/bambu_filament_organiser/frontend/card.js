@@ -635,7 +635,9 @@ const STYLE = `
   .tools input[type=search]{flex:1 1 180px;width:auto}
   .group{margin-bottom:14px}
   .group .gh{display:flex;gap:8px;align-items:center;margin-bottom:6px}
-.gflow{display:flex;flex-wrap:wrap;gap:0 14px}.gflow>.group{min-width:0;max-width:100%;display:flex;flex-direction:column}.gflow .shelf{flex:1;align-content:end}.gflow .gh{flex-wrap:wrap;row-gap:2px}
+.gwrap{container:gf/inline-size}.gflow{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));grid-auto-flow:row dense;gap:4px 14px;align-items:stretch}.gflow>.s2{grid-column:span 2}.gflow>.s3{grid-column:span 3}
+  @container gf (max-width:477px){.gflow>.s3{grid-column:span 2}}@container gf (max-width:313px){.gflow>.s2,.gflow>.s3{grid-column:auto}}.gflow>.group{min-width:0;display:flex;flex-direction:column;margin-bottom:10px}.gflow .shelf{flex:1;align-content:start;align-items:start}
+  .gflow .gth{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:8px;row-gap:2px;align-items:center;align-content:start;min-height:3.4em}.gth .gtn{overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.2}.gth .gtc{grid-column:1/-1}
   .shelf{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px 6px;padding:8px 4px 10px;border-bottom:6px solid var(--divider-color);border-radius:0 0 4px 4px}
   .sp-item{display:flex;flex-direction:column;align-items:center;text-align:center;gap:2px;cursor:pointer;border:0;background:none;color:inherit;font:inherit;padding:4px;border-radius:10px}
   .sp-item:hover{background:var(--secondary-background-color)}
@@ -776,7 +778,15 @@ class FilamentOrganiserCard extends HTMLElement {
   }
   name(s) { return [s.color_name, s.product || s.material].filter(Boolean).join(" "); }
   // "PLA Basic", else the material with its finish: "PLA Silk", "PETG matte"
-  typeName(s) { const m = String(s.material || ""), f = s.finish && !m.toLowerCase().includes(s.finish) ? this.finishName(s.finish) : ""; return String(s.product || "").trim() || [m, f].filter(Boolean).join(" "); }
+  typeName(s) {
+    const p = String(s.product || "").trim(); if (p) return p;
+    // the material without a finish word ("PLA Matte", "PLA Silk"), then the finish in the user's language,
+    // so a "PLA Matte" spool and a PLA spool with the matte finish land in the same group
+    const words = String(s.material || "").trim().split(/\s+/).filter(Boolean);
+    let f = s.finish || "";
+    const rest = words.filter((w, i) => { const lw = w.toLowerCase(); if (i > 0 && FINISHES.includes(lw) && lw) { f ||= lw; return false; } return true; });
+    return [rest.join(" "), f ? this.finishName(f) : ""].filter(Boolean).join(" ");
+  }
   label(s) { return [s.code, this.name(s), s.brand].filter(Boolean).join(" · "); }
   slotName(slot) { return (this._data?.slots?.[slot] || {}).label || slot; }
   st(e) { const id = this._data?.printer?.entities?.[e]; return id ? this._hass?.states?.[id] : undefined; }
@@ -1120,8 +1130,9 @@ class FilamentOrganiserCard extends HTMLElement {
     const html = keys.map(m => {
       const items = groups[m].sort((a, b) => (showMat ? String(a.material).localeCompare(String(b.material)) : 0) || String(a.color_name).localeCompare(String(b.color_name)) || String(a.code).localeCompare(String(b.code)));
       const total = items.filter(isActive).reduce((a, x) => a + (num(x.remaining_g) || 0), 0);
+      const head = byType ? `<div class="gh gth"><span class="badge ${esc(matBase(items[0].material))}">${esc(matBase(items[0].material))}</span><b class="gtn" title="${esc(m)}">${esc(m)}</b><span class="muted mono gtc">${items.length} · ${g0(total)}</span></div>` : "";
       const n = this.piles(items).reduce((a, b) => a + (b.length === 1 || this._open.has(stackKey(b[0])) ? b.length + (b.length > 1) : 1), 0);
-      return `<div class="group"${byType ? ` style="flex:${n} 1 ${Math.min(n, 6) * 110 + 12}px"` : ""}><div class="gh">${byColor ? `<span class="cgdot" style="background:${CG_SWATCH[m]}"></span><b>${esc(t.cg[m] || m)}</b>` : byBrand ? `<b>${esc(m === "\uffff" ? t.noBrand : m)}</b>` : byType ? `<span class="badge ${esc(matBase(groups[m][0].material))}">${esc(matBase(groups[m][0].material))}</span><b>${esc(m)}</b>` : `<span class="badge ${esc(m)}">${esc(m)}</span>`}<span class="muted mono">${items.length} · ${g0(total)}</span></div>
+      return `<div class="group${byType ? (n > 2 ? " s3" : n > 1 ? " s2" : "") : ""}">${head || `<div class="gh">${byColor ? `<span class="cgdot" style="background:${CG_SWATCH[m]}"></span><b>${esc(t.cg[m] || m)}</b>` : byBrand ? `<b>${esc(m === "\uffff" ? t.noBrand : m)}</b>` : `<span class="badge ${esc(m)}">${esc(m)}</span>`}<span class="muted mono">${items.length} · ${g0(total)}</span></div>`}
         <div class="shelf">${this.piles(items).map(b => b.length === 1 || this._open.has(stackKey(b[0])) ? (b.length > 1 ? this.pileTile(b, low, showMat, true, byType) : "") + b.map(tile).join("") : this.pileTile(b, low, showMat, false, byType)).join("")}</div></div>`;
     }).join("");
     return `<div class="sec"><h2>${t.shelf} <span class="n mono">· ${s.spools ?? 0} ${t.spools} · ${g0(s.total_g)}${s.value ? ` · ${this.money(s.value)}` : ""}</span></h2>
@@ -1132,7 +1143,7 @@ class FilamentOrganiserCard extends HTMLElement {
         <label class="muted" style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="emp" style="width:auto" ${this._showEmpty ? "checked" : ""}>${t.showEmpty}</label>
         <button class="b s" data-brands="1">${t.brands}</button><button class="b s" data-mats="1">${t.materials}</button><button class="b s" data-tpls="1">${t.templates}</button><button class="b s" data-export="1">${t.exportCsv}</button><button class="b s" data-import="1">${t.importCsv}</button><button class="b s" data-fm="1">${t.fm}</button><button class="b s" data-labels="1">${t.labels}</button><button class="b" data-add="1">${t.add}</button></div>
       ${cgs.length > 1 ? `<div class="cgs" role="group" aria-label="${esc(t.byColor)}"><span class="muted">${t.byColor}</span>${cgs.map(g => `<button class="cgb ${this._cg === g ? "on" : ""}" data-cg="${g}" style="--c:${CG_SWATCH[g]}" title="${esc(t.cg[g])}" aria-label="${esc(t.cg[g])}" aria-pressed="${this._cg === g}"></button>`).join("")}</div>` : ""}
-      ${html ? (byType ? `<div class="gflow">${html}</div>` : html) : `<p class="muted">${t.noSpools}</p>`}</div>`;
+      ${html ? (byType ? `<div class="gwrap"><div class="gflow">${html}</div></div>` : html) : `<p class="muted">${t.noSpools}</p>`}</div>`;
   }
 
   sec_history() {
