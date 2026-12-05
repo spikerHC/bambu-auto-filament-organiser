@@ -547,6 +547,7 @@ async def test_filament_manager_import(hass: HomeAssistant, bambu) -> None:
     assert mgr.find(ours["id"])["remaining_g"] == 640
     new = next(s for s in mgr.spools() if s.get("fm_id") == "f2")
     assert new["material"] == "PETG HF" and new["finish"] == "" and new["remaining_g"] == 1000 and new["brand"] == "Bambu Lab"
+    assert new["product"] == ""  # the material already says PETG HF
     # a second preview has nothing new
     plan = await svc(hass, "filament_manager_preview", response=True)
     assert plan["add"] == [] and plan["same"] == [] and len(plan["linked"]) == 2 and plan["can_undo"]
@@ -590,6 +591,13 @@ async def test_filament_manager_entry_replaced_by_bambu(hass: HomeAssistant, bam
     assert mgr.find(red["id"])["fm_id"] == "31"
     plan = await svc(hass, "filament_manager_preview", response=True)
     assert plan["add"] == [] and plan["same"] == [] and len(plan["linked"]) == 2
+    # spools imported before 1.2.0 get the exact product name; only an empty field is filled
+    assert mgr.find(blue["id"])["product"] == "PLA Basic"  # the preview filled it already
+    mgr.find(red["id"])["product"] = "My PLA"
+    mgr.find(blue["id"])["product"] = ""
+    assert mgr.fm_fill_products() == 1
+    assert mgr.find(blue["id"])["product"] == "PLA Basic" and mgr.find(blue["id"])["material"] == "PLA"
+    assert mgr.find(red["id"])["product"] == "My PLA" and mgr.find(blue["id"])["code"]
     # undo puts the old ids back
     await svc(hass, "filament_manager_undo", response=True)
     assert mgr.find(blue["id"])["fm_id"] == "18680513" and mgr.find(red["id"])["fm_id"] == "777"

@@ -240,6 +240,26 @@ def test_filament_manager_spool_fields() -> None:
     assert logic.fm_spool({"name": "PETG Translucent", "type": "PETG"})["finish"] == "clear"
 
 
+def test_product_name_keeps_the_exact_filament_type() -> None:
+    """1.2.0: "PLA Basic", "PLA Tough+", "PLA+ 2.0" are kept; the base material stays for AMS pairing."""
+    cases = {
+        ("Bambu Lab", "PLA Basic", "PLA"): ("PLA", "PLA Basic"),
+        ("Bambu Lab", "PLA Tough+", "PLA"): ("PLA", "PLA Tough+"),
+        ("SUNLU", "PLA+ 2.0", "PLA"): ("PLA", "PLA+ 2.0"),
+        ("Polymaker", "PLA Pro", "PLA"): ("PLA", "PLA Pro"),
+        ("Bambu Lab", "PLA Matte", "PLA"): ("PLA Matte", ""),  # the material already says it
+        ("Generic", "PLA", "PLA"): ("PLA", ""),
+    }
+    for (vendor, name, typ), (material, product) in cases.items():
+        f = logic.fm_spool({"vendor": vendor, "name": name, "type": typ})
+        assert (f["material"], f["product"]) == (material, product), name
+        assert logic.mat_base(f["material"]) == "PLA"
+    assert logic.product_name("Bambu PLA Basic", "", "PLA") == "PLA Basic"
+    assert logic.product_name("SUNLU PLA+ 2.0", "SUNLU", "PLA") == "PLA+ 2.0"
+    assert logic.product_name("  ", "Bambu Lab", "PLA") == ""
+    assert logic.template_name({"brand": "Bambu Lab", "material": "PLA", "product": "PLA Basic", "net_g": 1000}) == "Bambu Lab PLA Basic 1 kg"
+
+
 def test_filament_manager_pairs_generic_spools_by_colour_and_weight() -> None:
     ours = [
         {"id": "o1", "brand": "Alzament", "material": "PLA", "color": "#F98C36", "remaining_g": 200},

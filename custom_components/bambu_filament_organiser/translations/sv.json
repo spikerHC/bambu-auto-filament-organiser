@@ -234,6 +234,10 @@
           "name": "Material",
           "description": "PLA, PETG, ASA…"
         },
+        "product": {
+          "name": "Filamenttyp",
+          "description": "Exakt produktserie, t.ex. PLA Basic, PLA Matte, PLA+ 2.0. Tomt visar materialet."
+        },
         "color_name": {
           "name": "Färgnamn",
           "description": "Färgens namn, t.ex. Svart."
@@ -319,6 +323,10 @@
         "material": {
           "name": "Material",
           "description": "PLA, PETG, ASA…"
+        },
+        "product": {
+          "name": "Filamenttyp",
+          "description": "Exakt produktserie, t.ex. PLA Basic, PLA Matte, PLA+ 2.0. Tomt visar materialet."
         },
         "color_name": {
           "name": "Färgnamn",
@@ -531,6 +539,10 @@
         "material": {
           "name": "Material",
           "description": "PLA, PETG, ASA…"
+        },
+        "product": {
+          "name": "Filamenttyp",
+          "description": "Exakt produktserie, t.ex. PLA Basic, PLA Matte, PLA+ 2.0. Tomt visar materialet."
         },
         "finish": {
           "name": "Yta",

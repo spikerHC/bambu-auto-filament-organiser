@@ -587,15 +587,33 @@ def fm_spool(item: dict) -> dict:
     finish = next((w for w in words if w and w in FINISHES and w not in material.lower()), "")
     total = num(item.get("total_g"))
     remaining = num(item.get("remaining_g"))
+    brand = "" if _generic(item.get("vendor")) else str(item.get("vendor") or "").strip()
     return {
-        "brand": "" if _generic(item.get("vendor")) else str(item.get("vendor") or "").strip(),
+        "brand": brand,
         "material": material,
+        "product": product_name(name, item.get("vendor"), material),
         "finish": finish,
         "color": hex_color(item.get("color")) or "#888888",
         "net_g": total if total and total > 0 else 1000.0,
         "remaining_g": remaining if remaining is not None else (total if total and total > 0 else 1000.0),
         "note": str(item.get("note") or "").strip(),
     }
+
+
+def product_name(name: Any, brand: Any, material: Any) -> str:
+    """The exact product line, e.g. "PLA Basic", "PLA+ 2.0", "PLA Tough+", from a Filament Manager or AMS name.
+
+    The brand in front is dropped ("Bambu PLA Basic" -> "PLA Basic"); a name that only repeats the material
+    ("PLA") or is empty gives "", so the spool simply shows its material.
+    """
+    n = re.sub(r"\s+", " ", str(name or "")).strip()
+    for prefix in sorted({str(brand or "").strip(), "Bambu Lab", "Bambu"}, key=len, reverse=True):
+        if prefix and n.lower().startswith(prefix.lower() + " "):
+            n = n[len(prefix):].strip()
+            break
+    if not n or n.lower() == str(material or "").strip().lower() or n.lower() in ("generic", "unknown"):
+        return ""
+    return n[:60]
 
 
 def _generic(brand: Any) -> bool:
@@ -608,7 +626,7 @@ def template_name(t: dict) -> str:
     size = ""
     if net:
         size = f"{net / 1000:g} kg" if net >= 1000 and net % 100 == 0 else f"{net:g} g"
-    parts = [str(t.get("brand") or "").strip(), str(t.get("material") or "").strip()]
+    parts = [str(t.get("brand") or "").strip(), str(t.get("product") or t.get("material") or "").strip()]
     finish = str(t.get("finish") or "").strip()
     if finish and finish.lower() not in parts[1].lower():
         parts.append(finish)

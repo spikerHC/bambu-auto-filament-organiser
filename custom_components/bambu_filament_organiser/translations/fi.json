@@ -234,6 +234,10 @@
           "name": "Materiaali",
           "description": "PLA, PETG, ASA…"
         },
+        "product": {
+          "name": "Filamentin tyyppi",
+          "description": "Tarkka tuotesarja, esim. PLA Basic, PLA Matte, PLA+ 2.0. Tyhjänä näytetään materiaali."
+        },
         "color_name": {
           "name": "Värin nimi",
           "description": "Värin nimi, esim. Musta."
@@ -319,6 +323,10 @@
         "material": {
           "name": "Materiaali",
           "description": "PLA, PETG, ASA…"
+        },
+        "product": {
+          "name": "Filamentin tyyppi",
+          "description": "Tarkka tuotesarja, esim. PLA Basic, PLA Matte, PLA+ 2.0. Tyhjänä näytetään materiaali."
         },
         "color_name": {
           "name": "Värin nimi",
@@ -531,6 +539,10 @@
         "material": {
           "name": "Materiaali",
           "description": "PLA, PETG, ASA…"
+        },
+        "product": {
+          "name": "Filamentin tyyppi",
+          "description": "Tarkka tuotesarja, esim. PLA Basic, PLA Matte, PLA+ 2.0. Tyhjänä näytetään materiaali."
         },
         "finish": {
           "name": "Pinta",

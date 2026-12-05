@@ -234,6 +234,10 @@
           "name": "Материал",
           "description": "PLA, PETG, ASA…"
         },
+        "product": {
+          "name": "Тип филамента",
+          "description": "Точная линейка продукта, например PLA Basic, PLA Matte, PLA+ 2.0. Пусто — показывается материал."
+        },
         "color_name": {
           "name": "Название цвета",
           "description": "например Чёрный."
@@ -319,6 +323,10 @@
         "material": {
           "name": "Материал",
           "description": "PLA, PETG, ASA…"
+        },
+        "product": {
+          "name": "Тип филамента",
+          "description": "Точная линейка продукта, например PLA Basic, PLA Matte, PLA+ 2.0. Пусто — показывается материал."
         },
         "color_name": {
           "name": "Название цвета",
@@ -531,6 +539,10 @@
         "material": {
           "name": "Материал",
           "description": "PLA, PETG, ASA…"
+        },
+        "product": {
+          "name": "Тип филамента",
+          "description": "Точная линейка продукта, например PLA Basic, PLA Matte, PLA+ 2.0. Пусто — показывается материал."
         },
         "finish": {
           "name": "Поверхность",

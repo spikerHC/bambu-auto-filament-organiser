@@ -19,7 +19,7 @@ from homeassistant.helpers import device_registry as dr, entity_registry as er
 from homeassistant.helpers.dispatcher import async_dispatcher_send
 from datetime import timedelta
 
-from homeassistant.helpers.event import async_track_state_change_event, async_track_time_change, async_track_time_interval
+from homeassistant.helpers.event import async_call_later, async_track_state_change_event, async_track_time_change, async_track_time_interval
 from homeassistant.util import dt as dt_util
 from homeassistant.util import dt as dt_util
 from homeassistant.helpers.storage import Store
@@ -96,6 +96,7 @@ SPOOL_FIELDS = {
     "code": str,
     "brand": str,
     "material": str,
+    "product": str,
     "color_name": str,
     "color": str,
     "finish": str,
@@ -113,7 +114,7 @@ SPOOL_FIELDS = {
     "archived": bool,
 }
 # a template keeps everything of a spool except its colour (shared by all printers)
-TEMPLATE_FIELDS = ("brand", "material", "finish", "net_g", "price", "tare_g")
+TEMPLATE_FIELDS = ("brand", "material", "product", "finish", "net_g", "price", "tare_g")
 
 
 def _empty_data() -> dict[str, Any]:
@@ -227,6 +228,8 @@ class Inventory:
             self._unsubs.append(self.hass.bus.async_listen("mobile_app_notification_action", self._on_tag_action))
             # optional: once a day, new spools in the Bambu Filament Manager are offered, never added on their own
             self._unsubs.append(async_track_time_change(self.hass, self._fm_daily, hour=FM_DAILY_HOUR, minute=0, second=20))
+            # spools imported before 1.2 get their product name soon after start (ha-bambulab needs a moment)
+            self._unsubs.append(async_call_later(self.hass, 120, self._fm_fill_later))
 
     def remove(self, manager: FilamentManager) -> None:
         self.managers.pop(manager.entry.entry_id, None)
@@ -335,9 +338,16 @@ class Inventory:
                     out.append(service)
         return out
 
+    async def _fm_fill_later(self, _now: Any = None) -> None:
+        if self.data is not None and self.printers():
+            self.printers()[0].fm_fill_products()
+
     async def _fm_daily(self, _now: Any = None) -> None:
         printers = self.printers()
-        if not printers or not printers[0].options.get(CONF_FM_DAILY, DEFAULT_FM_DAILY) or self.data is None:
+        if not printers or self.data is None:
+            return
+        printers[0].fm_fill_products()
+        if not printers[0].options.get(CONF_FM_DAILY, DEFAULT_FM_DAILY):
             return
         m = printers[0]
         try:
@@ -352,7 +362,7 @@ class Inventory:
         self.data["fm_offer"] = [r["fm_id"] for r in fresh]
         self.save()
         lang = m.language
-        names = ", ".join(f"{r.get('brand') or ''} {r.get('material') or ''} {r.get('color') or ''}".strip() for r in fresh[:5])
+        names = ", ".join(f"{r.get('brand') or ''} {r.get('product') or r.get('material') or ''} {r.get('color') or ''}".strip() for r in fresh[:5])
         if len(fresh) > 5:
             names += " …"
         title = text(lang, "fm_new_title")
@@ -1275,6 +1285,7 @@ class FilamentManager:
             "id": uuid.uuid4().hex[:12],
             "brand": "",
             "material": "PLA",
+            "product": "",
             "color_name": "",
             "color": "#888888",
             "finish": "",
@@ -1578,6 +1589,7 @@ class FilamentManager:
             {
                 "brand": brand or logic.bambu_brand(info.get("name")),
                 "material": logic.material_from_tray(info["type"]),
+                "product": logic.product_name(info.get("name"), "", info["type"]) if logic.bambu_brand(info.get("name")) else "",
                 "color_name": info.get("color_name") or logic.guess_color_name(color, self.language),
                 "color": color,
                 "remaining_g": remaining_g if remaining_g is not None else 1000,
@@ -1610,8 +1622,27 @@ class FilamentManager:
         items = state.attributes.get("spools")
         return [i for i in items if isinstance(i, dict)] if isinstance(items, list) else []
 
+    def fm_fill_products(self, plan: dict[str, list[dict]] | None = None) -> int:
+        """Spools imported before 1.2 got only the base material: give linked spools the exact product name
+        from the Filament Manager ("PLA Basic", "PLA+ 2.0"). Only an empty field is filled; nothing else changes."""
+        if plan is None:
+            try:
+                plan = logic.fm_plan(self._fm_items(), list(self.data["spools"].values()))
+            except ServiceValidationError:
+                return 0
+        filled = 0
+        for row in plan["linked"]:
+            spool = self.data["spools"].get(row.get("spool_id") or "")
+            if spool is not None and row.get("product") and not spool.get("product"):
+                spool["product"] = row["product"]
+                filled += 1
+        if filled:
+            self._after_inventory_change()
+        return filled
+
     def fm_preview(self) -> dict[str, Any]:
         plan = logic.fm_plan(self._fm_items(), list(self.data["spools"].values()))
+        self.fm_fill_products(plan)
         last = self.data.get("fm_last") or {}
         return {**plan, "entity_id": self.fm_entity(), "can_undo": bool(last.get("added") or last.get("linked"))}
 
@@ -1647,7 +1678,7 @@ class FilamentManager:
             row = rows.get(fid)
             if row is None or row in plan["linked"]:
                 continue
-            fields = {k: row[k] for k in ("brand", "material", "finish", "color", "net_g", "remaining_g", "note")}
+            fields = {k: row[k] for k in ("brand", "material", "product", "finish", "color", "net_g", "remaining_g", "note")}
             fields["color_name"] = logic.guess_color_name(fields["color"], self.language)
             spool = await self.async_add_spool(fields)
             stored = self.data["spools"][spool["id"]]

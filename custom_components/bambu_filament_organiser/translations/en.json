@@ -234,6 +234,10 @@
           "name": "Material",
           "description": "PLA, PETG, ASA…"
         },
+        "product": {
+          "name": "Filament type",
+          "description": "Exact product line, e.g. PLA Basic, PLA Matte, PLA+ 2.0. Empty shows the material."
+        },
         "color_name": {
           "name": "Colour name",
           "description": "Name of the colour, e.g. Black."
@@ -319,6 +323,10 @@
         "material": {
           "name": "Material",
           "description": "PLA, PETG, ASA…"
+        },
+        "product": {
+          "name": "Filament type",
+          "description": "Exact product line, e.g. PLA Basic, PLA Matte, PLA+ 2.0. Empty shows the material."
         },
         "color_name": {
           "name": "Colour name",
@@ -531,6 +539,10 @@
         "material": {
           "name": "Material",
           "description": "PLA, PETG, ASA…"
+        },
+        "product": {
+          "name": "Filament type",
+          "description": "Exact product line, e.g. PLA Basic, PLA Matte, PLA+ 2.0. Empty shows the material."
         },
         "finish": {
           "name": "Finish",

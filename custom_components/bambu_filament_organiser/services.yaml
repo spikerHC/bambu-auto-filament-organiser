@@ -17,6 +17,10 @@ add_spool:
         select:
           custom_value: true
           options: [PLA, PLA+, PLA Matte, PLA Silk, PLA Wood, PLA Marble, PLA-CF, PLA HF, PETG, PETG HF, PETG-CF, PCTG, TPU, ABS, ABS-GF, ASA, ASA-CF, PC, PC-CF, PC-ABS, PA, PA-CF, PA6-CF, PA6-GF, PA12-CF, PAHT-CF, PPA-CF, PET-CF, PPS, PPS-CF, PP, PP-GF, POM, PEEK, PEKK, PEI, PVA, BVOH, HIPS, Other]
+    product: &product
+      example: PLA Basic
+      selector:
+        text:
     color_name: &color_name
       example: Black
       selector:
@@ -85,6 +89,7 @@ update_spool:
     code: *code
     brand: *brand
     material: *material
+    product: *product
     color_name: *color_name
     color: *color
     finish: *finish
@@ -218,6 +223,7 @@ save_template:
         text:
     brand: *brand
     material: *material
+    product: *product
     finish: *finish
     net_g: *net_g
     price: *price

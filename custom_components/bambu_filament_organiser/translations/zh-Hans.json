@@ -234,6 +234,10 @@
           "name": "材料",
           "description": "PLA、PETG、ASA…"
         },
+        "product": {
+          "name": "耗材类型",
+          "description": "具体产品系列，例如 PLA Basic、PLA Matte、PLA+ 2.0。留空则显示材料。"
+        },
         "color_name": {
           "name": "颜色名称",
           "description": "颜色的名称，例如 黑色。"
@@ -319,6 +323,10 @@
         "material": {
           "name": "材料",
           "description": "PLA、PETG、ASA…"
+        },
+        "product": {
+          "name": "耗材类型",
+          "description": "具体产品系列，例如 PLA Basic、PLA Matte、PLA+ 2.0。留空则显示材料。"
         },
         "color_name": {
           "name": "颜色名称",
@@ -531,6 +539,10 @@
         "material": {
           "name": "材料",
           "description": "PLA、PETG、ASA…"
+        },
+        "product": {
+          "name": "耗材类型",
+          "description": "具体产品系列，例如 PLA Basic、PLA Matte、PLA+ 2.0。留空则显示材料。"
         },
         "finish": {
           "name": "表面",

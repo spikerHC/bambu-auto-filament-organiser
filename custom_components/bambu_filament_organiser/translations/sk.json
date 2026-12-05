@@ -234,6 +234,10 @@
           "name": "Materiál",
           "description": "PLA, PETG, ASA…"
         },
+        "product": {
+          "name": "Typ filamentu",
+          "description": "Presný produktový rad, napr. PLA Basic, PLA Matte, PLA+ 2.0. Prázdne ukáže materiál."
+        },
         "color_name": {
           "name": "Názov farby",
           "description": "Napr. Čierna."
@@ -319,6 +323,10 @@
         "material": {
           "name": "Materiál",
           "description": "PLA, PETG, ASA…"
+        },
+        "product": {
+          "name": "Typ filamentu",
+          "description": "Presný produktový rad, napr. PLA Basic, PLA Matte, PLA+ 2.0. Prázdne ukáže materiál."
         },
         "color_name": {
           "name": "Názov farby",
@@ -531,6 +539,10 @@
         "material": {
           "name": "Materiál",
           "description": "PLA, PETG, ASA…"
+        },
+        "product": {
+          "name": "Typ filamentu",
+          "description": "Presný produktový rad, napr. PLA Basic, PLA Matte, PLA+ 2.0. Prázdne ukáže materiál."
         },
         "finish": {
           "name": "Povrch",

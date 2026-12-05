@@ -234,6 +234,10 @@
           "name": "Materiale",
           "description": "PLA, PETG, ASA…"
         },
+        "product": {
+          "name": "Filamenttype",
+          "description": "Præcis produktserie, f.eks. PLA Basic, PLA Matte, PLA+ 2.0. Tom viser materialet."
+        },
         "color_name": {
           "name": "Farvenavn",
           "description": "Farvens navn, f.eks. Sort."
@@ -319,6 +323,10 @@
         "material": {
           "name": "Materiale",
           "description": "PLA, PETG, ASA…"
+        },
+        "product": {
+          "name": "Filamenttype",
+          "description": "Præcis produktserie, f.eks. PLA Basic, PLA Matte, PLA+ 2.0. Tom viser materialet."
         },
         "color_name": {
           "name": "Farvenavn",
@@ -531,6 +539,10 @@
         "material": {
           "name": "Materiale",
           "description": "PLA, PETG, ASA…"
+        },
+        "product": {
+          "name": "Filamenttype",
+          "description": "Præcis produktserie, f.eks. PLA Basic, PLA Matte, PLA+ 2.0. Tom viser materialet."
         },
         "finish": {
           "name": "Overflade",

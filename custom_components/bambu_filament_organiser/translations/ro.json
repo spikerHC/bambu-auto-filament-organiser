@@ -234,6 +234,10 @@
           "name": "Material",
           "description": "PLA, PETG, ASA…"
         },
+        "product": {
+          "name": "Tip de filament",
+          "description": "Linia exactă de produs, de ex. PLA Basic, PLA Matte, PLA+ 2.0. Gol afișează materialul."
+        },
         "color_name": {
           "name": "Numele culorii",
           "description": "Numele culorii, de ex. Negru."
@@ -319,6 +323,10 @@
         "material": {
           "name": "Material",
           "description": "PLA, PETG, ASA…"
+        },
+        "product": {
+          "name": "Tip de filament",
+          "description": "Linia exactă de produs, de ex. PLA Basic, PLA Matte, PLA+ 2.0. Gol afișează materialul."
         },
         "color_name": {
           "name": "Numele culorii",
@@ -531,6 +539,10 @@
         "material": {
           "name": "Material",
           "description": "PLA, PETG, ASA…"
+        },
+        "product": {
+          "name": "Tip de filament",
+          "description": "Linia exactă de produs, de ex. PLA Basic, PLA Matte, PLA+ 2.0. Gol afișează materialul."
         },
         "finish": {
           "name": "Finisaj",

@@ -234,6 +234,10 @@
           "name": "素材",
           "description": "PLA、PETG、ASA…"
         },
+        "product": {
+          "name": "フィラメントの種類",
+          "description": "正確な製品ライン（例: PLA Basic、PLA Matte、PLA+ 2.0）。空欄の場合は材料を表示します。"
+        },
         "color_name": {
           "name": "色の名前",
           "description": "色の名前。例：黒。"
@@ -319,6 +323,10 @@
         "material": {
           "name": "素材",
           "description": "PLA、PETG、ASA…"
+        },
+        "product": {
+          "name": "フィラメントの種類",
+          "description": "正確な製品ライン（例: PLA Basic、PLA Matte、PLA+ 2.0）。空欄の場合は材料を表示します。"
         },
         "color_name": {
           "name": "色の名前",
@@ -531,6 +539,10 @@
         "material": {
           "name": "素材",
           "description": "PLA、PETG、ASA…"
+        },
+        "product": {
+          "name": "フィラメントの種類",
+          "description": "正確な製品ライン（例: PLA Basic、PLA Matte、PLA+ 2.0）。空欄の場合は材料を表示します。"
         },
         "finish": {
           "name": "仕上げ",

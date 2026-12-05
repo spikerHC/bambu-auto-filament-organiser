@@ -234,6 +234,10 @@
           "name": "Efni",
           "description": "PLA, PETG, ASA…"
         },
+        "product": {
+          "name": "Gerð filaments",
+          "description": "Nákvæm vörulína, t.d. PLA Basic, PLA Matte, PLA+ 2.0. Autt sýnir efnið."
+        },
         "color_name": {
           "name": "Heiti litar",
           "description": "Heiti litarins, t.d. Svart."
@@ -319,6 +323,10 @@
         "material": {
           "name": "Efni",
           "description": "PLA, PETG, ASA…"
+        },
+        "product": {
+          "name": "Gerð filaments",
+          "description": "Nákvæm vörulína, t.d. PLA Basic, PLA Matte, PLA+ 2.0. Autt sýnir efnið."
         },
         "color_name": {
           "name": "Heiti litar",
@@ -531,6 +539,10 @@
         "material": {
           "name": "Efni",
           "description": "PLA, PETG, ASA…"
+        },
+        "product": {
+          "name": "Gerð filaments",
+          "description": "Nákvæm vörulína, t.d. PLA Basic, PLA Matte, PLA+ 2.0. Autt sýnir efnið."
         },
         "finish": {
           "name": "Áferð",

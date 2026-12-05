@@ -234,6 +234,10 @@
           "name": "Materiaal",
           "description": "PLA, PETG, ASA…"
         },
+        "product": {
+          "name": "Filamenttype",
+          "description": "Exacte productlijn, bijv. PLA Basic, PLA Matte, PLA+ 2.0. Leeg toont het materiaal."
+        },
         "color_name": {
           "name": "Kleurnaam",
           "description": "Naam van de kleur, bijv. Zwart."
@@ -319,6 +323,10 @@
         "material": {
           "name": "Materiaal",
           "description": "PLA, PETG, ASA…"
+        },
+        "product": {
+          "name": "Filamenttype",
+          "description": "Exacte productlijn, bijv. PLA Basic, PLA Matte, PLA+ 2.0. Leeg toont het materiaal."
         },
         "color_name": {
           "name": "Kleurnaam",
@@ -531,6 +539,10 @@
         "material": {
           "name": "Materiaal",
           "description": "PLA, PETG, ASA…"
+        },
+        "product": {
+          "name": "Filamenttype",
+          "description": "Exacte productlijn, bijv. PLA Basic, PLA Matte, PLA+ 2.0. Leeg toont het materiaal."
         },
         "finish": {
           "name": "Afwerking",
