@@ -547,6 +547,7 @@ async def test_filament_manager_import(hass: HomeAssistant, bambu) -> None:
     assert mgr.find(ours["id"])["remaining_g"] == 640
     new = next(s for s in mgr.spools() if s.get("fm_id") == "f2")
     assert new["material"] == "PETG HF" and new["finish"] == "" and new["remaining_g"] == 1000 and new["brand"] == "Bambu Lab"
+    assert new["product"] == ""  # the material already says PETG HF
     # a second preview has nothing new
     plan = await svc(hass, "filament_manager_preview", response=True)
     assert plan["add"] == [] and plan["same"] == [] and len(plan["linked"]) == 2 and plan["can_undo"]
@@ -590,6 +591,13 @@ async def test_filament_manager_entry_replaced_by_bambu(hass: HomeAssistant, bam
     assert mgr.find(red["id"])["fm_id"] == "31"
     plan = await svc(hass, "filament_manager_preview", response=True)
     assert plan["add"] == [] and plan["same"] == [] and len(plan["linked"]) == 2
+    # spools imported before 1.2.0 get the exact product name; only an empty field is filled
+    assert mgr.find(blue["id"])["product"] == "PLA Basic"  # the preview filled it already
+    mgr.find(red["id"])["product"] = "My PLA"
+    mgr.find(blue["id"])["product"] = ""
+    assert mgr.fm_fill_products() == 1
+    assert mgr.find(blue["id"])["product"] == "PLA Basic" and mgr.find(blue["id"])["material"] == "PLA"
+    assert mgr.find(red["id"])["product"] == "My PLA" and mgr.find(blue["id"])["code"]
     # undo puts the old ids back
     await svc(hass, "filament_manager_undo", response=True)
     assert mgr.find(blue["id"])["fm_id"] == "18680513" and mgr.find(red["id"])["fm_id"] == "777"
@@ -985,3 +993,85 @@ async def test_not_enough_waits_for_the_new_print(hass: HomeAssistant, bambu) ->
     assert len(events) == 1
     await next_print([running])
     assert len(events) == 2 and events[-1]["slots"] == [{"slot": "3", "needed_g": 150.0, "left_g": 50.0}]
+
+
+async def test_notification_types_targets_and_print_done(hass: HomeAssistant, bambu) -> None:
+    """1.2.0: each notification type can be off or go to its own notify services; optional print finished."""
+    hass.config.currency = "EUR"
+    sent: list[tuple[str, dict]] = []
+
+    async def fake(call):
+        sent.append((call.service, dict(call.data)))
+
+    hass.services.async_register("notify", "mobile_app_phone", fake)
+    hass.services.async_register("notify", "telegram", fake)
+    entry = await setup(
+        hass,
+        bambu,
+        {
+            "notify_targets": ["mobile_app_phone"],
+            "notify_kinds": ["print_done", "low", "unassigned"],
+            "notify_by_kind": {"print_done": ["telegram"], "low": []},
+        },
+    )
+    mgr = entry.runtime_data
+    assert mgr.notify_targets("low_a-bla") == ["mobile_app_phone"] and mgr.notify_targets("print_done") == ["telegram"]
+    assert not mgr.notify_on("slot_1") and mgr.notify_on("tag_x")
+    await svc(hass, "add_spool", {"brand": "Sunlu", "material": "PLA", "product": "PLA+ 2.0", "color_name": "Čierna", "color": "#000000", "remaining_g": 1000, "price": 20, "slot": "1"})
+    hass.states.async_set(P + "stav_tlace", "running")
+    hass.states.async_set(P + "vaha_tlace", "50", {"AMS 1 Tray 1": 50.0, "unit_of_measurement": "g"})
+    await hass.async_block_till_done()
+    hass.states.async_set(P + "stav_tlace", "finish")
+    await hass.async_block_till_done()
+    done = [d for s, d in sent if s == "telegram"]
+    assert len(done) == 1 and not [d for s, d in sent if s == "mobile_app_phone" and "50 g" in d["message"]]
+    msg = done[0]["message"]
+    assert "50 g" in msg and "PLA+ 2.0" in msg and "950 g" in msg and "1.00 EUR" in msg
+    assert f"{D}_print_done" in notes(hass)
+    # a type that is off sends nothing, not even to Home Assistant
+    mgr._notify("dry", "t", "m")
+    assert f"{D}_dry" not in notes(hass)
+
+
+async def test_power_sensor_is_added_up_to_kwh(hass: HomeAssistant, bambu) -> None:
+    """1.2.0: a power sensor (W) instead of an energy meter."""
+    import time as _time
+    from unittest.mock import patch
+
+    hass.states.async_set("sensor.plug_power", "200", {"unit_of_measurement": "W", "device_class": "power"})
+    t = [1_000_000.0]
+    with patch("custom_components.bambu_filament_organiser.manager.time.time", side_effect=lambda: t[0]):
+        entry = await setup(hass, bambu, {"power_sensor": "sensor.plug_power", "energy_price": 0.5})
+        mgr = entry.runtime_data
+        assert mgr.has_meter
+        start = mgr._energy_reading()
+
+        t[0] += 600  # 10 min at 200 W
+        hass.states.async_set("sensor.plug_power", "100", {"unit_of_measurement": "W"})
+        await hass.async_block_till_done()
+        t[0] += 840  # 14 min at 100 W (during a print it is added up every minute)
+        assert abs(mgr._energy_reading() - start - (200 * 600 + 100 * 840) / 3_600_000) < 1e-9
+        t[0] += 3600  # Home Assistant was off: the gap is not counted
+        before = mgr.data["power"]["kwh"]
+        assert mgr._energy_reading() == before
+    assert _time.time() > 0
+
+
+async def test_filament_manager_link_new_entry_to_existing_spool(hass: HomeAssistant, bambu) -> None:
+    """1.2.0: a new Filament Manager entry can be linked to a spool in stock instead of being added."""
+    from homeassistant.helpers import entity_registry as er
+
+    entry = await setup(hass, bambu)
+    mgr = entry.runtime_data
+    er.async_get(hass).async_get_or_create(
+        "sensor", "bambu_lab", "filament_inventory_me_filament_inventory", config_entry=bambu, suggested_object_id="filament_inventory"
+    )
+    mine = (await svc(hass, "add_spool", {"brand": "SUNLU", "material": "PLA", "color_name": "Biela", "color": "#FFFFFF", "remaining_g": 300}, True))["spool"]
+    fm = [{"id": "s1", "vendor": "SUNLU", "name": "PLA+ 2.0", "type": "PLA", "color": "FF0000FF", "remaining_g": 1000, "total_g": 1000, "rfid": ""}]
+    hass.states.async_set("sensor.filament_inventory", "1", {"spools": fm})
+    plan = await svc(hass, "filament_manager_preview", response=True)
+    assert [r["fm_id"] for r in plan["add"]] == ["s1"]
+    res = await svc(hass, "filament_manager_import", {"add": [], "link": {"s1": mine["id"]}}, response=True)
+    assert res["added"] == 0 and res["linked"] == 1 and len(mgr.spools()) == 1
+    spool = mgr.find(mine["id"])
+    assert spool["fm_id"] == "s1" and spool["remaining_g"] == 300 and spool["product"] == "PLA+ 2.0" and spool["color"] == "#FFFFFF"

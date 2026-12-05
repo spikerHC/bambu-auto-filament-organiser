@@ -56,6 +56,7 @@
           "low_threshold": "Upozorniť, keď farba klesne na (g)",
           "notify_targets": "Upozornenia do mobilu",
           "persistent_notification": "Upozornenia v Home Assistant",
+          "notify_kinds": "Ktoré notifikácie posielať",
           "auto_assign": "Priraďovať cievky automaticky",
           "count_failed": "Počítať zlyhané a zrušené tlače",
           "check_before_print": "Kontrola filamentu pred tlačou",
@@ -63,6 +64,7 @@
           "energy_price_entity": "Entita s cenou elektriny (nepovinné)",
           "printer_power": "Priemerný príkon tlačiarne (W)",
           "energy_sensor": "Meranie energie zásuvky tlačiarne (nepovinné)",
+          "power_sensor": "Senzor výkonu zásuvky tlačiarne (voliteľné)",
           "fm_daily": "Každý deň skontrolovať Bambu Filament Manager",
           "dry_days": "Pripomenúť sušenie po (dňoch)",
           "humidity_sensor": "Senzor vlhkosti (nepovinné)",
@@ -72,6 +74,7 @@
           "low_threshold": "Súčet gramov jednej farby (všetky cievky rovnakého materiálu, farby a povrchu), pri ktorom príde upozornenie.",
           "notify_targets": "Notify služby aplikácie Home Assistant v telefóne, napr. mobile_app_iphone.",
           "persistent_notification": "Zobraziť upozornenia v zozname oznámení Home Assistant.",
+          "notify_kinds": "Vyberte notifikácie, ktoré chcete dostávať. Skončená tlač je vypnutá, kým ju nezapnete.",
           "auto_assign": "Keď AMS hlási filament, ktorý jasne zodpovedá jednej cievke zo skladu, vloží ju do slotu sám.",
           "count_failed": "Odpočíta tú časť filamentu, ktorá sa vytlačila pred zastavením, podľa priebehu tlače. Gramy sú odhad; presnú hodnotu zistíte odvážením cievky.",
           "check_before_print": "Keď sa začne tlač a na cievke je menej filamentu, než tlač potrebuje, hneď príde upozornenie.",
@@ -79,10 +82,28 @@
           "energy_price_entity": "Senzor alebo číslo s aktuálnou cenou za kWh, pre tarify podľa času alebo dynamické tarify (Tempo, vysoká/nízka tarifa, Tibber, Nord Pool …). Energia tlače sa sčítava po minútach za cenu v danej minúte. Fungujú jednotky za kWh, MWh, Wh aj v centoch. Keď nemá číslo, použije sa pevná cena vyššie.",
           "printer_power": "Použije sa, keď nie je nastavené meranie energie. Bambu Lab A1 alebo P1 berie s PLA v priemere asi 100 W.",
           "energy_sensor": "Senzor energie (kWh) smart zásuvky, v ktorej je tlačiareň. Keď je nastavený, meria sa skutočná spotreba každej tlače.",
+          "power_sensor": "Senzor výkonu (W) inteligentnej zásuvky. Jeho hodnoty sa pri každej tlači spočítajú na kWh, pre zásuvky bez merača energie alebo s meračom, ktorý sa aktualizuje len zriedka. Ak je nastavený aj merač energie, použije sa merač.",
           "fm_daily": "Raz denne (o 10:00) sa vo Filament Manageri hľadajú nové cievky. Príde upozornenie s tlačidlom na pridanie, samo sa nič nepridá.",
           "dry_days": "Pripomenie vysušiť cievku v AMS po toľkých dňoch od dátumu sušenia zadaného v úprave cievky. 0 vypne pripomienky.",
           "humidity_sensor": "Vlhkosť pri filamente, napr. vlhkosť AMS alebo senzor v suchom boxe. Zobrazí sa v karte a pri vysokej vlhkosti príde upozornenie.",
           "humidity_max": "Nad touto vlhkosťou príde upozornenie."
+        },
+        "sections": {
+          "notify_by_kind": {
+            "name": "Ciele notifikácií podľa typu",
+            "description": "Typ nechajte prázdny a pôjde do mobilných notifikácií vyššie. Vyberte iné notify služby a ten typ pôjde inam.",
+            "data": {
+              "low": "Filament dochádza",
+              "not_enough": "Na tlač nebude dosť filamentu",
+              "print_done": "Tlač skončila",
+              "empty": "Cievka je prázdna",
+              "unassigned": "Spotreba bez slotu",
+              "slot": "Cievka v AMS (neznáma alebo priradená automaticky)",
+              "dry": "Čas vysušiť filament",
+              "humidity": "Vysoká vlhkosť",
+              "fm_new": "Nové cievky vo Filament Manageri"
+            }
+          }
         }
       }
     }
@@ -107,6 +128,19 @@
         "dual": "Dvojfarebný",
         "tri": "Trojfarebný",
         "gradient": "Gradient"
+      }
+    },
+    "notify_kind": {
+      "options": {
+        "low": "Filament dochádza",
+        "not_enough": "Na tlač nebude dosť filamentu",
+        "print_done": "Tlač skončila",
+        "empty": "Cievka je prázdna",
+        "unassigned": "Spotreba bez slotu",
+        "slot": "Cievka v AMS (neznáma alebo priradená automaticky)",
+        "dry": "Čas vysušiť filament",
+        "humidity": "Vysoká vlhkosť",
+        "fm_new": "Nové cievky vo Filament Manageri"
       }
     }
   },
@@ -234,6 +268,10 @@
           "name": "Materiál",
           "description": "PLA, PETG, ASA…"
         },
+        "product": {
+          "name": "Typ filamentu",
+          "description": "Presný produktový rad, napr. PLA Basic, PLA Matte, PLA+ 2.0. Prázdne ukáže materiál."
+        },
         "color_name": {
           "name": "Názov farby",
           "description": "Napr. Čierna."
@@ -319,6 +357,10 @@
         "material": {
           "name": "Materiál",
           "description": "PLA, PETG, ASA…"
+        },
+        "product": {
+          "name": "Typ filamentu",
+          "description": "Presný produktový rad, napr. PLA Basic, PLA Matte, PLA+ 2.0. Prázdne ukáže materiál."
         },
         "color_name": {
           "name": "Názov farby",
@@ -531,6 +573,10 @@
         "material": {
           "name": "Materiál",
           "description": "PLA, PETG, ASA…"
+        },
+        "product": {
+          "name": "Typ filamentu",
+          "description": "Presný produktový rad, napr. PLA Basic, PLA Matte, PLA+ 2.0. Prázdne ukáže materiál."
         },
         "finish": {
           "name": "Povrch",

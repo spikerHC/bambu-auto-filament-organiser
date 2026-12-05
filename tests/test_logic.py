@@ -240,6 +240,26 @@ def test_filament_manager_spool_fields() -> None:
     assert logic.fm_spool({"name": "PETG Translucent", "type": "PETG"})["finish"] == "clear"
 
 
+def test_product_name_keeps_the_exact_filament_type() -> None:
+    """1.2.0: "PLA Basic", "PLA Tough+", "PLA+ 2.0" are kept; the base material stays for AMS pairing."""
+    cases = {
+        ("Bambu Lab", "PLA Basic", "PLA"): ("PLA", "PLA Basic"),
+        ("Bambu Lab", "PLA Tough+", "PLA"): ("PLA", "PLA Tough+"),
+        ("SUNLU", "PLA+ 2.0", "PLA"): ("PLA", "PLA+ 2.0"),
+        ("Polymaker", "PLA Pro", "PLA"): ("PLA", "PLA Pro"),
+        ("Bambu Lab", "PLA Matte", "PLA"): ("PLA Matte", ""),  # the material already says it
+        ("Generic", "PLA", "PLA"): ("PLA", ""),
+    }
+    for (vendor, name, typ), (material, product) in cases.items():
+        f = logic.fm_spool({"vendor": vendor, "name": name, "type": typ})
+        assert (f["material"], f["product"]) == (material, product), name
+        assert logic.mat_base(f["material"]) == "PLA"
+    assert logic.product_name("Bambu PLA Basic", "", "PLA") == "PLA Basic"
+    assert logic.product_name("SUNLU PLA+ 2.0", "SUNLU", "PLA") == "PLA+ 2.0"
+    assert logic.product_name("  ", "Bambu Lab", "PLA") == ""
+    assert logic.template_name({"brand": "Bambu Lab", "material": "PLA", "product": "PLA Basic", "net_g": 1000}) == "Bambu Lab PLA Basic 1 kg"
+
+
 def test_filament_manager_pairs_generic_spools_by_colour_and_weight() -> None:
     ours = [
         {"id": "o1", "brand": "Alzament", "material": "PLA", "color": "#F98C36", "remaining_g": 200},
@@ -275,6 +295,13 @@ def test_filament_manager_pairs_a_spool_whose_entry_was_replaced() -> None:
     assert plan["add"] == []
     assert {r["fm_id"]: r["spool_id"] for r in plan["same"]} == {"24530856": "o1"}
     assert {r["fm_id"]: r["spool_id"] for r in plan["linked"]} == {"f9": "o2"}
+
+
+def test_known_empty_spool_weights() -> None:
+    assert logic.tare_for({"brand": "Alzament"}, {}) == (146.0, "web")
+    assert logic.tare_for({"brand": "alzament"}, {"Alzament": 150}) == (150.0, "brand")
+    assert logic.tare_for({"brand": "Alzament", "tare_g": 140}, {}) == (140.0, "spool")
+    assert logic.tare_for({"brand": "Gembird"}, {}) == (200.0, "generic")
 
 
 def test_template_name() -> None:
@@ -318,3 +345,14 @@ def test_colour_codes_in_new_languages() -> None:
     assert logic.color_abbr("Light red") == "LRE"
     assert logic.color_abbr("Hellblau") == "HBL"
     assert logic.color_abbr("Żółty") == "ZOT"
+
+
+def test_notice_kinds_duration_and_power() -> None:
+    assert logic.notice_kind("low_a-bla-bl") == "low" and logic.notice_kind("slot_2-1") == "slot"
+    assert logic.notice_kind("not_enough") == "not_enough" and logic.notice_kind("print_done") == "print_done"
+    assert logic.notice_kind("tag_x") is None and logic.notice_kind("lowx") is None
+    assert logic.duration_text(3900) == "1:05 h" and logic.duration_text(1500) == "25 min"
+    assert logic.integrate_power(1.0, 1000, 0, 3600 / 4) == 1.25
+    assert logic.integrate_power(1.0, 1000, 0, 3600) == 1.0  # gap: Home Assistant was off
+    assert logic.integrate_power(1.0, 1000, None, 10) == 1.0
+    assert logic.to_watts("0.12", "kW") == 120 and logic.to_watts("unavailable") == 0.0

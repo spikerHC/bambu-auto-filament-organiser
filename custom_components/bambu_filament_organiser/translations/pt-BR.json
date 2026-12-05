@@ -56,6 +56,7 @@
           "low_threshold": "Avisar quando uma cor cair para (g)",
           "notify_targets": "Notificações no celular",
           "persistent_notification": "Notificações no Home Assistant",
+          "notify_kinds": "Notificações a enviar",
           "auto_assign": "Atribuir carretéis automaticamente",
           "count_failed": "Contar impressões com falha e canceladas",
           "check_before_print": "Verificar o filamento antes de uma impressão",
@@ -63,6 +64,7 @@
           "energy_price_entity": "Entidade do preço da energia (opcional)",
           "printer_power": "Potência média da impressora (W)",
           "energy_sensor": "Medidor de energia da tomada da impressora (opcional)",
+          "power_sensor": "Sensor de potência da tomada da impressora (opcional)",
           "fm_daily": "Verificar o Bambu Filament Manager todos os dias",
           "dry_days": "Lembrete de secagem após (dias)",
           "humidity_sensor": "Sensor de umidade (opcional)",
@@ -72,6 +74,7 @@
           "low_threshold": "Total de gramas de uma cor (todos os carretéis do mesmo material, cor e acabamento) a partir do qual você recebe um aviso.",
           "notify_targets": "Serviços de notificação do app Home Assistant no seu celular, por ex. mobile_app_iphone.",
           "persistent_notification": "Mostra os avisos na lista de notificações do Home Assistant.",
+          "notify_kinds": "Escolha as notificações que você quer receber. Impressão concluída fica desligada até você ligar.",
           "auto_assign": "Quando o AMS informa um filamento que corresponde claramente a um carretel do estoque, coloca esse carretel no slot sozinho.",
           "count_failed": "Desconta a parte do filamento impressa antes de a impressão parar, pelo progresso da impressão. Os gramas são uma estimativa; pese o carretel para um valor exato.",
           "check_before_print": "Quando uma impressão começa e um carretel tem menos filamento do que a impressão precisa, você recebe uma notificação na hora.",
@@ -79,10 +82,28 @@
           "energy_price_entity": "Sensor ou número com o preço atual por kWh, para tarifas por horário ou dinâmicas (Tarifa Branca, ponta/fora de ponta, Tibber …). A energia de uma impressão é somada minuto a minuto pelo preço daquele minuto. Preços por kWh, MWh, Wh e em centavos funcionam. Quando não tem um número, é usado o preço fixo acima.",
           "printer_power": "Usada quando nenhum medidor de energia está definido. Uma Bambu Lab A1 ou P1 consome em média cerca de 100 W com PLA.",
           "energy_sensor": "Sensor de energia (kWh) de uma tomada inteligente em que a impressora está ligada. Quando definido, o consumo real de cada impressão é medido.",
+          "power_sensor": "Sensor de potência (W) de uma tomada inteligente. As leituras são somadas em kWh em cada impressão, para tomadas sem medidor de energia ou com um que atualiza raramente. Se também houver um medidor de energia, o medidor é usado.",
           "fm_daily": "Uma vez por dia (às 10:00) o Filament Manager é verificado em busca de carretéis novos. Você recebe uma notificação com um botão para adicioná-los; nada é adicionado sozinho.",
           "dry_days": "Lembra você de secar um carretel no AMS esse número de dias após a data de secagem definida no editor do carretel. 0 desativa.",
           "humidity_sensor": "Umidade junto ao filamento, por ex. a umidade do AMS ou um sensor na sua caixa secadora. Mostrada no cartão, com uma notificação quando está alta demais.",
           "humidity_max": "Acima desta umidade você recebe uma notificação."
+        },
+        "sections": {
+          "notify_by_kind": {
+            "name": "Destinos das notificações por tipo",
+            "description": "Deixe um tipo vazio para enviá-lo às notificações móveis acima. Escolha outros serviços notify para enviar esse tipo para outro lugar.",
+            "data": {
+              "low": "Filamento acabando",
+              "not_enough": "Filamento insuficiente para uma impressão",
+              "print_done": "Impressão concluída",
+              "empty": "Carretel vazio",
+              "unassigned": "Consumo não atribuído",
+              "slot": "Carretel no AMS (desconhecido ou atribuído automaticamente)",
+              "dry": "Hora de secar o filamento",
+              "humidity": "Umidade alta",
+              "fm_new": "Novos carretéis no Filament Manager"
+            }
+          }
         }
       }
     }
@@ -107,6 +128,19 @@
         "dual": "Bicolor",
         "tri": "Tricolor",
         "gradient": "Degradê"
+      }
+    },
+    "notify_kind": {
+      "options": {
+        "low": "Filamento acabando",
+        "not_enough": "Filamento insuficiente para uma impressão",
+        "print_done": "Impressão concluída",
+        "empty": "Carretel vazio",
+        "unassigned": "Consumo não atribuído",
+        "slot": "Carretel no AMS (desconhecido ou atribuído automaticamente)",
+        "dry": "Hora de secar o filamento",
+        "humidity": "Umidade alta",
+        "fm_new": "Novos carretéis no Filament Manager"
       }
     }
   },
@@ -234,6 +268,10 @@
           "name": "Material",
           "description": "PLA, PETG, ASA…"
         },
+        "product": {
+          "name": "Tipo de filamento",
+          "description": "Linha de produto exata, ex.: PLA Basic, PLA Matte, PLA+ 2.0. Vazio mostra o material."
+        },
         "color_name": {
           "name": "Nome da cor",
           "description": "Nome da cor, por ex. Preto."
@@ -319,6 +357,10 @@
         "material": {
           "name": "Material",
           "description": "PLA, PETG, ASA…"
+        },
+        "product": {
+          "name": "Tipo de filamento",
+          "description": "Linha de produto exata, ex.: PLA Basic, PLA Matte, PLA+ 2.0. Vazio mostra o material."
         },
         "color_name": {
           "name": "Nome da cor",
@@ -531,6 +573,10 @@
         "material": {
           "name": "Material",
           "description": "PLA, PETG, ASA…"
+        },
+        "product": {
+          "name": "Tipo de filamento",
+          "description": "Linha de produto exata, ex.: PLA Basic, PLA Matte, PLA+ 2.0. Vazio mostra o material."
         },
         "finish": {
           "name": "Acabamento",

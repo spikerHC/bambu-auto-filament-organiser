@@ -56,6 +56,7 @@
           "low_threshold": "某颜色低于多少时提醒（g）",
           "notify_targets": "手机通知",
           "persistent_notification": "Home Assistant 内通知",
+          "notify_kinds": "要发送的通知",
           "auto_assign": "自动分配料盘",
           "count_failed": "统计失败和取消的打印",
           "check_before_print": "打印前检查耗材",
@@ -63,6 +64,7 @@
           "energy_price_entity": "电价实体（可选）",
           "printer_power": "打印机平均功率（W）",
           "energy_sensor": "打印机插座的电能计量（可选）",
+          "power_sensor": "打印机插座的功率传感器（可选）",
           "fm_daily": "每天检查 Bambu 耗材管理器",
           "dry_days": "烘干提醒间隔（天）",
           "humidity_sensor": "湿度传感器（可选）",
@@ -72,6 +74,7 @@
           "low_threshold": "同一颜色（材料、颜色和表面相同的所有料盘）的总克数降到此值时发出提醒。",
           "notify_targets": "手机上 Home Assistant 应用的通知服务，例如 mobile_app_iphone。",
           "persistent_notification": "在 Home Assistant 通知列表中显示提醒。",
+          "notify_kinds": "选择你需要的通知。“打印完成”默认关闭，需要手动开启。",
           "auto_assign": "当 AMS 报告的耗材与库存中的某个料盘明确匹配时，自动将该料盘放入槽位。",
           "count_failed": "按打印进度扣除停止前已打印的耗材。克数为估算值；如需准确数值，请称量料盘。",
           "check_before_print": "打印开始时，如果某个料盘的耗材少于打印所需，会立即收到通知。",
@@ -79,10 +82,28 @@
           "energy_price_entity": "包含当前每 kWh 电价的传感器或数值，适用于分时或动态电价（Tempo、峰谷电价、Tibber、Nord Pool 等）。打印的能耗按分钟以当时的电价累加。支持每 kWh、MWh、Wh 及以分为单位。没有数值时使用上面的固定电价。",
           "printer_power": "未设置电能计量时使用。Bambu Lab A1 或 P1 打印 PLA 时平均约 100 W。",
           "energy_sensor": "打印机所接智能插座的电能传感器（kWh）。设置后会测量每次打印的实际耗电量。",
+          "power_sensor": "智能插座的功率传感器（W）。每次打印时其读数会累计为 kWh，适用于没有电能计量或电能更新很少的插座。如果同时设置了电能传感器，则使用电能传感器。",
           "fm_daily": "每天一次（10:00）检查耗材管理器中的新料盘。您会收到带添加按钮的通知；不会自动添加。",
           "dry_days": "在料盘编辑器中填写的烘干日期之后经过这么多天，提醒烘干 AMS 中的料盘。0 表示关闭。",
           "humidity_sensor": "耗材处的湿度，例如 AMS 湿度或干燥箱中的传感器。显示在卡片上，湿度过高时发送通知。",
           "humidity_max": "高于此湿度时发送通知。"
+        },
+        "sections": {
+          "notify_by_kind": {
+            "name": "按类型设置通知目标",
+            "description": "某个类型留空时，发送到上面的移动通知。选择其他 notify 服务可将该类型发送到别处。",
+            "data": {
+              "low": "耗材即将用完",
+              "not_enough": "打印所需耗材不足",
+              "print_done": "打印完成",
+              "empty": "料盘已空",
+              "unassigned": "未分配的耗材用量",
+              "slot": "AMS 中的料盘（未知或自动分配）",
+              "dry": "该烘干耗材了",
+              "humidity": "湿度过高",
+              "fm_new": "Filament Manager 中的新料盘"
+            }
+          }
         }
       }
     }
@@ -107,6 +128,19 @@
         "dual": "双色",
         "tri": "三色",
         "gradient": "渐变"
+      }
+    },
+    "notify_kind": {
+      "options": {
+        "low": "耗材即将用完",
+        "not_enough": "打印所需耗材不足",
+        "print_done": "打印完成",
+        "empty": "料盘已空",
+        "unassigned": "未分配的耗材用量",
+        "slot": "AMS 中的料盘（未知或自动分配）",
+        "dry": "该烘干耗材了",
+        "humidity": "湿度过高",
+        "fm_new": "Filament Manager 中的新料盘"
       }
     }
   },
@@ -234,6 +268,10 @@
           "name": "材料",
           "description": "PLA、PETG、ASA…"
         },
+        "product": {
+          "name": "耗材类型",
+          "description": "具体产品系列，例如 PLA Basic、PLA Matte、PLA+ 2.0。留空则显示材料。"
+        },
         "color_name": {
           "name": "颜色名称",
           "description": "颜色的名称，例如 黑色。"
@@ -319,6 +357,10 @@
         "material": {
           "name": "材料",
           "description": "PLA、PETG、ASA…"
+        },
+        "product": {
+          "name": "耗材类型",
+          "description": "具体产品系列，例如 PLA Basic、PLA Matte、PLA+ 2.0。留空则显示材料。"
         },
         "color_name": {
           "name": "颜色名称",
@@ -531,6 +573,10 @@
         "material": {
           "name": "材料",
           "description": "PLA、PETG、ASA…"
+        },
+        "product": {
+          "name": "耗材类型",
+          "description": "具体产品系列，例如 PLA Basic、PLA Matte、PLA+ 2.0。留空则显示材料。"
         },
         "finish": {
           "name": "表面",

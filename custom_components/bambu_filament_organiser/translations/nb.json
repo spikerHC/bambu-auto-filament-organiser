@@ -56,6 +56,7 @@
           "low_threshold": "Varsle når en farge synker til (g)",
           "notify_targets": "Varsler på mobilen",
           "persistent_notification": "Varsler i Home Assistant",
+          "notify_kinds": "Varsler som sendes",
           "auto_assign": "Tildel spoler automatisk",
           "count_failed": "Tell med mislykkede og avbrutte utskrifter",
           "check_before_print": "Kontroller filamentet før en utskrift",
@@ -63,6 +64,7 @@
           "energy_price_entity": "Entitet med strømprisen (valgfritt)",
           "printer_power": "Printerens gjennomsnittlige effekt (W)",
           "energy_sensor": "Energimåler i printerens kontakt (valgfritt)",
+          "power_sensor": "Effektsensor for skriverens stikkontakt (valgfritt)",
           "fm_daily": "Sjekk Bambu Filament Manager hver dag",
           "dry_days": "Påminnelse om tørking etter (dager)",
           "humidity_sensor": "Fuktsensor (valgfritt)",
@@ -72,6 +74,7 @@
           "low_threshold": "Totalt antall gram av én farge (alle spoler med samme materiale, farge og overflate) der du får et varsel.",
           "notify_targets": "Varslingstjenester for Home Assistant-appen på telefonen din, f.eks. mobile_app_iphone.",
           "persistent_notification": "Vis advarsler i varsellisten i Home Assistant.",
+          "notify_kinds": "Velg varslene du vil ha. Utskrift ferdig er av til du slår den på.",
           "auto_assign": "Når AMS melder et filament som tydelig passer med én spole på lager, settes den spolen på plassen av seg selv.",
           "count_failed": "Trekker fra den delen av filamentet som ble skrevet ut før utskriften stoppet, ut fra utskriftsfremdriften. Grammene er et anslag; vei spolen for en nøyaktig verdi.",
           "check_before_print": "Når en utskrift starter og en spole har mindre filament enn utskriften trenger, får du et varsel med en gang.",
@@ -79,10 +82,28 @@
           "energy_price_entity": "Sensor eller tall med gjeldende pris per kWh, for tidstariffer eller spotpris (Tibber, Nord Pool, ENTSO-E …). Energien for en utskrift summeres minutt for minutt til prisen i det minuttet. Priser per kWh, MWh, Wh og i øre fungerer. Når den ikke har et tall, brukes den faste prisen over.",
           "printer_power": "Brukes når ingen energimåler er valgt. En Bambu Lab A1 eller P1 bruker i snitt omtrent 100 W med PLA.",
           "energy_sensor": "Energisensor (kWh) i en smart kontakt som printeren står i. Når den er valgt, måles det faktiske forbruket for hver utskrift.",
+          "power_sensor": "Effektsensor (W) for en smart stikkontakt. Målingene summeres til kWh for hver utskrift, for kontakter uten energimåler eller med en som sjelden oppdateres. Er det også valgt en energimåler, brukes måleren.",
           "fm_daily": "Én gang om dagen (kl. 10:00) sjekkes Filament Manager for nye spoler. Du får et varsel med en knapp for å legge dem til; ingenting legges til av seg selv.",
           "dry_days": "Minner deg om å tørke en spole i AMS så mange dager etter tørkedatoen som er satt i spoleredigeringen. 0 slår det av.",
           "humidity_sensor": "Luftfuktigheten ved filamentet ditt, f.eks. AMS-fuktigheten eller en sensor i tørkeboksen din. Vises på kortet, med et varsel når den er for høy.",
           "humidity_max": "Over denne luftfuktigheten får du et varsel."
+        },
+        "sections": {
+          "notify_by_kind": {
+            "name": "Varslingsmottakere per type",
+            "description": "La en type stå tom for å sende den til mobilvarslene over. Velg andre notify-tjenester for å sende typen et annet sted.",
+            "data": {
+              "low": "Filamentet tar slutt",
+              "not_enough": "For lite filament til en utskrift",
+              "print_done": "Utskrift ferdig",
+              "empty": "Spolen er tom",
+              "unassigned": "Forbruk uten spor",
+              "slot": "Spole i AMS (ukjent eller tildelt automatisk)",
+              "dry": "På tide å tørke filament",
+              "humidity": "Høy luftfuktighet",
+              "fm_new": "Nye spoler i Filament Manager"
+            }
+          }
         }
       }
     }
@@ -107,6 +128,19 @@
         "dual": "Tofarget",
         "tri": "Trefarget",
         "gradient": "Fargeovergang"
+      }
+    },
+    "notify_kind": {
+      "options": {
+        "low": "Filamentet tar slutt",
+        "not_enough": "For lite filament til en utskrift",
+        "print_done": "Utskrift ferdig",
+        "empty": "Spolen er tom",
+        "unassigned": "Forbruk uten spor",
+        "slot": "Spole i AMS (ukjent eller tildelt automatisk)",
+        "dry": "På tide å tørke filament",
+        "humidity": "Høy luftfuktighet",
+        "fm_new": "Nye spoler i Filament Manager"
       }
     }
   },
@@ -234,6 +268,10 @@
           "name": "Materiale",
           "description": "PLA, PETG, ASA…"
         },
+        "product": {
+          "name": "Filamenttype",
+          "description": "Nøyaktig produktserie, f.eks. PLA Basic, PLA Matte, PLA+ 2.0. Tomt viser materialet."
+        },
         "color_name": {
           "name": "Fargenavn",
           "description": "Navnet på fargen, f.eks. Svart."
@@ -319,6 +357,10 @@
         "material": {
           "name": "Materiale",
           "description": "PLA, PETG, ASA…"
+        },
+        "product": {
+          "name": "Filamenttype",
+          "description": "Nøyaktig produktserie, f.eks. PLA Basic, PLA Matte, PLA+ 2.0. Tomt viser materialet."
         },
         "color_name": {
           "name": "Fargenavn",
@@ -531,6 +573,10 @@
         "material": {
           "name": "Materiale",
           "description": "PLA, PETG, ASA…"
+        },
+        "product": {
+          "name": "Filamenttype",
+          "description": "Nøyaktig produktserie, f.eks. PLA Basic, PLA Matte, PLA+ 2.0. Tomt viser materialet."
         },
         "finish": {
           "name": "Overflate",

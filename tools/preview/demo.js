@@ -20,3 +20,8 @@ window.DATA.templates = [
   {id: "t2", name: "Gembird ABS 1 kg", brand: "Gembird", material: "ABS", finish: "", net_g: 1000, price: 17.9, tare_g: null},
   {id: "t3", name: "Polymaker PLA Silk 1 kg", brand: "Polymaker", material: "PLA Silk", finish: "silk", net_g: 1000, price: 24, tare_g: 200},
 ];
+// exact product lines, as imported from the Bambu Filament Manager (1.2.0)
+(() => {
+  const p = {d00: "PLA Basic", d04: "PLA Basic", d19: "PLA Basic", d05: "PLA Matte", d06: "PETG HF", d17: "TPU 95A HF", d01: "PLA Pro", d18: "PLA Pro", d08: "PLA Pro", d09: "PLA+ 2.0", d02: "PETG Basic"};
+  for (const sp of window.DATA.spools) if (p[sp.id]) sp.product = p[sp.id];
+})();

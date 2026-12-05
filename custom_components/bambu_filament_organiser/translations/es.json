@@ -56,6 +56,7 @@
           "low_threshold": "Avisar cuando un color baje a (g)",
           "notify_targets": "Notificaciones al móvil",
           "persistent_notification": "Notificaciones en Home Assistant",
+          "notify_kinds": "Notificaciones a enviar",
           "auto_assign": "Asignar bobinas automáticamente",
           "count_failed": "Contar impresiones fallidas y canceladas",
           "check_before_print": "Comprobar el filamento antes de imprimir",
@@ -63,6 +64,7 @@
           "energy_price_entity": "Entidad del precio de la electricidad (opcional)",
           "printer_power": "Potencia media de la impresora (W)",
           "energy_sensor": "Medidor de energía del enchufe de la impresora (opcional)",
+          "power_sensor": "Sensor de potencia del enchufe de la impresora (opcional)",
           "fm_daily": "Comprobar el Bambu Filament Manager cada día",
           "dry_days": "Recordatorio de secado tras (días)",
           "humidity_sensor": "Sensor de humedad (opcional)",
@@ -72,6 +74,7 @@
           "low_threshold": "Total en gramos de un color (todas las bobinas del mismo material, color y acabado) a partir del cual recibes un aviso.",
           "notify_targets": "Servicios notify de la app Home Assistant del móvil, p. ej. mobile_app_iphone.",
           "persistent_notification": "Mostrar los avisos en la lista de notificaciones de Home Assistant.",
+          "notify_kinds": "Elige las notificaciones que quieres. Impresión terminada está desactivada hasta que la actives.",
           "auto_assign": "Cuando el AMS indica un filamento que coincide claramente con una bobina del inventario, la coloca sola en la ranura.",
           "count_failed": "Resta la parte del filamento impresa antes de que se detuviera la impresión, según el progreso. Los gramos son una estimación; pese la bobina para un valor exacto.",
           "check_before_print": "Cuando empieza una impresión y una bobina tiene menos filamento del necesario, recibes un aviso al momento.",
@@ -79,10 +82,28 @@
           "energy_price_entity": "Sensor o número con el precio actual por kWh, para tarifas por horario o dinámicas (Tempo, punta/valle, Tibber, Nord Pool …). La energía de una impresión se suma minuto a minuto al precio de ese minuto. Funcionan unidades por kWh, MWh, Wh y en céntimos. Si no tiene un número, se usa el precio fijo de arriba.",
           "printer_power": "Se usa cuando no hay un medidor de energía. Una Bambu Lab A1 o P1 consume de media unos 100 W con PLA.",
           "energy_sensor": "Sensor de energía (kWh) del enchufe inteligente de la impresora. Si se define, se mide el consumo real de cada impresión.",
+          "power_sensor": "Sensor de potencia (W) de un enchufe inteligente. Sus lecturas se suman en kWh para cada impresión, para enchufes sin medidor de energía o con uno que se actualiza pocas veces. Si también hay un medidor de energía, se usa el medidor.",
           "fm_daily": "Una vez al día (10:00) se buscan bobinas nuevas en el Filament Manager. Recibes una notificación con un botón para añadirlas; no se añade nada por sí solo.",
           "dry_days": "Recuerda secar una bobina del AMS tantos días después de la fecha de secado indicada en el editor de bobinas. 0 lo desactiva.",
           "humidity_sensor": "Humedad junto al filamento, p. ej. la humedad del AMS o un sensor en tu caja seca. Se muestra en la tarjeta, con una notificación cuando es demasiado alta.",
           "humidity_max": "Por encima de esta humedad recibes una notificación."
+        },
+        "sections": {
+          "notify_by_kind": {
+            "name": "Destinos de notificación por tipo",
+            "description": "Deja un tipo vacío para enviarlo a las notificaciones móviles de arriba. Elige otros servicios notify para enviar ese tipo a otro sitio.",
+            "data": {
+              "low": "Filamento escaso",
+              "not_enough": "No hay suficiente filamento para una impresión",
+              "print_done": "Impresión terminada",
+              "empty": "Bobina vacía",
+              "unassigned": "Consumo sin asignar",
+              "slot": "Bobina en el AMS (desconocida o asignada automáticamente)",
+              "dry": "Hora de secar el filamento",
+              "humidity": "Humedad alta",
+              "fm_new": "Bobinas nuevas en el Filament Manager"
+            }
+          }
         }
       }
     }
@@ -107,6 +128,19 @@
         "dual": "Bicolor",
         "tri": "Tricolor",
         "gradient": "Degradado"
+      }
+    },
+    "notify_kind": {
+      "options": {
+        "low": "Filamento escaso",
+        "not_enough": "No hay suficiente filamento para una impresión",
+        "print_done": "Impresión terminada",
+        "empty": "Bobina vacía",
+        "unassigned": "Consumo sin asignar",
+        "slot": "Bobina en el AMS (desconocida o asignada automáticamente)",
+        "dry": "Hora de secar el filamento",
+        "humidity": "Humedad alta",
+        "fm_new": "Bobinas nuevas en el Filament Manager"
       }
     }
   },
@@ -234,6 +268,10 @@
           "name": "Material",
           "description": "PLA, PETG, ASA…"
         },
+        "product": {
+          "name": "Tipo de filamento",
+          "description": "Línea de producto exacta, p. ej. PLA Basic, PLA Matte, PLA+ 2.0. Vacío muestra el material."
+        },
         "color_name": {
           "name": "Nombre del color",
           "description": "p. ej. Negro."
@@ -319,6 +357,10 @@
         "material": {
           "name": "Material",
           "description": "PLA, PETG, ASA…"
+        },
+        "product": {
+          "name": "Tipo de filamento",
+          "description": "Línea de producto exacta, p. ej. PLA Basic, PLA Matte, PLA+ 2.0. Vacío muestra el material."
         },
         "color_name": {
           "name": "Nombre del color",
@@ -531,6 +573,10 @@
         "material": {
           "name": "Material",
           "description": "PLA, PETG, ASA…"
+        },
+        "product": {
+          "name": "Tipo de filamento",
+          "description": "Línea de producto exacta, p. ej. PLA Basic, PLA Matte, PLA+ 2.0. Vacío muestra el material."
         },
         "finish": {
           "name": "Acabado",

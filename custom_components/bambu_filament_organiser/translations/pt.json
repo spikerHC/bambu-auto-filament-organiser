@@ -56,6 +56,7 @@
           "low_threshold": "Avisar quando uma cor descer a (g)",
           "notify_targets": "Notificações no telemóvel",
           "persistent_notification": "Notificações no Home Assistant",
+          "notify_kinds": "Notificações a enviar",
           "auto_assign": "Atribuir bobinas automaticamente",
           "count_failed": "Contar impressões falhadas e canceladas",
           "check_before_print": "Verificar o filamento antes de uma impressão",
@@ -63,6 +64,7 @@
           "energy_price_entity": "Entidade do preço da eletricidade (opcional)",
           "printer_power": "Potência média da impressora (W)",
           "energy_sensor": "Contador de energia da tomada da impressora (opcional)",
+          "power_sensor": "Sensor de potência da tomada da impressora (opcional)",
           "fm_daily": "Verificar o Bambu Filament Manager todos os dias",
           "dry_days": "Lembrete de secagem após (dias)",
           "humidity_sensor": "Sensor de humidade (opcional)",
@@ -72,6 +74,7 @@
           "low_threshold": "Total de gramas de uma cor (todas as bobinas do mesmo material, cor e acabamento) a partir do qual recebe um aviso.",
           "notify_targets": "Serviços de notificação da aplicação Home Assistant no seu telemóvel, p. ex. mobile_app_iphone.",
           "persistent_notification": "Mostra os avisos na lista de notificações do Home Assistant.",
+          "notify_kinds": "Escolha as notificações que quer receber. Impressão concluída está desligada até a ligar.",
           "auto_assign": "Quando o AMS indica um filamento que corresponde claramente a uma bobina em stock, coloca essa bobina na ranhura sozinho.",
           "count_failed": "Desconta a parte do filamento impressa antes de a impressão parar, pelo progresso da impressão. Os gramas são uma estimativa; pese a bobina para obter um valor exato.",
           "check_before_print": "Quando uma impressão começa e uma bobina tem menos filamento do que a impressão precisa, recebe de imediato uma notificação.",
@@ -79,10 +82,28 @@
           "energy_price_entity": "Sensor ou número com o preço atual por kWh, para tarifas bi-horárias, tri-horárias ou dinâmicas (OMIE, Tibber, Nord Pool …). A energia de uma impressão é somada minuto a minuto ao preço desse minuto. Funcionam preços por kWh, MWh, Wh e em cêntimos. Quando não tem um número, é usado o preço fixo acima.",
           "printer_power": "Usada quando não está definido nenhum contador de energia. Uma Bambu Lab A1 ou P1 consome em média cerca de 100 W com PLA.",
           "energy_sensor": "Sensor de energia (kWh) de uma tomada inteligente onde a impressora está ligada. Quando definido, é medido o consumo real de cada impressão.",
+          "power_sensor": "Sensor de potência (W) de uma tomada inteligente. As leituras são somadas em kWh em cada impressão, para tomadas sem contador de energia ou com um que atualiza raramente. Se também houver um contador de energia, é usado o contador.",
           "fm_daily": "Uma vez por dia (às 10:00) o Filament Manager é verificado à procura de bobinas novas. Recebe uma notificação com um botão para as adicionar; nada é adicionado sozinho.",
           "dry_days": "Lembra-o de secar uma bobina no AMS este número de dias depois da data de secagem definida no editor da bobina. 0 desativa.",
           "humidity_sensor": "Humidade junto ao filamento, p. ex. a humidade do AMS ou um sensor na sua caixa secadora. Mostrada no cartão, com uma notificação quando está demasiado alta.",
           "humidity_max": "Acima desta humidade recebe uma notificação."
+        },
+        "sections": {
+          "notify_by_kind": {
+            "name": "Destinos das notificações por tipo",
+            "description": "Deixe um tipo vazio para o enviar para as notificações móveis acima. Escolha outros serviços notify para enviar esse tipo para outro sítio.",
+            "data": {
+              "low": "Filamento a acabar",
+              "not_enough": "Filamento insuficiente para uma impressão",
+              "print_done": "Impressão concluída",
+              "empty": "Bobina vazia",
+              "unassigned": "Consumo não atribuído",
+              "slot": "Bobina no AMS (desconhecida ou atribuída automaticamente)",
+              "dry": "Hora de secar o filamento",
+              "humidity": "Humidade elevada",
+              "fm_new": "Novas bobinas no Filament Manager"
+            }
+          }
         }
       }
     }
@@ -107,6 +128,19 @@
         "dual": "Bicolor",
         "tri": "Tricolor",
         "gradient": "Degradé"
+      }
+    },
+    "notify_kind": {
+      "options": {
+        "low": "Filamento a acabar",
+        "not_enough": "Filamento insuficiente para uma impressão",
+        "print_done": "Impressão concluída",
+        "empty": "Bobina vazia",
+        "unassigned": "Consumo não atribuído",
+        "slot": "Bobina no AMS (desconhecida ou atribuída automaticamente)",
+        "dry": "Hora de secar o filamento",
+        "humidity": "Humidade elevada",
+        "fm_new": "Novas bobinas no Filament Manager"
       }
     }
   },
@@ -234,6 +268,10 @@
           "name": "Material",
           "description": "PLA, PETG, ASA…"
         },
+        "product": {
+          "name": "Tipo de filamento",
+          "description": "Linha de produto exata, p. ex. PLA Basic, PLA Matte, PLA+ 2.0. Vazio mostra o material."
+        },
         "color_name": {
           "name": "Nome da cor",
           "description": "Nome da cor, p. ex. Preto."
@@ -319,6 +357,10 @@
         "material": {
           "name": "Material",
           "description": "PLA, PETG, ASA…"
+        },
+        "product": {
+          "name": "Tipo de filamento",
+          "description": "Linha de produto exata, p. ex. PLA Basic, PLA Matte, PLA+ 2.0. Vazio mostra o material."
         },
         "color_name": {
           "name": "Nome da cor",
@@ -531,6 +573,10 @@
         "material": {
           "name": "Material",
           "description": "PLA, PETG, ASA…"
+        },
+        "product": {
+          "name": "Tipo de filamento",
+          "description": "Linha de produto exata, p. ex. PLA Basic, PLA Matte, PLA+ 2.0. Vazio mostra o material."
         },
         "finish": {
           "name": "Acabamento",

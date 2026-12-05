@@ -56,6 +56,7 @@
           "low_threshold": "Varoita, kun väri laskee määrään (g)",
           "notify_targets": "Ilmoitukset puhelimeen",
           "persistent_notification": "Ilmoitukset Home Assistantissa",
+          "notify_kinds": "Lähetettävät ilmoitukset",
           "auto_assign": "Määritä kelat automaattisesti",
           "count_failed": "Laske epäonnistuneet ja perutut tulostukset",
           "check_before_print": "Tarkista filamentti ennen tulostusta",
@@ -63,6 +64,7 @@
           "energy_price_entity": "Sähkön hinnan entiteetti (valinnainen)",
           "printer_power": "Tulostimen keskiteho (W)",
           "energy_sensor": "Tulostimen pistorasian energiamittari (valinnainen)",
+          "power_sensor": "Tulostimen pistorasian tehoanturi (valinnainen)",
           "fm_daily": "Tarkista Bambu Filament Manager joka päivä",
           "dry_days": "Kuivausmuistutus (päivää)",
           "humidity_sensor": "Kosteusanturi (valinnainen)",
@@ -72,6 +74,7 @@
           "low_threshold": "Yhden värin grammat yhteensä (kaikki kelat, joilla on sama materiaali, väri ja pinta), joiden kohdalla saat varoituksen.",
           "notify_targets": "Puhelimesi Home Assistant -sovelluksen ilmoituspalvelut, esim. mobile_app_iphone.",
           "persistent_notification": "Näytä varoitukset Home Assistantin ilmoitusluettelossa.",
+          "notify_kinds": "Valitse haluamasi ilmoitukset. Tulostus valmis on pois päältä, kunnes otat sen käyttöön.",
           "auto_assign": "Kun AMS ilmoittaa filamentin, joka vastaa selvästi yhtä varaston kelaa, se kela asetetaan paikkaan itsestään.",
           "count_failed": "Vähentää sen osan filamentista, joka tulostettiin ennen tulostuksen pysähtymistä, tulostuksen edistymisen mukaan. Grammat ovat arvio; punnitse kela tarkkaa arvoa varten.",
           "check_before_print": "Kun tulostus alkaa ja kelalla on vähemmän filamenttia kuin tulostus tarvitsee, saat heti ilmoituksen.",
@@ -79,10 +82,28 @@
           "energy_price_entity": "Anturi tai numero, jossa on nykyinen hinta kWh:lta, aikasidonnaisiin tai pörssisähkösopimuksiin (Tibber, Nord Pool, ENTSO-E …). Tulostuksen energia lasketaan yhteen minuutti minuutilta kunkin minuutin hinnalla. Hinnat kWh:lta, MWh:lta, Wh:lta ja sentteinä toimivat. Kun siinä ei ole lukua, käytetään yllä olevaa kiinteää hintaa.",
           "printer_power": "Käytetään, kun energiamittaria ei ole valittu. Bambu Lab A1 tai P1 kuluttaa PLA:lla keskimäärin noin 100 W.",
           "energy_sensor": "Älypistorasian energia-anturi (kWh), johon tulostin on kytketty. Kun se on valittu, jokaisen tulostuksen todellinen kulutus mitataan.",
+          "power_sensor": "Älypistorasian tehoanturi (W). Sen lukemat lasketaan yhteen kilowattitunneiksi jokaiselle tulosteelle, pistorasioille ilman energiamittaria tai sellaisille, joiden mittari päivittyy harvoin. Jos myös energiamittari on asetettu, käytetään mittaria.",
           "fm_daily": "Kerran päivässä (klo 10.00) Filament Managerista tarkistetaan uudet kelat. Saat ilmoituksen, jossa on painike niiden lisäämiseen; mitään ei lisätä itsestään.",
           "dry_days": "Muistuttaa kuivaamaan AMS:ssä olevan kelan näin monen päivän kuluttua kelaeditorissa asetetusta kuivauspäivästä. 0 poistaa käytöstä.",
           "humidity_sensor": "Kosteus filamentin luona, esim. AMS:n kosteus tai kuivauslaatikon anturi. Näytetään kortilla, ja saat ilmoituksen, kun se on liian korkea.",
           "humidity_max": "Tätä kosteampana saat ilmoituksen."
+        },
+        "sections": {
+          "notify_by_kind": {
+            "name": "Ilmoitusten vastaanottajat tyypeittäin",
+            "description": "Jätä tyyppi tyhjäksi, niin se lähetetään yllä oleviin mobiili-ilmoituksiin. Valitse muita notify-palveluja lähettääksesi tyypin muualle.",
+            "data": {
+              "low": "Filamentti vähissä",
+              "not_enough": "Filamentti ei riitä tulosteeseen",
+              "print_done": "Tulostus valmis",
+              "empty": "Kela on tyhjä",
+              "unassigned": "Kulutus ilman paikkaa",
+              "slot": "Kela AMS:ssä (tuntematon tai määritetty automaattisesti)",
+              "dry": "Aika kuivata filamentti",
+              "humidity": "Kosteus on korkea",
+              "fm_new": "Uusia keloja Filament Managerissa"
+            }
+          }
         }
       }
     }
@@ -107,6 +128,19 @@
         "dual": "Kaksivärinen",
         "tri": "Kolmivärinen",
         "gradient": "Liukuväri"
+      }
+    },
+    "notify_kind": {
+      "options": {
+        "low": "Filamentti vähissä",
+        "not_enough": "Filamentti ei riitä tulosteeseen",
+        "print_done": "Tulostus valmis",
+        "empty": "Kela on tyhjä",
+        "unassigned": "Kulutus ilman paikkaa",
+        "slot": "Kela AMS:ssä (tuntematon tai määritetty automaattisesti)",
+        "dry": "Aika kuivata filamentti",
+        "humidity": "Kosteus on korkea",
+        "fm_new": "Uusia keloja Filament Managerissa"
       }
     }
   },
@@ -234,6 +268,10 @@
           "name": "Materiaali",
           "description": "PLA, PETG, ASA…"
         },
+        "product": {
+          "name": "Filamentin tyyppi",
+          "description": "Tarkka tuotesarja, esim. PLA Basic, PLA Matte, PLA+ 2.0. Tyhjänä näytetään materiaali."
+        },
         "color_name": {
           "name": "Värin nimi",
           "description": "Värin nimi, esim. Musta."
@@ -319,6 +357,10 @@
         "material": {
           "name": "Materiaali",
           "description": "PLA, PETG, ASA…"
+        },
+        "product": {
+          "name": "Filamentin tyyppi",
+          "description": "Tarkka tuotesarja, esim. PLA Basic, PLA Matte, PLA+ 2.0. Tyhjänä näytetään materiaali."
         },
         "color_name": {
           "name": "Värin nimi",
@@ -531,6 +573,10 @@
         "material": {
           "name": "Materiaali",
           "description": "PLA, PETG, ASA…"
+        },
+        "product": {
+          "name": "Filamentin tyyppi",
+          "description": "Tarkka tuotesarja, esim. PLA Basic, PLA Matte, PLA+ 2.0. Tyhjänä näytetään materiaali."
         },
         "finish": {
           "name": "Pinta",

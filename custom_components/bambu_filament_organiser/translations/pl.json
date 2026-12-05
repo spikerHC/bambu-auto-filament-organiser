@@ -56,6 +56,7 @@
           "low_threshold": "Ostrzegaj, gdy kolor spadnie do (g)",
           "notify_targets": "Powiadomienia na telefon",
           "persistent_notification": "Powiadomienia w Home Assistant",
+          "notify_kinds": "Wysyłane powiadomienia",
           "auto_assign": "Przypisuj szpule automatycznie",
           "count_failed": "Licz nieudane i anulowane wydruki",
           "check_before_print": "Sprawdzaj filament przed wydrukiem",
@@ -63,6 +64,7 @@
           "energy_price_entity": "Encja z ceną prądu (opcjonalnie)",
           "printer_power": "Średnia moc drukarki (W)",
           "energy_sensor": "Licznik energii gniazdka drukarki (opcjonalnie)",
+          "power_sensor": "Czujnik mocy gniazdka drukarki (opcjonalnie)",
           "fm_daily": "Sprawdzaj Bambu Filament Manager codziennie",
           "dry_days": "Przypomnienie o suszeniu po (dniach)",
           "humidity_sensor": "Czujnik wilgotności (opcjonalnie)",
@@ -72,6 +74,7 @@
           "low_threshold": "Suma gramów jednego koloru (wszystkie szpule z tym samym materiałem, kolorem i wykończeniem), przy której pojawi się ostrzeżenie.",
           "notify_targets": "Usługi notify aplikacji Home Assistant w telefonie, np. mobile_app_iphone.",
           "persistent_notification": "Pokazuj ostrzeżenia na liście powiadomień Home Assistant.",
+          "notify_kinds": "Wybierz powiadomienia, które chcesz dostawać. Wydruk zakończony jest wyłączony, dopóki go nie włączysz.",
           "auto_assign": "Gdy AMS zgłasza filament, który wyraźnie pasuje do jednej szpuli z magazynu, sam wstawi ją do slotu.",
           "count_failed": "Odejmuje tę część filamentu, która została wydrukowana przed zatrzymaniem, według postępu wydruku. Gramy są szacunkiem; dokładną wartość da zważenie szpuli.",
           "check_before_print": "Gdy wydruk się zaczyna, a na szpuli jest mniej filamentu, niż potrzeba, od razu przychodzi powiadomienie.",
@@ -79,10 +82,28 @@
           "energy_price_entity": "Czujnik lub liczba z bieżącą ceną za kWh, dla taryf strefowych lub dynamicznych (Tempo, szczyt/poza szczytem, Tibber, Nord Pool …). Energia wydruku jest sumowana minuta po minucie po cenie z danej minuty. Działają jednostki za kWh, MWh, Wh i w groszach. Gdy nie ma liczby, używana jest stała cena powyżej.",
           "printer_power": "Używana, gdy nie ustawiono licznika energii. Bambu Lab A1 lub P1 pobiera z PLA średnio około 100 W.",
           "energy_sensor": "Czujnik energii (kWh) inteligentnego gniazdka drukarki. Gdy jest ustawiony, mierzone jest rzeczywiste zużycie każdego wydruku.",
+          "power_sensor": "Czujnik mocy (W) inteligentnego gniazdka. Jego odczyty są sumowane do kWh dla każdego wydruku, dla gniazdek bez licznika energii lub z licznikiem, który rzadko się aktualizuje. Jeśli ustawiono też licznik energii, używany jest licznik.",
           "fm_daily": "Raz dziennie (10:00) Filament Manager jest sprawdzany pod kątem nowych szpul. Dostajesz powiadomienie z przyciskiem do ich dodania; nic nie jest dodawane samo.",
           "dry_days": "Przypomina o wysuszeniu szpuli w AMS po tylu dniach od daty suszenia wpisanej w edytorze szpuli. 0 wyłącza.",
           "humidity_sensor": "Wilgotność przy filamencie, np. wilgotność AMS lub czujnik w suchym pudełku. Pokazywana na karcie, z powiadomieniem, gdy jest za wysoka.",
           "humidity_max": "Powyżej tej wilgotności przychodzi powiadomienie."
+        },
+        "sections": {
+          "notify_by_kind": {
+            "name": "Odbiorcy powiadomień według typu",
+            "description": "Zostaw typ pusty, a trafi do powiadomień mobilnych powyżej. Wybierz inne usługi notify, aby wysłać ten typ gdzie indziej.",
+            "data": {
+              "low": "Filament się kończy",
+              "not_enough": "Za mało filamentu na wydruk",
+              "print_done": "Wydruk zakończony",
+              "empty": "Szpula jest pusta",
+              "unassigned": "Zużycie bez slotu",
+              "slot": "Szpula w AMS (nieznana lub przypisana automatycznie)",
+              "dry": "Czas wysuszyć filament",
+              "humidity": "Wysoka wilgotność",
+              "fm_new": "Nowe szpule w Filament Managerze"
+            }
+          }
         }
       }
     }
@@ -107,6 +128,19 @@
         "dual": "Dwukolorowy",
         "tri": "Trójkolorowy",
         "gradient": "Gradient"
+      }
+    },
+    "notify_kind": {
+      "options": {
+        "low": "Filament się kończy",
+        "not_enough": "Za mało filamentu na wydruk",
+        "print_done": "Wydruk zakończony",
+        "empty": "Szpula jest pusta",
+        "unassigned": "Zużycie bez slotu",
+        "slot": "Szpula w AMS (nieznana lub przypisana automatycznie)",
+        "dry": "Czas wysuszyć filament",
+        "humidity": "Wysoka wilgotność",
+        "fm_new": "Nowe szpule w Filament Managerze"
       }
     }
   },
@@ -234,6 +268,10 @@
           "name": "Materiał",
           "description": "PLA, PETG, ASA…"
         },
+        "product": {
+          "name": "Typ filamentu",
+          "description": "Dokładna linia produktu, np. PLA Basic, PLA Matte, PLA+ 2.0. Puste pokazuje materiał."
+        },
         "color_name": {
           "name": "Nazwa koloru",
           "description": "np. Czarny."
@@ -319,6 +357,10 @@
         "material": {
           "name": "Materiał",
           "description": "PLA, PETG, ASA…"
+        },
+        "product": {
+          "name": "Typ filamentu",
+          "description": "Dokładna linia produktu, np. PLA Basic, PLA Matte, PLA+ 2.0. Puste pokazuje materiał."
         },
         "color_name": {
           "name": "Nazwa koloru",
@@ -531,6 +573,10 @@
         "material": {
           "name": "Materiał",
           "description": "PLA, PETG, ASA…"
+        },
+        "product": {
+          "name": "Typ filamentu",
+          "description": "Dokładna linia produktu, np. PLA Basic, PLA Matte, PLA+ 2.0. Puste pokazuje materiał."
         },
         "finish": {
           "name": "Wykończenie",
