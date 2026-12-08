@@ -3,6 +3,7 @@
 [![hacs_badge](https://img.shields.io/badge/HACS-Default-41BDF5.svg)](https://github.com/hacs/integration)
 [![Validate](https://github.com/spikerHC/bambu-auto-filament-organiser/actions/workflows/validate.yml/badge.svg)](https://github.com/spikerHC/bambu-auto-filament-organiser/actions/workflows/validate.yml)
 [![Release](https://img.shields.io/github/v/release/spikerHC/bambu-auto-filament-organiser)](https://github.com/spikerHC/bambu-auto-filament-organiser/releases/latest)
+[![Ko-fi](https://img.shields.io/badge/Ko--fi-support-FF5E5B?logo=ko-fi&logoColor=white)](https://ko-fi.com/spikerhc)
 
 A filament inventory for Home Assistant that **counts down the grams after every print** on a Bambu Lab printer with AMS, warns you when a colour is running low and notices when somebody puts a spool into the AMS without adding it to the inventory.
 
@@ -300,6 +301,12 @@ The grams are an estimate: the slicer weight is calculated, not measured, and a 
 ## Help and feedback
 
 Found a bug or missing a feature? Open an [issue](https://github.com/spikerHC/bambu-auto-filament-organiser/issues). Corrections to the translations are welcome too.
+
+## Support
+
+If the organiser saves you filament and time, you can buy me a coffee on Ko-fi. The cup at the spool shelf heading in the card opens the same page.
+
+[![Support me on Ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/spikerhc)
 
 ## License
 
