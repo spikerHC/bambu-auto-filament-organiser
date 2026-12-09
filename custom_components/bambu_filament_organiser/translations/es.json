@@ -245,6 +245,9 @@
     },
     "template_exists": {
       "message": "Ya existe una plantilla llamada {template}."
+    },
+    "bad_backup": {
+      "message": "Esto no es una copia de seguridad de Bambu Auto Filament Organiser."
     }
   },
   "services": {
@@ -685,6 +688,40 @@
         "printer": {
           "name": "Impresora",
           "description": "Solo con varias impresoras: nombre, número de serie o id de entrada de la impresora. Sin él se usa la primera impresora."
+        }
+      }
+    },
+    "mark_ordered": {
+      "name": "Marcar como pedido",
+      "description": "Marca un color que se acaba como pedido. La tarjeta lo muestra y el recordatorio no vuelve a sonar. La marca desaparece cuando vuelve a haber suficiente de ese color.",
+      "fields": {
+        "key": {
+          "name": "Color",
+          "description": "Clave del grupo de color de la lista «Se acaba» (material|color|acabado)."
+        },
+        "ordered": {
+          "name": "Pedido",
+          "description": "Desactivado quita la marca."
+        }
+      }
+    },
+    "backup": {
+      "name": "Copia de seguridad",
+      "description": "Devuelve todo el inventario como copia de seguridad (bobinas, marcas, materiales, plantillas, ranuras, impresiones, estadísticas mensuales) o la guarda como archivo.",
+      "fields": {
+        "save_file": {
+          "name": "Guardar como archivo",
+          "description": "Guardarla en config/bambu_filament_organiser/backups en lugar de devolverla."
+        }
+      }
+    },
+    "restore": {
+      "name": "Restaurar",
+      "description": "Sustituye el inventario por una copia de seguridad. Antes se guarda el estado actual como archivo.",
+      "fields": {
+        "backup": {
+          "name": "Copia de seguridad",
+          "description": "El contenido de un archivo de copia de seguridad."
         }
       }
     }

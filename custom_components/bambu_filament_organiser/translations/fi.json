@@ -245,6 +245,9 @@
     },
     "template_exists": {
       "message": "Malli nimeltä {template} on jo olemassa."
+    },
+    "bad_backup": {
+      "message": "Tämä ei ole Bambu Auto Filament Organiserin varmuuskopio."
     }
   },
   "services": {
@@ -685,6 +688,40 @@
         "printer": {
           "name": "Tulostin",
           "description": "Vain useilla tulostimilla: tulostimen nimi, sarjanumero tai merkinnän tunnus. Ilman sitä käytetään ensimmäistä tulostinta."
+        }
+      }
+    },
+    "mark_ordered": {
+      "name": "Merkitse tilatuksi",
+      "description": "Merkitsee loppumassa olevan värin tilatuksi. Kortti näyttää sen, eikä muistutus toistu. Merkintä poistuu, kun väriä on taas riittävästi.",
+      "fields": {
+        "key": {
+          "name": "Väri",
+          "description": "Väriryhmän avain Loppumassa-listalta (materiaali|väri|pinta)."
+        },
+        "ordered": {
+          "name": "Tilattu",
+          "description": "Pois päältä poistaa merkinnän."
+        }
+      }
+    },
+    "backup": {
+      "name": "Varmuuskopio",
+      "description": "Palauttaa koko varaston varmuuskopiona (kelat, merkit, materiaalit, mallipohjat, paikat, tulostukset, kuukausitilastot) tai tallentaa sen tiedostoksi.",
+      "fields": {
+        "save_file": {
+          "name": "Tallenna tiedostoksi",
+          "description": "Tallenna kansioon config/bambu_filament_organiser/backups palauttamisen sijaan."
+        }
+      }
+    },
+    "restore": {
+      "name": "Palauta",
+      "description": "Korvaa varaston varmuuskopiolla. Nykyinen tila tallennetaan ensin tiedostoksi.",
+      "fields": {
+        "backup": {
+          "name": "Varmuuskopio",
+          "description": "Varmuuskopiotiedoston sisältö."
         }
       }
     }

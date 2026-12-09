@@ -1049,3 +1049,45 @@ def shortfalls(split: dict[str, float], remaining: dict[str, float | None]) -> l
         if slot != UNASSIGNED and left is not None and need > 0 and left < need:
             out.append((slot, round(need, 1), round(left, 1)))
     return out
+
+
+# ---------------------------------------------------------------- backup
+
+BACKUP_FORMAT = "bambu_filament_organiser_backup"
+
+
+def backup_error(backup: Any) -> str | None:
+    """None when this looks like a backup of this integration, else why not ("format", "inventory")."""
+    if not isinstance(backup, dict) or backup.get("format") != BACKUP_FORMAT:
+        return "format"
+    inv = backup.get("inventory")
+    if not isinstance(inv, dict) or not isinstance(inv.get("spools"), dict):
+        return "inventory"
+    if not isinstance(backup.get("printers", []), list):
+        return "inventory"
+    return None
+
+
+def map_backup_printers(saved: list[dict], current: list[tuple[str, str]]) -> dict[str, int]:
+    """Which saved printer goes to which printer now: entry id, else the same name, else one to one.
+    Returns {entry_id: index in saved}; a printer without a match keeps its own data."""
+    out: dict[str, int] = {}
+    used: set[int] = set()
+    ids = {str(p.get("entry_id")): i for i, p in enumerate(saved) if isinstance(p, dict)}
+    for entry_id, _name in current:
+        if entry_id in ids:
+            out[entry_id] = ids[entry_id]
+            used.add(ids[entry_id])
+    for entry_id, name in current:
+        if entry_id in out:
+            continue
+        for i, p in enumerate(saved):
+            if i not in used and isinstance(p, dict) and name and deacc(p.get("name")) == deacc(name):
+                out[entry_id] = i
+                used.add(i)
+                break
+    rest_now = [e for e, _n in current if e not in out]
+    rest_saved = [i for i, p in enumerate(saved) if i not in used and isinstance(p, dict)]
+    if len(rest_now) == 1 and len(rest_saved) == 1:
+        out[rest_now[0]] = rest_saved[0]
+    return out

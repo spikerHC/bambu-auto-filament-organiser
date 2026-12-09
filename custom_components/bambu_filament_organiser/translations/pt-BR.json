@@ -245,6 +245,9 @@
     },
     "template_exists": {
       "message": "Já existe um modelo chamado {template}."
+    },
+    "bad_backup": {
+      "message": "Este não é um backup do Bambu Auto Filament Organiser."
     }
   },
   "services": {
@@ -685,6 +688,40 @@
         "printer": {
           "name": "Impressora",
           "description": "Só com várias impressoras: o nome, o número de série ou o id da entrada da impressora. Sem ele, a primeira impressora é usada."
+        }
+      }
+    },
+    "mark_ordered": {
+      "name": "Marcar como pedido",
+      "description": "Marca uma cor acabando como pedida. O cartão mostra isso e o lembrete fica em silêncio. A marca some quando houver o suficiente dessa cor de novo.",
+      "fields": {
+        "key": {
+          "name": "Cor",
+          "description": "Chave do grupo de cor da lista «Acabando» (material|cor|acabamento)."
+        },
+        "ordered": {
+          "name": "Pedido",
+          "description": "Desligado remove a marca."
+        }
+      }
+    },
+    "backup": {
+      "name": "Backup",
+      "description": "Retorna todo o estoque como backup (carretéis, marcas, materiais, modelos, slots, impressões, estatísticas mensais) ou o salva como arquivo.",
+      "fields": {
+        "save_file": {
+          "name": "Salvar como arquivo",
+          "description": "Salvar em config/bambu_filament_organiser/backups em vez de retornar."
+        }
+      }
+    },
+    "restore": {
+      "name": "Restaurar",
+      "description": "Substitui o estoque por um backup. O estado atual é salvo antes como arquivo.",
+      "fields": {
+        "backup": {
+          "name": "Backup",
+          "description": "O conteúdo de um arquivo de backup."
         }
       }
     }

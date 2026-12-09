@@ -356,3 +356,15 @@ def test_notice_kinds_duration_and_power() -> None:
     assert logic.integrate_power(1.0, 1000, 0, 3600) == 1.0  # gap: Home Assistant was off
     assert logic.integrate_power(1.0, 1000, None, 10) == 1.0
     assert logic.to_watts("0.12", "kW") == 120 and logic.to_watts("unavailable") == 0.0
+
+
+def test_backup_checks_and_printer_mapping():
+    from custom_components.bambu_filament_organiser.logic import BACKUP_FORMAT, backup_error, map_backup_printers
+
+    assert backup_error({"format": BACKUP_FORMAT, "inventory": {"spools": {}}, "printers": []}) is None
+    assert backup_error({"spools": []}) == "format"
+    assert backup_error({"format": BACKUP_FORMAT, "inventory": []}) == "inventory"
+    saved = [{"entry_id": "a", "name": "A1"}, {"entry_id": "b", "name": "P1S"}]
+    assert map_backup_printers(saved, [("b", "x"), ("a", "y")]) == {"b": 1, "a": 0}
+    assert map_backup_printers(saved, [("n1", "p1s"), ("n2", "X1C")]) == {"n1": 1, "n2": 0}
+    assert map_backup_printers(saved[:1], [("new", "Other")]) == {"new": 0}

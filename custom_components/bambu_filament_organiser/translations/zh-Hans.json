@@ -245,6 +245,9 @@
     },
     "template_exists": {
       "message": "名为 {template} 的模板已存在。"
+    },
+    "bad_backup": {
+      "message": "这不是 Bambu Auto Filament Organiser 的备份。"
     }
   },
   "services": {
@@ -685,6 +688,40 @@
         "printer": {
           "name": "打印机",
           "description": "仅在有多台打印机时使用：打印机名称、序列号或条目 ID。留空则使用第一台打印机。"
+        }
+      }
+    },
+    "mark_ordered": {
+      "name": "标记为已订购",
+      "description": "将即将用完的颜色标记为已订购。卡片会显示，提醒不再重复。该颜色重新充足后标记自动消失。",
+      "fields": {
+        "key": {
+          "name": "颜色",
+          "description": "“即将用完”列表中颜色组的键（材料|颜色|表面）。"
+        },
+        "ordered": {
+          "name": "已订购",
+          "description": "关闭则移除标记。"
+        }
+      }
+    },
+    "backup": {
+      "name": "备份",
+      "description": "以备份形式返回整个库存（料盘、品牌、材料、模板、槽位、打印记录、月度统计），或保存为文件。",
+      "fields": {
+        "save_file": {
+          "name": "保存为文件",
+          "description": "保存到 config/bambu_filament_organiser/backups，而不是返回。"
+        }
+      }
+    },
+    "restore": {
+      "name": "恢复",
+      "description": "用备份替换库存。当前状态会先保存为文件。",
+      "fields": {
+        "backup": {
+          "name": "备份",
+          "description": "备份文件的内容。"
         }
       }
     }

@@ -245,6 +245,9 @@
     },
     "template_exists": {
       "message": "Un modèle nommé {template} existe déjà."
+    },
+    "bad_backup": {
+      "message": "Ce n'est pas une sauvegarde de Bambu Auto Filament Organiser."
     }
   },
   "services": {
@@ -685,6 +688,40 @@
         "printer": {
           "name": "Imprimante",
           "description": "Seulement avec plusieurs imprimantes : nom, numéro de série ou identifiant d'entrée de l'imprimante. Sans valeur, la première imprimante est utilisée."
+        }
+      }
+    },
+    "mark_ordered": {
+      "name": "Marquer comme commandé",
+      "description": "Marque une couleur presque épuisée comme commandée. La carte l'affiche et le rappel reste silencieux. La marque disparaît dès que la couleur suffit à nouveau.",
+      "fields": {
+        "key": {
+          "name": "Couleur",
+          "description": "Clé du groupe de couleur de la liste « Bientôt épuisé » (matériau|couleur|finition)."
+        },
+        "ordered": {
+          "name": "Commandé",
+          "description": "Désactivé, la marque est retirée."
+        }
+      }
+    },
+    "backup": {
+      "name": "Sauvegarde",
+      "description": "Renvoie tout l'inventaire comme sauvegarde (bobines, marques, matériaux, modèles, emplacements, impressions, statistiques mensuelles) ou l'enregistre dans un fichier.",
+      "fields": {
+        "save_file": {
+          "name": "Enregistrer dans un fichier",
+          "description": "L'enregistrer dans config/bambu_filament_organiser/backups au lieu de la renvoyer."
+        }
+      }
+    },
+    "restore": {
+      "name": "Restaurer",
+      "description": "Remplace l'inventaire par une sauvegarde. L'état actuel est d'abord enregistré dans un fichier.",
+      "fields": {
+        "backup": {
+          "name": "Sauvegarde",
+          "description": "Le contenu d'un fichier de sauvegarde."
         }
       }
     }

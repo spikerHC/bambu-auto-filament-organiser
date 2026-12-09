@@ -245,6 +245,9 @@
     },
     "template_exists": {
       "message": "Szablon o nazwie {template} już istnieje."
+    },
+    "bad_backup": {
+      "message": "To nie jest kopia zapasowa Bambu Auto Filament Organiser."
     }
   },
   "services": {
@@ -685,6 +688,40 @@
         "printer": {
           "name": "Drukarka",
           "description": "Tylko przy kilku drukarkach: nazwa drukarki, numer seryjny lub id wpisu. Bez tego używana jest pierwsza drukarka."
+        }
+      }
+    },
+    "mark_ordered": {
+      "name": "Oznacz jako zamówione",
+      "description": "Oznacza kończący się kolor jako zamówiony. Karta to pokazuje, a przypomnienie milczy. Oznaczenie znika, gdy koloru znów jest dość.",
+      "fields": {
+        "key": {
+          "name": "Kolor",
+          "description": "Klucz grupy kolorów z listy „Kończy się” (materiał|kolor|wykończenie)."
+        },
+        "ordered": {
+          "name": "Zamówione",
+          "description": "Wyłączone usuwa oznaczenie."
+        }
+      }
+    },
+    "backup": {
+      "name": "Kopia zapasowa",
+      "description": "Zwraca cały magazyn jako kopię zapasową (szpule, producenci, materiały, szablony, sloty, wydruki, statystyki miesięczne) albo zapisuje ją jako plik.",
+      "fields": {
+        "save_file": {
+          "name": "Zapisz jako plik",
+          "description": "Zapisz w config/bambu_filament_organiser/backups zamiast zwracać."
+        }
+      }
+    },
+    "restore": {
+      "name": "Przywróć",
+      "description": "Zastępuje magazyn kopią zapasową. Obecny stan jest najpierw zapisywany jako plik.",
+      "fields": {
+        "backup": {
+          "name": "Kopia zapasowa",
+          "description": "Zawartość pliku kopii zapasowej."
         }
       }
     }

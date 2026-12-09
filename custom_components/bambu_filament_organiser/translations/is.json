@@ -245,6 +245,9 @@
     },
     "template_exists": {
       "message": "Sniðmát með heitinu {template} er þegar til."
+    },
+    "bad_backup": {
+      "message": "Þetta er ekki öryggisafrit af Bambu Auto Filament Organiser."
     }
   },
   "services": {
@@ -685,6 +688,40 @@
         "printer": {
           "name": "Prentari",
           "description": "Aðeins með fleiri prentara: heiti, raðnúmer eða færsluauðkenni prentarans. Án þess er fyrsti prentarinn notaður."
+        }
+      }
+    },
+    "mark_ordered": {
+      "name": "Merkja sem pantað",
+      "description": "Merkir lit sem er að klárast sem pantaðan. Spjaldið sýnir það og áminningin þegir. Merkið hverfur þegar nóg er aftur til af litnum.",
+      "fields": {
+        "key": {
+          "name": "Litur",
+          "description": "Lykill litahópsins úr listanum Að klárast (efni|litur|áferð)."
+        },
+        "ordered": {
+          "name": "Pantað",
+          "description": "Slökkt fjarlægir merkið."
+        }
+      }
+    },
+    "backup": {
+      "name": "Öryggisafrit",
+      "description": "Skilar öllum lagernum sem öryggisafriti (kefli, vörumerki, efni, sniðmát, raufar, prentanir, mánaðartölfræði) eða vistar það sem skrá.",
+      "fields": {
+        "save_file": {
+          "name": "Vista sem skrá",
+          "description": "Vista það í config/bambu_filament_organiser/backups í stað þess að skila því."
+        }
+      }
+    },
+    "restore": {
+      "name": "Endurheimta",
+      "description": "Setur öryggisafrit í stað lagersins. Núverandi staða er fyrst vistuð sem skrá.",
+      "fields": {
+        "backup": {
+          "name": "Öryggisafrit",
+          "description": "Innihald afritsskrár."
         }
       }
     }

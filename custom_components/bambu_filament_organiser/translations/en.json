@@ -245,6 +245,9 @@
     },
     "template_exists": {
       "message": "A template named {template} already exists."
+    },
+    "bad_backup": {
+      "message": "This is not a backup of Bambu Auto Filament Organiser."
     }
   },
   "services": {
@@ -685,6 +688,40 @@
         "printer": {
           "name": "Printer",
           "description": "Only with several printers: the printer's name, serial number or entry id. Without it the first printer is used."
+        }
+      }
+    },
+    "mark_ordered": {
+      "name": "Mark as ordered",
+      "description": "Marks a colour running low as ordered. The card shows it and the reminder stays quiet. The mark goes away once the colour has enough again.",
+      "fields": {
+        "key": {
+          "name": "Colour",
+          "description": "Key of the colour group from the low list (material|colour|finish)."
+        },
+        "ordered": {
+          "name": "Ordered",
+          "description": "Off removes the mark."
+        }
+      }
+    },
+    "backup": {
+      "name": "Backup",
+      "description": "Returns the whole inventory as a backup (spools, brands, materials, templates, slots, prints, monthly statistics), or saves it as a file.",
+      "fields": {
+        "save_file": {
+          "name": "Save as a file",
+          "description": "Save it to config/bambu_filament_organiser/backups instead of returning it."
+        }
+      }
+    },
+    "restore": {
+      "name": "Restore",
+      "description": "Replaces the inventory with a backup. The current state is saved first as a file.",
+      "fields": {
+        "backup": {
+          "name": "Backup",
+          "description": "The content of a backup file."
         }
       }
     }

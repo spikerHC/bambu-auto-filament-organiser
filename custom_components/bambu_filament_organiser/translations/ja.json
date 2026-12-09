@@ -245,6 +245,9 @@
     },
     "template_exists": {
       "message": "{template} という名前のテンプレートはすでにあります。"
+    },
+    "bad_backup": {
+      "message": "これは Bambu Auto Filament Organiser のバックアップではありません。"
     }
   },
   "services": {
@@ -685,6 +688,40 @@
         "printer": {
           "name": "プリンター",
           "description": "複数のプリンターがある場合のみ：プリンター名、シリアル番号、またはエントリ ID。省略すると最初のプリンターを使います。"
+        }
+      }
+    },
+    "mark_ordered": {
+      "name": "注文済みにする",
+      "description": "残り少ない色を注文済みにします。カードに表示され、通知は繰り返されません。その色が十分になると印は消えます。",
+      "fields": {
+        "key": {
+          "name": "色",
+          "description": "「残りわずか」リストの色グループのキー（材料|色|仕上げ）。"
+        },
+        "ordered": {
+          "name": "注文済み",
+          "description": "オフにすると印を外します。"
+        }
+      }
+    },
+    "backup": {
+      "name": "バックアップ",
+      "description": "在庫全体（スプール、メーカー、材料、テンプレート、スロット、印刷履歴、月別統計）をバックアップとして返すか、ファイルに保存します。",
+      "fields": {
+        "save_file": {
+          "name": "ファイルに保存",
+          "description": "返す代わりに config/bambu_filament_organiser/backups に保存します。"
+        }
+      }
+    },
+    "restore": {
+      "name": "復元",
+      "description": "在庫をバックアップで置き換えます。現在の状態は先にファイルとして保存されます。",
+      "fields": {
+        "backup": {
+          "name": "バックアップ",
+          "description": "バックアップファイルの内容。"
         }
       }
     }

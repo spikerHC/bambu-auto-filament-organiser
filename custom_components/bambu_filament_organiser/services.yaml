@@ -278,3 +278,28 @@ get_inventory:
       example: "Bambu Lab P1S"
       selector:
         text:
+
+mark_ordered:
+  fields:
+    key:
+      required: true
+      selector:
+        text:
+    ordered:
+      default: true
+      selector:
+        boolean:
+
+backup:
+  fields:
+    save_file:
+      default: false
+      selector:
+        boolean:
+
+restore:
+  fields:
+    backup:
+      required: true
+      selector:
+        object:

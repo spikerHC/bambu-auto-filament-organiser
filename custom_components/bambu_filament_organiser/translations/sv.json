@@ -245,6 +245,9 @@
     },
     "template_exists": {
       "message": "Det finns redan en mall som heter {template}."
+    },
+    "bad_backup": {
+      "message": "Det här är ingen säkerhetskopia av Bambu Auto Filament Organiser."
     }
   },
   "services": {
@@ -685,6 +688,40 @@
         "printer": {
           "name": "Skrivare",
           "description": "Bara med flera skrivare: skrivarens namn, serienummer eller post-id. Utan det används den första skrivaren."
+        }
+      }
+    },
+    "mark_ordered": {
+      "name": "Markera som beställd",
+      "description": "Markerar en färg som håller på att ta slut som beställd. Kortet visar det och påminnelsen tystnar. Markeringen försvinner när det finns tillräckligt av färgen igen.",
+      "fields": {
+        "key": {
+          "name": "Färg",
+          "description": "Nyckel för färggruppen i listan Tar snart slut (material|färg|yta)."
+        },
+        "ordered": {
+          "name": "Beställd",
+          "description": "Av tar bort markeringen."
+        }
+      }
+    },
+    "backup": {
+      "name": "Säkerhetskopia",
+      "description": "Returnerar hela lagret som säkerhetskopia (spolar, märken, material, mallar, platser, utskrifter, månadsstatistik) eller sparar den som fil.",
+      "fields": {
+        "save_file": {
+          "name": "Spara som fil",
+          "description": "Spara den i config/bambu_filament_organiser/backups i stället för att returnera den."
+        }
+      }
+    },
+    "restore": {
+      "name": "Återställ",
+      "description": "Ersätter lagret med en säkerhetskopia. Det nuvarande läget sparas först som fil.",
+      "fields": {
+        "backup": {
+          "name": "Säkerhetskopia",
+          "description": "Innehållet i en säkerhetskopia."
         }
       }
     }

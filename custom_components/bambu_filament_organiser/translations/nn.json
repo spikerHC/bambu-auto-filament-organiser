@@ -245,6 +245,9 @@
     },
     "template_exists": {
       "message": "Det finnes allerede en mal som heter {template}."
+    },
+    "bad_backup": {
+      "message": "Dette er ikke en sikkerhetskopi av Bambu Auto Filament Organiser."
     }
   },
   "services": {
@@ -685,6 +688,40 @@
         "printer": {
           "name": "Printer",
           "description": "Bare med flere printere: printerens navn, serienummer eller oppførings-id. Uten den brukes den første printeren."
+        }
+      }
+    },
+    "mark_ordered": {
+      "name": "Merk som bestilt",
+      "description": "Merker en farge som holder på å gå tom, som bestilt. Kortet viser det, og påminnelsen tier. Merket forsvinner når det igjen er nok av fargen.",
+      "fields": {
+        "key": {
+          "name": "Farge",
+          "description": "Nøkkel for fargegruppen fra listen Går tom (materiale|farge|overflate)."
+        },
+        "ordered": {
+          "name": "Bestilt",
+          "description": "Av fjerner merket."
+        }
+      }
+    },
+    "backup": {
+      "name": "Sikkerhetskopi",
+      "description": "Returnerer hele lageret som sikkerhetskopi (spoler, merker, materialer, maler, plasser, utskrifter, månedsstatistikk) eller lagrer den som fil.",
+      "fields": {
+        "save_file": {
+          "name": "Lagre som fil",
+          "description": "Lagre den i config/bambu_filament_organiser/backups i stedet for å returnere den."
+        }
+      }
+    },
+    "restore": {
+      "name": "Gjenopprett",
+      "description": "Erstatter lageret med en sikkerhetskopi. Den nåværende tilstanden lagres først som fil.",
+      "fields": {
+        "backup": {
+          "name": "Sikkerhetskopi",
+          "description": "Innholdet i en sikkerhetskopi."
         }
       }
     }
