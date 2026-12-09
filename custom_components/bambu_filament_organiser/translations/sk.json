@@ -245,6 +245,9 @@
     },
     "template_exists": {
       "message": "Šablóna s názvom {template} už existuje."
+    },
+    "bad_backup": {
+      "message": "Toto nie je záloha Bambu Auto Filament Organiser."
     }
   },
   "services": {
@@ -685,6 +688,40 @@
         "printer": {
           "name": "Tlačiareň",
           "description": "Len pri viacerých tlačiarňach: názov tlačiarne, sériové číslo alebo id položky. Bez neho sa použije prvá tlačiareň."
+        }
+      }
+    },
+    "mark_ordered": {
+      "name": "Označiť ako objednané",
+      "description": "Označí dochádzajúcu farbu ako objednanú. Karta to ukáže a pripomienka mlčí. Značka zmizne, keď je farby opäť dosť.",
+      "fields": {
+        "key": {
+          "name": "Farba",
+          "description": "Kľúč farebnej skupiny zo zoznamu Dochádza (materiál|farba|povrch)."
+        },
+        "ordered": {
+          "name": "Objednané",
+          "description": "Vypnuté značku odstráni."
+        }
+      }
+    },
+    "backup": {
+      "name": "Záloha",
+      "description": "Vráti celý sklad ako zálohu (cievky, výrobcovia, materiály, šablóny, sloty, tlače, mesačné štatistiky) alebo ju uloží ako súbor.",
+      "fields": {
+        "save_file": {
+          "name": "Uložiť ako súbor",
+          "description": "Uloží ju do config/bambu_filament_organiser/backups namiesto vrátenia."
+        }
+      }
+    },
+    "restore": {
+      "name": "Obnoviť",
+      "description": "Nahradí sklad zálohou. Súčasný stav sa najprv uloží ako súbor.",
+      "fields": {
+        "backup": {
+          "name": "Záloha",
+          "description": "Obsah súboru zálohy."
         }
       }
     }

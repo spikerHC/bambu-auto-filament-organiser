@@ -245,6 +245,9 @@
     },
     "template_exists": {
       "message": "Există deja un șablon numit {template}."
+    },
+    "bad_backup": {
+      "message": "Aceasta nu este o copie de rezervă Bambu Auto Filament Organiser."
     }
   },
   "services": {
@@ -685,6 +688,40 @@
         "printer": {
           "name": "Imprimantă",
           "description": "Doar cu mai multe imprimante: numele, numărul de serie sau id-ul intrării imprimantei. Fără el se folosește prima imprimantă."
+        }
+      }
+    },
+    "mark_ordered": {
+      "name": "Marchează ca comandat",
+      "description": "Marchează o culoare pe terminate ca fiind comandată. Cardul o arată, iar memento-ul tace. Marcajul dispare când culoarea ajunge din nou.",
+      "fields": {
+        "key": {
+          "name": "Culoare",
+          "description": "Cheia grupului de culoare din lista „Pe terminate” (material|culoare|finisaj)."
+        },
+        "ordered": {
+          "name": "Comandat",
+          "description": "Dezactivat elimină marcajul."
+        }
+      }
+    },
+    "backup": {
+      "name": "Copie de rezervă",
+      "description": "Returnează tot stocul ca copie de rezervă (bobine, mărci, materiale, șabloane, sloturi, printări, statistici lunare) sau o salvează ca fișier.",
+      "fields": {
+        "save_file": {
+          "name": "Salvează ca fișier",
+          "description": "O salvează în config/bambu_filament_organiser/backups în loc să o returneze."
+        }
+      }
+    },
+    "restore": {
+      "name": "Restaurează",
+      "description": "Înlocuiește stocul cu o copie de rezervă. Starea actuală este salvată mai întâi ca fișier.",
+      "fields": {
+        "backup": {
+          "name": "Copie de rezervă",
+          "description": "Conținutul unui fișier de rezervă."
         }
       }
     }

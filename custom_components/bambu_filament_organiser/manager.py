@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import asyncio
+import json
+import os
 from copy import deepcopy
 import logging
 import re
@@ -29,6 +31,7 @@ from . import logic
 from .const import (
     BAMBU_DOMAIN,
     BRANDS,
+    PANEL_URL,
     CONF_AUTO_ASSIGN,
     CONF_CHECK_PRINT,
     CONF_COUNT_FAILED,
@@ -84,6 +87,11 @@ from .discovery import rack_number
 TAG_PREFIX = "bfo-"
 TAG_ACTION = "BFO"
 FM_ACTION = "BFOFM"
+ACT = "BFOACT"  # buttons on phone notifications: BFOACT|assign|entry|slot|spool, BFOACT|ordered|key, BFOACT|snooze|key
+SNOOZE_S = 24 * 3600
+BACKUP_VERSION = 1
+BACKUP_KEEP = 7
+BACKUP_HOUR = 3
 TAG_MAX_ACTIONS = 6
 from .messages import slot_label, text
 
@@ -142,7 +150,7 @@ def _empty_data() -> dict[str, Any]:
 
 
 # kept once for all printers; everything else (slots, job, prints, months …) belongs to one printer
-SHARED_KEYS = ("spools", "tares", "low_notified", "brands", "materials", "templates", "codes_v", "fm_last", "fm_seen", "fm_offer")
+SHARED_KEYS = ("spools", "tares", "low_notified", "brands", "materials", "templates", "codes_v", "fm_last", "fm_seen", "fm_offer", "ordered", "low_snooze")
 
 
 class PrinterData(dict):
@@ -204,6 +212,8 @@ class Inventory:
             data.setdefault("fm_last", {})
             data.setdefault("fm_seen", [])
             data.setdefault("fm_offer", [])
+            data.setdefault("ordered", {})
+            data.setdefault("low_snooze", {})
             if isinstance(stored, dict):
                 data.update({k: v for k, v in stored.items() if k in SHARED_KEYS})
                 if "codes_v" not in stored:  # stored by 0.3 or older
@@ -234,6 +244,8 @@ class Inventory:
             self._unsubs.append(async_track_time_change(self.hass, self._fm_daily, hour=FM_DAILY_HOUR, minute=0, second=20))
             # spools imported before 1.2 get their product name soon after start (ha-bambulab needs a moment)
             self._unsubs.append(async_call_later(self.hass, 120, self._fm_fill_later))
+            # a backup file every night, the last BACKUP_KEEP are kept
+            self._unsubs.append(async_track_time_change(self.hass, self._daily_backup, hour=BACKUP_HOUR, minute=30, second=0))
 
     def remove(self, manager: FilamentManager) -> None:
         self.managers.pop(manager.entry.entry_id, None)
@@ -374,7 +386,11 @@ class Inventory:
         m.notify_action("fm_new", title, body, [{"action": f"{FM_ACTION}|add", "title": text(lang, "fm_add")}])
 
     async def _on_tag_action(self, event: Event) -> None:
-        parts = str(event.data.get("action") or "").split("|")
+        action = str(event.data.get("action") or "")
+        if action.startswith(ACT + "|"):
+            await self._on_notice_action(action)
+            return
+        parts = action.split("|")
         if parts == [FM_ACTION, "add"] and self.data is not None and self.printers():
             m = self.printers()[0]
             offer = list(self.data.get("fm_offer") or [])
@@ -405,6 +421,133 @@ class Inventory:
         if m is None or parts[2] not in m.slots:
             return
         await m.async_assign(parts[2], spool["id"])
+
+
+    async def _on_notice_action(self, action: str) -> None:
+        """Buttons of the low stock and unknown spool notifications."""
+        printers = self.printers()
+        if self.data is None or not printers:
+            return
+        parts = action.split("|", 2)
+        if len(parts) < 3:
+            return
+        kind, rest = parts[1], parts[2]
+        if kind == "assign":
+            entry_id, slot, spool_id = (rest.split("|") + ["", "", ""])[:3]
+            m = self.managers.get(entry_id)
+            if m is None or slot not in m.slots or spool_id not in self.data["spools"]:
+                return
+            await m.async_assign(slot, spool_id)
+            m._dismiss(f"slot_{slot}")
+        elif kind == "ordered":
+            self.set_ordered(rest, True)
+        elif kind == "snooze":
+            self.data.setdefault("low_snooze", {})[rest] = time.time() + SNOOZE_S
+            self.save()
+
+    def set_ordered(self, key: str, ordered: bool) -> None:
+        """Mark a colour running low as ordered (the card shows it); it is forgotten once the colour has enough again."""
+        marks = self.data.setdefault("ordered", {})
+        if ordered:
+            marks[key] = dt_util.now().date().isoformat()
+            self.data.setdefault("low_snooze", {}).pop(key, None)
+        else:
+            marks.pop(key, None)
+        self.save()
+        for m in self.printers():
+            m._update()
+
+
+    # ---- backup and restore
+
+    def backup(self) -> dict[str, Any]:
+        """Everything the integration keeps: the inventory and, per printer, slots, prints and monthly totals."""
+        assert self.data is not None
+        return {
+            "format": logic.BACKUP_FORMAT,
+            "version": BACKUP_VERSION,
+            "created": dt_util.now().isoformat(timespec="seconds"),
+            "inventory": deepcopy({k: v for k, v in self.data.items() if k != "low_snooze"}),
+            "printers": [
+                {"entry_id": m.entry.entry_id, "name": m.printer_name, "data": deepcopy({k: v for k, v in m.data.own().items() if k != "job"})}
+                for m in self.printers()
+            ],
+        }
+
+    def backup_dir(self) -> str:
+        return self.hass.config.path(DOMAIN, "backups")
+
+    async def async_backup_file(self, prefix: str = "backup") -> str:
+        """Write a backup to config/bambu_filament_organiser/backups; daily ones keep the last BACKUP_KEEP."""
+        data = self.backup()
+        folder = self.backup_dir()
+        stamp = dt_util.now().strftime("%Y-%m-%d" if prefix == "backup" else "%Y-%m-%d-%H%M%S")
+        path = os.path.join(folder, f"{prefix}-{stamp}.json")
+
+        def write() -> None:
+            os.makedirs(folder, exist_ok=True)
+            tmp = path + ".tmp"
+            with open(tmp, "w", encoding="utf-8") as fh:
+                json.dump(data, fh, ensure_ascii=False, indent=1)
+            os.replace(tmp, path)
+            if prefix == "backup":
+                old = sorted(f for f in os.listdir(folder) if f.startswith("backup-") and f.endswith(".json"))
+                for name in old[:-BACKUP_KEEP]:
+                    os.remove(os.path.join(folder, name))
+
+        await self.hass.async_add_executor_job(write)
+        return path
+
+    async def _daily_backup(self, _now: Any = None) -> None:
+        if self.data is None or not self.printers():
+            return
+        try:
+            await self.async_backup_file()
+        except OSError as err:
+            _LOGGER.warning("Daily backup failed: %s", err)
+
+    async def async_restore(self, backup: dict[str, Any]) -> dict[str, Any]:
+        """Replace the inventory (and the matching printers' slots, prints, months) with a backup.
+        What is there now is saved first as before-restore-….json, so a wrong file can be undone."""
+        err = logic.backup_error(backup)
+        if err or self.data is None:
+            raise ServiceValidationError(translation_domain=DOMAIN, translation_key="bad_backup")
+        printers = self.printers()
+        before = await self.async_backup_file("before-restore")
+        base = _empty_data()
+        inv = {k: base[k] for k in SHARED_KEYS if k in base}
+        inv.update({"fm_last": {}, "fm_seen": [], "fm_offer": [], "ordered": {}, "low_snooze": {}})
+        inv.update({k: deepcopy(v) for k, v in backup["inventory"].items() if k in SHARED_KEYS})
+        if "codes_v" not in backup["inventory"]:
+            inv["codes_v"] = CODES_VERSION
+        # in place: every printer's PrinterData points to this dict
+        self.data.clear()
+        self.data.update(inv)
+        saved = backup.get("printers") or []
+        mapping = logic.map_backup_printers(saved, [(m.entry.entry_id, m.printer_name) for m in printers])
+        restored = 0
+        for m in printers:
+            own = m.data.own()
+            if m.entry.entry_id in mapping:
+                fresh = _empty_data()
+                fresh.update({k: deepcopy(v) for k, v in (saved[mapping[m.entry.entry_id]].get("data") or {}).items() if k not in SHARED_KEYS})
+                # a print running now stays as it is
+                fresh["job"] = own.get("job")
+                fresh["slots"] = {k: v for k, v in (fresh.get("slots") or {}).items() if k in m.slots}
+                own = fresh
+                restored += 1
+            m.data = PrinterData(self.data, own)
+            for slot, spool_id in list(m.data["slots"].items()):
+                if spool_id and spool_id not in self.data["spools"]:
+                    m.data["slots"][slot] = None
+            m.mismatch = {}
+            for slot in m.slots:
+                m._check_tray(slot, notify=False)
+            m._save_own()
+        self.save()
+        for m in printers:
+            m._update()
+        return {"spools": len(self.data["spools"]), "printers": restored, "before": before}
 
 
 def get_inventory(hass: HomeAssistant) -> Inventory:
@@ -517,6 +660,10 @@ class FilamentManager:
 
     @callback
     def _on_minute(self, _now: Any) -> None:
+        snooze = self.data.get("low_snooze") or {}
+        if snooze and min(snooze.values()) <= time.time():
+            self._check_low()
+            self.inv.save()
         if self.data["job"] is None:
             return
         self._energy_tick()
@@ -1207,12 +1354,28 @@ class FilamentManager:
             )
             if cands:
                 body += " " + text(self.language, "maybe", list=", ".join(_spool_name(c) for c in cands[:3]))
-            self._notify(f"slot_{slot}", text(self.language, "unknown_title"), body)
+            # one tap on the phone puts the suggested spool into the slot
+            actions = [
+                {"action": f"{ACT}|assign|{self.entry.entry_id}|{slot}|{c['id']}", "title": text(self.language, "act_is", code=c.get("code") or _spool_name(c))}
+                for c in cands[:2]
+            ]
+            self._notify(f"slot_{slot}", text(self.language, "unknown_title"), body, tag=True, actions=actions + [self._open_action()])
 
     def _check_low(self) -> None:
         groups = logic.low_groups(list(self.data["spools"].values()), self.threshold)
         keys = [g["key"] for g in groups]
         before = set(self.data.get("low_notified") or [])
+        # "Remind me tomorrow" from the phone: the colour is told again once the time is up, unless it was ordered meanwhile
+        snooze, ordered = self.data.setdefault("low_snooze", {}), self.data.setdefault("ordered", {})
+        now = time.time()
+        for key in list(snooze):
+            if key not in keys or key in ordered:
+                snooze.pop(key)
+            elif snooze[key] <= now:
+                snooze.pop(key)
+                before.discard(key)
+        for key in [k for k in ordered if k not in keys]:
+            ordered.pop(key)
         # colours that have run out completely (no active spool) stay quiet
         for g in groups:
             if g["key"] in before:
@@ -1222,6 +1385,12 @@ class FilamentManager:
                 f"low_{logic.code_key(g['key'])}",
                 text(self.language, "low_title"),
                 text(self.language, "low_body", name=name, code=g.get("code") or "-", grams=_g(g["total_g"]), limit=_g(g["limit_g"])),
+                tag=True,
+                actions=[
+                    {"action": f"{ACT}|ordered|{g['key']}", "title": text(self.language, "act_ordered")},
+                    {"action": f"{ACT}|snooze|{g['key']}", "title": text(self.language, "act_snooze")},
+                    self._open_action(),
+                ],
             )
             self.hass.bus.async_fire(EVENT_LOW, deepcopy(g))
         self.data["low_notified"] = keys
@@ -1254,8 +1423,13 @@ class FilamentManager:
                     data["data"] = {"actions": actions, "tag": f"{DOMAIN}_{notice_id}"}
                 self.hass.async_create_task(self.hass.services.async_call("notify", service, data, blocking=False))
 
-    def _notify(self, notice_id: str, title: str, message: str, tag: bool = False) -> None:
-        """tag: phones replace the notification with the same id and it can be taken back (_dismiss)."""
+    def _open_action(self) -> dict:
+        """Phone notification button that opens the Filament side panel."""
+        return {"action": "URI", "title": text(self.language, "act_open"), "uri": f"/{PANEL_URL}"}
+
+    def _notify(self, notice_id: str, title: str, message: str, tag: bool = False, actions: list[dict] | None = None) -> None:
+        """tag: phones replace the notification with the same id and it can be taken back (_dismiss).
+        actions: buttons on phones of the Home Assistant app (notify.mobile_app_*)."""
         if not self.notify_on(notice_id):
             return
         if self.options.get(CONF_PERSISTENT, DEFAULT_PERSISTENT):
@@ -1268,8 +1442,10 @@ class FilamentManager:
                 _LOGGER.warning("Notify service notify.%s not found", service)
                 continue
             data: dict[str, Any] = {"title": title, "message": message}
-            if tag and service.startswith("mobile_app_"):
+            if (tag or actions) and service.startswith("mobile_app_"):
                 data["data"] = {"tag": f"{DOMAIN}_{notice_id}"}
+                if actions:
+                    data["data"]["actions"] = actions
             self.hass.async_create_task(self.hass.services.async_call("notify", service, data, blocking=False))
 
     def _dismiss(self, notice_id: str) -> None:
@@ -1972,6 +2148,7 @@ class FilamentManager:
             "materials": self.materials(),
             "templates": self.templates(),
             "low": self.low(),
+            "ordered": dict(self.data.get("ordered") or {}),
             "threshold": self.threshold,
             "unassigned_g": self.data["unassigned_g"],
             "print_count": self.data["print_count"],

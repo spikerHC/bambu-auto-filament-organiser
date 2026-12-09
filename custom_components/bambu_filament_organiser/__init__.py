@@ -301,6 +301,29 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
     )
     reg(DOMAIN, "get_inventory", get_inventory_service, vol.Schema(_PRINTER), supports_response=SupportsResponse.ONLY)
 
+    async def mark_ordered(call: ServiceCall) -> None:
+        inv = get_inventory(hass)
+        if inv.data is None:
+            raise ServiceValidationError(translation_domain=DOMAIN, translation_key="not_loaded")
+        inv.set_ordered(call.data["key"], call.data["ordered"])
+
+    reg(DOMAIN, "mark_ordered", mark_ordered, vol.Schema({vol.Required("key"): cv.string, vol.Optional("ordered", default=True): cv.boolean}))
+
+    async def backup(call: ServiceCall) -> ServiceResponse:
+        inv = get_inventory(hass)
+        if inv.data is None:
+            raise ServiceValidationError(translation_domain=DOMAIN, translation_key="not_loaded")
+        if call.data["save_file"]:
+            return {"file": await inv.async_backup_file()}
+        return inv.backup()
+
+    reg(DOMAIN, "backup", backup, vol.Schema({vol.Optional("save_file", default=False): cv.boolean}), supports_response=SupportsResponse.ONLY)
+
+    async def restore(call: ServiceCall) -> ServiceResponse:
+        return await get_inventory(hass).async_restore(call.data["backup"])
+
+    reg(DOMAIN, "restore", restore, vol.Schema({vol.Required("backup"): dict}), supports_response=SupportsResponse.OPTIONAL)
+
     websocket_api.async_register_command(hass, ws_subscribe)
     return True
 

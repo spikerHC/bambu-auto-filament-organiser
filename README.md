@@ -13,6 +13,13 @@ No helpers, no automations, no YAML: install it from HACS, pick your printer, ad
 
 ![A print runs to the end: the grams come off the spools in the AMS, the colours running low and the print history update](https://raw.githubusercontent.com/spikerHC/bambu-auto-filament-organiser/main/docs/images/live-print.gif)
 
+## New in 1.3.0
+
+- **Buttons on phone notifications**: *Ordered* and *Remind me tomorrow* on Running low, *It's A-RED-BL* on an unknown spool in the AMS (one tap puts it into the slot), *Open* for the Filament panel.
+- **Backup and restore** of the whole inventory (spools, brands, materials, templates, slots, prints, statistics) as one JSON file, plus an automatic backup file every night.
+- **Colour of the print progress** in the card: one colour or thresholds (red → orange → green), optionally smooth.
+- **Frame of the printing spool** in the filament colour or a colour of your own.
+
 ## New in 1.2.0
 
 - **Exact filament type** from the Bambu Filament Manager (PLA Basic, PLA Tough+, SUNLU PLA+ 2.0 …), kept next to the base material that pairs with the AMS. Spools imported before get it filled in.
@@ -110,7 +117,7 @@ It is tested on an A1 with AMS Lite; reports from other printers are welcome.
 
 ## Dashboard card
 
-The integration brings its own card, nothing else to install. **Edit dashboard → Add card → Bambu Auto Filament Organiser**. The card has a visual editor for the title, the colour scheme and the sections. In YAML:
+The integration brings its own card, nothing else to install. **Edit dashboard → Add card → Bambu Auto Filament Organiser**. The card has a visual editor for the title, the colour scheme, the sections and the progress and printing spool colours. In YAML:
 
 ![Dashboard card on a wide screen: overview tiles, live print with cost and grams per slot, AMS slots, spool code, colours running low, prints of the month and the spool shelf](https://raw.githubusercontent.com/spikerHC/bambu-auto-filament-organiser/main/docs/images/card-wide.png)
 
@@ -121,7 +128,28 @@ sections: [overview, printer, ams, code, low, shelf, history]   # pick and order
 # history_rows: 50       # how many recent prints the list keeps
 # scheme: bambu          # default (Home Assistant), bambu (dark, green accent) or bambu_light
 # printer: P1S           # with several printers: always show this one (otherwise the card has a printer switch)
+# progress_color: "#00ae42"          # colour of the progress percentage, ring and overview tile
+# active_spool_color: filament       # frame of the printing spool: filament (its own colour) or a colour like "#2196f3"
 ```
+
+**Colours of the print progress and the printing spool.** Both default to the accent colour of the scheme and are in the visual editor too. The progress can change colour with the percentage; `interpolate: true` blends between the steps:
+
+```yaml
+type: custom:bambu-filament-organiser-card
+progress_color:
+  mode: thresholds        # or fixed, with color: "#00ae42"
+  thresholds:
+    - value: 0
+      color: "#e53935"    # red
+    - value: 50
+      color: "#fb8c00"    # orange
+    - value: 90
+      color: "#43a047"    # green
+  interpolate: true
+active_spool_color: filament
+```
+
+With `active_spool_color: filament` a very light (white) or very dark (black) filament gets a thin contrasting outline so the frame stays visible. The visual editor edits up to three steps; more can be written in YAML.
 
 - **overview**: four tiles at the top: filament in stock (spools and value), this month (grams, prints, cost), how many colours are running low, and the print running now (progress) or the last print.
 - **printer**: live progress, layer, time left and finish time, expected cost, the grams of the job per slot (on the spool / still needed), nozzle and bed temperature, and a warning when a spool will not have enough filament.
@@ -210,6 +238,16 @@ What they tell you:
 
 The phone that scans a spool label always gets its question, whatever the settings.
 
+**Buttons on the phone** (Home Assistant app, `notify.mobile_app_…` targets):
+
+- **Running low**: *Ordered* marks the colour as ordered (the card shows *Ordered* with the date in *Running low*; tap the mark there to switch it, or use the `mark_ordered` action). The mark goes away once the colour has enough again. *Remind me tomorrow* sends the notice again in 24 hours unless the colour was ordered or refilled meanwhile.
+- **Unknown spool in the AMS**: up to two *It's …* buttons with the spools in stock that fit; one tap puts that spool into the slot.
+- **Open** opens the *Filament* side panel.
+
+## Backup and restore
+
+*Backup* in the spool shelf downloads the whole inventory as one JSON file: spools, brands, materials, templates and, for each printer, the slots, prints and monthly statistics. *Restore from a backup* in the same dialog loads such a file back; the current state is saved first as `before-restore-….json`, so a wrong file can be undone. Every night at 3:30 a backup file is also written to `config/bambu_filament_organiser/backups` (the last 7 are kept), and Home Assistant backups contain the inventory as well. The actions `backup` (returns the backup, or saves a file with `save_file: true`) and `restore` do the same from automations. *Export CSV* / *Import CSV* remain for editing the spools in a spreadsheet.
+
 ## Energy and print cost
 
 The cost of a print is the filament (spool price ÷ net weight × grams; spools without a price use the average of the same material) plus the energy. The energy comes from, in this order:
@@ -276,7 +314,7 @@ The code is created when you leave the code field empty. Brands of your own get 
 
 ## Actions
 
-`add_spool`, `update_spool`, `remove_spool`, `assign_slot`, `weigh_spool`, `set_empty_spool_weight`, `set_brand`, `set_material`, `save_template`, `remove_template`, `import_spools`, `add_spool_from_slot`, `filament_manager_preview`, `filament_manager_import`, `filament_manager_undo`, `revert_print`, `edit_print`, `get_inventory` (all under `bambu_filament_organiser.`). Spool actions take `product` for the filament type. `add_spool` takes an optional `template` (its name or id): everything except the colour comes from the template, and fields given in the action win. `save_template` makes a template from a `spool` and/or the fields you give; with `template` it changes or renames that one. With several printers, the slot actions take an optional `printer` (its name or serial number); without it the first printer is used. They are described in **Developer tools → Actions**.
+`add_spool`, `update_spool`, `remove_spool`, `assign_slot`, `weigh_spool`, `set_empty_spool_weight`, `set_brand`, `set_material`, `save_template`, `remove_template`, `import_spools`, `add_spool_from_slot`, `filament_manager_preview`, `filament_manager_import`, `filament_manager_undo`, `revert_print`, `edit_print`, `get_inventory`, `mark_ordered`, `backup`, `restore` (all under `bambu_filament_organiser.`). Spool actions take `product` for the filament type. `add_spool` takes an optional `template` (its name or id): everything except the colour comes from the template, and fields given in the action win. `save_template` makes a template from a `spool` and/or the fields you give; with `template` it changes or renames that one. With several printers, the slot actions take an optional `printer` (its name or serial number); without it the first printer is used. They are described in **Developer tools → Actions**.
 
 ## Events
 

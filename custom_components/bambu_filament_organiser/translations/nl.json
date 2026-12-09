@@ -245,6 +245,9 @@
     },
     "template_exists": {
       "message": "Er bestaat al een sjabloon met de naam {template}."
+    },
+    "bad_backup": {
+      "message": "Dit is geen back-up van Bambu Auto Filament Organiser."
     }
   },
   "services": {
@@ -685,6 +688,40 @@
         "printer": {
           "name": "Printer",
           "description": "Alleen bij meerdere printers: de naam, het serienummer of het vermeldings-id van de printer. Zonder dit wordt de eerste printer gebruikt."
+        }
+      }
+    },
+    "mark_ordered": {
+      "name": "Markeren als besteld",
+      "description": "Markeert een kleur die bijna op is als besteld. De kaart toont het en de herinnering blijft stil. De markering verdwijnt zodra er weer genoeg van de kleur is.",
+      "fields": {
+        "key": {
+          "name": "Kleur",
+          "description": "Sleutel van de kleurgroep uit de lijst Bijna op (materiaal|kleur|afwerking)."
+        },
+        "ordered": {
+          "name": "Besteld",
+          "description": "Uit verwijdert de markering."
+        }
+      }
+    },
+    "backup": {
+      "name": "Back-up",
+      "description": "Geeft de hele voorraad terug als back-up (spoelen, merken, materialen, sjablonen, slots, prints, maandstatistieken) of slaat die op als bestand.",
+      "fields": {
+        "save_file": {
+          "name": "Opslaan als bestand",
+          "description": "Opslaan in config/bambu_filament_organiser/backups in plaats van teruggeven."
+        }
+      }
+    },
+    "restore": {
+      "name": "Herstellen",
+      "description": "Vervangt de voorraad door een back-up. De huidige stand wordt eerst als bestand opgeslagen.",
+      "fields": {
+        "backup": {
+          "name": "Back-up",
+          "description": "De inhoud van een back-upbestand."
         }
       }
     }

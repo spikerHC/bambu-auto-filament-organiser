@@ -245,6 +245,9 @@
     },
     "template_exists": {
       "message": "Der findes allerede en skabelon med navnet {template}."
+    },
+    "bad_backup": {
+      "message": "Dette er ikke en sikkerhedskopi af Bambu Auto Filament Organiser."
     }
   },
   "services": {
@@ -685,6 +688,40 @@
         "printer": {
           "name": "Printer",
           "description": "Kun med flere printere: printerens navn, serienummer eller post-id. Uden det bruges den første printer."
+        }
+      }
+    },
+    "mark_ordered": {
+      "name": "Markér som bestilt",
+      "description": "Markerer en farve, der er ved at slippe op, som bestilt. Kortet viser det, og påmindelsen tier. Markeringen forsvinder, når der igen er nok af farven.",
+      "fields": {
+        "key": {
+          "name": "Farve",
+          "description": "Nøgle for farvegruppen fra listen Ved at slippe op (materiale|farve|overflade)."
+        },
+        "ordered": {
+          "name": "Bestilt",
+          "description": "Fra fjerner markeringen."
+        }
+      }
+    },
+    "backup": {
+      "name": "Sikkerhedskopi",
+      "description": "Returnerer hele lageret som sikkerhedskopi (spoler, mærker, materialer, skabeloner, pladser, print, månedsstatistik) eller gemmer den som fil.",
+      "fields": {
+        "save_file": {
+          "name": "Gem som fil",
+          "description": "Gem den i config/bambu_filament_organiser/backups i stedet for at returnere den."
+        }
+      }
+    },
+    "restore": {
+      "name": "Gendan",
+      "description": "Erstatter lageret med en sikkerhedskopi. Den nuværende tilstand gemmes først som fil.",
+      "fields": {
+        "backup": {
+          "name": "Sikkerhedskopi",
+          "description": "Indholdet af en sikkerhedskopi."
         }
       }
     }

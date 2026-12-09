@@ -245,6 +245,9 @@
     },
     "template_exists": {
       "message": "Eine Vorlage namens {template} gibt es schon."
+    },
+    "bad_backup": {
+      "message": "Das ist keine Sicherung von Bambu Auto Filament Organiser."
     }
   },
   "services": {
@@ -685,6 +688,40 @@
         "printer": {
           "name": "Drucker",
           "description": "Nur bei mehreren Druckern: Name, Seriennummer oder Eintrags-ID des Druckers. Ohne Angabe wird der erste Drucker verwendet."
+        }
+      }
+    },
+    "mark_ordered": {
+      "name": "Als bestellt markieren",
+      "description": "Markiert eine knappe Farbe als bestellt. Die Karte zeigt es und die Erinnerung bleibt still. Die Markierung verschwindet, sobald wieder genug von der Farbe da ist.",
+      "fields": {
+        "key": {
+          "name": "Farbe",
+          "description": "Schlüssel der Farbgruppe aus der Liste „Wird knapp“ (Material|Farbe|Oberfläche)."
+        },
+        "ordered": {
+          "name": "Bestellt",
+          "description": "Aus entfernt die Markierung."
+        }
+      }
+    },
+    "backup": {
+      "name": "Sicherung",
+      "description": "Gibt das ganze Lager als Sicherung zurück (Spulen, Hersteller, Materialien, Vorlagen, Slots, Drucke, Monatsstatistiken) oder speichert sie als Datei.",
+      "fields": {
+        "save_file": {
+          "name": "Als Datei speichern",
+          "description": "In config/bambu_filament_organiser/backups speichern statt zurückgeben."
+        }
+      }
+    },
+    "restore": {
+      "name": "Wiederherstellen",
+      "description": "Ersetzt das Lager durch eine Sicherung. Der aktuelle Stand wird vorher als Datei gespeichert.",
+      "fields": {
+        "backup": {
+          "name": "Sicherung",
+          "description": "Der Inhalt einer Sicherungsdatei."
         }
       }
     }

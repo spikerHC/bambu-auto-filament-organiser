@@ -245,6 +245,9 @@
     },
     "template_exists": {
       "message": "Esiste già un modello chiamato {template}."
+    },
+    "bad_backup": {
+      "message": "Questo non è un backup di Bambu Auto Filament Organiser."
     }
   },
   "services": {
@@ -685,6 +688,40 @@
         "printer": {
           "name": "Stampante",
           "description": "Solo con più stampanti: nome, numero di serie o id della voce della stampante. Senza, viene usata la prima stampante."
+        }
+      }
+    },
+    "mark_ordered": {
+      "name": "Segna come ordinato",
+      "description": "Segna un colore in esaurimento come ordinato. La scheda lo mostra e il promemoria tace. Il segno sparisce quando il colore torna a bastare.",
+      "fields": {
+        "key": {
+          "name": "Colore",
+          "description": "Chiave del gruppo di colore dalla lista «In esaurimento» (materiale|colore|finitura)."
+        },
+        "ordered": {
+          "name": "Ordinato",
+          "description": "Disattivato rimuove il segno."
+        }
+      }
+    },
+    "backup": {
+      "name": "Backup",
+      "description": "Restituisce l'intero magazzino come backup (bobine, marche, materiali, modelli, slot, stampe, statistiche mensili) oppure lo salva come file.",
+      "fields": {
+        "save_file": {
+          "name": "Salva come file",
+          "description": "Salvalo in config/bambu_filament_organiser/backups invece di restituirlo."
+        }
+      }
+    },
+    "restore": {
+      "name": "Ripristina",
+      "description": "Sostituisce il magazzino con un backup. Lo stato attuale viene prima salvato come file.",
+      "fields": {
+        "backup": {
+          "name": "Backup",
+          "description": "Il contenuto di un file di backup."
         }
       }
     }

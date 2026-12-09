@@ -1075,3 +1075,106 @@ async def test_filament_manager_link_new_entry_to_existing_spool(hass: HomeAssis
     assert res["added"] == 0 and res["linked"] == 1 and len(mgr.spools()) == 1
     spool = mgr.find(mine["id"])
     assert spool["fm_id"] == "s1" and spool["remaining_g"] == 300 and spool["product"] == "PLA+ 2.0" and spool["color"] == "#FFFFFF"
+
+
+async def test_low_notification_buttons_ordered_and_snooze(hass: HomeAssistant, bambu) -> None:
+    import time as _time
+
+    from custom_components.bambu_filament_organiser.manager import get_inventory
+
+    calls = []
+
+    async def fake_notify(call):
+        calls.append(call.data)
+
+    hass.services.async_register("notify", "mobile_app_iphone", fake_notify)
+    await setup(hass, bambu, {"notify_targets": ["mobile_app_iphone"]})
+    await svc(hass, "add_spool", {"material": "PLA", "color_name": "Čierna", "color": "#000000", "remaining_g": 150, "slot": "1"})
+    await hass.async_block_till_done()
+    low = [c for c in calls if "actions" in (c.get("data") or {}) and any("|ordered|" in a.get("action", "") for a in c["data"]["actions"])]
+    assert low, calls
+    acts = low[-1]["data"]["actions"]
+    assert any(a.get("action") == "URI" and a.get("uri") == "/filament-organiser" for a in acts)
+    ordered = next(a["action"] for a in acts if "|ordered|" in a["action"])
+    snooze = next(a["action"] for a in acts if "|snooze|" in a["action"])
+    key = ordered.split("|", 2)[2]
+
+    # remind me tomorrow: told again once the time is up
+    hass.bus.async_fire("mobile_app_notification_action", {"action": snooze})
+    await hass.async_block_till_done()
+    inv = get_inventory(hass)
+    assert key in inv.data["low_snooze"]
+    n = len(calls)
+    inv.data["low_snooze"][key] = _time.time() - 1
+    m = inv.printers()[0]
+    m._on_minute(None)
+    await hass.async_block_till_done()
+    assert len(calls) > n and key not in inv.data["low_snooze"]
+
+    # ordered: the card gets the mark; it goes away when the colour has enough again
+    hass.bus.async_fire("mobile_app_notification_action", {"action": ordered})
+    await hass.async_block_till_done()
+    snap = m.snapshot_for_panel()
+    assert key in snap["ordered"]
+    await svc(hass, "mark_ordered", {"key": key, "ordered": False})
+    assert key not in m.snapshot_for_panel()["ordered"]
+    await svc(hass, "mark_ordered", {"key": key})
+    assert key in m.snapshot_for_panel()["ordered"]
+    await svc(hass, "add_spool", {"material": "PLA", "color_name": "Čierna", "color": "#000000", "remaining_g": 1000})
+    await hass.async_block_till_done()
+    assert key not in m.snapshot_for_panel()["ordered"]
+
+
+async def test_unknown_spool_notification_assigns_suggestion(hass: HomeAssistant, bambu) -> None:
+    calls = []
+
+    async def fake_notify(call):
+        calls.append(call.data)
+
+    hass.services.async_register("notify", "mobile_app_iphone", fake_notify)
+    await setup(hass, bambu, {"notify_targets": ["mobile_app_iphone"], "auto_assign": False})
+    red = (await svc(hass, "add_spool", {"material": "PETG", "color_name": "Červená", "color": "#FF0000", "remaining_g": 700}, True))["spool"]
+    set_tray(hass, 3, "PETG", "#FE0101FF")
+    await hass.async_block_till_done()
+    assign = [a for c in calls for a in (c.get("data") or {}).get("actions", []) if "|assign|" in a.get("action", "")]
+    assert assign, calls
+    assert red["code"] in assign[0]["title"]
+    hass.bus.async_fire("mobile_app_notification_action", {"action": assign[0]["action"]})
+    await hass.async_block_till_done()
+    assert float(hass.states.get("sensor.filament_slot_3").state) == 700.0
+
+
+async def test_backup_and_restore(hass: HomeAssistant, bambu, tmp_path) -> None:
+    import json as _json
+    import os
+
+    import pytest
+    from homeassistant.exceptions import ServiceValidationError
+
+    hass.config.config_dir = str(tmp_path)
+    await setup(hass, bambu)
+    await svc(hass, "add_spool", {"material": "PLA", "color_name": "Čierna", "color": "#000000", "remaining_g": 800, "slot": "1"})
+    hass.states.async_set(P + "stav_tlace", "running")
+    hass.states.async_set(P + "vaha_tlace", "40", {"AMS 1 Tray 1": 40})
+    await hass.async_block_till_done()
+    hass.states.async_set(P + "stav_tlace", "finish")
+    await hass.async_block_till_done()
+    backup = await svc(hass, "backup", {}, True)
+    assert backup["format"] == "bambu_filament_organiser_backup"
+    assert len(backup["inventory"]["spools"]) == 1 and len(backup["printers"][0]["data"]["prints"]) == 1
+    saved = await svc(hass, "backup", {"save_file": True}, True)
+    assert os.path.exists(saved["file"])
+
+    # a mistake: the spool is deleted and another added
+    spool_id = next(iter(backup["inventory"]["spools"]))
+    await svc(hass, "remove_spool", {"spool": spool_id, "delete": True})
+    await svc(hass, "add_spool", {"material": "PETG", "color_name": "Biela", "color": "#FFFFFF", "remaining_g": 1000})
+    # through JSON like a downloaded file, with another entry id like a new installation
+    data = _json.loads(_json.dumps(backup))
+    data["printers"][0]["entry_id"] = "old"
+    res = await svc(hass, "restore", {"backup": data}, True)
+    assert res["spools"] == 1 and res["printers"] == 1 and os.path.exists(res["before"])
+    assert float(hass.states.get("sensor.filament_slot_1").state) == 760.0
+    assert hass.states.get("sensor.filament_print_count").state == "1"
+    with pytest.raises(ServiceValidationError):
+        await svc(hass, "restore", {"backup": {"spools": []}})
