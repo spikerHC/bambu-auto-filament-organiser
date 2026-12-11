@@ -28,6 +28,8 @@ Owner: Tomas (GitHub `spikerHC`). Chat with him in Slovak; code, comments, READM
 | `frontend/panel.js` | 50 | Sidebar panel: the card with all sections plus a colour scheme switch. |
 | `frontend/qrcode.js` | | Third-party QR generator (MIT). Do not edit or read. |
 
+Feature overview of the current version (for brainstorming and plans): `docs/superpowers/specs/baseline.md`; update it when a release adds or removes a feature.
+
 Other: `tests/` (pytest, `conftest.py` fakes a Bambu A1 with AMS lite), `tools/check.py` (quick check, see below), `tools/preview/` (card preview with demo data), `docs/images/` (README screenshots), `.github/workflows/validate.yml` (hassfest, HACS, pytest).
 
 ## Data flow
