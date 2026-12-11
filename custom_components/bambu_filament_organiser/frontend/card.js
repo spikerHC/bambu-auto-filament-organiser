@@ -747,7 +747,7 @@ const STYLE = `
   .cgb{width:24px;height:24px;border-radius:50%;border:1px solid rgba(127,127,127,.5);background:var(--c);cursor:pointer;padding:0;flex:none}
   .cgb.on{box-shadow:0 0 0 2px var(--card-background-color),0 0 0 4px var(--bfo-accent)}
   .cgdot{width:14px;height:14px;border-radius:50%;border:1px solid rgba(127,127,127,.5);display:inline-block;flex:none}
-  .hist{overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
+  .hist{scrollbar-width:thin}
   .hist:not(.all) tr:nth-child(n+6){display:none}
   button.b.more{display:block;width:100%;margin-top:8px}
   @container (max-width:520px){td.pn .parts span{white-space:normal}.pacts .b{padding:6px 9px}}
@@ -930,6 +930,10 @@ class FilamentOrganiserCard extends HTMLElement {
     const wide = main && getComputedStyle(main).display !== "contents" && main.offsetHeight > 0;
     const h = wide ? `${Math.max(HIST_MIN, Math.floor(main.getBoundingClientRect().bottom - box.getBoundingClientRect().top))}px` : "";
     if (box.style.maxHeight !== h) box.style.maxHeight = h;
+    // Scroll inside only when the height is capped; an uncapped scroll box swallowed the
+    // wheel and touch scroll of the page (no overscroll-behavior: the page scrolls on at the end)
+    const o = h ? "auto" : "";
+    if (box.style.overflowY !== o) box.style.overflowY = o;
   }
   _observeLayout() {
     if (!window.ResizeObserver) return;
