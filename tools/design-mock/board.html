@@ -1,0 +1,5 @@
+<!doctype html><meta charset=utf-8><style>body{margin:0;background:#fff;font:600 22px Inter,sans-serif;color:#222}.b{padding:24px;display:flex;gap:24px;align-items:flex-start}.b h1{font-size:30px;margin:0 0 4px}.b p{margin:0 0 14px;font-weight:400;font-size:17px;color:#555;max-width:900px}figure{margin:0}figcaption{font-size:15px;color:#666;margin-bottom:6px}.crop{overflow:hidden;border-radius:10px;border:1px solid #ddd}.crop img{display:block}</style>
+<div id=x></div><script>
+const q=new URLSearchParams(location.search),items=JSON.parse(q.get('i'));
+x.innerHTML=`<div style="padding:24px 24px 0"><h1>${q.get('t')}</h1><p>${q.get('d')}</p></div><div class=b>${items.map(([src,cap,w,h])=>`<figure><figcaption>${cap}</figcaption><div class=crop style="width:${w}px;height:${h}px"><img src="${src}" style="width:${w}px"></div></figure>`).join('')}</div>`;
+</script>
