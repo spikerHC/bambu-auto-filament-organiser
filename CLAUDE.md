@@ -63,7 +63,7 @@ Lookup: full code first (pt-BR), then the base (pt), `nn`/`no` → `nb`, else en
 ## Known pitfalls
 
 - **Card CSS lives in one shadow DOM.** Class names collide across sections: `.stats` is the print figures in the printer section, the statistics dialog list is `.statl`. Search `STYLE` for a class before adding one.
-- **Wide layout heights.** The prints list (`.hist`) gets a `max-height` from `_fitHistory` so the side column ends with the printer/AMS column (min `HIST_MIN`); a ResizeObserver re-fits it. On narrow cards CSS hides rows after the fifth until *Show more* (`HIST_SHORT`, keep the `nth-child(n+6)` rules in sync).
+- **Wide layout heights.** The prints list (`.hist`) gets a `max-height` from `_fitHistory` so the side column ends with the printer/AMS column (min `HIST_MIN`); a ResizeObserver re-fits it. `.hist` scrolls (`overflow-y:auto`, set by `_fitHistory`) only while it has that cap, and has no `overscroll-behavior`: an uncapped scroll box with `contain` blocked page scrolling over the list (1.3.1). On narrow cards CSS hides rows after the fifth until *Show more* (`HIST_SHORT`, keep the `nth-child(n+6)` rules in sync).
 - `display:flex` on a class overrides the `hidden` attribute; the card has `[hidden]{display:none!important}`, keep it.
 - Long texts in other languages (Finnish, Icelandic, Portuguese) must wrap; check the card at phone width (390 px) after layout changes.
 - The card file is cached by browsers and the HA app; the panel loads `card.js` with the version query, so a version bump is what makes users see a new card.
