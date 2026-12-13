@@ -236,6 +236,14 @@ def test_rack_ams_keys_of_ha_bambulab_3() -> None:
     assert logic.split_print(20, {}, [{"ams": 33, "tray": 6}], None, 1, slots, 1) == {"7": 20.0}
 
 
+def test_split_by_progress_per_active_slot() -> None:
+    two = [{"ams": 0, "tray": 0}, {"ams": 0, "tray": 2}]
+    assert logic.split_print(100, {}, two, ["1", "3"], 1, None, None, {"1": 40, "3": 60}) == {"1": 40.0, "3": 60.0}
+    assert logic.split_print(100, {}, two, ["1", "3"], 0.5, None, None, {"1": 30, "3": 10}) == {"1": 37.5, "3": 12.5}
+    assert logic.split_print(100, {"1": 70, "3": 30}, two, None, 1, None, None, {"1": 50, "3": 50}) == {"1": 70.0, "3": 30.0}
+    assert logic.split_print(100, {}, two, ["1", "3"], 1, None, None, {}) == {logic.UNASSIGNED: 100.0}
+
+
 def test_rfid_and_exact_matches() -> None:
     assert logic.rfid_id("", "0000000000000000", "ab12") == "AB12"
     assert logic.rfid_id(None, "00000000") is None

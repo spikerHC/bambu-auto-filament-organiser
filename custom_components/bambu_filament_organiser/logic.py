@@ -179,13 +179,15 @@ def split_print(
     factor: float,
     slots: Any = None,
     rack: int | None = None,
+    segments: dict[str, float] | None = None,
 ) -> dict[str, float]:
     """Decide how many grams each slot used.
 
     1. per slot breakdown from the slicer (print_weight attributes),
     2. the only slot named in ams_mapping,
-    3. the only slot that was active during the print,
-    4. otherwise everything goes to 'unassigned'.
+    3. by the progress each slot fed while it was the active tray (`segments`, % per slot),
+    4. the only slot that was active during the print,
+    5. otherwise everything goes to 'unassigned'.
     """
     if breakdown:
         return {s: round(g * factor, 2) for s, g in breakdown.items() if g * factor > 0}
@@ -195,6 +197,10 @@ def split_print(
     used = {s for s in (slot_from_mapping(m, slots, rack) for m in (mapping or [])) if s}
     if len(used) == 1:
         return {used.pop(): round(total * factor, 2)}
+    seg = {k: v for k, v in (segments or {}).items() if k and (num(v) or 0) > 0}
+    if seg:
+        whole = sum(seg.values())
+        return {k: round(total * factor * v / whole, 2) for k, v in seg.items()}
     active = {s for s in (active_slots or []) if s}
     if len(active) == 1:
         return {active.pop(): round(total * factor, 2)}

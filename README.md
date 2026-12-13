@@ -15,7 +15,7 @@ No helpers, no automations, no YAML: install it from HACS, pick your printer, ad
 
 ## New in 1.3.0
 
-- **Buttons on phone notifications**: *Ordered* and *Remind me tomorrow* on Running low, *It's A-RED-BL* on an unknown spool in the AMS (one tap puts it into the slot), *Open* for the Filament panel.
+- **Buttons on phone notifications**: *Ordered* and *Remind me tomorrow* on Running low, *It's A-RED-BL* or *Add to stock* on an unknown spool in the AMS (one tap puts it into the slot), *Yes, A-RED-BL* when a spool goes into a slot that recently printed without a spool (the grams of those prints move to it), *Open* for the Filament panel.
 - **Backup and restore** of the whole inventory (spools, brands, materials, templates, slots, prints, statistics) as one JSON file, plus an automatic backup file every night.
 - **Colour of the print progress** in the card: one colour or thresholds (red → orange → green), optionally smooth.
 - **Frame of the printing spool** in the filament colour or a colour of your own.
@@ -157,7 +157,7 @@ With `active_spool_color: filament` a very light (white) or very dark (black) fi
 - **code**: type the code from the spool label (for example `A-BLA-BL-2`) to find the spool and put it into a slot with one tap. An unknown code opens *Add spool* with material and finish filled in from the code.
 - **low**: colours at or under the warning limit (material, colour name and finish, all brands together), and below them every single spool at or under its limit (*Almost empty spools*, in a slot or on the shelf), so you see a nearly empty spool even when another spool of the same colour is still full. Tap a spool to open it.
 - **shelf**: all spools grouped by material, brand, brand + type (Bambu Lab PLA Basic, SUNLU PLA+ 2.0 …) or colour, identical spools on one pile, with search and filters by material, brand and colour (white, grey, black, beige, brown, red … taken from the spool colour); tap a spool for details, weighing, editing and moving it to a slot. *Brands* and *Materials* edit code abbreviations and empty spool weights, *Templates* lists the spool templates (add a spool from one, rename, delete), *Export CSV* and *Import CSV* save and load the inventory, *Bambu Filament Manager* imports from the Bambu cloud, *Labels* prints the QR labels of many spools at once. In the spool details, *QR / NFC* shows and prints the label of one spool.
-- **history**: grams and cost of this month, recent prints with the grams per spool and the cost (on a wide screen the list scrolls next to the printer and AMS, on a phone it shows the last five with *Show more*), an **Edit** button (move the grams to the spool that really printed them, or correct them) and an undo button, and the **Statistics** button.
+- **history**: grams and cost of this month, recent prints with the grams per spool and the cost (on a wide screen the list scrolls next to the printer and AMS, on a phone it shows the last five with *Show more*), an **Edit** button (move the grams to the spool that really printed them, or correct them; grams that no spool got are marked and the spool now in the slot is suggested) and an undo button, and the **Statistics** button.
 
 | Statistics | Drying reminder and humidity |
 |---|---|
@@ -326,10 +326,11 @@ The code is created when you leave the code field empty. Brands of your own get 
 
 1. the per-slot weights ha-bambulab publishes on the *print weight* sensor (from the slicer),
 2. otherwise the single slot in the AMS mapping of the job,
-3. otherwise the single slot that was active during the print,
-4. otherwise the grams are recorded as *without slot* and you get a notification.
+3. otherwise by the print progress made while each slot was the active tray (a multicolour print without per-slot weights: 40 % on slot 1 and 60 % on slot 3 splits the grams 40 : 60),
+4. otherwise the single slot that was active during the print,
+5. otherwise the grams are recorded as *without slot* and you get a notification.
 
-The grams are an estimate: the slicer weight is calculated, not measured, and a stopped print is counted by its progress (time, not filament). For an exact check, put the spool on a kitchen scale and use **Weigh** in the spool details; the empty spool weight is subtracted and the remaining grams are set to the real value. When a print was counted on the wrong spool, **Edit** in the print history moves its grams to the right spool; a wrong print can also be taken back with the undo button.
+The grams are an estimate: the slicer weight is calculated, not measured, and a stopped print is counted by its progress (time, not filament). For an exact check, put the spool on a kitchen scale and use **Weigh** in the spool details; the empty spool weight is subtracted and the remaining grams are set to the real value. When a print was counted on the wrong spool or on none (nobody entered the spool), **Edit** in the print history moves its grams to the right spool, also days later; a wrong print can also be taken back with the undo button.
 
 ## Limitations
 
