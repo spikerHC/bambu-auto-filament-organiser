@@ -219,6 +219,23 @@ def test_units_ht_rack_and_second_external_spool() -> None:
     assert logic.weights_by_slot({"AMS HT 1": 5, "External Spool 2": 3, "AMS 4 Tray 4": 2}) == {"ht1": 5.0, "ext2": 3.0, "4-4": 2.0}
 
 
+def test_rack_ams_keys_of_ha_bambulab_3() -> None:
+    """ha-bambulab 3.0 names rack AMS grams 'AMS 3H Tray n' / 'AMS 3P Tray n' and maps them to unit 32/33."""
+    w = {"AMS 3H Tray 9": 12.5, "AMS 3P Tray 2": 3, "AMS 1 Tray 1": 4, "AMS HT 1": 1}
+    assert logic.weights_by_slot(w, rack=2) == {"2-9": 12.5, "2-2": 3.0, "1": 4.0, "ht1": 1.0}
+    assert logic.weights_by_slot(w, rack=1) == {"9": 12.5, "2": 3.0, "1": 4.0, "ht1": 1.0}
+    assert logic.weights_by_slot(w) == {"1": 4.0, "ht1": 1.0}  # no rack AMS known: not guessed
+    assert logic.slot_from_weight_key("ams 3h tray 5", rack=1) == "5"
+    assert logic.slot_from_mapping({"ams": 33, "tray": 2}, rack=1) == "3"
+    assert logic.slot_from_mapping(28, rack=1) == "1"  # AMS 3H tray 1
+    assert logic.slot_from_mapping(36, rack=1) == "9"
+    assert logic.slot_from_mapping(40, rack=2) == "2-4"  # AMS 3P tray 4
+    assert logic.slot_from_mapping(44, rack=1) is None
+    assert logic.slot_from_mapping(30) is None
+    slots = {str(n) for n in range(1, 8)}
+    assert logic.split_print(20, {}, [{"ams": 33, "tray": 6}], None, 1, slots, 1) == {"7": 20.0}
+
+
 def test_rfid_and_exact_matches() -> None:
     assert logic.rfid_id("", "0000000000000000", "ab12") == "AB12"
     assert logic.rfid_id(None, "00000000") is None

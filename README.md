@@ -108,7 +108,7 @@ Every Bambu Lab printer that ha-bambulab supports, open or enclosed, with or wit
 - **AMS, AMS 2 Pro and AMS Lite**: up to four units with 4 slots each (slots `1`–`4`, `2-1`–`2-4`, `3-1` …). Each unit gets its own box on the card.
 - **AMS HT**: every unit is a slot of its own (`ht1`, `ht2` …).
 - **External spools**: the external spool holder, and on printers with two nozzles (H2D, H2C, X2D …) the second external spool too.
-- **AMS 3H (H3C, 9 slots) and AMS 3P (P3C, 7 slots)**: shown with all their slots. Counting the grams per slot on these units is not verified on a real printer yet; if you have one, a screenshot of the attributes of the *print weight* sensor after a multicolour print helps a lot ([open an issue](https://github.com/spikerHC/bambu-auto-filament-organiser/issues)).
+- **AMS 3H (H3C, 9 slots) and AMS 3P (P3C, 7 slots)**: shown with all their slots. With ha-bambulab 3.0 or newer the grams of a multicolour print are counted per slot (the *print weight* sensor names them `AMS 3H Tray 1` …). This is not verified on a real printer yet; if you have one, a screenshot of the attributes of the *print weight* sensor after a multicolour print helps a lot ([open an issue](https://github.com/spikerHC/bambu-auto-filament-organiser/issues)).
 - **Several printers** in one Home Assistant: add the integration once per printer. All printers share one spool inventory; slots, prints, costs and monthly statistics are kept per printer. Prints running on several printers at the same time are counted separately.
 
 It is tested on an A1 with AMS Lite; reports from other printers are welcome.
@@ -163,7 +163,7 @@ With `active_spool_color: filament` a very light (white) or very dark (black) fi
 |---|---|
 | <img src="https://raw.githubusercontent.com/spikerHC/bambu-auto-filament-organiser/main/docs/images/stats.png" alt="Statistics: grams and cost per material for one month" width="380"> | <img src="https://raw.githubusercontent.com/spikerHC/bambu-auto-filament-organiser/main/docs/images/ams-dry.png" alt="AMS slots with a Dry it mark on a spool dried long ago and the humidity in red" width="420"> |
 
-The *Filament* side panel shows the same card with every section and has a colour scheme picker in its header.
+The *Filament* side panel shows the same card with every section. Its header has a colour scheme picker and a 🎨 button for the progress colour and the frame of the printing spool (the `progress_color` and `active_spool_color` options); the panel remembers them in this browser.
 
 | Phone | Spool code | Spool editor with the scale |
 |---|---|---|
@@ -272,7 +272,7 @@ The notification goes to the phone that scanned the tag. If Home Assistant canno
 
 ## Import from the Bambu Filament Manager
 
-1. Install **ha-bambulab 3.0** or newer (at the time of writing a beta: in HACS open *Bambu Lab*, ⋮ → *Redownload* and turn on *Show beta versions*). The printer has to be connected through the Bambu cloud.
+1. Install **ha-bambulab 3.0** or newer (update *Bambu Lab* in HACS). The printer has to be connected through the Bambu cloud.
 2. **Settings → Devices & services → Add integration → Bambu Lab** and choose **Filament Inventory**. It uses the Bambu account of your printer; no extra login. A *Filament inventory* sensor appears.
 3. On the shelf tap **Bambu Filament Manager**. Tick the spools to add and press **Import**.
 

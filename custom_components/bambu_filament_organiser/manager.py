@@ -1007,7 +1007,7 @@ class FilamentManager:
         weight = self._state(ROLE_WEIGHT)
         if _usable(weight):
             out["total"] = logic.num(weight.state) or 0.0
-            out["weights"] = logic.weights_by_slot(dict(weight.attributes))
+            out["weights"] = logic.weights_by_slot(dict(weight.attributes), self.rack)
         task = self._state(ROLE_TASK)
         if _usable(task) and isinstance(task.attributes.get("ams_mapping"), list):
             out["mapping"] = list(task.attributes["ams_mapping"])
@@ -1028,7 +1028,7 @@ class FilamentManager:
         weight = self._state(ROLE_WEIGHT)
         if _usable(weight):
             total = logic.num(weight.state) or 0.0
-            breakdown = logic.weights_by_slot(dict(weight.attributes))
+            breakdown = logic.weights_by_slot(dict(weight.attributes), self.rack)
             if total > 0 and total != job["total"]:
                 job["total"], changed = total, True
                 if not breakdown and job["weights"] and job["weights"] == stale.get("weights"):

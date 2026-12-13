@@ -763,6 +763,10 @@ class FilamentOrganiserCard extends HTMLElement {
   static getStubConfig() { return {sections: [...ALL_SECTIONS]}; }
   static getConfigElement() { return document.createElement(TAG + "-editor"); }
   static schemeNames(lang) { return langOf(lang).schemes; }
+  // for the side panel, which has no card editor: texts and the colour options as flat fields
+  static texts(lang) { return langOf(lang); }
+  static colorFields(config) { return FilamentOrganiserCardEditor.flat(config || {}); }
+  static colorConfig(value, prev) { return FilamentOrganiserCardEditor.unflat({}, value, prev || {}); }
   setConfig(config) {
     this._config = {sections: ALL_SECTIONS, ...(config || {})};
     const want = this._config.printer || (() => { try { return localStorage.getItem("bfo-printer") || ""; } catch (e) { return ""; } })();
@@ -1878,6 +1882,23 @@ class FilamentOrganiserCardEditor extends HTMLElement {
     out.pc_smooth = mode === "thresholds" ? !!pc.interpolate : true;
     return out;
   }
+  // flat fields `value` (changed ones only) back into progress_color / active_spool_color of `config`; `prev` is the config before
+  static unflat(config, value, prev) {
+    const hx = c => Array.isArray(c) && c.length === 3 ? toHex(c) : "";
+    const old = FilamentOrganiserCardEditor.flat(prev), v = {...old, ...value};
+    if (v.pc_mode === "fixed") config.progress_color = hx(v.pc_color) || (typeof prev.progress_color === "string" ? prev.progress_color : "#00ae42");
+    else if (v.pc_mode === "thresholds") {
+      // more than three steps can only be edited in YAML: keep them as they are
+      const cur = progSteps(prev.progress_color);
+      const thresholds = old.pc_mode === "thresholds" && cur.length > 3 ? cur
+        : [0, 1, 2].map(i => ({value: Number(v[`pc_v${i}`]) || 0, color: hx(v[`pc_c${i}`]) || PROG_PRESET[i].color}));
+      config.progress_color = {mode: "thresholds", thresholds, interpolate: !!v.pc_smooth};
+    } else delete config.progress_color;
+    if (v.ac_mode === "filament") config.active_spool_color = "filament";
+    else if (v.ac_mode === "custom") config.active_spool_color = hx(v.ac_color) || (old.ac_mode === "custom" ? prev.active_spool_color : "#2196f3");
+    else delete config.active_spool_color;
+    return config;
+  }
   render() {
     if (!this._hass || !this._config) return;
     const t = langOf(this._hass.language);
@@ -1903,24 +1924,12 @@ class FilamentOrganiserCardEditor extends HTMLElement {
     };
   }
   _changed(value) {
-    const config = {...this._config, ...value}, hx = c => Array.isArray(c) && c.length === 3 ? toHex(c) : "";
-    const old = FilamentOrganiserCardEditor.flat(this._config);
+    const config = {...this._config, ...value};
     for (const k of Object.keys(config)) if (/^(pc|ac)_/.test(k)) delete config[k];
     if (!config.title) delete config.title;
     if (!config.scheme || config.scheme === "default") delete config.scheme;
     if (Array.isArray(config.sections)) config.sections = ALL_SECTIONS.filter(x => config.sections.includes(x));
-    const v = {...old, ...value};
-    if (v.pc_mode === "fixed") config.progress_color = hx(v.pc_color) || (typeof this._config.progress_color === "string" ? this._config.progress_color : "#00ae42");
-    else if (v.pc_mode === "thresholds") {
-      // more than three steps can only be edited in YAML: keep them as they are
-      const cur = progSteps(this._config.progress_color);
-      const thresholds = old.pc_mode === "thresholds" && cur.length > 3 ? cur
-        : [0, 1, 2].map(i => ({value: Number(v[`pc_v${i}`]) || 0, color: hx(v[`pc_c${i}`]) || PROG_PRESET[i].color}));
-      config.progress_color = {mode: "thresholds", thresholds, interpolate: !!v.pc_smooth};
-    } else delete config.progress_color;
-    if (v.ac_mode === "filament") config.active_spool_color = "filament";
-    else if (v.ac_mode === "custom") config.active_spool_color = hx(v.ac_color) || (old.ac_mode === "custom" ? this._config.active_spool_color : "#2196f3");
-    else delete config.active_spool_color;
+    FilamentOrganiserCardEditor.unflat(config, value, this._config);
     this._config = config;
     this.render();
     this.dispatchEvent(new CustomEvent("config-changed", {detail: {config}, bubbles: true, composed: true}));
