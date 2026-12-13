@@ -89,6 +89,7 @@ TAG_ACTION = "BFO"
 FM_ACTION = "BFOFM"
 ACT = "BFOACT"  # buttons on phone notifications: BFOACT|assign|entry|slot|spool, BFOACT|ordered|key, BFOACT|snooze|key
 SNOOZE_S = 24 * 3600
+PAST_DAYS = 3  # prints this old that used a slot without a spool are offered to the spool put into it later
 BACKUP_VERSION = 1
 BACKUP_KEEP = 7
 BACKUP_HOUR = 3
@@ -439,6 +440,22 @@ class Inventory:
                 return
             await m.async_assign(slot, spool_id)
             m._dismiss(f"slot_{slot}")
+        elif kind == "new":
+            entry_id, slot = (rest.split("|") + ["", ""])[:2]
+            m = self.managers.get(entry_id)
+            if m is None or slot not in m.slots:
+                return
+            try:
+                await m.async_add_from_slot(slot, None, None)
+            except ServiceValidationError:
+                return
+            m._dismiss(f"slot_{slot}")
+        elif kind == "past":
+            entry_id, slot, spool_id = (rest.split("|") + ["", "", ""])[:3]
+            m = self.managers.get(entry_id)
+            if m is None or spool_id not in self.data["spools"]:
+                return
+            await m.async_assign_past(slot, spool_id)
         elif kind == "ordered":
             self.set_ordered(rest, True)
         elif kind == "snooze":
@@ -740,7 +757,7 @@ class FilamentManager:
         job = self.data["job"]
         if job is None:
             return None
-        split = logic.split_print(job.get("total"), job.get("weights") or {}, job.get("mapping"), job.get("active"), 1.0, self.trays, self.rack)
+        split = logic.split_print(job.get("total"), job.get("weights") or {}, job.get("mapping"), job.get("active"), 1.0, self.trays, self.rack, job.get("seg"))
         pairs = [(None if slot == UNASSIGNED else self.spool_in_slot(slot), g) for slot, g in split.items()]
         material, guessed, _each = logic.material_cost(pairs, self.spools())
         used, kwh, source = logic.energy_use(
@@ -1007,7 +1024,7 @@ class FilamentManager:
         weight = self._state(ROLE_WEIGHT)
         if _usable(weight):
             out["total"] = logic.num(weight.state) or 0.0
-            out["weights"] = logic.weights_by_slot(dict(weight.attributes))
+            out["weights"] = logic.weights_by_slot(dict(weight.attributes), self.rack)
         task = self._state(ROLE_TASK)
         if _usable(task) and isinstance(task.attributes.get("ams_mapping"), list):
             out["mapping"] = list(task.attributes["ams_mapping"])
@@ -1028,7 +1045,7 @@ class FilamentManager:
         weight = self._state(ROLE_WEIGHT)
         if _usable(weight):
             total = logic.num(weight.state) or 0.0
-            breakdown = logic.weights_by_slot(dict(weight.attributes))
+            breakdown = logic.weights_by_slot(dict(weight.attributes), self.rack)
             if total > 0 and total != job["total"]:
                 job["total"], changed = total, True
                 if not breakdown and job["weights"] and job["weights"] == stale.get("weights"):
@@ -1037,6 +1054,7 @@ class FilamentManager:
                 job["weights"], changed = breakdown, True
             data_changed = changed
         progress = self._state(ROLE_PROGRESS)
+        before = job["progress"]
         if _usable(progress):
             p = logic.num(progress.state)
             if p is not None and "progress" in stale:
@@ -1068,6 +1086,10 @@ class FilamentManager:
                 s = logic.slot_from_unit(ams, idx, self.trays, self.rack)
                 if s in self.trays:
                     active.add(s)
+                    # progress made while this slot feeds: splits a print without grams per slot by slot
+                    if job["progress"] > before:
+                        seg = job.setdefault("seg", {})
+                        seg[s] = round(seg.get(s, 0.0) + job["progress"] - before, 2)
         if active != set(job["active"]):
             job["active"], changed, data_changed = sorted(active), True, True
         if job["total"] > 0 and (not job.get("checked") or data_changed) and self._job_data_fresh(job, printing):
@@ -1094,7 +1116,7 @@ class FilamentManager:
         Runs again when the grams or the slots of the print change; a warning that no longer
         holds is taken back. Returns True when the job changed.
         """
-        split = logic.split_print(job.get("total"), job.get("weights") or {}, job.get("mapping"), job.get("active"), 1.0, self.trays, self.rack)
+        split = logic.split_print(job.get("total"), job.get("weights") or {}, job.get("mapping"), job.get("active"), 1.0, self.trays, self.rack, job.get("seg"))
         if not split or set(split) == {UNASSIGNED}:
             return False  # not known yet which slots print
         first = not job.get("checked")
@@ -1161,7 +1183,7 @@ class FilamentManager:
             factor = max(0.0, min(1.0, (job.get("progress") or 0) / 100))
         else:
             factor = 0.0
-        split = logic.split_print(job.get("total"), job.get("weights") or {}, job.get("mapping"), job.get("active"), factor, self.trays, self.rack)
+        split = logic.split_print(job.get("total"), job.get("weights") or {}, job.get("mapping"), job.get("active"), factor, self.trays, self.rack, job.get("seg"))
         record = self._apply_usage(split, job.get("swaps") or [])
         ended = time.time()
         pairs = [(self.data["spools"].get(p["spool_id"]) if p["spool_id"] else None, p["grams"]) for p in record["parts"]]
@@ -1313,6 +1335,7 @@ class FilamentManager:
                 self._set_slot(slot, pick["id"])
                 self.mismatch.pop(slot, None)
                 self.data["notices"].pop(slot, None)
+                self._offer_past(slot, pick)
                 self._save()
                 if notify:
                     self._notify(
@@ -1359,7 +1382,9 @@ class FilamentManager:
                 {"action": f"{ACT}|assign|{self.entry.entry_id}|{slot}|{c['id']}", "title": text(self.language, "act_is", code=c.get("code") or _spool_name(c))}
                 for c in cands[:2]
             ]
-            self._notify(f"slot_{slot}", text(self.language, "unknown_title"), body, tag=True, actions=actions + [self._open_action()])
+            # or a new spool from what the AMS reports; phones show three buttons at most
+            actions.append({"action": f"{ACT}|new|{self.entry.entry_id}|{slot}", "title": text(self.language, "act_new")})
+            self._notify(f"slot_{slot}", text(self.language, "unknown_title"), body, tag=True, actions=(actions + [self._open_action()])[:3])
 
     def _check_low(self) -> None:
         groups = logic.low_groups(list(self.data["spools"].values()), self.threshold)
@@ -1625,7 +1650,56 @@ class FilamentManager:
             self._remember_ams(slot, spool)
         self.data["notices"].pop(slot, None)
         self._check_tray(slot, notify=False)
+        if spool:
+            self._offer_past(slot, spool)
         self._after_inventory_change()
+
+    def _past_unassigned(self, slot: str) -> list[tuple[dict, float]]:
+        """Recent prints (PAST_DAYS) with grams from this slot that no spool got."""
+        cutoff = time.time() - PAST_DAYS * 86400
+        out = []
+        for rec in self.data["prints"]:
+            if rec.get("reverted") or (rec.get("ended") or 0) < cutoff:
+                continue
+            grams = sum(p["grams"] for p in rec.get("parts", []) if p.get("slot") == slot and not p.get("spool_id"))
+            if grams > 0:
+                out.append((rec, round(grams, 2)))
+        return out
+
+    def _offer_past(self, slot: str, spool: dict) -> None:
+        """A spool was put into a slot that recently printed without a spool: ask on the phone whether those grams were its."""
+        past = self._past_unassigned(slot)
+        if not past:
+            return
+        signature = f"{spool['id']}|{past[0][0]['id']}"
+        if self.data["notices"].get(f"past_{slot}") == signature:
+            return
+        self.data["notices"][f"past_{slot}"] = signature
+        lang = self.language
+        self._notify(
+            "unassigned",
+            text(lang, "past_title"),
+            text(lang, "past_body", n=str(len(past)), grams=_g(sum(g for _r, g in past)), slot=slot_label(lang, slot), spool=_spool_name(spool)),
+            tag=True,
+            actions=[{"action": f"{ACT}|past|{self.entry.entry_id}|{slot}|{spool['id']}", "title": text(lang, "act_past", code=spool.get("code") or _spool_name(spool))}],
+        )
+
+    async def async_assign_past(self, slot: str, ident: str) -> int:
+        """Give the grams of recent prints that this slot printed without a spool to this spool. Returns the number of prints."""
+        spool = self._require(ident)
+        past = self._past_unassigned(slot)
+        for rec, _g_ in past:
+            rows = [
+                {"slot": p.get("slot"), "spool": spool["id"] if p.get("slot") == slot and not p.get("spool_id") else p.get("spool_id"), "grams": p["grams"]}
+                for p in rec.get("parts", [])
+            ]
+            loose = round((rec.get("unassigned_g") or 0) - sum(p["grams"] for p in rec.get("parts", []) if not p.get("spool_id")), 2)
+            if loose > 0:
+                rows.append({"slot": "", "spool": None, "grams": loose})
+            await self.async_edit_print(rec["id"], rows)
+        self.data["notices"].pop(f"past_{slot}", None)
+        self._dismiss("unassigned")
+        return len(past)
 
     def _remember_ams(self, slot: str, spool: dict) -> None:
         """Remember what the AMS reports for this spool, so it is paired exactly next time."""
@@ -1857,6 +1931,13 @@ class FilamentManager:
         return spool
 
     # ------------------------------------------------------------ Bambu Filament Manager import
+
+    def _fm_known(self) -> bool:
+        """Whether ha-bambulab has a Filament Inventory entry (checked at most once a minute: it walks the entity registry)."""
+        now = time.monotonic()
+        if now - getattr(self, "_fm_at", -1e9) > 60:
+            self._fm_at, self._fm_has = now, self.fm_entity() is not None
+        return self._fm_has
 
     def fm_entity(self) -> str | None:
         """The 'Filament inventory' sensor of ha-bambulab (Bambu Cloud Filament Manager), if it exists."""
@@ -2161,6 +2242,7 @@ class FilamentManager:
             "currency": self.currency,
             "summary": self.summary(),
             "entry_id": self.entry.entry_id,
+            "fm": self._fm_known(),
             "printers": [{"entry_id": m.entry.entry_id, "name": m.printer_name} for m in self.inv.printers()],
             "printer": {
                 "name": self.printer_name,

@@ -1178,3 +1178,87 @@ async def test_backup_and_restore(hass: HomeAssistant, bambu, tmp_path) -> None:
     assert hass.states.get("sensor.filament_print_count").state == "1"
     with pytest.raises(ServiceValidationError):
         await svc(hass, "restore", {"backup": {"spools": []}})
+
+
+async def test_multicolour_print_without_grams_per_slot_splits_by_active_tray(hass: HomeAssistant, bambu) -> None:
+    """No grams per slot from the printer: the progress made while each slot fed decides the split."""
+    await setup(hass, bambu)
+    await svc(hass, "add_spool", {"material": "PLA", "color_name": "Čierna", "color": "#000000", "remaining_g": 500, "slot": "1"})
+    await svc(hass, "add_spool", {"material": "PETG", "color_name": "Červená", "color": "#FF0000", "remaining_g": 500, "slot": "3"})
+    hass.states.async_set(P + "stav_tlace", "prepare")
+    await hass.async_block_till_done()
+    hass.states.async_set(P + "nazov_ulohy", "Logo", {"ams_mapping": [{"ams": 0, "tray": 0}, {"ams": 0, "tray": 2}]})
+    hass.states.async_set(P + "vaha_tlace", "100", {"unit_of_measurement": "g"})
+    hass.states.async_set(P + "stav_tlace", "running")
+    hass.states.async_set(P + "aktivny_zasobnik", "PLA", {"ams_index": 0, "tray_index": 0})
+    await hass.async_block_till_done()
+    for p in (10, 25, 40):
+        hass.states.async_set(P + "priebeh_tlace", str(p))
+        await hass.async_block_till_done()
+    hass.states.async_set(P + "aktivny_zasobnik", "PETG", {"ams_index": 0, "tray_index": 2})
+    await hass.async_block_till_done()
+    for p in (70, 100):
+        hass.states.async_set(P + "priebeh_tlace", str(p))
+        await hass.async_block_till_done()
+    hass.states.async_set(P + "stav_tlace", "finish")
+    await hass.async_block_till_done()
+    assert float(hass.states.get("sensor.filament_slot_1").state) == 460.0
+    assert float(hass.states.get("sensor.filament_slot_3").state) == 440.0
+
+
+async def test_print_without_spool_is_given_to_the_spool_put_in_later(hass: HomeAssistant, bambu) -> None:
+    """Nobody entered the spool before the print; the next day it is put into the slot and the phone offers the grams."""
+    calls = []
+
+    async def fake_notify(call):
+        calls.append(call.data)
+
+    hass.services.async_register("notify", "mobile_app_pixel_8", fake_notify)
+    entry = await setup(hass, bambu, {"notify_targets": ["notify.mobile_app_pixel_8"]})
+    hass.states.async_set(P + "stav_tlace", "running")
+    hass.states.async_set(P + "nazov_ulohy", "Hák", {"ams_mapping": [{"ams": 0, "tray": 2}]})
+    hass.states.async_set(P + "vaha_tlace", "25", {"AMS 1 Tray 3": 25, "unit_of_measurement": "g"})
+    hass.states.async_set(P + "priebeh_tlace", "50")
+    await hass.async_block_till_done()
+    hass.states.async_set(P + "stav_tlace", "finish")
+    await hass.async_block_till_done()
+    m = entry.runtime_data
+    assert m.data["prints"][0]["unassigned_g"] == 25
+
+    red = (await svc(hass, "add_spool", {"material": "PETG", "color_name": "Červená", "color": "#FF0000", "remaining_g": 1000}, True))["spool"]
+    await svc(hass, "assign_slot", {"slot": "3", "spool": red["id"]})
+    await hass.async_block_till_done()
+    offer = [c for c in calls if any("|past|" in a["action"] for a in (c.get("data") or {}).get("actions", []))]
+    assert offer, calls
+    action = offer[-1]["data"]["actions"][0]["action"]
+    hass.bus.async_fire("mobile_app_notification_action", {"action": action})
+    await hass.async_block_till_done()
+    rec = m.data["prints"][0]
+    assert rec["unassigned_g"] == 0 and rec["parts"][0]["spool_id"] == red["id"]
+    assert m.data["spools"][red["id"]]["remaining_g"] == 975.0
+    # assigning again does not offer the same prints twice
+    n = len(calls)
+    await svc(hass, "assign_slot", {"slot": "3", "spool": red["id"]})
+    await hass.async_block_till_done()
+    assert not [c for c in calls[n:] if "|past|" in str(c)]
+
+
+async def test_unknown_spool_added_from_the_phone(hass: HomeAssistant, bambu) -> None:
+    """A spool nobody entered goes into the AMS: the phone button "Add to stock" creates it and puts it into the slot."""
+    calls = []
+
+    async def fake_notify(call):
+        calls.append(call.data)
+
+    hass.services.async_register("notify", "mobile_app_pixel_8", fake_notify)
+    entry = await setup(hass, bambu, {"notify_targets": ["notify.mobile_app_pixel_8"]})
+    set_tray(hass, 3, "PETG", "#FE0101FF")
+    await hass.async_block_till_done()
+    actions = [a["action"] for c in calls for a in (c.get("data") or {}).get("actions", [])]
+    new = [a for a in actions if "|new|" in a]
+    assert new and len((calls[-1].get("data") or {}).get("actions", [])) <= 3
+    hass.bus.async_fire("mobile_app_notification_action", {"action": new[0]})
+    await hass.async_block_till_done()
+    m = entry.runtime_data
+    spool = m.data["spools"][m.data["slots"]["3"]]
+    assert spool["material"] == "PETG" and spool["color"].upper() == "#FE0101"

@@ -74,11 +74,12 @@ def code_key(value: Any) -> str:
 # ---------------------------------------------------------------- slots
 
 
-def slot_from_weight_key(key: str) -> str | None:
+def slot_from_weight_key(key: str, rack: int | None = None) -> str | None:
     """Slot id from a key of the print_weight attributes of the Bambu Lab integration.
 
     'AMS 1 Tray 3' -> '3', 'AMS 2 Tray 1' -> '2-1', 'External Spool' -> 'ext',
-    'External Spool 2' -> 'ext2', 'AMS HT 1' -> 'ht1'. Other keys return None.
+    'External Spool 2' -> 'ext2', 'AMS HT 1' -> 'ht1'. A rack AMS (ha-bambulab 3.0:
+    'AMS 3H Tray 5', 'AMS 3P Tray 2') goes to the AMS number `rack`. Other keys return None.
     """
     k = str(key).strip()
     low = k.lower()
@@ -87,6 +88,9 @@ def slot_from_weight_key(key: str) -> str | None:
     m = re.fullmatch(r"ams\s+ht\s+(\d+)", low)
     if m:
         return f"ht{m.group(1)}"
+    m = re.fullmatch(r"ams\s+3[hp]\s+tray\s+(\d+)", low)
+    if m:
+        return slot_id(rack, int(m.group(1))) if rack else None
     m = re.fullmatch(r"ams\s+(\d+)\s+tray\s+(\d+)", low)
     if m:
         return slot_id(int(m.group(1)), int(m.group(2)))
@@ -122,10 +126,15 @@ def slot_from_unit(ams: Any, tray: Any, slots: Any = None, rack: int | None = No
     return slot_id(rack, int(tray) + 1) if rack else None
 
 
+# flat slot index of the first tray and number of trays of the rack AMS units: AMS 3H, AMS 3P
+_RACK_FLAT = ((28, 9), (37, 7))
+
+
 def slot_from_mapping(entry: Any, slots: Any = None, rack: int | None = None) -> str | None:
     """Slot id from one ams_mapping entry (dict {'ams':0,'tray':2} or a flat slot index).
 
-    Flat indexes: 0-15 = AMS unit * 4 + tray, 16-23 = AMS HT units, 247-253 = rack AMS slots
+    Flat indexes: 0-15 = AMS unit * 4 + tray, 16-23 = AMS HT units, 28-36 = AMS 3H and
+    37-43 = AMS 3P trays (ha-bambulab 3.0, Bambu Studio's flat ids), 247-253 = rack AMS slots
     reported as 255 - tray (H3C, P3C), 254/255 = external spools.
     """
     if isinstance(entry, dict):
@@ -140,19 +149,22 @@ def slot_from_mapping(entry: Any, slots: Any = None, rack: int | None = None) ->
         return slot_id(rack, 255 - value + 1) if rack else None
     if 16 <= value < 24:
         return f"ht{value - 15}"
+    for base, count in _RACK_FLAT:
+        if base <= value < base + count:
+            return slot_id(rack, value - base + 1) if rack else None
     if value >= 24:
         return None
     return slot_id(value // 4 + 1, value % 4 + 1)
 
 
-def weights_by_slot(attributes: dict | None) -> dict[str, float]:
-    """Grams per slot from the print_weight attributes."""
+def weights_by_slot(attributes: dict | None, rack: int | None = None) -> dict[str, float]:
+    """Grams per slot from the print_weight attributes; `rack` is the AMS number of a rack AMS."""
     out: dict[str, float] = {}
     for key, value in (attributes or {}).items():
         grams = num(value)
         if grams is None or grams <= 0:
             continue
-        slot = slot_from_weight_key(key)
+        slot = slot_from_weight_key(key, rack)
         if slot is None:
             continue
         out[slot] = out.get(slot, 0.0) + grams
@@ -167,13 +179,15 @@ def split_print(
     factor: float,
     slots: Any = None,
     rack: int | None = None,
+    segments: dict[str, float] | None = None,
 ) -> dict[str, float]:
     """Decide how many grams each slot used.
 
     1. per slot breakdown from the slicer (print_weight attributes),
     2. the only slot named in ams_mapping,
-    3. the only slot that was active during the print,
-    4. otherwise everything goes to 'unassigned'.
+    3. by the progress each slot fed while it was the active tray (`segments`, % per slot),
+    4. the only slot that was active during the print,
+    5. otherwise everything goes to 'unassigned'.
     """
     if breakdown:
         return {s: round(g * factor, 2) for s, g in breakdown.items() if g * factor > 0}
@@ -183,6 +197,10 @@ def split_print(
     used = {s for s in (slot_from_mapping(m, slots, rack) for m in (mapping or [])) if s}
     if len(used) == 1:
         return {used.pop(): round(total * factor, 2)}
+    seg = {k: v for k, v in (segments or {}).items() if k and (num(v) or 0) > 0}
+    if seg:
+        whole = sum(seg.values())
+        return {k: round(total * factor * v / whole, 2) for k, v in seg.items()}
     active = {s for s in (active_slots or []) if s}
     if len(active) == 1:
         return {active.pop(): round(total * factor, 2)}
