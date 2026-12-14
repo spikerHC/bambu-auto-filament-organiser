@@ -1,0 +1,729 @@
+{
+  "config": {
+    "step": {
+      "no_printer": {
+        "title": "Bambu Lab printeris nav atrasts",
+        "description": "Bambu Lab integrācija (ha-bambulab) nav atrasta vai tajā vēl nav printera. Vispirms instalējiet to no HACS vai turpiniet un izvēlieties printera entītijas manuāli."
+      },
+      "pick": {
+        "title": "Izvēlieties printeri",
+        "description": "Atrasti vairāki Bambu Lab printeri. Izvēlieties to, kura filaments jāskaita.",
+        "data": {
+          "printer": "Printeris"
+        }
+      },
+      "confirm": {
+        "title": "Printeris atrasts",
+        "description": "**{printer}** atrasts automātiski.\n\nDrukas statuss: `{status}`\nDrukas svars: `{weight}`\nAMS sloti ({count}):\n{trays}\n\nKatras drukas grami tiek atņemti no spoles slotā, kas to drukāja.",
+        "data": {
+          "use_found": "Izmantot atrastās entītijas"
+        },
+        "data_description": {
+          "use_found": "Izslēdziet, lai izvēlētos entītijas manuāli."
+        }
+      },
+      "manual": {
+        "title": "Izvēlieties printera entītijas",
+        "description": "Izvēlieties Bambu Lab integrācijas sensorus. Drukas statuss un drukas svars ir obligāti, kā arī vismaz viens AMS slots.",
+        "data": {
+          "printer_name": "Printera nosaukums",
+          "print_status": "Drukas statuss",
+          "print_weight": "Drukas svars",
+          "print_progress": "Drukas progress",
+          "subtask_name": "Uzdevuma nosaukums",
+          "active_tray": "Aktīvā paplāte",
+          "tray_1": "AMS slots 1",
+          "tray_2": "AMS slots 2",
+          "tray_3": "AMS slots 3",
+          "tray_4": "AMS slots 4",
+          "tray_ext": "Ārējā spole"
+        }
+      }
+    },
+    "error": {
+      "no_trays": "Izvēlieties vismaz vienu AMS slotu vai ārējo spoli."
+    },
+    "abort": {
+      "already_configured": "Visi atrastie printeri jau ir iestatīti. Katrs printeris tiek pievienots vienreiz; visi izmanto vienu kopīgu spoļu krājumu.",
+      "single_instance_allowed": "Pagaidām tiek atbalstīts tikai viens printeris."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Filament Organiser iestatījumi",
+        "data": {
+          "low_threshold": "Brīdināt, kad krāsa samazinās līdz (g)",
+          "notify_targets": "Mobilie paziņojumi",
+          "persistent_notification": "Paziņojumi Home Assistant",
+          "notify_kinds": "Sūtāmie paziņojumi",
+          "auto_assign": "Piešķirt spoles automātiski",
+          "count_failed": "Skaitīt neizdevušās un atceltās drukas",
+          "check_before_print": "Pārbaudīt filamentu pirms drukas",
+          "energy_price": "Elektrības cena par kWh",
+          "energy_price_entity": "Elektrības cenas entītija (neobligāti)",
+          "printer_power": "Vidējā printera jauda (W)",
+          "energy_sensor": "Printera kontaktligzdas enerģijas skaitītājs (neobligāti)",
+          "power_sensor": "Printera kontaktligzdas jaudas sensors (neobligāti)",
+          "fm_daily": "Katru dienu pārbaudīt Bambu Filament Manager",
+          "dry_days": "Atgādinājums žāvēt pēc (dienām)",
+          "humidity_sensor": "Mitruma sensors (neobligāti)",
+          "humidity_max": "Augstākais mitrums (%)"
+        },
+        "data_description": {
+          "low_threshold": "Vienas krāsas kopējie grami (visas tā paša materiāla, krāsas un virsmas spoles), pie kuriem saņemat brīdinājumu.",
+          "notify_targets": "Home Assistant lietotnes paziņojumu pakalpojumi jūsu tālrunī, piem., mobile_app_iphone.",
+          "persistent_notification": "Rādīt brīdinājumus Home Assistant paziņojumu sarakstā.",
+          "notify_kinds": "Izvēlieties vēlamos paziņojumus. “Druka pabeigta” ir izslēgts, līdz to ieslēdzat.",
+          "auto_assign": "Kad AMS ziņo par filamentu, kas skaidri atbilst vienai spolei krājumā, šī spole pati tiek ievietota slotā.",
+          "count_failed": "Atņemt filamenta daļu, kas nodrukāta pirms drukas apstāšanās, pēc progresa. Grami ir aptuveni; precīzai vērtībai nosveriet spoli.",
+          "check_before_print": "Kad sākas druka un spolē ir mazāk filamenta, nekā drukai vajag, jūs uzreiz saņemat paziņojumu.",
+          "energy_price": "Izmanto drukas izmaksu enerģijas daļai, Home Assistant valūtā.",
+          "energy_price_entity": "Sensors vai skaitlis ar pašreizējo cenu par kWh, laika zonu vai dinamiskiem tarifiem (Tempo, maksimuma/ārpus maksimuma, Tibber, Nord Pool …). Drukas enerģija tiek summēta minūti pa minūtei pēc tās minūtes cenas. Darbojas vienības par kWh, MWh, Wh un centos. Ja skaitļa nav, tiek izmantota fiksētā cena augstāk.",
+          "printer_power": "Izmanto, ja enerģijas skaitītājs nav iestatīts. Bambu Lab A1 vai P1 ar PLA vidēji patērē ap 100 W.",
+          "energy_sensor": "Viedās kontaktligzdas, pie kuras pievienots printeris, enerģijas sensors (kWh). Ja iestatīts, tiek mērīts katras drukas reālais patēriņš.",
+          "power_sensor": "Viedās kontaktligzdas jaudas sensors (W). Tā rādījumi katrai drukai tiek summēti kWh — kontaktligzdām bez enerģijas skaitītāja vai ar retu atjaunināšanu. Ja iestatīts arī enerģijas skaitītājs, tiek izmantots skaitītājs.",
+          "fm_daily": "Reizi dienā (10:00) Filament Manager tiek pārbaudīts, vai nav jaunu spoļu. Jūs saņemat paziņojumu ar pogu to pievienošanai; nekas netiek pievienots pats.",
+          "dry_days": "Atgādina izžāvēt spoli AMS tik dienas pēc žāvēšanas datuma, kas iestatīts spoles redaktorā. 0 izslēdz.",
+          "humidity_sensor": "Mitrums pie jūsu filamenta, piem., AMS mitrums vai sensors žāvēšanas kastē. Rādīts kartītē, ar paziņojumu, ja tas ir pārāk augsts.",
+          "humidity_max": "Virs šī mitruma saņemat paziņojumu."
+        },
+        "sections": {
+          "notify_by_kind": {
+            "name": "Paziņojumu adresāti pēc veida",
+            "description": "Atstājiet veidu tukšu, lai to sūtītu uz mobilajiem paziņojumiem augstāk. Izvēlieties citus paziņojumu pakalpojumus, lai šo veidu sūtītu citur.",
+            "data": {
+              "low": "Filaments beidzas",
+              "not_enough": "Drukai nepietiek filamenta",
+              "print_done": "Druka pabeigta",
+              "empty": "Spole ir tukša",
+              "unassigned": "Nepiešķirts filamenta patēriņš",
+              "slot": "Spole AMS (nezināma vai piešķirta automātiski)",
+              "dry": "Laiks žāvēt filamentu",
+              "humidity": "Mitrums ir augsts",
+              "fm_new": "Jaunas spoles Filament Manager"
+            }
+          }
+        }
+      }
+    }
+  },
+  "selector": {
+    "printer": {
+      "options": {
+        "manual": "Izvēlēties entītijas manuāli"
+      }
+    },
+    "finish": {
+      "options": {
+        "matte": "Matēts",
+        "silk": "Zīdains",
+        "wood": "Koks",
+        "marble": "Marmors",
+        "galaxy": "Galaktika",
+        "rainbow": "Varavīksne",
+        "neon": "Neons",
+        "clear": "Caurspīdīgs",
+        "stone": "Akmens",
+        "dual": "Divkrāsu",
+        "tri": "Trīskrāsu",
+        "gradient": "Gradients"
+      }
+    },
+    "notify_kind": {
+      "options": {
+        "low": "Filaments beidzas",
+        "not_enough": "Drukai nepietiek filamenta",
+        "print_done": "Druka pabeigta",
+        "empty": "Spole ir tukša",
+        "unassigned": "Nepiešķirts filamenta patēriņš",
+        "slot": "Spole AMS (nezināma vai piešķirta automātiski)",
+        "dry": "Laiks žāvēt filamentu",
+        "humidity": "Mitrums ir augsts",
+        "fm_new": "Jaunas spoles Filament Manager"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "slot": {
+        "name": "Slots {slot}"
+      },
+      "slot_ext": {
+        "name": "Ārējā spole{n}"
+      },
+      "stock": {
+        "name": "Filaments krājumā"
+      },
+      "low": {
+        "name": "Krāsas, kas beidzas"
+      },
+      "last_print": {
+        "name": "Pēdējā druka"
+      },
+      "print_count": {
+        "name": "Reģistrētās drukas"
+      },
+      "unassigned": {
+        "name": "Filaments bez slota"
+      },
+      "print_cost": {
+        "name": "Drukas izmaksas"
+      },
+      "month_usage": {
+        "name": "Filaments šomēnes"
+      },
+      "month_cost": {
+        "name": "Drukas izmaksas šomēnes"
+      }
+    },
+    "select": {
+      "spool": {
+        "name": "Spole slotā {slot}"
+      },
+      "spool_ext": {
+        "name": "Spole uz ārējā turētāja{n}"
+      }
+    },
+    "binary_sensor": {
+      "mismatch": {
+        "name": "Slota {slot} pārbaude"
+      },
+      "mismatch_ext": {
+        "name": "Ārējās spoles {n} pārbaude"
+      }
+    }
+  },
+  "exceptions": {
+    "not_loaded": {
+      "message": "Bambu Auto Filament Organiser nav iestatīts."
+    },
+    "spool_not_found": {
+      "message": "Spole {spool} krājumā nav atrasta."
+    },
+    "bad_number": {
+      "message": "{field} jābūt skaitlim 0 vai lielākam."
+    },
+    "brand_required": {
+      "message": "Ievadiet zīmolu."
+    },
+    "slot_empty": {
+      "message": "Slots {slot} ir tukšs vai AMS neziņo tā filamentu."
+    },
+    "unknown_slot": {
+      "message": "Nezināms slots {slot}. Pieejamie: {slots}."
+    },
+    "print_not_found": {
+      "message": "Nav atrasta druka, ko atsaukt."
+    },
+    "bad_abbr": {
+      "message": "Saīsinājums {abbr} nav derīgs. Izmantojiet 1–4 burtus vai ciparus ar vismaz vienu burtu."
+    },
+    "abbr_taken": {
+      "message": "Saīsinājumu {abbr} jau izmanto {brand}."
+    },
+    "material_required": {
+      "message": "Ievadiet materiālu."
+    },
+    "material_builtin": {
+      "message": "{material} jau ir materiālu sarakstā."
+    },
+    "fm_not_found": {
+      "message": "Bambu Filament Manager nav atrasts. Pievienojiet ierakstu Filament Inventory Bambu Lab integrācijā (versija 3.0 vai jaunāka)."
+    },
+    "fm_nothing_to_undo": {
+      "message": "Nav importa, ko atsaukt."
+    },
+    "printer_not_found": {
+      "message": "Printeris {printer} nav atrasts. Printeri: {printers}."
+    },
+    "template_not_found": {
+      "message": "Veidne {template} nav atrasta."
+    },
+    "template_fields": {
+      "message": "Veidnei norādiet spoli vai vismaz zīmolu vai materiālu."
+    },
+    "template_exists": {
+      "message": "Veidne ar nosaukumu {template} jau pastāv."
+    },
+    "bad_backup": {
+      "message": "Šī nav Bambu Auto Filament Organiser rezerves kopija."
+    }
+  },
+  "services": {
+    "add_spool": {
+      "name": "Pievienot spoli",
+      "description": "Pievieno spoli filamenta krājumam. Ja kods ir tukšs, tas tiek izveidots automātiski.",
+      "fields": {
+        "printer": {
+          "name": "Printeris",
+          "description": "Tikai ar vairākiem printeriem: printera nosaukums, sērijas numurs vai ieraksta id. Bez tā tiek izmantots pirmais printeris."
+        },
+        "code": {
+          "name": "Kods",
+          "description": "Īss spoles kods, piem., A-CIE-BL. Ja tukšs, tiek izveidots automātiski. Automātiskais kods seko zīmola maiņai (A-CIE kļūst par A-CIE-BL); vecais kods joprojām atrod spoli."
+        },
+        "brand": {
+          "name": "Zīmols",
+          "description": "Ražotājs, piem., Bambu Lab, Sunlu, Prusament."
+        },
+        "material": {
+          "name": "Materiāls",
+          "description": "PLA, PETG, ASA…"
+        },
+        "product": {
+          "name": "Filamenta veids",
+          "description": "Precīza produktu līnija, piem., PLA Basic, PLA Matte, PLA+ 2.0. Tukšs rāda materiālu."
+        },
+        "color_name": {
+          "name": "Krāsas nosaukums",
+          "description": "Krāsas nosaukums, piem., Melna."
+        },
+        "color": {
+          "name": "Krāsa",
+          "description": "Filamenta krāsa."
+        },
+        "finish": {
+          "name": "Virsma",
+          "description": "Filamenta virsma."
+        },
+        "colors": {
+          "name": "Vairāk krāsu",
+          "description": "Divkrāsu, trīskrāsu vai gradienta filamenta otrā un trešā krāsa kā hex vērtības, atdalītas ar komatiem, piem., #D4A640,#C8CCD2."
+        },
+        "dried": {
+          "name": "Izžāvēts",
+          "description": "Datums, kad spole pēdējo reizi žāvēta (GGGG-MM-DD)."
+        },
+        "net_g": {
+          "name": "Neto svars",
+          "description": "Pilnas spoles filamenta svars."
+        },
+        "remaining_g": {
+          "name": "Atlikums",
+          "description": "Uz spoles atlikušais filaments."
+        },
+        "gross_g": {
+          "name": "Svars uz svariem",
+          "description": "Spole ar filamentu uz svariem. Tukšās spoles svars tiek atņemts."
+        },
+        "tare_g": {
+          "name": "Tukšās spoles svars",
+          "description": "Tukšās spoles svars. Tukšs: zīmola zināmā vērtība vai 200 g."
+        },
+        "price": {
+          "name": "Cena",
+          "description": "Spoles cena."
+        },
+        "location": {
+          "name": "Atrašanās vieta",
+          "description": "Kur spole tiek glabāta."
+        },
+        "low_g": {
+          "name": "Sava brīdinājuma robeža",
+          "description": "Brīdinājuma robeža šai krāsai vispārējās vietā."
+        },
+        "note": {
+          "name": "Piezīme",
+          "description": "Jebkura piezīme."
+        },
+        "template": {
+          "name": "Veidne",
+          "description": "Veidne (nosaukums vai id), kas aizpilda visu, izņemot krāsu: zīmolu, materiālu, virsmu, neto svaru, cenu un tukšās spoles svaru. Šeit norādītajiem laukiem ir prioritāte."
+        },
+        "slot": {
+          "name": "Slots",
+          "description": "AMS slots: 1–4, 2-1 AMS 2, ext ārējai spolei. Tukšs to notīra."
+        }
+      }
+    },
+    "update_spool": {
+      "name": "Atjaunināt spoli",
+      "description": "Maina spoles datus krājumā.",
+      "fields": {
+        "printer": {
+          "name": "Printeris",
+          "description": "Tikai ar vairākiem printeriem: printera nosaukums, sērijas numurs vai ieraksta id. Bez tā tiek izmantots pirmais printeris."
+        },
+        "spool": {
+          "name": "Spole",
+          "description": "Spoles kods (piem., A-CIE-BL) vai id."
+        },
+        "code": {
+          "name": "Kods",
+          "description": "Īss spoles kods, piem., A-CIE-BL. Ja tukšs, tiek izveidots automātiski. Automātiskais kods seko zīmola maiņai (A-CIE kļūst par A-CIE-BL); vecais kods joprojām atrod spoli."
+        },
+        "brand": {
+          "name": "Zīmols",
+          "description": "Ražotājs, piem., Bambu Lab, Sunlu, Prusament."
+        },
+        "material": {
+          "name": "Materiāls",
+          "description": "PLA, PETG, ASA…"
+        },
+        "product": {
+          "name": "Filamenta veids",
+          "description": "Precīza produktu līnija, piem., PLA Basic, PLA Matte, PLA+ 2.0. Tukšs rāda materiālu."
+        },
+        "color_name": {
+          "name": "Krāsas nosaukums",
+          "description": "Krāsas nosaukums, piem., Melna."
+        },
+        "color": {
+          "name": "Krāsa",
+          "description": "Filamenta krāsa."
+        },
+        "finish": {
+          "name": "Virsma",
+          "description": "Filamenta virsma."
+        },
+        "colors": {
+          "name": "Vairāk krāsu",
+          "description": "Divkrāsu, trīskrāsu vai gradienta filamenta otrā un trešā krāsa kā hex vērtības, atdalītas ar komatiem, piem., #D4A640,#C8CCD2."
+        },
+        "dried": {
+          "name": "Izžāvēts",
+          "description": "Datums, kad spole pēdējo reizi žāvēta (GGGG-MM-DD)."
+        },
+        "net_g": {
+          "name": "Neto svars",
+          "description": "Pilnas spoles filamenta svars."
+        },
+        "remaining_g": {
+          "name": "Atlikums",
+          "description": "Uz spoles atlikušais filaments."
+        },
+        "gross_g": {
+          "name": "Svars uz svariem",
+          "description": "Spole ar filamentu uz svariem. Tukšās spoles svars tiek atņemts."
+        },
+        "tare_g": {
+          "name": "Tukšās spoles svars",
+          "description": "Tukšās spoles svars. Tukšs: zīmola zināmā vērtība vai 200 g."
+        },
+        "price": {
+          "name": "Cena",
+          "description": "Spoles cena."
+        },
+        "location": {
+          "name": "Atrašanās vieta",
+          "description": "Kur spole tiek glabāta."
+        },
+        "low_g": {
+          "name": "Sava brīdinājuma robeža",
+          "description": "Brīdinājuma robeža šai krāsai vispārējās vietā."
+        },
+        "note": {
+          "name": "Piezīme",
+          "description": "Jebkura piezīme."
+        },
+        "slot": {
+          "name": "Slots",
+          "description": "AMS slots: 1–4, 2-1 AMS 2, ext ārējai spolei. Tukšs to notīra."
+        },
+        "empty": {
+          "name": "Tukša",
+          "description": "Spole ir izlietota."
+        },
+        "archived": {
+          "name": "Arhivēta",
+          "description": "Paslēpt spoli no krājuma."
+        }
+      }
+    },
+    "remove_spool": {
+      "name": "Noņemt spoli",
+      "description": "Arhivē spoli (vai dzēš to neatgriezeniski).",
+      "fields": {
+        "spool": {
+          "name": "Spole",
+          "description": "Spoles kods (piem., A-CIE-BL) vai id."
+        },
+        "delete": {
+          "name": "Dzēst neatgriezeniski",
+          "description": "Dzēst arhivēšanas vietā."
+        }
+      }
+    },
+    "assign_slot": {
+      "name": "Piešķirt spoli slotam",
+      "description": "Norāda, kura krājuma spole ir AMS slotā. Atstājiet spoli tukšu, lai notīrītu slotu.",
+      "fields": {
+        "printer": {
+          "name": "Printeris",
+          "description": "Tikai ar vairākiem printeriem: printera nosaukums, sērijas numurs vai ieraksta id. Bez tā tiek izmantots pirmais printeris."
+        },
+        "slot": {
+          "name": "Slots",
+          "description": "AMS slots: 1–4, 2-1 AMS 2, ext ārējai spolei. Tukšs to notīra."
+        },
+        "spool": {
+          "name": "Spole",
+          "description": "Spoles kods (piem., A-CIE-BL) vai id."
+        }
+      }
+    },
+    "weigh_spool": {
+      "name": "Nosvērt spoli",
+      "description": "Iestata atlikušo filamentu pēc spoles svara uz svariem, atņemot tukšo spoli.",
+      "fields": {
+        "spool": {
+          "name": "Spole",
+          "description": "Spoles kods (piem., A-CIE-BL) vai id."
+        },
+        "gross_g": {
+          "name": "Svars uz svariem",
+          "description": "Spole ar filamentu uz svariem. Tukšās spoles svars tiek atņemts."
+        },
+        "tare_g": {
+          "name": "Tukšās spoles svars",
+          "description": "Tukšās spoles svars. Tukšs: zīmola zināmā vērtība vai 200 g."
+        },
+        "remember_tare": {
+          "name": "Atcerēties zīmolam",
+          "description": "Izmantot šo tukšās spoles svaru visām zīmola spolēm."
+        }
+      }
+    },
+    "set_empty_spool_weight": {
+      "name": "Iestatīt tukšās spoles svaru",
+      "description": "Atceras, cik sver zīmola tukšā spole.",
+      "fields": {
+        "brand": {
+          "name": "Zīmols",
+          "description": "Ražotājs, piem., Bambu Lab, Sunlu, Prusament."
+        },
+        "tare_g": {
+          "name": "Tukšās spoles svars",
+          "description": "Tukšās spoles svars. Tukšs: zīmola zināmā vērtība vai 200 g."
+        }
+      }
+    },
+    "import_spools": {
+      "name": "Importēt spoles",
+      "description": "Pievieno spoles no saraksta, piem., CSV faila, ko nolasīja paneļa kartīte. Spoles, kuru kods jau ir krājumā, tiek atjauninātas.",
+      "fields": {
+        "spools": {
+          "name": "Spoles",
+          "description": "Spoļu saraksts ar tiem pašiem laukiem kā Pievienot spoli."
+        },
+        "update_existing": {
+          "name": "Atjaunināt esošās",
+          "description": "Atjaunināt spoles, kuru kods jau ir krājumā, nevis tās izlaist."
+        }
+      }
+    },
+    "filament_manager_preview": {
+      "name": "Filament Manager: importa priekšskatījums",
+      "description": "Rāda, ko pievienotu imports no Bambu Filament Manager, kuras spoles jums jau ir un kur atšķiras svari. Nekas netiek mainīts."
+    },
+    "filament_manager_import": {
+      "name": "Filament Manager: imports",
+      "description": "Pievieno spoles no Bambu Filament Manager (Bambu Lab integrācijas sensors Filament inventory). Jūsu esošās spoles nekad netiek pārrakstītas un saglabā savu svaru.",
+      "fields": {
+        "add": {
+          "name": "Pievienot",
+          "description": "Pievienojamo spoļu Filament Manager id. Izlaidiet, lai pievienotu visas jaunās spoles."
+        },
+        "link": {
+          "name": "Sasaistīt",
+          "description": "Filament Manager id ar mūsu spoles id spolēm, kas ir viena un tā pati spole. To svars netiek mainīts."
+        }
+      }
+    },
+    "filament_manager_undo": {
+      "name": "Filament Manager: atsaukt importu",
+      "description": "Noņem pēdējā importā pievienotās spoles, ja vien tās pa to laiku nav izmantotas drukā vai ievietotas slotā."
+    },
+    "set_brand": {
+      "name": "Iestatīt zīmolu",
+      "description": "Pievieno savu zīmolu vai maina tā koda saīsinājumu un tukšās spoles svaru.",
+      "fields": {
+        "brand": {
+          "name": "Zīmols",
+          "description": "Ražotājs, piem., Bambu Lab, Sunlu, Prusament."
+        },
+        "abbreviation": {
+          "name": "Saīsinājums",
+          "description": "Spoles koda zīmola daļa, 1–4 burti vai cipari, piem., BL kodā A-CIE-BL. Tukšs: veidots no nosaukuma."
+        },
+        "tare_g": {
+          "name": "Tukšās spoles svars",
+          "description": "Tukšās spoles svars. Tukšs: zīmola zināmā vērtība vai 200 g."
+        }
+      }
+    },
+    "save_template": {
+      "name": "Saglabāt veidni",
+      "description": "Saglabā visu par spoli, izņemot krāsu (zīmolu, materiālu, virsmu, neto svaru, cenu, tukšās spoles svaru), kā veidni, lai ātri pievienotu citu krāsu spoles.",
+      "fields": {
+        "spool": {
+          "name": "Spole",
+          "description": "Spole, no kuras ņemt veidni: kods (piem., B-YEL-GEM) vai id."
+        },
+        "template": {
+          "name": "Veidne",
+          "description": "Veidne (nosaukums vai id), ko mainīt vai pārdēvēt. Tukšs: jauna veidne; veidne ar tādu pašu nosaukumu tiek aizstāta."
+        },
+        "name": {
+          "name": "Nosaukums",
+          "description": "Veidnes nosaukums, piem., Gembird ABS 1 kg. Tukšs: veidots no zīmola, materiāla un neto svara."
+        },
+        "brand": {
+          "name": "Zīmols",
+          "description": "Ražotājs, piem., Bambu Lab, Sunlu, Prusament."
+        },
+        "material": {
+          "name": "Materiāls",
+          "description": "PLA, PETG, ASA…"
+        },
+        "product": {
+          "name": "Filamenta veids",
+          "description": "Precīza produktu līnija, piem., PLA Basic, PLA Matte, PLA+ 2.0. Tukšs rāda materiālu."
+        },
+        "finish": {
+          "name": "Virsma",
+          "description": "Filamenta virsma."
+        },
+        "net_g": {
+          "name": "Neto svars",
+          "description": "Pilnas spoles filamenta svars."
+        },
+        "price": {
+          "name": "Cena",
+          "description": "Spoles cena."
+        },
+        "tare_g": {
+          "name": "Tukšās spoles svars",
+          "description": "Tukšās spoles svars. Tukšs: zīmola zināmā vērtība vai 200 g."
+        }
+      }
+    },
+    "remove_template": {
+      "name": "Noņemt veidni",
+      "description": "Noņem spoles veidni. No tās pievienotās spoles paliek nemainītas.",
+      "fields": {
+        "template": {
+          "name": "Veidne",
+          "description": "Veidnes nosaukums vai id."
+        }
+      }
+    },
+    "set_material": {
+      "name": "Iestatīt materiālu",
+      "description": "Pievieno savu materiālu ar spoles koda sākumu, maina šo koda sākumu vai noņem materiālu.",
+      "fields": {
+        "material": {
+          "name": "Materiāls",
+          "description": "PLA, PETG, ASA…"
+        },
+        "code_prefix": {
+          "name": "Koda sākums",
+          "description": "Šī materiāla spoles koda pirmā daļa, 1–4 burti vai cipari, piem., PEB kodā PEB-BLA-BL. Tukšs: veidots no nosaukuma."
+        },
+        "remove": {
+          "name": "Noņemt",
+          "description": "Noņemt šo savu materiālu no saraksta. Spoles saglabā savu materiālu un kodu."
+        }
+      }
+    },
+    "add_spool_from_slot": {
+      "name": "Pievienot spoli no AMS slota",
+      "description": "Pievieno krājumam spoli, ko AMS ziņo slotā, un piešķir to.",
+      "fields": {
+        "printer": {
+          "name": "Printeris",
+          "description": "Tikai ar vairākiem printeriem: printera nosaukums, sērijas numurs vai ieraksta id. Bez tā tiek izmantots pirmais printeris."
+        },
+        "slot": {
+          "name": "Slots",
+          "description": "AMS slots: 1–4, 2-1 AMS 2, ext ārējai spolei. Tukšs to notīra."
+        },
+        "remaining_g": {
+          "name": "Atlikums",
+          "description": "Uz spoles atlikušais filaments."
+        },
+        "brand": {
+          "name": "Zīmols",
+          "description": "Ražotājs, piem., Bambu Lab, Sunlu, Prusament."
+        }
+      }
+    },
+    "revert_print": {
+      "name": "Atsaukt druku",
+      "description": "Atdod drukas atņemto filamentu (pēdējo, ja id nav norādīts).",
+      "fields": {
+        "printer": {
+          "name": "Printeris",
+          "description": "Tikai ar vairākiem printeriem: printera nosaukums, sērijas numurs vai ieraksta id. Bez tā tiek izmantots pirmais printeris."
+        },
+        "print_id": {
+          "name": "Drukas id",
+          "description": "Id no pēdējās drukas sensora. Tukšs: pēdējā druka."
+        }
+      }
+    },
+    "edit_print": {
+      "name": "Rediģēt druku",
+      "description": "Labo reģistrētu druku: kura spole drukāja katru daļu un cik gramu. Spoles atgūst vai zaudē gramus.",
+      "fields": {
+        "printer": {
+          "name": "Printeris",
+          "description": "Tikai ar vairākiem printeriem: printera nosaukums, sērijas numurs vai ieraksta id. Bez tā tiek izmantots pirmais printeris."
+        },
+        "print_id": {
+          "name": "Drukas id",
+          "description": "Id no pēdējās drukas sensora vai vēstures."
+        },
+        "parts": {
+          "name": "Daļas",
+          "description": "Daļu saraksts: slots, spole (id vai kods, tukšs filamentam bez spoles) un grami."
+        }
+      }
+    },
+    "get_inventory": {
+      "name": "Iegūt krājumu",
+      "description": "Atgriež visas spoles, slotus un nesenās drukas.",
+      "fields": {
+        "printer": {
+          "name": "Printeris",
+          "description": "Tikai ar vairākiem printeriem: printera nosaukums, sērijas numurs vai ieraksta id. Bez tā tiek izmantots pirmais printeris."
+        }
+      }
+    },
+    "mark_ordered": {
+      "name": "Atzīmēt kā pasūtītu",
+      "description": "Atzīmē krāsu, kas beidzas, kā pasūtītu. Kartīte to rāda, un atgādinājums klusē. Atzīme pazūd, kad krāsas atkal pietiek.",
+      "fields": {
+        "key": {
+          "name": "Krāsa",
+          "description": "Krāsu grupas atslēga no beidzošos saraksta (materiāls|krāsa|virsma)."
+        },
+        "ordered": {
+          "name": "Pasūtīts",
+          "description": "Izslēgts noņem atzīmi."
+        }
+      }
+    },
+    "backup": {
+      "name": "Rezerves kopija",
+      "description": "Atgriež visu krājumu kā rezerves kopiju (spoles, zīmoli, materiāli, veidnes, sloti, drukas, mēneša statistika) vai saglabā to failā.",
+      "fields": {
+        "save_file": {
+          "name": "Saglabāt failā",
+          "description": "Saglabāt mapē config/bambu_filament_organiser/backups, nevis atgriezt."
+        }
+      }
+    },
+    "restore": {
+      "name": "Atjaunot",
+      "description": "Aizstāj krājumu ar rezerves kopiju. Pašreizējais stāvoklis vispirms tiek saglabāts failā.",
+      "fields": {
+        "backup": {
+          "name": "Rezerves kopija",
+          "description": "Rezerves kopijas faila saturs."
+        }
+      }
+    }
+  }
+}

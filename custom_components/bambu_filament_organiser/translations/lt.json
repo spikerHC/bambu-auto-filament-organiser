@@ -1,0 +1,729 @@
+{
+  "config": {
+    "step": {
+      "no_printer": {
+        "title": "Bambu Lab spausdintuvas nerastas",
+        "description": "Bambu Lab integracija (ha-bambulab) nerasta arba joje dar nėra spausdintuvo. Pirmiausia ją įdiekite iš HACS arba tęskite ir spausdintuvo objektus pasirinkite rankiniu būdu."
+      },
+      "pick": {
+        "title": "Pasirinkite spausdintuvą",
+        "description": "Rasti keli Bambu Lab spausdintuvai. Pasirinkite tą, kurio gija turi būti skaičiuojama.",
+        "data": {
+          "printer": "Spausdintuvas"
+        }
+      },
+      "confirm": {
+        "title": "Spausdintuvas rastas",
+        "description": "**{printer}** rastas automatiškai.\n\nSpausdinimo būsena: `{status}`\nSpaudinio svoris: `{weight}`\nAMS lizdai ({count}):\n{trays}\n\nKiekvieno spaudinio gramai atimami iš ritės lizde, kuris jį spausdino.",
+        "data": {
+          "use_found": "Naudoti rastus objektus"
+        },
+        "data_description": {
+          "use_found": "Išjunkite, kad objektus pasirinktumėte rankiniu būdu."
+        }
+      },
+      "manual": {
+        "title": "Pasirinkite spausdintuvo objektus",
+        "description": "Pasirinkite Bambu Lab integracijos jutiklius. Spausdinimo būsena ir spaudinio svoris privalomi, taip pat bent vienas AMS lizdas.",
+        "data": {
+          "printer_name": "Spausdintuvo pavadinimas",
+          "print_status": "Spausdinimo būsena",
+          "print_weight": "Spaudinio svoris",
+          "print_progress": "Spausdinimo eiga",
+          "subtask_name": "Užduoties pavadinimas",
+          "active_tray": "Aktyvus dėklas",
+          "tray_1": "AMS lizdas 1",
+          "tray_2": "AMS lizdas 2",
+          "tray_3": "AMS lizdas 3",
+          "tray_4": "AMS lizdas 4",
+          "tray_ext": "Išorinė ritė"
+        }
+      }
+    },
+    "error": {
+      "no_trays": "Pasirinkite bent vieną AMS lizdą arba išorinę ritę."
+    },
+    "abort": {
+      "already_configured": "Visi rasti spausdintuvai jau nustatyti. Kiekvienas spausdintuvas pridedamas vieną kartą; visi naudoja bendras ričių atsargas.",
+      "single_instance_allowed": "Kol kas palaikomas tik vienas spausdintuvas."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Filament Organiser nustatymai",
+        "data": {
+          "low_threshold": "Įspėti, kai spalvos lieka (g)",
+          "notify_targets": "Mobilieji pranešimai",
+          "persistent_notification": "Pranešimai Home Assistant",
+          "notify_kinds": "Siunčiami pranešimai",
+          "auto_assign": "Ritės priskiriamos automatiškai",
+          "count_failed": "Skaičiuoti nepavykusius ir atšauktus spaudinius",
+          "check_before_print": "Tikrinti giją prieš spausdinimą",
+          "energy_price": "Elektros kaina už kWh",
+          "energy_price_entity": "Elektros kainos objektas (nebūtina)",
+          "printer_power": "Vidutinė spausdintuvo galia (W)",
+          "energy_sensor": "Spausdintuvo lizdo energijos skaitiklis (nebūtina)",
+          "power_sensor": "Spausdintuvo lizdo galios jutiklis (nebūtina)",
+          "fm_daily": "Kasdien tikrinti Bambu Filament Manager",
+          "dry_days": "Priminimas džiovinti po (dienų)",
+          "humidity_sensor": "Drėgmės jutiklis (nebūtina)",
+          "humidity_max": "Didžiausia drėgmė (%)"
+        },
+        "data_description": {
+          "low_threshold": "Bendras vienos spalvos gramų kiekis (visos tos pačios medžiagos, spalvos ir paviršiaus ritės), kuriam esant gaunate įspėjimą.",
+          "notify_targets": "Home Assistant programėlės jūsų telefone pranešimų paslaugos, pvz., mobile_app_iphone.",
+          "persistent_notification": "Rodyti įspėjimus Home Assistant pranešimų sąraše.",
+          "notify_kinds": "Pasirinkite norimus pranešimus. „Spausdinimas baigtas“ išjungtas, kol jo neįjungsite.",
+          "auto_assign": "Kai AMS praneša apie giją, kuri aiškiai atitinka vieną atsargose esančią ritę, ta ritė pati įdedama į lizdą.",
+          "count_failed": "Atimti gijos dalį, atspausdintą prieš sustojant spausdinimui, pagal eigą. Gramai yra įvertis; tiksliai vertei pasverkite ritę.",
+          "check_before_print": "Kai prasideda spausdinimas, o ritėje yra mažiau gijos, nei reikia, iškart gaunate pranešimą.",
+          "energy_price": "Naudojama spaudinio kainos energijos daliai, Home Assistant valiuta.",
+          "energy_price_entity": "Jutiklis arba skaičius su dabartine kWh kaina, laiko zonų ar dinaminiams tarifams (Tempo, piko/ne piko, Tibber, Nord Pool …). Spaudinio energija sumuojama minutė po minutės tos minutės kaina. Veikia vienetai už kWh, MWh, Wh ir centais. Jei skaičiaus nėra, naudojama fiksuota kaina aukščiau.",
+          "printer_power": "Naudojama, kai energijos skaitiklis nenustatytas. Bambu Lab A1 ar P1 su PLA vidutiniškai naudoja apie 100 W.",
+          "energy_sensor": "Išmaniojo lizdo, prie kurio prijungtas spausdintuvas, energijos jutiklis (kWh). Nustačius matuojamas tikrasis kiekvieno spaudinio energijos suvartojimas.",
+          "power_sensor": "Išmaniojo lizdo galios jutiklis (W). Jo rodmenys kiekvienam spaudiniui sumuojami į kWh — lizdams be energijos skaitiklio ar su retai atnaujinamu skaitikliu. Jei nustatytas ir energijos skaitiklis, naudojamas skaitiklis.",
+          "fm_daily": "Kartą per dieną (10:00) Filament Manager tikrinamas dėl naujų ričių. Gaunate pranešimą su mygtuku joms pridėti; niekas nepridedama savaime.",
+          "dry_days": "Primena išdžiovinti ritę AMS tiek dienų po džiovinimo datos, nustatytos ritės redaktoriuje. 0 išjungia.",
+          "humidity_sensor": "Drėgmė prie jūsų gijos, pvz., AMS drėgmė ar jutiklis džiovinimo dėžėje. Rodoma kortelėje, su pranešimu, kai per didelė.",
+          "humidity_max": "Viršijus šią drėgmę gaunate pranešimą."
+        },
+        "sections": {
+          "notify_by_kind": {
+            "name": "Pranešimų gavėjai pagal tipą",
+            "description": "Palikite tipą tuščią, kad jis būtų siunčiamas į mobiliuosius pranešimus aukščiau. Pasirinkite kitas pranešimų paslaugas, kad tą tipą siųstumėte kitur.",
+            "data": {
+              "low": "Gija baigiasi",
+              "not_enough": "Nepakanka gijos spaudiniui",
+              "print_done": "Spausdinimas baigtas",
+              "empty": "Ritė tuščia",
+              "unassigned": "Nepriskirtas gijos sunaudojimas",
+              "slot": "Ritė AMS (nežinoma arba priskirta automatiškai)",
+              "dry": "Laikas džiovinti giją",
+              "humidity": "Didelė drėgmė",
+              "fm_new": "Naujos ritės Filament Manager"
+            }
+          }
+        }
+      }
+    }
+  },
+  "selector": {
+    "printer": {
+      "options": {
+        "manual": "Pasirinkti objektus rankiniu būdu"
+      }
+    },
+    "finish": {
+      "options": {
+        "matte": "Matinė",
+        "silk": "Šilkinė",
+        "wood": "Mediena",
+        "marble": "Marmuras",
+        "galaxy": "Galaktika",
+        "rainbow": "Vaivorykštė",
+        "neon": "Neoninė",
+        "clear": "Skaidri",
+        "stone": "Akmuo",
+        "dual": "Dviejų spalvų",
+        "tri": "Trijų spalvų",
+        "gradient": "Gradientas"
+      }
+    },
+    "notify_kind": {
+      "options": {
+        "low": "Gija baigiasi",
+        "not_enough": "Nepakanka gijos spaudiniui",
+        "print_done": "Spausdinimas baigtas",
+        "empty": "Ritė tuščia",
+        "unassigned": "Nepriskirtas gijos sunaudojimas",
+        "slot": "Ritė AMS (nežinoma arba priskirta automatiškai)",
+        "dry": "Laikas džiovinti giją",
+        "humidity": "Didelė drėgmė",
+        "fm_new": "Naujos ritės Filament Manager"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "slot": {
+        "name": "Lizdas {slot}"
+      },
+      "slot_ext": {
+        "name": "Išorinė ritė{n}"
+      },
+      "stock": {
+        "name": "Gija atsargose"
+      },
+      "low": {
+        "name": "Besibaigiančios spalvos"
+      },
+      "last_print": {
+        "name": "Paskutinis spaudinys"
+      },
+      "print_count": {
+        "name": "Užregistruoti spaudiniai"
+      },
+      "unassigned": {
+        "name": "Gija be lizdo"
+      },
+      "print_cost": {
+        "name": "Spaudinio kaina"
+      },
+      "month_usage": {
+        "name": "Gija šį mėnesį"
+      },
+      "month_cost": {
+        "name": "Spausdinimo išlaidos šį mėnesį"
+      }
+    },
+    "select": {
+      "spool": {
+        "name": "Ritė lizde {slot}"
+      },
+      "spool_ext": {
+        "name": "Ritė ant išorinio laikiklio{n}"
+      }
+    },
+    "binary_sensor": {
+      "mismatch": {
+        "name": "Lizdo {slot} patikra"
+      },
+      "mismatch_ext": {
+        "name": "Išorinės ritės {n} patikra"
+      }
+    }
+  },
+  "exceptions": {
+    "not_loaded": {
+      "message": "Bambu Auto Filament Organiser nenustatytas."
+    },
+    "spool_not_found": {
+      "message": "Ritė {spool} atsargose nerasta."
+    },
+    "bad_number": {
+      "message": "{field} turi būti 0 arba didesnis skaičius."
+    },
+    "brand_required": {
+      "message": "Įveskite prekės ženklą."
+    },
+    "slot_empty": {
+      "message": "Lizdas {slot} tuščias arba AMS nepraneša jo gijos."
+    },
+    "unknown_slot": {
+      "message": "Nežinomas lizdas {slot}. Galimi: {slots}."
+    },
+    "print_not_found": {
+      "message": "Nerastas spaudinys, kurį būtų galima atšaukti."
+    },
+    "bad_abbr": {
+      "message": "Santrumpa {abbr} netinkama. Naudokite 1–4 raides ar skaitmenis su bent viena raide."
+    },
+    "abbr_taken": {
+      "message": "Santrumpą {abbr} jau naudoja {brand}."
+    },
+    "material_required": {
+      "message": "Įveskite medžiagą."
+    },
+    "material_builtin": {
+      "message": "{material} jau yra medžiagų sąraše."
+    },
+    "fm_not_found": {
+      "message": "Bambu Filament Manager nerastas. Bambu Lab integracijoje (3.0 ar naujesnė versija) pridėkite įrašą Filament Inventory."
+    },
+    "fm_nothing_to_undo": {
+      "message": "Nėra importo, kurį būtų galima atšaukti."
+    },
+    "printer_not_found": {
+      "message": "Spausdintuvas {printer} nerastas. Spausdintuvai: {printers}."
+    },
+    "template_not_found": {
+      "message": "Šablonas {template} nerastas."
+    },
+    "template_fields": {
+      "message": "Šablonui nurodykite ritę arba bent prekės ženklą ar medžiagą."
+    },
+    "template_exists": {
+      "message": "Šablonas pavadinimu {template} jau yra."
+    },
+    "bad_backup": {
+      "message": "Tai ne Bambu Auto Filament Organiser atsarginė kopija."
+    }
+  },
+  "services": {
+    "add_spool": {
+      "name": "Pridėti ritę",
+      "description": "Prideda ritę į gijų atsargas. Jei kodas tuščias, jis sukuriamas automatiškai.",
+      "fields": {
+        "printer": {
+          "name": "Spausdintuvas",
+          "description": "Tik su keliais spausdintuvais: spausdintuvo pavadinimas, serijos numeris ar įrašo id. Be jo naudojamas pirmasis spausdintuvas."
+        },
+        "code": {
+          "name": "Kodas",
+          "description": "Trumpas ritės kodas, pvz., A-CIE-BL. Jei tuščias, sukuriamas automatiškai. Automatinis kodas keičiasi kartu su prekės ženklu (A-CIE tampa A-CIE-BL); senas kodas toliau randa ritę."
+        },
+        "brand": {
+          "name": "Prekės ženklas",
+          "description": "Gamintojas, pvz., Bambu Lab, Sunlu, Prusament."
+        },
+        "material": {
+          "name": "Medžiaga",
+          "description": "PLA, PETG, ASA…"
+        },
+        "product": {
+          "name": "Gijos tipas",
+          "description": "Tiksli produktų linija, pvz., PLA Basic, PLA Matte, PLA+ 2.0. Tuščia rodo medžiagą."
+        },
+        "color_name": {
+          "name": "Spalvos pavadinimas",
+          "description": "Spalvos pavadinimas, pvz., Juoda."
+        },
+        "color": {
+          "name": "Spalva",
+          "description": "Gijos spalva."
+        },
+        "finish": {
+          "name": "Paviršius",
+          "description": "Gijos paviršius."
+        },
+        "colors": {
+          "name": "Daugiau spalvų",
+          "description": "Dviejų, trijų spalvų ar gradientinės gijos antra ir trečia spalva, hex reikšmėmis, atskirtomis kableliais, pvz., #D4A640,#C8CCD2."
+        },
+        "dried": {
+          "name": "Išdžiovinta",
+          "description": "Paskutinio ritės džiovinimo data (MMMM-MM-DD)."
+        },
+        "net_g": {
+          "name": "Grynasis svoris",
+          "description": "Pilnos ritės gijos svoris."
+        },
+        "remaining_g": {
+          "name": "Likutis",
+          "description": "Ritėje likusi gija."
+        },
+        "gross_g": {
+          "name": "Svoris ant svarstyklių",
+          "description": "Ritė su gija ant svarstyklių. Tuščios ritės svoris atimamas."
+        },
+        "tare_g": {
+          "name": "Tuščios ritės svoris",
+          "description": "Tuščios ritės svoris. Tuščia: žinoma prekės ženklo reikšmė arba 200 g."
+        },
+        "price": {
+          "name": "Kaina",
+          "description": "Ritės kaina."
+        },
+        "location": {
+          "name": "Vieta",
+          "description": "Kur laikoma ritė."
+        },
+        "low_g": {
+          "name": "Sava įspėjimo riba",
+          "description": "Šios spalvos įspėjimo riba vietoj bendrosios."
+        },
+        "note": {
+          "name": "Pastaba",
+          "description": "Bet kokia pastaba."
+        },
+        "template": {
+          "name": "Šablonas",
+          "description": "Šablonas (pavadinimas ar id), užpildantis viską, išskyrus spalvą: prekės ženklą, medžiagą, paviršių, grynąjį svorį, kainą ir tuščios ritės svorį. Čia nurodyti laukai turi pirmenybę."
+        },
+        "slot": {
+          "name": "Lizdas",
+          "description": "AMS lizdas: 1–4, 2-1 AMS 2, ext išorinei ritei. Tuščia išvalo."
+        }
+      }
+    },
+    "update_spool": {
+      "name": "Atnaujinti ritę",
+      "description": "Keičia ritės duomenis atsargose.",
+      "fields": {
+        "printer": {
+          "name": "Spausdintuvas",
+          "description": "Tik su keliais spausdintuvais: spausdintuvo pavadinimas, serijos numeris ar įrašo id. Be jo naudojamas pirmasis spausdintuvas."
+        },
+        "spool": {
+          "name": "Ritė",
+          "description": "Ritės kodas (pvz., A-CIE-BL) arba id."
+        },
+        "code": {
+          "name": "Kodas",
+          "description": "Trumpas ritės kodas, pvz., A-CIE-BL. Jei tuščias, sukuriamas automatiškai. Automatinis kodas keičiasi kartu su prekės ženklu (A-CIE tampa A-CIE-BL); senas kodas toliau randa ritę."
+        },
+        "brand": {
+          "name": "Prekės ženklas",
+          "description": "Gamintojas, pvz., Bambu Lab, Sunlu, Prusament."
+        },
+        "material": {
+          "name": "Medžiaga",
+          "description": "PLA, PETG, ASA…"
+        },
+        "product": {
+          "name": "Gijos tipas",
+          "description": "Tiksli produktų linija, pvz., PLA Basic, PLA Matte, PLA+ 2.0. Tuščia rodo medžiagą."
+        },
+        "color_name": {
+          "name": "Spalvos pavadinimas",
+          "description": "Spalvos pavadinimas, pvz., Juoda."
+        },
+        "color": {
+          "name": "Spalva",
+          "description": "Gijos spalva."
+        },
+        "finish": {
+          "name": "Paviršius",
+          "description": "Gijos paviršius."
+        },
+        "colors": {
+          "name": "Daugiau spalvų",
+          "description": "Dviejų, trijų spalvų ar gradientinės gijos antra ir trečia spalva, hex reikšmėmis, atskirtomis kableliais, pvz., #D4A640,#C8CCD2."
+        },
+        "dried": {
+          "name": "Išdžiovinta",
+          "description": "Paskutinio ritės džiovinimo data (MMMM-MM-DD)."
+        },
+        "net_g": {
+          "name": "Grynasis svoris",
+          "description": "Pilnos ritės gijos svoris."
+        },
+        "remaining_g": {
+          "name": "Likutis",
+          "description": "Ritėje likusi gija."
+        },
+        "gross_g": {
+          "name": "Svoris ant svarstyklių",
+          "description": "Ritė su gija ant svarstyklių. Tuščios ritės svoris atimamas."
+        },
+        "tare_g": {
+          "name": "Tuščios ritės svoris",
+          "description": "Tuščios ritės svoris. Tuščia: žinoma prekės ženklo reikšmė arba 200 g."
+        },
+        "price": {
+          "name": "Kaina",
+          "description": "Ritės kaina."
+        },
+        "location": {
+          "name": "Vieta",
+          "description": "Kur laikoma ritė."
+        },
+        "low_g": {
+          "name": "Sava įspėjimo riba",
+          "description": "Šios spalvos įspėjimo riba vietoj bendrosios."
+        },
+        "note": {
+          "name": "Pastaba",
+          "description": "Bet kokia pastaba."
+        },
+        "slot": {
+          "name": "Lizdas",
+          "description": "AMS lizdas: 1–4, 2-1 AMS 2, ext išorinei ritei. Tuščia išvalo."
+        },
+        "empty": {
+          "name": "Tuščia",
+          "description": "Ritė sunaudota."
+        },
+        "archived": {
+          "name": "Archyvuota",
+          "description": "Paslėpti ritę atsargose."
+        }
+      }
+    },
+    "remove_spool": {
+      "name": "Pašalinti ritę",
+      "description": "Archyvuoja ritę (arba ištrina visam laikui).",
+      "fields": {
+        "spool": {
+          "name": "Ritė",
+          "description": "Ritės kodas (pvz., A-CIE-BL) arba id."
+        },
+        "delete": {
+          "name": "Ištrinti visam laikui",
+          "description": "Ištrinti vietoj archyvavimo."
+        }
+      }
+    },
+    "assign_slot": {
+      "name": "Priskirti ritę lizdui",
+      "description": "Nurodo, kuri atsargų ritė yra AMS lizde. Palikite ritę tuščią, kad išvalytumėte lizdą.",
+      "fields": {
+        "printer": {
+          "name": "Spausdintuvas",
+          "description": "Tik su keliais spausdintuvais: spausdintuvo pavadinimas, serijos numeris ar įrašo id. Be jo naudojamas pirmasis spausdintuvas."
+        },
+        "slot": {
+          "name": "Lizdas",
+          "description": "AMS lizdas: 1–4, 2-1 AMS 2, ext išorinei ritei. Tuščia išvalo."
+        },
+        "spool": {
+          "name": "Ritė",
+          "description": "Ritės kodas (pvz., A-CIE-BL) arba id."
+        }
+      }
+    },
+    "weigh_spool": {
+      "name": "Pasverti ritę",
+      "description": "Nustato likusią giją pagal ritės svorį ant svarstyklių, atėmus tuščią ritę.",
+      "fields": {
+        "spool": {
+          "name": "Ritė",
+          "description": "Ritės kodas (pvz., A-CIE-BL) arba id."
+        },
+        "gross_g": {
+          "name": "Svoris ant svarstyklių",
+          "description": "Ritė su gija ant svarstyklių. Tuščios ritės svoris atimamas."
+        },
+        "tare_g": {
+          "name": "Tuščios ritės svoris",
+          "description": "Tuščios ritės svoris. Tuščia: žinoma prekės ženklo reikšmė arba 200 g."
+        },
+        "remember_tare": {
+          "name": "Įsiminti prekės ženklui",
+          "description": "Naudoti šį tuščios ritės svorį visoms prekės ženklo ritėms."
+        }
+      }
+    },
+    "set_empty_spool_weight": {
+      "name": "Nustatyti tuščios ritės svorį",
+      "description": "Įsimena, kiek sveria prekės ženklo tuščia ritė.",
+      "fields": {
+        "brand": {
+          "name": "Prekės ženklas",
+          "description": "Gamintojas, pvz., Bambu Lab, Sunlu, Prusament."
+        },
+        "tare_g": {
+          "name": "Tuščios ritės svoris",
+          "description": "Tuščios ritės svoris. Tuščia: žinoma prekės ženklo reikšmė arba 200 g."
+        }
+      }
+    },
+    "import_spools": {
+      "name": "Importuoti rites",
+      "description": "Prideda rites iš sąrašo, pvz., CSV failo, kurį nuskaitė skydelio kortelė. Ritės, kurių kodas jau yra atsargose, atnaujinamos.",
+      "fields": {
+        "spools": {
+          "name": "Ritės",
+          "description": "Ričių sąrašas su tais pačiais laukais kaip Pridėti ritę."
+        },
+        "update_existing": {
+          "name": "Atnaujinti esamas",
+          "description": "Atnaujinti rites, kurių kodas jau yra atsargose, užuot jas praleidus."
+        }
+      }
+    },
+    "filament_manager_preview": {
+      "name": "Filament Manager: importo peržiūra",
+      "description": "Rodo, ką pridėtų importas iš Bambu Filament Manager, kurias rites jau turite ir kur skiriasi svoriai. Niekas nekeičiama."
+    },
+    "filament_manager_import": {
+      "name": "Filament Manager: importas",
+      "description": "Prideda rites iš Bambu Filament Manager (Bambu Lab integracijos jutiklis Filament inventory). Jūsų turimos ritės niekada neperrašomos ir išlaiko savo svorį.",
+      "fields": {
+        "add": {
+          "name": "Pridėti",
+          "description": "Pridedamų ričių Filament Manager id. Praleiskite, kad būtų pridėtos visos naujos ritės."
+        },
+        "link": {
+          "name": "Susieti",
+          "description": "Filament Manager id su mūsų ritės id, ritėms, kurios yra ta pati ritė. Jų svoris nekeičiamas."
+        }
+      }
+    },
+    "filament_manager_undo": {
+      "name": "Filament Manager: atšaukti importą",
+      "description": "Pašalina paskutiniu importu pridėtas rites, nebent per tą laiką jos buvo panaudotos spausdinant ar įdėtos į lizdą."
+    },
+    "set_brand": {
+      "name": "Nustatyti prekės ženklą",
+      "description": "Prideda savą prekės ženklą arba keičia jo kodo santrumpą ir tuščios ritės svorį.",
+      "fields": {
+        "brand": {
+          "name": "Prekės ženklas",
+          "description": "Gamintojas, pvz., Bambu Lab, Sunlu, Prusament."
+        },
+        "abbreviation": {
+          "name": "Santrumpa",
+          "description": "Ritės kodo prekės ženklo dalis, 1–4 raidės ar skaitmenys, pvz., BL kode A-CIE-BL. Tuščia: sudaroma iš pavadinimo."
+        },
+        "tare_g": {
+          "name": "Tuščios ritės svoris",
+          "description": "Tuščios ritės svoris. Tuščia: žinoma prekės ženklo reikšmė arba 200 g."
+        }
+      }
+    },
+    "save_template": {
+      "name": "Išsaugoti šabloną",
+      "description": "Išsaugo viską apie ritę, išskyrus spalvą (prekės ženklą, medžiagą, paviršių, grynąjį svorį, kainą, tuščios ritės svorį), kaip šabloną, kad kitų spalvų ritės būtų pridedamos greitai.",
+      "fields": {
+        "spool": {
+          "name": "Ritė",
+          "description": "Ritė, iš kurios imamas šablonas: kodas (pvz., B-YEL-GEM) arba id."
+        },
+        "template": {
+          "name": "Šablonas",
+          "description": "Šablonas (pavadinimas ar id), kurį keisti ar pervadinti. Tuščia: naujas šablonas; tokio paties pavadinimo šablonas pakeičiamas."
+        },
+        "name": {
+          "name": "Pavadinimas",
+          "description": "Šablono pavadinimas, pvz., Gembird ABS 1 kg. Tuščia: sudaroma iš prekės ženklo, medžiagos ir grynojo svorio."
+        },
+        "brand": {
+          "name": "Prekės ženklas",
+          "description": "Gamintojas, pvz., Bambu Lab, Sunlu, Prusament."
+        },
+        "material": {
+          "name": "Medžiaga",
+          "description": "PLA, PETG, ASA…"
+        },
+        "product": {
+          "name": "Gijos tipas",
+          "description": "Tiksli produktų linija, pvz., PLA Basic, PLA Matte, PLA+ 2.0. Tuščia rodo medžiagą."
+        },
+        "finish": {
+          "name": "Paviršius",
+          "description": "Gijos paviršius."
+        },
+        "net_g": {
+          "name": "Grynasis svoris",
+          "description": "Pilnos ritės gijos svoris."
+        },
+        "price": {
+          "name": "Kaina",
+          "description": "Ritės kaina."
+        },
+        "tare_g": {
+          "name": "Tuščios ritės svoris",
+          "description": "Tuščios ritės svoris. Tuščia: žinoma prekės ženklo reikšmė arba 200 g."
+        }
+      }
+    },
+    "remove_template": {
+      "name": "Pašalinti šabloną",
+      "description": "Pašalina ritės šabloną. Iš jo pridėtos ritės lieka nepakitusios.",
+      "fields": {
+        "template": {
+          "name": "Šablonas",
+          "description": "Šablono pavadinimas arba id."
+        }
+      }
+    },
+    "set_material": {
+      "name": "Nustatyti medžiagą",
+      "description": "Prideda savą medžiagą su ritės kodo pradžia, keičia tą kodo pradžią arba pašalina medžiagą.",
+      "fields": {
+        "material": {
+          "name": "Medžiaga",
+          "description": "PLA, PETG, ASA…"
+        },
+        "code_prefix": {
+          "name": "Kodo pradžia",
+          "description": "Pirmoji šios medžiagos ritės kodo dalis, 1–4 raidės ar skaitmenys, pvz., PEB kode PEB-BLA-BL. Tuščia: sudaroma iš pavadinimo."
+        },
+        "remove": {
+          "name": "Pašalinti",
+          "description": "Pašalinti šią savą medžiagą iš sąrašo. Ritės išlaiko savo medžiagą ir kodą."
+        }
+      }
+    },
+    "add_spool_from_slot": {
+      "name": "Pridėti ritę iš AMS lizdo",
+      "description": "Prideda į atsargas ritę, apie kurią AMS praneša lizde, ir ją priskiria.",
+      "fields": {
+        "printer": {
+          "name": "Spausdintuvas",
+          "description": "Tik su keliais spausdintuvais: spausdintuvo pavadinimas, serijos numeris ar įrašo id. Be jo naudojamas pirmasis spausdintuvas."
+        },
+        "slot": {
+          "name": "Lizdas",
+          "description": "AMS lizdas: 1–4, 2-1 AMS 2, ext išorinei ritei. Tuščia išvalo."
+        },
+        "remaining_g": {
+          "name": "Likutis",
+          "description": "Ritėje likusi gija."
+        },
+        "brand": {
+          "name": "Prekės ženklas",
+          "description": "Gamintojas, pvz., Bambu Lab, Sunlu, Prusament."
+        }
+      }
+    },
+    "revert_print": {
+      "name": "Atšaukti spaudinį",
+      "description": "Grąžina giją, kurią atėmė spaudinys (paskutinį, jei id nenurodytas).",
+      "fields": {
+        "printer": {
+          "name": "Spausdintuvas",
+          "description": "Tik su keliais spausdintuvais: spausdintuvo pavadinimas, serijos numeris ar įrašo id. Be jo naudojamas pirmasis spausdintuvas."
+        },
+        "print_id": {
+          "name": "Spaudinio id",
+          "description": "Id iš paskutinio spaudinio jutiklio. Tuščia: paskutinis spaudinys."
+        }
+      }
+    },
+    "edit_print": {
+      "name": "Redaguoti spaudinį",
+      "description": "Taiso užregistruotą spaudinį: kuri ritė spausdino kiekvieną dalį ir kiek gramų. Ritės atgauna arba praranda gramus.",
+      "fields": {
+        "printer": {
+          "name": "Spausdintuvas",
+          "description": "Tik su keliais spausdintuvais: spausdintuvo pavadinimas, serijos numeris ar įrašo id. Be jo naudojamas pirmasis spausdintuvas."
+        },
+        "print_id": {
+          "name": "Spaudinio id",
+          "description": "Id iš paskutinio spaudinio jutiklio arba istorijos."
+        },
+        "parts": {
+          "name": "Dalys",
+          "description": "Dalių sąrašas: lizdas, ritė (id ar kodas, tuščia gijai be ritės) ir gramai."
+        }
+      }
+    },
+    "get_inventory": {
+      "name": "Gauti atsargas",
+      "description": "Grąžina visas rites, lizdus ir naujausius spaudinius.",
+      "fields": {
+        "printer": {
+          "name": "Spausdintuvas",
+          "description": "Tik su keliais spausdintuvais: spausdintuvo pavadinimas, serijos numeris ar įrašo id. Be jo naudojamas pirmasis spausdintuvas."
+        }
+      }
+    },
+    "mark_ordered": {
+      "name": "Pažymėti kaip užsakytą",
+      "description": "Pažymi besibaigiančią spalvą kaip užsakytą. Kortelė tai rodo, o priminimas tyli. Žyma dingsta, kai spalvos vėl pakanka.",
+      "fields": {
+        "key": {
+          "name": "Spalva",
+          "description": "Spalvų grupės raktas iš besibaigiančiųjų sąrašo (medžiaga|spalva|paviršius)."
+        },
+        "ordered": {
+          "name": "Užsakyta",
+          "description": "Išjungus žyma pašalinama."
+        }
+      }
+    },
+    "backup": {
+      "name": "Atsarginė kopija",
+      "description": "Grąžina visas atsargas kaip atsarginę kopiją (ritės, prekės ženklai, medžiagos, šablonai, lizdai, spaudiniai, mėnesio statistika) arba išsaugo ją faile.",
+      "fields": {
+        "save_file": {
+          "name": "Išsaugoti faile",
+          "description": "Išsaugoti į config/bambu_filament_organiser/backups užuot grąžinus."
+        }
+      }
+    },
+    "restore": {
+      "name": "Atkurti",
+      "description": "Pakeičia atsargas atsargine kopija. Dabartinė būsena pirmiausia išsaugoma faile.",
+      "fields": {
+        "backup": {
+          "name": "Atsarginė kopija",
+          "description": "Atsarginės kopijos failo turinys."
+        }
+      }
+    }
+  }
+}

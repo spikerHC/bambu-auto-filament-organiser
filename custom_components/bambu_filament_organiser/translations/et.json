@@ -1,0 +1,729 @@
+{
+  "config": {
+    "step": {
+      "no_printer": {
+        "title": "Bambu Labi printerit ei leitud",
+        "description": "Bambu Labi integratsiooni (ha-bambulab) ei leitud või selles pole veel printerit. Paigaldage see esmalt HACS-ist või jätkake ja valige printeri olemid käsitsi."
+      },
+      "pick": {
+        "title": "Valige printer",
+        "description": "Leiti mitu Bambu Labi printerit. Valige see, mille filamenti loetakse.",
+        "data": {
+          "printer": "Printer"
+        }
+      },
+      "confirm": {
+        "title": "Printer leitud",
+        "description": "**{printer}** leiti automaatselt.\n\nPrindi olek: `{status}`\nPrindi kaal: `{weight}`\nAMS-i pesad ({count}):\n{trays}\n\nIga prindi grammid lahutatakse selle pesa poolist, mis selle printis.",
+        "data": {
+          "use_found": "Kasuta leitud olemeid"
+        },
+        "data_description": {
+          "use_found": "Lülitage välja, et olemid käsitsi valida."
+        }
+      },
+      "manual": {
+        "title": "Valige printeri olemid",
+        "description": "Valige Bambu Labi integratsiooni andurid. Prindi olek ja prindi kaal on kohustuslikud, lisaks vähemalt üks AMS-i pesa.",
+        "data": {
+          "printer_name": "Printeri nimi",
+          "print_status": "Prindi olek",
+          "print_weight": "Prindi kaal",
+          "print_progress": "Prindi edenemine",
+          "subtask_name": "Ülesande nimi",
+          "active_tray": "Aktiivne salv",
+          "tray_1": "AMS-i pesa 1",
+          "tray_2": "AMS-i pesa 2",
+          "tray_3": "AMS-i pesa 3",
+          "tray_4": "AMS-i pesa 4",
+          "tray_ext": "Väline pool"
+        }
+      }
+    },
+    "error": {
+      "no_trays": "Valige vähemalt üks AMS-i pesa või väline pool."
+    },
+    "abort": {
+      "already_configured": "Kõik leitud printerid on juba seadistatud. Iga printer lisatakse üks kord; kõik jagavad üht poolide laoseisu.",
+      "single_instance_allowed": "Praegu toetatakse ainult üht printerit."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Filament Organiseri seaded",
+        "data": {
+          "low_threshold": "Hoiata, kui värv langeb (g)",
+          "notify_targets": "Mobiiliteavitused",
+          "persistent_notification": "Teavitused Home Assistantis",
+          "notify_kinds": "Saadetavad teavitused",
+          "auto_assign": "Määra poolid automaatselt",
+          "count_failed": "Arvesta nurjunud ja tühistatud prindid",
+          "check_before_print": "Kontrolli filamenti enne printimist",
+          "energy_price": "Elektri hind kWh kohta",
+          "energy_price_entity": "Elektri hinna olem (valikuline)",
+          "printer_power": "Printeri keskmine võimsus (W)",
+          "energy_sensor": "Printeri pistiku energiaarvesti (valikuline)",
+          "power_sensor": "Printeri pistiku võimsusandur (valikuline)",
+          "fm_daily": "Kontrolli Bambu Filament Managerit iga päev",
+          "dry_days": "Kuivatamise meeldetuletus pärast (päeva)",
+          "humidity_sensor": "Niiskusandur (valikuline)",
+          "humidity_max": "Suurim niiskus (%)"
+        },
+        "data_description": {
+          "low_threshold": "Ühe värvi grammid kokku (kõik sama materjali, värvi ja pinnaga poolid), mille juures saate hoiatuse.",
+          "notify_targets": "Teie telefoni Home Assistanti rakenduse teavitusteenused, nt mobile_app_iphone.",
+          "persistent_notification": "Näita hoiatusi Home Assistanti teavituste loendis.",
+          "notify_kinds": "Valige soovitud teavitused. „Print valmis“ on välja lülitatud, kuni selle sisse lülitate.",
+          "auto_assign": "Kui AMS teatab filamendist, mis sobib selgelt ühe laos oleva pooliga, pannakse see pool ise pessa.",
+          "count_failed": "Lahuta enne prindi peatumist prinditud filamendi osa edenemise järgi. Grammid on hinnang; täpse väärtuse saamiseks kaaluge pool.",
+          "check_before_print": "Kui print algab ja poolil on vähem filamenti, kui print vajab, saate kohe teavituse.",
+          "energy_price": "Kasutatakse prindi kulu energiaosa jaoks, Home Assistanti valuutas.",
+          "energy_price_entity": "Andur või arv praeguse kWh hinnaga, ajapõhiste või dünaamiliste tariifide jaoks (Tempo, tipp/öö, Tibber, Nord Pool …). Prindi energia liidetakse minuthaaval selle minuti hinnaga. Töötavad ühikud kWh, MWh, Wh kohta ja sentides. Kui arvu pole, kasutatakse ülaltoodud fikseeritud hinda.",
+          "printer_power": "Kasutatakse, kui energiaarvestit pole määratud. Bambu Lab A1 või P1 kasutab PLA-ga keskmiselt umbes 100 W.",
+          "energy_sensor": "Nutipistiku, mille küljes printer on, energiaandur (kWh). Määramisel mõõdetakse iga prindi tegelik energiatarve.",
+          "power_sensor": "Nutipistiku võimsusandur (W). Selle näidud liidetakse iga prindi jaoks kWh-ks — energiaarvestita pistikutele või harva uuenevale arvestile. Kui energiaarvesti on samuti määratud, kasutatakse arvestit.",
+          "fm_daily": "Kord päevas (kell 10:00) kontrollitakse Filament Managerit uute poolide suhtes. Saate teavituse nupuga nende lisamiseks; midagi ei lisata iseenesest.",
+          "dry_days": "Tuletab meelde kuivatada AMS-is olevat pooli nii mitu päeva pärast pooli redaktoris määratud kuivatamise kuupäeva. 0 lülitab välja.",
+          "humidity_sensor": "Niiskus teie filamendi juures, nt AMS-i niiskus või andur kuivatuskastis. Kuvatakse kaardil, liiga kõrge korral saadetakse teavitus.",
+          "humidity_max": "Sellest niiskusest kõrgemal saate teavituse."
+        },
+        "sections": {
+          "notify_by_kind": {
+            "name": "Teavituste sihtkohad tüübi järgi",
+            "description": "Jätke tüüp tühjaks, et see läheks ülaltoodud mobiiliteavitustesse. Valige muud teavitusteenused, et saata see tüüp mujale.",
+            "data": {
+              "low": "Filament saab otsa",
+              "not_enough": "Prindiks pole piisavalt filamenti",
+              "print_done": "Print valmis",
+              "empty": "Pool on tühi",
+              "unassigned": "Määramata filamendikulu",
+              "slot": "Pool AMS-is (tundmatu või automaatselt määratud)",
+              "dry": "Aeg filamenti kuivatada",
+              "humidity": "Niiskus on kõrge",
+              "fm_new": "Uued poolid Filament Manageris"
+            }
+          }
+        }
+      }
+    }
+  },
+  "selector": {
+    "printer": {
+      "options": {
+        "manual": "Vali olemid käsitsi"
+      }
+    },
+    "finish": {
+      "options": {
+        "matte": "Matt",
+        "silk": "Siid",
+        "wood": "Puit",
+        "marble": "Marmor",
+        "galaxy": "Galaktika",
+        "rainbow": "Vikerkaar",
+        "neon": "Neoon",
+        "clear": "Läbipaistev",
+        "stone": "Kivi",
+        "dual": "Kahevärviline",
+        "tri": "Kolmevärviline",
+        "gradient": "Üleminek"
+      }
+    },
+    "notify_kind": {
+      "options": {
+        "low": "Filament saab otsa",
+        "not_enough": "Prindiks pole piisavalt filamenti",
+        "print_done": "Print valmis",
+        "empty": "Pool on tühi",
+        "unassigned": "Määramata filamendikulu",
+        "slot": "Pool AMS-is (tundmatu või automaatselt määratud)",
+        "dry": "Aeg filamenti kuivatada",
+        "humidity": "Niiskus on kõrge",
+        "fm_new": "Uued poolid Filament Manageris"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "slot": {
+        "name": "Pesa {slot}"
+      },
+      "slot_ext": {
+        "name": "Väline pool{n}"
+      },
+      "stock": {
+        "name": "Filament laos"
+      },
+      "low": {
+        "name": "Otsa saavad värvid"
+      },
+      "last_print": {
+        "name": "Viimane print"
+      },
+      "print_count": {
+        "name": "Salvestatud prindid"
+      },
+      "unassigned": {
+        "name": "Pesata filament"
+      },
+      "print_cost": {
+        "name": "Prindi kulu"
+      },
+      "month_usage": {
+        "name": "Filament sel kuul"
+      },
+      "month_cost": {
+        "name": "Prindikulud sel kuul"
+      }
+    },
+    "select": {
+      "spool": {
+        "name": "Pool pesas {slot}"
+      },
+      "spool_ext": {
+        "name": "Pool välisel hoidjal{n}"
+      }
+    },
+    "binary_sensor": {
+      "mismatch": {
+        "name": "Pesa {slot} kontroll"
+      },
+      "mismatch_ext": {
+        "name": "Välise pooli {n} kontroll"
+      }
+    }
+  },
+  "exceptions": {
+    "not_loaded": {
+      "message": "Bambu Auto Filament Organiser pole seadistatud."
+    },
+    "spool_not_found": {
+      "message": "Pooli {spool} laost ei leitud."
+    },
+    "bad_number": {
+      "message": "{field} peab olema arv 0 või rohkem."
+    },
+    "brand_required": {
+      "message": "Sisestage kaubamärk."
+    },
+    "slot_empty": {
+      "message": "Pesa {slot} on tühi või AMS ei teata selle filamenti."
+    },
+    "unknown_slot": {
+      "message": "Tundmatu pesa {slot}. Saadaval: {slots}."
+    },
+    "print_not_found": {
+      "message": "Tagasivõetavat printi ei leitud."
+    },
+    "bad_abbr": {
+      "message": "Lühend {abbr} ei sobi. Kasutage 1–4 tähte või numbrit, vähemalt üks täht."
+    },
+    "abbr_taken": {
+      "message": "Lühendit {abbr} kasutab juba {brand}."
+    },
+    "material_required": {
+      "message": "Sisestage materjal."
+    },
+    "material_builtin": {
+      "message": "{material} on juba materjalide loendis."
+    },
+    "fm_not_found": {
+      "message": "Bambu Filament Managerit ei leitud. Lisage Bambu Labi integratsioonis (versioon 3.0 või uuem) kirje Filament Inventory."
+    },
+    "fm_nothing_to_undo": {
+      "message": "Tagasivõetavat importi pole."
+    },
+    "printer_not_found": {
+      "message": "Printerit {printer} ei leitud. Printerid: {printers}."
+    },
+    "template_not_found": {
+      "message": "Malli {template} ei leitud."
+    },
+    "template_fields": {
+      "message": "Andke mallile pool või vähemalt kaubamärk või materjal."
+    },
+    "template_exists": {
+      "message": "Mall nimega {template} on juba olemas."
+    },
+    "bad_backup": {
+      "message": "See pole Bambu Auto Filament Organiseri varukoopia."
+    }
+  },
+  "services": {
+    "add_spool": {
+      "name": "Lisa pool",
+      "description": "Lisab pooli filamendi lattu. Kood luuakse automaatselt, kui see on tühi.",
+      "fields": {
+        "printer": {
+          "name": "Printer",
+          "description": "Ainult mitme printeriga: printeri nimi, seerianumber või kirje id. Ilma selleta kasutatakse esimest printerit."
+        },
+        "code": {
+          "name": "Kood",
+          "description": "Lühike poolikood, nt A-CIE-BL. Tühja korral luuakse automaatselt. Automaatne kood järgib kaubamärgi muutust (A-CIE muutub A-CIE-BL-iks); vana koodiga leitakse pool endiselt."
+        },
+        "brand": {
+          "name": "Kaubamärk",
+          "description": "Tootja, nt Bambu Lab, Sunlu, Prusament."
+        },
+        "material": {
+          "name": "Materjal",
+          "description": "PLA, PETG, ASA…"
+        },
+        "product": {
+          "name": "Filamendi tüüp",
+          "description": "Täpne tootesari, nt PLA Basic, PLA Matte, PLA+ 2.0. Tühi näitab materjali."
+        },
+        "color_name": {
+          "name": "Värvi nimi",
+          "description": "Värvi nimi, nt Must."
+        },
+        "color": {
+          "name": "Värv",
+          "description": "Filamendi värv."
+        },
+        "finish": {
+          "name": "Pind",
+          "description": "Filamendi pind."
+        },
+        "colors": {
+          "name": "Rohkem värve",
+          "description": "Kahe-, kolmevärvilise või üleminekuga filamendi teine ja kolmas värv hex-väärtustena, komadega eraldatud, nt #D4A640,#C8CCD2."
+        },
+        "dried": {
+          "name": "Kuivatatud",
+          "description": "Pooli viimase kuivatamise kuupäev (AAAA-KK-PP)."
+        },
+        "net_g": {
+          "name": "Netokaal",
+          "description": "Täis pooli filamendi kaal."
+        },
+        "remaining_g": {
+          "name": "Järel",
+          "description": "Poolile jäänud filament."
+        },
+        "gross_g": {
+          "name": "Kaal kaalul",
+          "description": "Pool koos filamendiga kaalul. Tühja pooli kaal lahutatakse."
+        },
+        "tare_g": {
+          "name": "Tühja pooli kaal",
+          "description": "Tühja pooli kaal. Tühi: kaubamärgi teadaolev väärtus või 200 g."
+        },
+        "price": {
+          "name": "Hind",
+          "description": "Pooli hind."
+        },
+        "location": {
+          "name": "Asukoht",
+          "description": "Kus pooli hoitakse."
+        },
+        "low_g": {
+          "name": "Oma hoiatuspiir",
+          "description": "Selle värvi hoiatuspiir üldise asemel."
+        },
+        "note": {
+          "name": "Märkus",
+          "description": "Mis tahes märkus."
+        },
+        "template": {
+          "name": "Mall",
+          "description": "Mall (nimi või id), mis täidab kõik peale värvi: kaubamärgi, materjali, pinna, netokaalu, hinna ja tühja pooli kaalu. Siin antud väljad on ülimuslikud."
+        },
+        "slot": {
+          "name": "Pesa",
+          "description": "AMS-i pesa: 1–4, 2-1 AMS 2 jaoks, ext välise pooli jaoks. Tühi tühjendab."
+        }
+      }
+    },
+    "update_spool": {
+      "name": "Uuenda pooli",
+      "description": "Muudab laos oleva pooli andmeid.",
+      "fields": {
+        "printer": {
+          "name": "Printer",
+          "description": "Ainult mitme printeriga: printeri nimi, seerianumber või kirje id. Ilma selleta kasutatakse esimest printerit."
+        },
+        "spool": {
+          "name": "Pool",
+          "description": "Poolikood (nt A-CIE-BL) või id."
+        },
+        "code": {
+          "name": "Kood",
+          "description": "Lühike poolikood, nt A-CIE-BL. Tühja korral luuakse automaatselt. Automaatne kood järgib kaubamärgi muutust (A-CIE muutub A-CIE-BL-iks); vana koodiga leitakse pool endiselt."
+        },
+        "brand": {
+          "name": "Kaubamärk",
+          "description": "Tootja, nt Bambu Lab, Sunlu, Prusament."
+        },
+        "material": {
+          "name": "Materjal",
+          "description": "PLA, PETG, ASA…"
+        },
+        "product": {
+          "name": "Filamendi tüüp",
+          "description": "Täpne tootesari, nt PLA Basic, PLA Matte, PLA+ 2.0. Tühi näitab materjali."
+        },
+        "color_name": {
+          "name": "Värvi nimi",
+          "description": "Värvi nimi, nt Must."
+        },
+        "color": {
+          "name": "Värv",
+          "description": "Filamendi värv."
+        },
+        "finish": {
+          "name": "Pind",
+          "description": "Filamendi pind."
+        },
+        "colors": {
+          "name": "Rohkem värve",
+          "description": "Kahe-, kolmevärvilise või üleminekuga filamendi teine ja kolmas värv hex-väärtustena, komadega eraldatud, nt #D4A640,#C8CCD2."
+        },
+        "dried": {
+          "name": "Kuivatatud",
+          "description": "Pooli viimase kuivatamise kuupäev (AAAA-KK-PP)."
+        },
+        "net_g": {
+          "name": "Netokaal",
+          "description": "Täis pooli filamendi kaal."
+        },
+        "remaining_g": {
+          "name": "Järel",
+          "description": "Poolile jäänud filament."
+        },
+        "gross_g": {
+          "name": "Kaal kaalul",
+          "description": "Pool koos filamendiga kaalul. Tühja pooli kaal lahutatakse."
+        },
+        "tare_g": {
+          "name": "Tühja pooli kaal",
+          "description": "Tühja pooli kaal. Tühi: kaubamärgi teadaolev väärtus või 200 g."
+        },
+        "price": {
+          "name": "Hind",
+          "description": "Pooli hind."
+        },
+        "location": {
+          "name": "Asukoht",
+          "description": "Kus pooli hoitakse."
+        },
+        "low_g": {
+          "name": "Oma hoiatuspiir",
+          "description": "Selle värvi hoiatuspiir üldise asemel."
+        },
+        "note": {
+          "name": "Märkus",
+          "description": "Mis tahes märkus."
+        },
+        "slot": {
+          "name": "Pesa",
+          "description": "AMS-i pesa: 1–4, 2-1 AMS 2 jaoks, ext välise pooli jaoks. Tühi tühjendab."
+        },
+        "empty": {
+          "name": "Tühi",
+          "description": "Pool on ära kasutatud."
+        },
+        "archived": {
+          "name": "Arhiveeritud",
+          "description": "Peida pool laost."
+        }
+      }
+    },
+    "remove_spool": {
+      "name": "Eemalda pool",
+      "description": "Arhiveerib pooli (või kustutab selle jäädavalt).",
+      "fields": {
+        "spool": {
+          "name": "Pool",
+          "description": "Poolikood (nt A-CIE-BL) või id."
+        },
+        "delete": {
+          "name": "Kustuta jäädavalt",
+          "description": "Kustuta arhiveerimise asemel."
+        }
+      }
+    },
+    "assign_slot": {
+      "name": "Määra pool pessa",
+      "description": "Ütleb, milline laos olev pool on AMS-i pesas. Jätke pool tühjaks, et pesa tühjendada.",
+      "fields": {
+        "printer": {
+          "name": "Printer",
+          "description": "Ainult mitme printeriga: printeri nimi, seerianumber või kirje id. Ilma selleta kasutatakse esimest printerit."
+        },
+        "slot": {
+          "name": "Pesa",
+          "description": "AMS-i pesa: 1–4, 2-1 AMS 2 jaoks, ext välise pooli jaoks. Tühi tühjendab."
+        },
+        "spool": {
+          "name": "Pool",
+          "description": "Poolikood (nt A-CIE-BL) või id."
+        }
+      }
+    },
+    "weigh_spool": {
+      "name": "Kaalu pool",
+      "description": "Määrab järelejäänud filamendi pooli kaalust kaalul, millest lahutatakse tühi pool.",
+      "fields": {
+        "spool": {
+          "name": "Pool",
+          "description": "Poolikood (nt A-CIE-BL) või id."
+        },
+        "gross_g": {
+          "name": "Kaal kaalul",
+          "description": "Pool koos filamendiga kaalul. Tühja pooli kaal lahutatakse."
+        },
+        "tare_g": {
+          "name": "Tühja pooli kaal",
+          "description": "Tühja pooli kaal. Tühi: kaubamärgi teadaolev väärtus või 200 g."
+        },
+        "remember_tare": {
+          "name": "Jäta kaubamärgile meelde",
+          "description": "Kasuta seda tühja pooli kaalu kaubamärgi kõigi poolide jaoks."
+        }
+      }
+    },
+    "set_empty_spool_weight": {
+      "name": "Määra tühja pooli kaal",
+      "description": "Jätab meelde, kui palju kaalub kaubamärgi tühi pool.",
+      "fields": {
+        "brand": {
+          "name": "Kaubamärk",
+          "description": "Tootja, nt Bambu Lab, Sunlu, Prusament."
+        },
+        "tare_g": {
+          "name": "Tühja pooli kaal",
+          "description": "Tühja pooli kaal. Tühi: kaubamärgi teadaolev väärtus või 200 g."
+        }
+      }
+    },
+    "import_spools": {
+      "name": "Impordi poolid",
+      "description": "Lisab poolid loendist, nt CSV-failist, mille luges juhtpaneeli kaart. Poolid, mille kood on juba laos, uuendatakse.",
+      "fields": {
+        "spools": {
+          "name": "Poolid",
+          "description": "Poolide loend samade väljadega nagu Lisa pool."
+        },
+        "update_existing": {
+          "name": "Uuenda olemasolevaid",
+          "description": "Uuenda poole, mille kood on juba laos, nende vahelejätmise asemel."
+        }
+      }
+    },
+    "filament_manager_preview": {
+      "name": "Filament Manager: impordi eelvaade",
+      "description": "Näitab, mida Bambu Filament Managerist import lisaks, millised poolid teil juba on ja kus kaalud erinevad. Midagi ei muudeta."
+    },
+    "filament_manager_import": {
+      "name": "Filament Manager: import",
+      "description": "Lisab poolid Bambu Filament Managerist (Bambu Labi integratsiooni andur Filament inventory). Teie olemasolevaid poole ei kirjutata kunagi üle ja need säilitavad oma kaalu.",
+      "fields": {
+        "add": {
+          "name": "Lisa",
+          "description": "Lisatavate poolide Filament Manageri id-d. Jätke ära, et lisada kõik uued poolid."
+        },
+        "link": {
+          "name": "Seo",
+          "description": "Filament Manageri id meie pooli id-ga, poolidele, mis on sama pool. Nende kaalu ei muudeta."
+        }
+      }
+    },
+    "filament_manager_undo": {
+      "name": "Filament Manager: võta import tagasi",
+      "description": "Eemaldab viimase impordiga lisatud poolid, kui neid vahepeal printimisel ei kasutatud ega pessa pandud."
+    },
+    "set_brand": {
+      "name": "Määra kaubamärk",
+      "description": "Lisab oma kaubamärgi või muudab selle koodilühendit ja tühja pooli kaalu.",
+      "fields": {
+        "brand": {
+          "name": "Kaubamärk",
+          "description": "Tootja, nt Bambu Lab, Sunlu, Prusament."
+        },
+        "abbreviation": {
+          "name": "Lühend",
+          "description": "Poolikoodi kaubamärgiosa, 1–4 tähte või numbrit, nt BL koodis A-CIE-BL. Tühi: tuletatakse nimest."
+        },
+        "tare_g": {
+          "name": "Tühja pooli kaal",
+          "description": "Tühja pooli kaal. Tühi: kaubamärgi teadaolev väärtus või 200 g."
+        }
+      }
+    },
+    "save_template": {
+      "name": "Salvesta mall",
+      "description": "Salvestab pooli kohta kõik peale värvi (kaubamärk, materjal, pind, netokaal, hind, tühja pooli kaal) mallina, et teiste värvide poole kiiresti lisada.",
+      "fields": {
+        "spool": {
+          "name": "Pool",
+          "description": "Pool, millest mall võetakse: kood (nt B-YEL-GEM) või id."
+        },
+        "template": {
+          "name": "Mall",
+          "description": "Muudetav või ümbernimetatav mall (nimi või id). Tühi: uus mall; sama nimega mall asendatakse."
+        },
+        "name": {
+          "name": "Nimi",
+          "description": "Malli nimi, nt Gembird ABS 1 kg. Tühi: tuletatakse kaubamärgist, materjalist ja netokaalust."
+        },
+        "brand": {
+          "name": "Kaubamärk",
+          "description": "Tootja, nt Bambu Lab, Sunlu, Prusament."
+        },
+        "material": {
+          "name": "Materjal",
+          "description": "PLA, PETG, ASA…"
+        },
+        "product": {
+          "name": "Filamendi tüüp",
+          "description": "Täpne tootesari, nt PLA Basic, PLA Matte, PLA+ 2.0. Tühi näitab materjali."
+        },
+        "finish": {
+          "name": "Pind",
+          "description": "Filamendi pind."
+        },
+        "net_g": {
+          "name": "Netokaal",
+          "description": "Täis pooli filamendi kaal."
+        },
+        "price": {
+          "name": "Hind",
+          "description": "Pooli hind."
+        },
+        "tare_g": {
+          "name": "Tühja pooli kaal",
+          "description": "Tühja pooli kaal. Tühi: kaubamärgi teadaolev väärtus või 200 g."
+        }
+      }
+    },
+    "remove_template": {
+      "name": "Eemalda mall",
+      "description": "Eemaldab poolimalli. Sellest lisatud poolid jäävad muutmata.",
+      "fields": {
+        "template": {
+          "name": "Mall",
+          "description": "Malli nimi või id."
+        }
+      }
+    },
+    "set_material": {
+      "name": "Määra materjal",
+      "description": "Lisab oma materjali koos poolikoodi algusega, muudab seda algust või eemaldab materjali.",
+      "fields": {
+        "material": {
+          "name": "Materjal",
+          "description": "PLA, PETG, ASA…"
+        },
+        "code_prefix": {
+          "name": "Koodi algus",
+          "description": "Selle materjali poolikoodi esimene osa, 1–4 tähte või numbrit, nt PEB koodis PEB-BLA-BL. Tühi: tuletatakse nimest."
+        },
+        "remove": {
+          "name": "Eemalda",
+          "description": "Eemalda see oma materjal loendist. Poolid säilitavad materjali ja koodi."
+        }
+      }
+    },
+    "add_spool_from_slot": {
+      "name": "Lisa pool AMS-i pesast",
+      "description": "Lisab lattu pooli, millest AMS pesas teatab, ja määrab selle.",
+      "fields": {
+        "printer": {
+          "name": "Printer",
+          "description": "Ainult mitme printeriga: printeri nimi, seerianumber või kirje id. Ilma selleta kasutatakse esimest printerit."
+        },
+        "slot": {
+          "name": "Pesa",
+          "description": "AMS-i pesa: 1–4, 2-1 AMS 2 jaoks, ext välise pooli jaoks. Tühi tühjendab."
+        },
+        "remaining_g": {
+          "name": "Järel",
+          "description": "Poolile jäänud filament."
+        },
+        "brand": {
+          "name": "Kaubamärk",
+          "description": "Tootja, nt Bambu Lab, Sunlu, Prusament."
+        }
+      }
+    },
+    "revert_print": {
+      "name": "Võta print tagasi",
+      "description": "Tagastab prindi poolt lahutatud filamendi (viimase, kui id-d pole antud).",
+      "fields": {
+        "printer": {
+          "name": "Printer",
+          "description": "Ainult mitme printeriga: printeri nimi, seerianumber või kirje id. Ilma selleta kasutatakse esimest printerit."
+        },
+        "print_id": {
+          "name": "Prindi id",
+          "description": "Id viimase prindi andurist. Tühi: viimane print."
+        }
+      }
+    },
+    "edit_print": {
+      "name": "Muuda printi",
+      "description": "Parandab salvestatud printi: milline pool printis iga osa ja mitu grammi. Poolid saavad grammid tagasi või kaotavad need.",
+      "fields": {
+        "printer": {
+          "name": "Printer",
+          "description": "Ainult mitme printeriga: printeri nimi, seerianumber või kirje id. Ilma selleta kasutatakse esimest printerit."
+        },
+        "print_id": {
+          "name": "Prindi id",
+          "description": "Id viimase prindi andurist või ajaloost."
+        },
+        "parts": {
+          "name": "Osad",
+          "description": "Osade loend: pesa, pool (id või kood, poolita filamendi puhul tühi) ja grammid."
+        }
+      }
+    },
+    "get_inventory": {
+      "name": "Hangi laoseis",
+      "description": "Tagastab kõik poolid, pesad ja hiljutised prindid.",
+      "fields": {
+        "printer": {
+          "name": "Printer",
+          "description": "Ainult mitme printeriga: printeri nimi, seerianumber või kirje id. Ilma selleta kasutatakse esimest printerit."
+        }
+      }
+    },
+    "mark_ordered": {
+      "name": "Märgi tellituks",
+      "description": "Märgib otsa saava värvi tellituks. Kaart näitab seda ja meeldetuletus vaikib. Märge kaob, kui värvi on taas piisavalt.",
+      "fields": {
+        "key": {
+          "name": "Värv",
+          "description": "Värvigrupi võti otsa saavate loendist (materjal|värv|pind)."
+        },
+        "ordered": {
+          "name": "Tellitud",
+          "description": "Väljas eemaldab märke."
+        }
+      }
+    },
+    "backup": {
+      "name": "Varukoopia",
+      "description": "Tagastab kogu laoseisu varukoopiana (poolid, kaubamärgid, materjalid, mallid, pesad, prindid, kuustatistika) või salvestab selle faili.",
+      "fields": {
+        "save_file": {
+          "name": "Salvesta faili",
+          "description": "Salvesta kausta config/bambu_filament_organiser/backups tagastamise asemel."
+        }
+      }
+    },
+    "restore": {
+      "name": "Taasta",
+      "description": "Asendab laoseisu varukoopiaga. Praegune olek salvestatakse esmalt faili.",
+      "fields": {
+        "backup": {
+          "name": "Varukoopia",
+          "description": "Varukoopiafaili sisu."
+        }
+      }
+    }
+  }
+}
