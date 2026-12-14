@@ -101,7 +101,8 @@
               "slot": "Bobină în AMS (necunoscută sau alocată automat)",
               "dry": "E timpul să uscați filamentul",
               "humidity": "Umiditate ridicată",
-              "fm_new": "Bobine noi în Filament Manager"
+              "fm_new": "Bobine noi în Filament Manager",
+              "month_summary": "Rezumat lunar al imprimărilor"
             }
           }
         }
@@ -140,7 +141,15 @@
         "slot": "Bobină în AMS (necunoscută sau alocată automat)",
         "dry": "E timpul să uscați filamentul",
         "humidity": "Umiditate ridicată",
-        "fm_new": "Bobine noi în Filament Manager"
+        "fm_new": "Bobine noi în Filament Manager",
+        "month_summary": "Rezumat lunar al imprimărilor"
+      }
+    },
+    "print_state": {
+      "options": {
+        "finish": "Terminată",
+        "failed": "Eșuată",
+        "cancelled": "Anulată"
       }
     }
   },
@@ -175,6 +184,18 @@
       },
       "month_cost": {
         "name": "Costuri de imprimare luna aceasta"
+      },
+      "week_cost": {
+        "name": "Costuri de imprimare săptămâna aceasta"
+      },
+      "year_cost": {
+        "name": "Costuri de imprimare anul acesta"
+      },
+      "month_waste": {
+        "name": "Filament irosit luna aceasta"
+      },
+      "month_success_rate": {
+        "name": "Rata de succes a imprimărilor luna aceasta"
       }
     },
     "select": {
@@ -678,6 +699,10 @@
         "parts": {
           "name": "Părți",
           "description": "Lista părților: slot, bobină (id sau cod, gol pentru filament fără bobină) și grame."
+        },
+        "state": {
+          "name": "Rezultat",
+          "description": "Schimbă modul în care s-a încheiat imprimarea: terminată, eșuată sau anulată. Lăsați gol pentru a o păstra."
         }
       }
     },

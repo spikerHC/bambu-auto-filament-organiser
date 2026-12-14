@@ -101,7 +101,8 @@
               "slot": "Carretel no AMS (desconhecido ou atribuído automaticamente)",
               "dry": "Hora de secar o filamento",
               "humidity": "Umidade alta",
-              "fm_new": "Novos carretéis no Filament Manager"
+              "fm_new": "Novos carretéis no Filament Manager",
+              "month_summary": "Resumo mensal das impressões"
             }
           }
         }
@@ -140,7 +141,15 @@
         "slot": "Carretel no AMS (desconhecido ou atribuído automaticamente)",
         "dry": "Hora de secar o filamento",
         "humidity": "Umidade alta",
-        "fm_new": "Novos carretéis no Filament Manager"
+        "fm_new": "Novos carretéis no Filament Manager",
+        "month_summary": "Resumo mensal das impressões"
+      }
+    },
+    "print_state": {
+      "options": {
+        "finish": "Concluída",
+        "failed": "Falhou",
+        "cancelled": "Cancelada"
       }
     }
   },
@@ -175,6 +184,18 @@
       },
       "month_cost": {
         "name": "Custos de impressão neste mês"
+      },
+      "week_cost": {
+        "name": "Custos de impressão nesta semana"
+      },
+      "year_cost": {
+        "name": "Custos de impressão neste ano"
+      },
+      "month_waste": {
+        "name": "Filamento desperdiçado neste mês"
+      },
+      "month_success_rate": {
+        "name": "Taxa de sucesso das impressões neste mês"
       }
     },
     "select": {
@@ -678,6 +699,10 @@
         "parts": {
           "name": "Partes",
           "description": "Lista de partes: slot, carretel (id ou código, vazio para filamento sem carretel) e gramas."
+        },
+        "state": {
+          "name": "Resultado",
+          "description": "Altera como a impressão terminou: concluída, falhou ou cancelada. Deixe vazio para manter."
         }
       }
     },

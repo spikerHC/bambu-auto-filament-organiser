@@ -101,7 +101,8 @@
               "slot": "Spoel in de AMS (onbekend of automatisch toegewezen)",
               "dry": "Tijd om filament te drogen",
               "humidity": "Luchtvochtigheid is hoog",
-              "fm_new": "Nieuwe spoelen in de Filament Manager"
+              "fm_new": "Nieuwe spoelen in de Filament Manager",
+              "month_summary": "Maandelijks printoverzicht"
             }
           }
         }
@@ -140,7 +141,15 @@
         "slot": "Spoel in de AMS (onbekend of automatisch toegewezen)",
         "dry": "Tijd om filament te drogen",
         "humidity": "Luchtvochtigheid is hoog",
-        "fm_new": "Nieuwe spoelen in de Filament Manager"
+        "fm_new": "Nieuwe spoelen in de Filament Manager",
+        "month_summary": "Maandelijks printoverzicht"
+      }
+    },
+    "print_state": {
+      "options": {
+        "finish": "Voltooid",
+        "failed": "Mislukt",
+        "cancelled": "Geannuleerd"
       }
     }
   },
@@ -175,6 +184,18 @@
       },
       "month_cost": {
         "name": "Printkosten deze maand"
+      },
+      "week_cost": {
+        "name": "Printkosten deze week"
+      },
+      "year_cost": {
+        "name": "Printkosten dit jaar"
+      },
+      "month_waste": {
+        "name": "Verspild filament deze maand"
+      },
+      "month_success_rate": {
+        "name": "Slagingspercentage van prints deze maand"
       }
     },
     "select": {
@@ -678,6 +699,10 @@
         "parts": {
           "name": "Delen",
           "description": "Lijst van delen: slot, spoel (id of code, leeg voor filament zonder spoel) en gram."
+        },
+        "state": {
+          "name": "Resultaat",
+          "description": "Wijzigt hoe de print eindigde: voltooid, mislukt of geannuleerd. Laat leeg om het te behouden."
         }
       }
     },

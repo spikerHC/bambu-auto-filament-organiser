@@ -101,7 +101,8 @@
               "slot": "Szpula w AMS (nieznana lub przypisana automatycznie)",
               "dry": "Czas wysuszyć filament",
               "humidity": "Wysoka wilgotność",
-              "fm_new": "Nowe szpule w Filament Managerze"
+              "fm_new": "Nowe szpule w Filament Managerze",
+              "month_summary": "Miesięczne podsumowanie wydruków"
             }
           }
         }
@@ -140,7 +141,15 @@
         "slot": "Szpula w AMS (nieznana lub przypisana automatycznie)",
         "dry": "Czas wysuszyć filament",
         "humidity": "Wysoka wilgotność",
-        "fm_new": "Nowe szpule w Filament Managerze"
+        "fm_new": "Nowe szpule w Filament Managerze",
+        "month_summary": "Miesięczne podsumowanie wydruków"
+      }
+    },
+    "print_state": {
+      "options": {
+        "finish": "Zakończony",
+        "failed": "Nieudany",
+        "cancelled": "Anulowany"
       }
     }
   },
@@ -175,6 +184,18 @@
       },
       "month_cost": {
         "name": "Koszty wydruków w tym miesiącu"
+      },
+      "week_cost": {
+        "name": "Koszty wydruków w tym tygodniu"
+      },
+      "year_cost": {
+        "name": "Koszty wydruków w tym roku"
+      },
+      "month_waste": {
+        "name": "Zmarnowany filament w tym miesiącu"
+      },
+      "month_success_rate": {
+        "name": "Skuteczność wydruków w tym miesiącu"
       }
     },
     "select": {
@@ -678,6 +699,10 @@
         "parts": {
           "name": "Części",
           "description": "Lista części: slot, szpula (id lub kod, puste dla filamentu bez szpuli) i gramy."
+        },
+        "state": {
+          "name": "Wynik",
+          "description": "Zmienia sposób zakończenia wydruku: zakończony, nieudany lub anulowany. Zostaw puste, aby go nie zmieniać."
         }
       }
     },

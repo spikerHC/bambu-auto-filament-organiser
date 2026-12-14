@@ -101,7 +101,8 @@
               "slot": "Spole AMS (nezināma vai piešķirta automātiski)",
               "dry": "Laiks žāvēt filamentu",
               "humidity": "Mitrums ir augsts",
-              "fm_new": "Jaunas spoles Filament Manager"
+              "fm_new": "Jaunas spoles Filament Manager",
+              "month_summary": "Mēneša drukas kopsavilkums"
             }
           }
         }
@@ -140,7 +141,15 @@
         "slot": "Spole AMS (nezināma vai piešķirta automātiski)",
         "dry": "Laiks žāvēt filamentu",
         "humidity": "Mitrums ir augsts",
-        "fm_new": "Jaunas spoles Filament Manager"
+        "fm_new": "Jaunas spoles Filament Manager",
+        "month_summary": "Mēneša drukas kopsavilkums"
+      }
+    },
+    "print_state": {
+      "options": {
+        "finish": "Pabeigta",
+        "failed": "Neizdevās",
+        "cancelled": "Atcelta"
       }
     }
   },
@@ -175,6 +184,18 @@
       },
       "month_cost": {
         "name": "Drukas izmaksas šomēnes"
+      },
+      "week_cost": {
+        "name": "Drukas izmaksas šonedēļ"
+      },
+      "year_cost": {
+        "name": "Drukas izmaksas šogad"
+      },
+      "month_waste": {
+        "name": "Veltīgi iztērēts filaments šomēnes"
+      },
+      "month_success_rate": {
+        "name": "Drukas sekmīgums šomēnes"
       }
     },
     "select": {
@@ -678,6 +699,10 @@
         "parts": {
           "name": "Daļas",
           "description": "Daļu saraksts: slots, spole (id vai kods, tukšs filamentam bez spoles) un grami."
+        },
+        "state": {
+          "name": "Rezultāts",
+          "description": "Maina, kā druka beidzās: pabeigta, neizdevās vai atcelta. Atstājiet tukšu, lai paliek nemainīts."
         }
       }
     },

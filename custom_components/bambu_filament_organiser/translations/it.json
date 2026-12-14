@@ -101,7 +101,8 @@
               "slot": "Bobina nell'AMS (sconosciuta o assegnata automaticamente)",
               "dry": "È ora di essiccare il filamento",
               "humidity": "Umidità alta",
-              "fm_new": "Nuove bobine nel Filament Manager"
+              "fm_new": "Nuove bobine nel Filament Manager",
+              "month_summary": "Riepilogo mensile delle stampe"
             }
           }
         }
@@ -140,7 +141,15 @@
         "slot": "Bobina nell'AMS (sconosciuta o assegnata automaticamente)",
         "dry": "È ora di essiccare il filamento",
         "humidity": "Umidità alta",
-        "fm_new": "Nuove bobine nel Filament Manager"
+        "fm_new": "Nuove bobine nel Filament Manager",
+        "month_summary": "Riepilogo mensile delle stampe"
+      }
+    },
+    "print_state": {
+      "options": {
+        "finish": "Completata",
+        "failed": "Fallita",
+        "cancelled": "Annullata"
       }
     }
   },
@@ -175,6 +184,18 @@
       },
       "month_cost": {
         "name": "Costi di stampa questo mese"
+      },
+      "week_cost": {
+        "name": "Costi di stampa questa settimana"
+      },
+      "year_cost": {
+        "name": "Costi di stampa quest'anno"
+      },
+      "month_waste": {
+        "name": "Filamento sprecato questo mese"
+      },
+      "month_success_rate": {
+        "name": "Tasso di successo delle stampe questo mese"
       }
     },
     "select": {
@@ -678,6 +699,10 @@
         "parts": {
           "name": "Parti",
           "description": "Elenco delle parti: slot, bobina (id o codice, vuoto per filamento senza bobina) e grammi."
+        },
+        "state": {
+          "name": "Risultato",
+          "description": "Cambia come è finita la stampa: completata, fallita o annullata. Lascia vuoto per mantenerlo."
         }
       }
     },

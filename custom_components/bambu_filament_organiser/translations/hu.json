@@ -101,7 +101,8 @@
               "slot": "Orsó az AMS-ben (ismeretlen vagy automatikusan hozzárendelt)",
               "dry": "Ideje szárítani a filamentet",
               "humidity": "Magas a páratartalom",
-              "fm_new": "Új orsók a Filament Managerben"
+              "fm_new": "Új orsók a Filament Managerben",
+              "month_summary": "Havi nyomtatási összesítő"
             }
           }
         }
@@ -140,7 +141,15 @@
         "slot": "Orsó az AMS-ben (ismeretlen vagy automatikusan hozzárendelt)",
         "dry": "Ideje szárítani a filamentet",
         "humidity": "Magas a páratartalom",
-        "fm_new": "Új orsók a Filament Managerben"
+        "fm_new": "Új orsók a Filament Managerben",
+        "month_summary": "Havi nyomtatási összesítő"
+      }
+    },
+    "print_state": {
+      "options": {
+        "finish": "Befejezve",
+        "failed": "Sikertelen",
+        "cancelled": "Megszakítva"
       }
     }
   },
@@ -175,6 +184,18 @@
       },
       "month_cost": {
         "name": "Nyomtatási költségek ebben a hónapban"
+      },
+      "week_cost": {
+        "name": "Nyomtatási költségek ezen a héten"
+      },
+      "year_cost": {
+        "name": "Nyomtatási költségek ebben az évben"
+      },
+      "month_waste": {
+        "name": "Elpazarolt filament ebben a hónapban"
+      },
+      "month_success_rate": {
+        "name": "Nyomtatások sikerességi aránya ebben a hónapban"
       }
     },
     "select": {
@@ -678,6 +699,10 @@
         "parts": {
           "name": "Részek",
           "description": "Részek listája: hely, orsó (azonosító vagy kód, orsó nélküli filamentnél üres) és gramm."
+        },
+        "state": {
+          "name": "Eredmény",
+          "description": "Módosítja a nyomtatás kimenetelét: befejezve, sikertelen vagy megszakítva. Hagyja üresen, ha nem kell módosítani."
         }
       }
     },

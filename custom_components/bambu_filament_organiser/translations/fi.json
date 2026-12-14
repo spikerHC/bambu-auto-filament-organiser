@@ -101,7 +101,8 @@
               "slot": "Kela AMS:ssä (tuntematon tai määritetty automaattisesti)",
               "dry": "Aika kuivata filamentti",
               "humidity": "Kosteus on korkea",
-              "fm_new": "Uusia keloja Filament Managerissa"
+              "fm_new": "Uusia keloja Filament Managerissa",
+              "month_summary": "Kuukausittainen tulostusyhteenveto"
             }
           }
         }
@@ -140,7 +141,15 @@
         "slot": "Kela AMS:ssä (tuntematon tai määritetty automaattisesti)",
         "dry": "Aika kuivata filamentti",
         "humidity": "Kosteus on korkea",
-        "fm_new": "Uusia keloja Filament Managerissa"
+        "fm_new": "Uusia keloja Filament Managerissa",
+        "month_summary": "Kuukausittainen tulostusyhteenveto"
+      }
+    },
+    "print_state": {
+      "options": {
+        "finish": "Valmis",
+        "failed": "Epäonnistui",
+        "cancelled": "Peruttu"
       }
     }
   },
@@ -175,6 +184,18 @@
       },
       "month_cost": {
         "name": "Tulostuskulut tässä kuussa"
+      },
+      "week_cost": {
+        "name": "Tulostuskulut tällä viikolla"
+      },
+      "year_cost": {
+        "name": "Tulostuskulut tänä vuonna"
+      },
+      "month_waste": {
+        "name": "Hukkaan mennyt filamentti tässä kuussa"
+      },
+      "month_success_rate": {
+        "name": "Tulostusten onnistumisprosentti tässä kuussa"
       }
     },
     "select": {
@@ -678,6 +699,10 @@
         "parts": {
           "name": "Osat",
           "description": "Osien luettelo: paikka, kela (tunnus tai koodi, tyhjä, jos filamentilla ei ole kelaa) ja grammat."
+        },
+        "state": {
+          "name": "Tulos",
+          "description": "Muuttaa tulostuksen lopputulosta: valmis, epäonnistui tai peruttu. Jätä tyhjäksi, jos haluat säilyttää sen."
         }
       }
     },

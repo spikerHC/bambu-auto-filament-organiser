@@ -101,7 +101,8 @@
               "slot": "AMS 中的料盘（未知或自动分配）",
               "dry": "该烘干耗材了",
               "humidity": "湿度过高",
-              "fm_new": "Filament Manager 中的新料盘"
+              "fm_new": "Filament Manager 中的新料盘",
+              "month_summary": "每月打印汇总"
             }
           }
         }
@@ -140,7 +141,15 @@
         "slot": "AMS 中的料盘（未知或自动分配）",
         "dry": "该烘干耗材了",
         "humidity": "湿度过高",
-        "fm_new": "Filament Manager 中的新料盘"
+        "fm_new": "Filament Manager 中的新料盘",
+        "month_summary": "每月打印汇总"
+      }
+    },
+    "print_state": {
+      "options": {
+        "finish": "已完成",
+        "failed": "失败",
+        "cancelled": "已取消"
       }
     }
   },
@@ -175,6 +184,18 @@
       },
       "month_cost": {
         "name": "本月打印成本"
+      },
+      "week_cost": {
+        "name": "本周打印成本"
+      },
+      "year_cost": {
+        "name": "今年打印成本"
+      },
+      "month_waste": {
+        "name": "本月浪费的耗材"
+      },
+      "month_success_rate": {
+        "name": "本月打印成功率"
       }
     },
     "select": {
@@ -678,6 +699,10 @@
         "parts": {
           "name": "部分",
           "description": "部分列表：槽位、料盘（id 或代码，没有料盘的耗材留空）和克数。"
+        },
+        "state": {
+          "name": "结果",
+          "description": "更改打印的结束方式：完成、失败或已取消。留空则保持不变。"
         }
       }
     },

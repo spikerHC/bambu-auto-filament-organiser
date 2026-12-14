@@ -101,7 +101,8 @@
               "slot": "Kolut u AMS-u (nepoznat ili automatski dodijeljen)",
               "dry": "Vrijeme za sušenje filamenta",
               "humidity": "Vlaga je visoka",
-              "fm_new": "Novi koluti u Filament Manageru"
+              "fm_new": "Novi koluti u Filament Manageru",
+              "month_summary": "Mjesečni sažetak ispisa"
             }
           }
         }
@@ -140,7 +141,15 @@
         "slot": "Kolut u AMS-u (nepoznat ili automatski dodijeljen)",
         "dry": "Vrijeme za sušenje filamenta",
         "humidity": "Vlaga je visoka",
-        "fm_new": "Novi koluti u Filament Manageru"
+        "fm_new": "Novi koluti u Filament Manageru",
+        "month_summary": "Mjesečni sažetak ispisa"
+      }
+    },
+    "print_state": {
+      "options": {
+        "finish": "Završen",
+        "failed": "Neuspješan",
+        "cancelled": "Otkazan"
       }
     }
   },
@@ -175,6 +184,18 @@
       },
       "month_cost": {
         "name": "Troškovi ispisa ovaj mjesec"
+      },
+      "week_cost": {
+        "name": "Troškovi ispisa ovaj tjedan"
+      },
+      "year_cost": {
+        "name": "Troškovi ispisa ove godine"
+      },
+      "month_waste": {
+        "name": "Potrošen filament uzalud ovaj mjesec"
+      },
+      "month_success_rate": {
+        "name": "Uspješnost ispisa ovaj mjesec"
       }
     },
     "select": {
@@ -678,6 +699,10 @@
         "parts": {
           "name": "Dijelovi",
           "description": "Popis dijelova: utor, kolut (id ili kod, prazno za filament bez koluta) i grami."
+        },
+        "state": {
+          "name": "Rezultat",
+          "description": "Mijenja kako je ispis završio: završen, neuspješan ili otkazan. Ostavite prazno da ostane isto."
         }
       }
     },

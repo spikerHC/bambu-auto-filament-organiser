@@ -101,7 +101,8 @@
               "slot": "Bobine dans l'AMS (inconnue ou attribuée automatiquement)",
               "dry": "Il est temps de sécher le filament",
               "humidity": "Humidité élevée",
-              "fm_new": "Nouvelles bobines dans le Filament Manager"
+              "fm_new": "Nouvelles bobines dans le Filament Manager",
+              "month_summary": "Récapitulatif mensuel des impressions"
             }
           }
         }
@@ -140,7 +141,15 @@
         "slot": "Bobine dans l'AMS (inconnue ou attribuée automatiquement)",
         "dry": "Il est temps de sécher le filament",
         "humidity": "Humidité élevée",
-        "fm_new": "Nouvelles bobines dans le Filament Manager"
+        "fm_new": "Nouvelles bobines dans le Filament Manager",
+        "month_summary": "Récapitulatif mensuel des impressions"
+      }
+    },
+    "print_state": {
+      "options": {
+        "finish": "Terminée",
+        "failed": "Échouée",
+        "cancelled": "Annulée"
       }
     }
   },
@@ -175,6 +184,18 @@
       },
       "month_cost": {
         "name": "Coût des impressions ce mois-ci"
+      },
+      "week_cost": {
+        "name": "Coût des impressions cette semaine"
+      },
+      "year_cost": {
+        "name": "Coût des impressions cette année"
+      },
+      "month_waste": {
+        "name": "Filament gaspillé ce mois-ci"
+      },
+      "month_success_rate": {
+        "name": "Taux de réussite des impressions ce mois-ci"
       }
     },
     "select": {
@@ -678,6 +699,10 @@
         "parts": {
           "name": "Parties",
           "description": "Liste des parties : emplacement, bobine (id ou code, vide pour du filament sans bobine) et grammes."
+        },
+        "state": {
+          "name": "Résultat",
+          "description": "Modifie l'issue de l'impression : terminée, échouée ou annulée. Laissez vide pour la conserver."
         }
       }
     },

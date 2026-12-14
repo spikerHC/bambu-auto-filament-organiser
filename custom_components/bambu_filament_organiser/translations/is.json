@@ -101,7 +101,8 @@
               "slot": "Kefli í AMS (óþekkt eða úthlutað sjálfkrafa)",
               "dry": "Kominn tími til að þurrka filament",
               "humidity": "Rakastig er hátt",
-              "fm_new": "Ný kefli í Filament Manager"
+              "fm_new": "Ný kefli í Filament Manager",
+              "month_summary": "Mánaðaryfirlit prentana"
             }
           }
         }
@@ -140,7 +141,15 @@
         "slot": "Kefli í AMS (óþekkt eða úthlutað sjálfkrafa)",
         "dry": "Kominn tími til að þurrka filament",
         "humidity": "Rakastig er hátt",
-        "fm_new": "Ný kefli í Filament Manager"
+        "fm_new": "Ný kefli í Filament Manager",
+        "month_summary": "Mánaðaryfirlit prentana"
+      }
+    },
+    "print_state": {
+      "options": {
+        "finish": "Lokið",
+        "failed": "Mistókst",
+        "cancelled": "Hætt við"
       }
     }
   },
@@ -175,6 +184,18 @@
       },
       "month_cost": {
         "name": "Prentkostnaður í þessum mánuði"
+      },
+      "week_cost": {
+        "name": "Prentkostnaður í þessari viku"
+      },
+      "year_cost": {
+        "name": "Prentkostnaður á þessu ári"
+      },
+      "month_waste": {
+        "name": "Sóað þráðefni í þessum mánuði"
+      },
+      "month_success_rate": {
+        "name": "Árangurshlutfall prentana í þessum mánuði"
       }
     },
     "select": {
@@ -678,6 +699,10 @@
         "parts": {
           "name": "Hlutar",
           "description": "Listi yfir hluta: hólf, kefli (auðkenni eða kóði, autt fyrir filament án keflis) og grömm."
+        },
+        "state": {
+          "name": "Niðurstaða",
+          "description": "Breytir því hvernig prentuninni lauk: lokið, mistókst eða hætt við. Skildu eftir autt til að halda því óbreyttu."
         }
       }
     },

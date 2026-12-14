@@ -101,7 +101,8 @@
               "slot": "AMS'deki makara (bilinmeyen veya otomatik atanan)",
               "dry": "Filamenti kurutma zamanı",
               "humidity": "Nem yüksek",
-              "fm_new": "Filament Manager'da yeni makaralar"
+              "fm_new": "Filament Manager'da yeni makaralar",
+              "month_summary": "Aylık baskı özeti"
             }
           }
         }
@@ -140,7 +141,15 @@
         "slot": "AMS'deki makara (bilinmeyen veya otomatik atanan)",
         "dry": "Filamenti kurutma zamanı",
         "humidity": "Nem yüksek",
-        "fm_new": "Filament Manager'da yeni makaralar"
+        "fm_new": "Filament Manager'da yeni makaralar",
+        "month_summary": "Aylık baskı özeti"
+      }
+    },
+    "print_state": {
+      "options": {
+        "finish": "Tamamlandı",
+        "failed": "Başarısız",
+        "cancelled": "İptal edildi"
       }
     }
   },
@@ -175,6 +184,18 @@
       },
       "month_cost": {
         "name": "Bu ayki baskı maliyetleri"
+      },
+      "week_cost": {
+        "name": "Bu haftaki baskı maliyetleri"
+      },
+      "year_cost": {
+        "name": "Bu yılki baskı maliyetleri"
+      },
+      "month_waste": {
+        "name": "Bu ay boşa giden filament"
+      },
+      "month_success_rate": {
+        "name": "Bu ayki baskı başarı oranı"
       }
     },
     "select": {
@@ -678,6 +699,10 @@
         "parts": {
           "name": "Parçalar",
           "description": "Parça listesi: yuva, makara (kimlik veya kod, makarasız filament için boş) ve gram."
+        },
+        "state": {
+          "name": "Sonuç",
+          "description": "Baskının nasıl bittiğini değiştirir: tamamlandı, başarısız veya iptal edildi. Korumak için boş bırakın."
         }
       }
     },

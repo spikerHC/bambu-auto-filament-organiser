@@ -101,7 +101,8 @@
               "slot": "Cívka v AMS (neznámá nebo přiřazená automaticky)",
               "dry": "Čas vysušit filament",
               "humidity": "Vysoká vlhkost",
-              "fm_new": "Nové cívky ve Filament Manageru"
+              "fm_new": "Nové cívky ve Filament Manageru",
+              "month_summary": "Měsíční souhrn tisku"
             }
           }
         }
@@ -140,7 +141,15 @@
         "slot": "Cívka v AMS (neznámá nebo přiřazená automaticky)",
         "dry": "Čas vysušit filament",
         "humidity": "Vysoká vlhkost",
-        "fm_new": "Nové cívky ve Filament Manageru"
+        "fm_new": "Nové cívky ve Filament Manageru",
+        "month_summary": "Měsíční souhrn tisku"
+      }
+    },
+    "print_state": {
+      "options": {
+        "finish": "Dokončen",
+        "failed": "Selhal",
+        "cancelled": "Zrušen"
       }
     }
   },
@@ -175,6 +184,18 @@
       },
       "month_cost": {
         "name": "Náklady na tisk tento měsíc"
+      },
+      "week_cost": {
+        "name": "Náklady na tisk tento týden"
+      },
+      "year_cost": {
+        "name": "Náklady na tisk tento rok"
+      },
+      "month_waste": {
+        "name": "Odpad filamentu tento měsíc"
+      },
+      "month_success_rate": {
+        "name": "Úspěšnost tisku tento měsíc"
       }
     },
     "select": {
@@ -678,6 +699,10 @@
         "parts": {
           "name": "Části",
           "description": "Seznam částí: slot, cívka (id nebo kód, prázdné pro filament bez cívky) a gramy."
+        },
+        "state": {
+          "name": "Výsledek",
+          "description": "Změní, jak tisk skončil: dokončen, selhal nebo zrušen. Nechte prázdné, aby se nezměnil."
         }
       }
     },

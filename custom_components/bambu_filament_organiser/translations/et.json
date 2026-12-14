@@ -101,7 +101,8 @@
               "slot": "Pool AMS-is (tundmatu või automaatselt määratud)",
               "dry": "Aeg filamenti kuivatada",
               "humidity": "Niiskus on kõrge",
-              "fm_new": "Uued poolid Filament Manageris"
+              "fm_new": "Uued poolid Filament Manageris",
+              "month_summary": "Igakuine printide kokkuvõte"
             }
           }
         }
@@ -140,7 +141,15 @@
         "slot": "Pool AMS-is (tundmatu või automaatselt määratud)",
         "dry": "Aeg filamenti kuivatada",
         "humidity": "Niiskus on kõrge",
-        "fm_new": "Uued poolid Filament Manageris"
+        "fm_new": "Uued poolid Filament Manageris",
+        "month_summary": "Igakuine printide kokkuvõte"
+      }
+    },
+    "print_state": {
+      "options": {
+        "finish": "Lõpetatud",
+        "failed": "Nurjus",
+        "cancelled": "Tühistatud"
       }
     }
   },
@@ -175,6 +184,18 @@
       },
       "month_cost": {
         "name": "Prindikulud sel kuul"
+      },
+      "week_cost": {
+        "name": "Prindikulud sel nädalal"
+      },
+      "year_cost": {
+        "name": "Prindikulud sel aastal"
+      },
+      "month_waste": {
+        "name": "Raisatud filament sel kuul"
+      },
+      "month_success_rate": {
+        "name": "Printide edukuse määr sel kuul"
       }
     },
     "select": {
@@ -678,6 +699,10 @@
         "parts": {
           "name": "Osad",
           "description": "Osade loend: pesa, pool (id või kood, poolita filamendi puhul tühi) ja grammid."
+        },
+        "state": {
+          "name": "Tulemus",
+          "description": "Muudab, kuidas print lõppes: lõpetatud, nurjus või tühistatud. Jätke tühjaks, et see jääks samaks."
         }
       }
     },

@@ -101,7 +101,8 @@
               "slot": "Cuộn trong AMS (không xác định hoặc được gán tự động)",
               "dry": "Đến lúc sấy sợi nhựa",
               "humidity": "Độ ẩm cao",
-              "fm_new": "Cuộn mới trong Filament Manager"
+              "fm_new": "Cuộn mới trong Filament Manager",
+              "month_summary": "Tóm tắt in hàng tháng"
             }
           }
         }
@@ -140,7 +141,15 @@
         "slot": "Cuộn trong AMS (không xác định hoặc được gán tự động)",
         "dry": "Đến lúc sấy sợi nhựa",
         "humidity": "Độ ẩm cao",
-        "fm_new": "Cuộn mới trong Filament Manager"
+        "fm_new": "Cuộn mới trong Filament Manager",
+        "month_summary": "Tóm tắt in hàng tháng"
+      }
+    },
+    "print_state": {
+      "options": {
+        "finish": "Hoàn tất",
+        "failed": "Thất bại",
+        "cancelled": "Đã hủy"
       }
     }
   },
@@ -175,6 +184,18 @@
       },
       "month_cost": {
         "name": "Chi phí in tháng này"
+      },
+      "week_cost": {
+        "name": "Chi phí in tuần này"
+      },
+      "year_cost": {
+        "name": "Chi phí in năm nay"
+      },
+      "month_waste": {
+        "name": "Sợi nhựa bị lãng phí tháng này"
+      },
+      "month_success_rate": {
+        "name": "Tỷ lệ in thành công tháng này"
       }
     },
     "select": {
@@ -678,6 +699,10 @@
         "parts": {
           "name": "Các phần",
           "description": "Danh sách phần: khe, cuộn (id hoặc mã, để trống cho sợi không có cuộn) và số gam."
+        },
+        "state": {
+          "name": "Kết quả",
+          "description": "Thay đổi kết quả của lần in: hoàn tất, thất bại hoặc đã hủy. Để trống để giữ nguyên."
         }
       }
     },

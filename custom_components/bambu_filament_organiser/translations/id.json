@@ -101,7 +101,8 @@
               "slot": "Spool di AMS (tidak dikenal atau ditetapkan otomatis)",
               "dry": "Saatnya mengeringkan filamen",
               "humidity": "Kelembapan tinggi",
-              "fm_new": "Spool baru di Filament Manager"
+              "fm_new": "Spool baru di Filament Manager",
+              "month_summary": "Ringkasan cetak bulanan"
             }
           }
         }
@@ -140,7 +141,15 @@
         "slot": "Spool di AMS (tidak dikenal atau ditetapkan otomatis)",
         "dry": "Saatnya mengeringkan filamen",
         "humidity": "Kelembapan tinggi",
-        "fm_new": "Spool baru di Filament Manager"
+        "fm_new": "Spool baru di Filament Manager",
+        "month_summary": "Ringkasan cetak bulanan"
+      }
+    },
+    "print_state": {
+      "options": {
+        "finish": "Selesai",
+        "failed": "Gagal",
+        "cancelled": "Dibatalkan"
       }
     }
   },
@@ -175,6 +184,18 @@
       },
       "month_cost": {
         "name": "Biaya cetak bulan ini"
+      },
+      "week_cost": {
+        "name": "Biaya cetak minggu ini"
+      },
+      "year_cost": {
+        "name": "Biaya cetak tahun ini"
+      },
+      "month_waste": {
+        "name": "Filamen terbuang bulan ini"
+      },
+      "month_success_rate": {
+        "name": "Tingkat keberhasilan cetak bulan ini"
       }
     },
     "select": {
@@ -678,6 +699,10 @@
         "parts": {
           "name": "Bagian",
           "description": "Daftar bagian: slot, spool (id atau kode, kosong untuk filamen tanpa spool), dan gram."
+        },
+        "state": {
+          "name": "Hasil",
+          "description": "Mengubah cara cetakan berakhir: selesai, gagal, atau dibatalkan. Kosongkan untuk tetap seperti semula."
         }
       }
     },

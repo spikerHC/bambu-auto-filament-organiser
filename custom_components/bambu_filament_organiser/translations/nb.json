@@ -101,7 +101,8 @@
               "slot": "Spole i AMS (ukjent eller tildelt automatisk)",
               "dry": "På tide å tørke filament",
               "humidity": "Høy luftfuktighet",
-              "fm_new": "Nye spoler i Filament Manager"
+              "fm_new": "Nye spoler i Filament Manager",
+              "month_summary": "Månedlig utskriftsoppsummering"
             }
           }
         }
@@ -140,7 +141,15 @@
         "slot": "Spole i AMS (ukjent eller tildelt automatisk)",
         "dry": "På tide å tørke filament",
         "humidity": "Høy luftfuktighet",
-        "fm_new": "Nye spoler i Filament Manager"
+        "fm_new": "Nye spoler i Filament Manager",
+        "month_summary": "Månedlig utskriftsoppsummering"
+      }
+    },
+    "print_state": {
+      "options": {
+        "finish": "Ferdig",
+        "failed": "Mislyktes",
+        "cancelled": "Avbrutt"
       }
     }
   },
@@ -175,6 +184,18 @@
       },
       "month_cost": {
         "name": "Utskriftskostnader denne måneden"
+      },
+      "week_cost": {
+        "name": "Utskriftskostnader denne uken"
+      },
+      "year_cost": {
+        "name": "Utskriftskostnader i år"
+      },
+      "month_waste": {
+        "name": "Bortkastet filament denne måneden"
+      },
+      "month_success_rate": {
+        "name": "Suksessrate for utskrifter denne måneden"
       }
     },
     "select": {
@@ -678,6 +699,10 @@
         "parts": {
           "name": "Deler",
           "description": "Liste over deler: plass, spole (id eller kode, tom for filament uten spole) og gram."
+        },
+        "state": {
+          "name": "Resultat",
+          "description": "Endrer hvordan utskriften endte: ferdig, mislyktes eller avbrutt. La stå tomt for å beholde den."
         }
       }
     },

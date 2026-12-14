@@ -101,7 +101,8 @@
               "slot": "AMS のスプール（不明または自動割り当て）",
               "dry": "フィラメントを乾燥する時期",
               "humidity": "湿度が高い",
-              "fm_new": "Filament Manager の新しいスプール"
+              "fm_new": "Filament Manager の新しいスプール",
+              "month_summary": "月間印刷サマリー"
             }
           }
         }
@@ -140,7 +141,15 @@
         "slot": "AMS のスプール（不明または自動割り当て）",
         "dry": "フィラメントを乾燥する時期",
         "humidity": "湿度が高い",
-        "fm_new": "Filament Manager の新しいスプール"
+        "fm_new": "Filament Manager の新しいスプール",
+        "month_summary": "月間印刷サマリー"
+      }
+    },
+    "print_state": {
+      "options": {
+        "finish": "完了",
+        "failed": "失敗",
+        "cancelled": "キャンセル"
       }
     }
   },
@@ -175,6 +184,18 @@
       },
       "month_cost": {
         "name": "今月の印刷コスト"
+      },
+      "week_cost": {
+        "name": "今週の印刷コスト"
+      },
+      "year_cost": {
+        "name": "今年の印刷コスト"
+      },
+      "month_waste": {
+        "name": "今月無駄にしたフィラメント"
+      },
+      "month_success_rate": {
+        "name": "今月の印刷成功率"
       }
     },
     "select": {
@@ -678,6 +699,10 @@
         "parts": {
           "name": "パーツ",
           "description": "パーツの一覧：スロット、スプール（id またはコード、スプールのないフィラメントは空欄）、グラム。"
+        },
+        "state": {
+          "name": "結果",
+          "description": "印刷の終了状態を変更します：完了、失敗、キャンセル。空欄のままなら変更しません。"
         }
       }
     },

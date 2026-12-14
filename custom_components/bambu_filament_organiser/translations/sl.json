@@ -101,7 +101,8 @@
               "slot": "Tuljava v AMS (neznana ali samodejno dodeljena)",
               "dry": "Čas za sušenje filamenta",
               "humidity": "Vlaga je visoka",
-              "fm_new": "Nove tuljave v Filament Managerju"
+              "fm_new": "Nove tuljave v Filament Managerju",
+              "month_summary": "Mesečni povzetek tiskanja"
             }
           }
         }
@@ -140,7 +141,15 @@
         "slot": "Tuljava v AMS (neznana ali samodejno dodeljena)",
         "dry": "Čas za sušenje filamenta",
         "humidity": "Vlaga je visoka",
-        "fm_new": "Nove tuljave v Filament Managerju"
+        "fm_new": "Nove tuljave v Filament Managerju",
+        "month_summary": "Mesečni povzetek tiskanja"
+      }
+    },
+    "print_state": {
+      "options": {
+        "finish": "Končano",
+        "failed": "Neuspešno",
+        "cancelled": "Preklicano"
       }
     }
   },
@@ -175,6 +184,18 @@
       },
       "month_cost": {
         "name": "Stroški tiskanja ta mesec"
+      },
+      "week_cost": {
+        "name": "Stroški tiskanja ta teden"
+      },
+      "year_cost": {
+        "name": "Stroški tiskanja to leto"
+      },
+      "month_waste": {
+        "name": "Zapravljen filament ta mesec"
+      },
+      "month_success_rate": {
+        "name": "Uspešnost tiskanja ta mesec"
       }
     },
     "select": {
@@ -678,6 +699,10 @@
         "parts": {
           "name": "Deli",
           "description": "Seznam delov: reža, tuljava (id ali koda, prazno za filament brez tuljave) in grami."
+        },
+        "state": {
+          "name": "Rezultat",
+          "description": "Spremeni, kako se je tiskanje končalo: končano, neuspešno ali preklicano. Pustite prazno, da ostane nespremenjeno."
         }
       }
     },

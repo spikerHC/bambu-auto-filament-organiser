@@ -101,7 +101,8 @@
               "slot": "AMS 中的料盤（未知或已自動分配）",
               "dry": "該烘乾線材了",
               "humidity": "濕度過高",
-              "fm_new": "Filament Manager 中的新料盤"
+              "fm_new": "Filament Manager 中的新料盤",
+              "month_summary": "每月列印彙總"
             }
           }
         }
@@ -140,7 +141,15 @@
         "slot": "AMS 中的料盤（未知或已自動分配）",
         "dry": "該烘乾線材了",
         "humidity": "濕度過高",
-        "fm_new": "Filament Manager 中的新料盤"
+        "fm_new": "Filament Manager 中的新料盤",
+        "month_summary": "每月列印彙總"
+      }
+    },
+    "print_state": {
+      "options": {
+        "finish": "已完成",
+        "failed": "失敗",
+        "cancelled": "已取消"
       }
     }
   },
@@ -175,6 +184,18 @@
       },
       "month_cost": {
         "name": "本月列印成本"
+      },
+      "week_cost": {
+        "name": "本週列印成本"
+      },
+      "year_cost": {
+        "name": "今年列印成本"
+      },
+      "month_waste": {
+        "name": "本月浪費的耗材"
+      },
+      "month_success_rate": {
+        "name": "本月列印成功率"
       }
     },
     "select": {
@@ -678,6 +699,10 @@
         "parts": {
           "name": "部分",
           "description": "部分清單：槽位、料盤（ID 或代碼，無料盤的線材留空）和克數。"
+        },
+        "state": {
+          "name": "結果",
+          "description": "變更列印的結束方式：完成、失敗或已取消。留空則維持不變。"
         }
       }
     },

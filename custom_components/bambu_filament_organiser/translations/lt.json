@@ -101,7 +101,8 @@
               "slot": "Ritė AMS (nežinoma arba priskirta automatiškai)",
               "dry": "Laikas džiovinti giją",
               "humidity": "Didelė drėgmė",
-              "fm_new": "Naujos ritės Filament Manager"
+              "fm_new": "Naujos ritės Filament Manager",
+              "month_summary": "Mėnesio spausdinimo suvestinė"
             }
           }
         }
@@ -140,7 +141,15 @@
         "slot": "Ritė AMS (nežinoma arba priskirta automatiškai)",
         "dry": "Laikas džiovinti giją",
         "humidity": "Didelė drėgmė",
-        "fm_new": "Naujos ritės Filament Manager"
+        "fm_new": "Naujos ritės Filament Manager",
+        "month_summary": "Mėnesio spausdinimo suvestinė"
+      }
+    },
+    "print_state": {
+      "options": {
+        "finish": "Baigtas",
+        "failed": "Nepavyko",
+        "cancelled": "Atšauktas"
       }
     }
   },
@@ -175,6 +184,18 @@
       },
       "month_cost": {
         "name": "Spausdinimo išlaidos šį mėnesį"
+      },
+      "week_cost": {
+        "name": "Spausdinimo išlaidos šią savaitę"
+      },
+      "year_cost": {
+        "name": "Spausdinimo išlaidos šiais metais"
+      },
+      "month_waste": {
+        "name": "Veltui sunaudotas filamentas šį mėnesį"
+      },
+      "month_success_rate": {
+        "name": "Spausdinimo sėkmės rodiklis šį mėnesį"
       }
     },
     "select": {
@@ -678,6 +699,10 @@
         "parts": {
           "name": "Dalys",
           "description": "Dalių sąrašas: lizdas, ritė (id ar kodas, tuščia gijai be ritės) ir gramai."
+        },
+        "state": {
+          "name": "Rezultatas",
+          "description": "Pakeičia, kaip baigėsi spausdinimas: baigtas, nepavyko arba atšauktas. Palikite tuščią, kad liktų kaip yra."
         }
       }
     },

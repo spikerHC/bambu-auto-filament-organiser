@@ -101,7 +101,8 @@
               "slot": "Kalem u AMS-u (nepoznat ili automatski dodeljen)",
               "dry": "Vreme je za sušenje filamenta",
               "humidity": "Vlažnost je visoka",
-              "fm_new": "Novi kalemovi u Filament Manager-u"
+              "fm_new": "Novi kalemovi u Filament Manager-u",
+              "month_summary": "Mesečni rezime štampe"
             }
           }
         }
@@ -140,7 +141,15 @@
         "slot": "Kalem u AMS-u (nepoznat ili automatski dodeljen)",
         "dry": "Vreme je za sušenje filamenta",
         "humidity": "Vlažnost je visoka",
-        "fm_new": "Novi kalemovi u Filament Manager-u"
+        "fm_new": "Novi kalemovi u Filament Manager-u",
+        "month_summary": "Mesečni rezime štampe"
+      }
+    },
+    "print_state": {
+      "options": {
+        "finish": "Završena",
+        "failed": "Neuspela",
+        "cancelled": "Otkazana"
       }
     }
   },
@@ -175,6 +184,18 @@
       },
       "month_cost": {
         "name": "Troškovi štampe ovog meseca"
+      },
+      "week_cost": {
+        "name": "Troškovi štampe ove nedelje"
+      },
+      "year_cost": {
+        "name": "Troškovi štampe ove godine"
+      },
+      "month_waste": {
+        "name": "Bačen filament ovog meseca"
+      },
+      "month_success_rate": {
+        "name": "Uspešnost štampe ovog meseca"
       }
     },
     "select": {
@@ -678,6 +699,10 @@
         "parts": {
           "name": "Delovi",
           "description": "Lista delova: slot, kalem (id ili kod, prazno za filament bez kalema) i grami."
+        },
+        "state": {
+          "name": "Rezultat",
+          "description": "Menja kako je štampa završena: završena, neuspela ili otkazana. Ostavite prazno da ostane isto."
         }
       }
     },

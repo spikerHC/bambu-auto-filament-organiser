@@ -101,7 +101,8 @@
               "slot": "Spule im AMS (unbekannt oder automatisch zugeordnet)",
               "dry": "Zeit, Filament zu trocknen",
               "humidity": "Luftfeuchtigkeit ist hoch",
-              "fm_new": "Neue Spulen im Filament Manager"
+              "fm_new": "Neue Spulen im Filament Manager",
+              "month_summary": "Monatliche Druckzusammenfassung"
             }
           }
         }
@@ -140,7 +141,15 @@
         "slot": "Spule im AMS (unbekannt oder automatisch zugeordnet)",
         "dry": "Zeit, Filament zu trocknen",
         "humidity": "Luftfeuchtigkeit ist hoch",
-        "fm_new": "Neue Spulen im Filament Manager"
+        "fm_new": "Neue Spulen im Filament Manager",
+        "month_summary": "Monatliche Druckzusammenfassung"
+      }
+    },
+    "print_state": {
+      "options": {
+        "finish": "Abgeschlossen",
+        "failed": "Fehlgeschlagen",
+        "cancelled": "Abgebrochen"
       }
     }
   },
@@ -175,6 +184,18 @@
       },
       "month_cost": {
         "name": "Druckkosten diesen Monat"
+      },
+      "week_cost": {
+        "name": "Druckkosten diese Woche"
+      },
+      "year_cost": {
+        "name": "Druckkosten dieses Jahr"
+      },
+      "month_waste": {
+        "name": "Verschwendetes Filament diesen Monat"
+      },
+      "month_success_rate": {
+        "name": "Druck-Erfolgsquote diesen Monat"
       }
     },
     "select": {
@@ -678,6 +699,10 @@
         "parts": {
           "name": "Teile",
           "description": "Liste der Teile: Slot, Spule (Id oder Code, leer für Filament ohne Spule) und Gramm."
+        },
+        "state": {
+          "name": "Ergebnis",
+          "description": "Ändert, wie der Druck endete: abgeschlossen, fehlgeschlagen oder abgebrochen. Leer lassen, um es beizubehalten."
         }
       }
     },

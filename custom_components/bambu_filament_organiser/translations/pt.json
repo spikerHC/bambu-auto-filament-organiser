@@ -101,7 +101,8 @@
               "slot": "Bobina no AMS (desconhecida ou atribuída automaticamente)",
               "dry": "Hora de secar o filamento",
               "humidity": "Humidade elevada",
-              "fm_new": "Novas bobinas no Filament Manager"
+              "fm_new": "Novas bobinas no Filament Manager",
+              "month_summary": "Resumo mensal das impressões"
             }
           }
         }
@@ -140,7 +141,15 @@
         "slot": "Bobina no AMS (desconhecida ou atribuída automaticamente)",
         "dry": "Hora de secar o filamento",
         "humidity": "Humidade elevada",
-        "fm_new": "Novas bobinas no Filament Manager"
+        "fm_new": "Novas bobinas no Filament Manager",
+        "month_summary": "Resumo mensal das impressões"
+      }
+    },
+    "print_state": {
+      "options": {
+        "finish": "Concluída",
+        "failed": "Falhada",
+        "cancelled": "Cancelada"
       }
     }
   },
@@ -175,6 +184,18 @@
       },
       "month_cost": {
         "name": "Custos de impressão este mês"
+      },
+      "week_cost": {
+        "name": "Custos de impressão esta semana"
+      },
+      "year_cost": {
+        "name": "Custos de impressão este ano"
+      },
+      "month_waste": {
+        "name": "Filamento desperdiçado este mês"
+      },
+      "month_success_rate": {
+        "name": "Taxa de sucesso das impressões este mês"
       }
     },
     "select": {
@@ -678,6 +699,10 @@
         "parts": {
           "name": "Partes",
           "description": "Lista de partes: ranhura, bobina (id ou código, vazio para filamento sem bobina) e gramas."
+        },
+        "state": {
+          "name": "Resultado",
+          "description": "Altera como a impressão terminou: concluída, falhada ou cancelada. Deixe vazio para manter."
         }
       }
     },

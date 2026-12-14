@@ -101,7 +101,8 @@
               "slot": "Bobina a l'AMS (desconeguda o assignada automàticament)",
               "dry": "És hora d'assecar el filament",
               "humidity": "La humitat és alta",
-              "fm_new": "Bobines noves al Filament Manager"
+              "fm_new": "Bobines noves al Filament Manager",
+              "month_summary": "Resum mensual d'impressions"
             }
           }
         }
@@ -140,7 +141,15 @@
         "slot": "Bobina a l'AMS (desconeguda o assignada automàticament)",
         "dry": "És hora d'assecar el filament",
         "humidity": "La humitat és alta",
-        "fm_new": "Bobines noves al Filament Manager"
+        "fm_new": "Bobines noves al Filament Manager",
+        "month_summary": "Resum mensual d'impressions"
+      }
+    },
+    "print_state": {
+      "options": {
+        "finish": "Acabada",
+        "failed": "Fallida",
+        "cancelled": "Cancel·lada"
       }
     }
   },
@@ -175,6 +184,18 @@
       },
       "month_cost": {
         "name": "Costos d'impressió aquest mes"
+      },
+      "week_cost": {
+        "name": "Costos d'impressió aquesta setmana"
+      },
+      "year_cost": {
+        "name": "Costos d'impressió aquest any"
+      },
+      "month_waste": {
+        "name": "Filament malbaratat aquest mes"
+      },
+      "month_success_rate": {
+        "name": "Taxa d'èxit de les impressions aquest mes"
       }
     },
     "select": {
@@ -678,6 +699,10 @@
         "parts": {
           "name": "Parts",
           "description": "Llista de parts: ranura, bobina (id o codi, buit per a filament sense bobina) i grams."
+        },
+        "state": {
+          "name": "Resultat",
+          "description": "Canvia com ha acabat la impressió: acabada, fallida o cancel·lada. Deixa-ho buit per mantenir-ho."
         }
       }
     },
