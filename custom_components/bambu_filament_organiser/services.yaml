@@ -107,6 +107,10 @@ update_spool:
     empty:
       selector:
         boolean:
+    weighed:
+      example: "2026-01-31"
+      selector:
+        text:
     archived:
       selector:
         boolean:
@@ -276,6 +280,101 @@ get_inventory:
   fields:
     printer:
       example: "Bambu Lab P1S"
+      selector:
+        text:
+
+save_maintenance:
+  fields:
+    printer: &printer
+      example: "Bambu Lab P1S"
+      selector:
+        text:
+    task:
+      example: plate
+      selector:
+        text:
+    kind:
+      required: true
+      default: custom
+      selector:
+        select:
+          options: [plate, lube, nozzle, custom]
+    name:
+      example: Replace the belt
+      selector:
+        text:
+    every_h:
+      required: true
+      selector:
+        number: {min: 0, max: 100000, step: 1, unit_of_measurement: h, mode: box}
+maintenance_done:
+  fields:
+    printer: *printer
+    task:
+      required: true
+      example: plate
+      selector:
+        text:
+remove_maintenance:
+  fields:
+    printer: *printer
+    task:
+      required: true
+      example: plate
+      selector:
+        text:
+save_project:
+  fields:
+    project:
+      selector:
+        text:
+    name:
+      example: Lamp for Anna
+      selector:
+        text:
+    customer:
+      selector:
+        text:
+    pieces:
+      default: 1
+      selector:
+        number: {min: 1, max: 100000, step: 1, mode: box}
+    extra:
+      selector:
+        number: {min: 0, max: 1000000, step: 0.01, mode: box}
+    margin:
+      default: 30
+      selector:
+        number: {min: 0, max: 1000, step: 1, unit_of_measurement: "%", mode: box}
+    closed:
+      selector:
+        boolean:
+    note:
+      selector:
+        text:
+    active:
+      selector:
+        boolean:
+remove_project:
+  fields:
+    project:
+      required: true
+      selector:
+        text:
+set_print_project:
+  fields:
+    print_id:
+      required: true
+      selector:
+        text:
+    project:
+      selector:
+        text:
+report:
+  fields:
+    month:
+      required: true
+      example: "2026-01"
       selector:
         text:
 

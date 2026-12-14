@@ -67,6 +67,7 @@
           "power_sensor": "Sensor de potência da tomada da impressora (opcional)",
           "fm_daily": "Verificar o Bambu Filament Manager todos os dias",
           "dry_days": "Lembrete de secagem após (dias)",
+          "stock_check_days": "Lembrete de conferência de estoque após (dias)",
           "humidity_sensor": "Sensor de umidade (opcional)",
           "humidity_max": "Umidade máxima (%)"
         },
@@ -85,6 +86,7 @@
           "power_sensor": "Sensor de potência (W) de uma tomada inteligente. As leituras são somadas em kWh em cada impressão, para tomadas sem medidor de energia ou com um que atualiza raramente. Se também houver um medidor de energia, o medidor é usado.",
           "fm_daily": "Uma vez por dia (às 10:00) o Filament Manager é verificado em busca de carretéis novos. Você recebe uma notificação com um botão para adicioná-los; nada é adicionado sozinho.",
           "dry_days": "Lembra você de secar um carretel no AMS esse número de dias após a data de secagem definida no editor do carretel. 0 desativa.",
+          "stock_check_days": "Lembra você uma vez por semana de pesar os carretéis que não são pesados há este número de dias. 0 desativa.",
           "humidity_sensor": "Umidade junto ao filamento, por ex. a umidade do AMS ou um sensor na sua caixa secadora. Mostrada no cartão, com uma notificação quando está alta demais.",
           "humidity_max": "Acima desta umidade você recebe uma notificação."
         },
@@ -101,7 +103,9 @@
               "slot": "Carretel no AMS (desconhecido ou atribuído automaticamente)",
               "dry": "Hora de secar o filamento",
               "humidity": "Umidade alta",
-              "fm_new": "Novos carretéis no Filament Manager"
+              "fm_new": "Novos carretéis no Filament Manager",
+              "maint": "Manutenção da impressora pendente",
+              "stock_check": "Hora de pesar os carretéis"
             }
           }
         }
@@ -140,7 +144,9 @@
         "slot": "Carretel no AMS (desconhecido ou atribuído automaticamente)",
         "dry": "Hora de secar o filamento",
         "humidity": "Umidade alta",
-        "fm_new": "Novos carretéis no Filament Manager"
+        "fm_new": "Novos carretéis no Filament Manager",
+        "maint": "Manutenção da impressora pendente",
+        "stock_check": "Hora de pesar os carretéis"
       }
     }
   },
@@ -175,6 +181,9 @@
       },
       "month_cost": {
         "name": "Custos de impressão neste mês"
+      },
+      "print_hours": {
+        "name": "Horas de impressão"
       }
     },
     "select": {
@@ -191,6 +200,9 @@
       },
       "mismatch_ext": {
         "name": "Verificação do carretel externo {n}"
+      },
+      "maintenance": {
+        "name": "Manutenção pendente"
       }
     }
   },
@@ -248,6 +260,21 @@
     },
     "bad_backup": {
       "message": "Este não é um backup do Bambu Auto Filament Organiser."
+    },
+    "task_not_found": {
+      "message": "A tarefa de manutenção não foi encontrada."
+    },
+    "bad_task_kind": {
+      "message": "O tipo da tarefa precisa ser plate, lube, nozzle ou custom."
+    },
+    "task_name": {
+      "message": "Uma tarefa de manutenção personalizada precisa de um nome."
+    },
+    "project_not_found": {
+      "message": "O projeto não foi encontrado."
+    },
+    "project_name": {
+      "message": "Um projeto precisa de um nome."
     }
   },
   "services": {
@@ -428,6 +455,10 @@
         "archived": {
           "name": "Arquivado",
           "description": "Oculta o carretel do estoque."
+        },
+        "weighed": {
+          "name": "Pesado",
+          "description": "Data em que o carretel foi pesado pela última vez (YYYY-MM-DD). Definida automaticamente quando você pesa o carretel ou altera o peso restante."
         }
       }
     },
@@ -722,6 +753,136 @@
         "backup": {
           "name": "Backup",
           "description": "O conteúdo de um arquivo de backup."
+        }
+      }
+    },
+    "save_maintenance": {
+      "name": "Salvar tarefa de manutenção",
+      "description": "Adiciona uma tarefa de manutenção de uma impressora ou altera a frequência dela. As horas de impressão vêm das impressões registradas.",
+      "fields": {
+        "printer": {
+          "name": "Impressora",
+          "description": "Nome da impressora ou ID da entrada. Deixe vazio para a primeira impressora."
+        },
+        "task": {
+          "name": "Tarefa",
+          "description": "ID de uma tarefa existente para alterar. Deixe vazio para adicionar uma nova."
+        },
+        "kind": {
+          "name": "Tipo",
+          "description": "plate (limpar a mesa), lube (lubrificar as hastes), nozzle (verificar o bico) ou custom."
+        },
+        "name": {
+          "name": "Nome",
+          "description": "Nome de uma tarefa personalizada."
+        },
+        "every_h": {
+          "name": "A cada (horas)",
+          "description": "Horas de impressão entre duas vezes em que a tarefa fica pendente. 0 desativa o lembrete."
+        }
+      }
+    },
+    "maintenance_done": {
+      "name": "Manutenção feita",
+      "description": "Marca uma tarefa de manutenção como feita agora e volta a contar as horas de impressão.",
+      "fields": {
+        "printer": {
+          "name": "Impressora",
+          "description": "Nome da impressora ou ID da entrada. Deixe vazio para a primeira impressora."
+        },
+        "task": {
+          "name": "Tarefa",
+          "description": "ID da tarefa."
+        }
+      }
+    },
+    "remove_maintenance": {
+      "name": "Remover tarefa de manutenção",
+      "description": "Exclui uma tarefa de manutenção de uma impressora.",
+      "fields": {
+        "printer": {
+          "name": "Impressora",
+          "description": "Nome da impressora ou ID da entrada. Deixe vazio para a primeira impressora."
+        },
+        "task": {
+          "name": "Tarefa",
+          "description": "ID da tarefa."
+        }
+      }
+    },
+    "save_project": {
+      "name": "Salvar projeto",
+      "description": "Adiciona um projeto (um grupo de impressões com preço de venda) ou altera um.",
+      "fields": {
+        "project": {
+          "name": "Projeto",
+          "description": "ID de um projeto existente para alterar. Deixe vazio para adicionar um novo."
+        },
+        "name": {
+          "name": "Nome",
+          "description": "Nome do projeto."
+        },
+        "customer": {
+          "name": "Cliente",
+          "description": "Para quem são as impressões."
+        },
+        "pieces": {
+          "name": "Peças",
+          "description": "Quantas peças o projeto produz (para o preço por peça)."
+        },
+        "extra": {
+          "name": "Outros custos",
+          "description": "Embalagem, mão de obra e outros custos somados ao custo das impressões."
+        },
+        "margin": {
+          "name": "Margem (%)",
+          "description": "Margem somada ao custo total para obter o preço de venda."
+        },
+        "closed": {
+          "name": "Encerrado",
+          "description": "Um projeto encerrado não recebe novas impressões."
+        },
+        "note": {
+          "name": "Observação",
+          "description": "Texto livre."
+        },
+        "active": {
+          "name": "As novas impressões vão para cá",
+          "description": "Ativado: as impressões concluídas são colocadas neste projeto. Desativado: deixa de fazer isso se este projeto for o ativo."
+        }
+      }
+    },
+    "remove_project": {
+      "name": "Remover projeto",
+      "description": "Exclui um projeto. As impressões dele ficam, sem projeto.",
+      "fields": {
+        "project": {
+          "name": "Projeto",
+          "description": "ID do projeto."
+        }
+      }
+    },
+    "set_print_project": {
+      "name": "Definir o projeto de uma impressão",
+      "description": "Coloca uma impressão registrada em um projeto ou a tira de um.",
+      "fields": {
+        "print_id": {
+          "name": "Impressão",
+          "description": "ID da impressão do histórico de impressões."
+        },
+        "project": {
+          "name": "Projeto",
+          "description": "ID do projeto. Deixe vazio para tirar a impressão do projeto dela."
+        }
+      }
+    },
+    "report": {
+      "name": "Relatório mensal",
+      "description": "Retorna as impressões de um mês com custos e totais, para a contabilidade.",
+      "fields": {
+        "month": {
+          "name": "Mês",
+          "description": "Mês no formato YYYY-MM."
         }
       }
     }

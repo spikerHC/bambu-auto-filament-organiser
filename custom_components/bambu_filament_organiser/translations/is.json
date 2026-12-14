@@ -67,6 +67,7 @@
           "power_sensor": "Aflskynjari innstungu prentarans (valfrjálst)",
           "fm_daily": "Athuga Bambu Filament Manager daglega",
           "dry_days": "Áminning um þurrkun eftir (daga)",
+          "stock_check_days": "Áminning um birgðaathugun eftir (daga)",
           "humidity_sensor": "Rakaskynjari (valfrjálst)",
           "humidity_max": "Hámarksrakastig (%)"
         },
@@ -85,6 +86,7 @@
           "power_sensor": "Aflskynjari (W) snjallinnstungu. Mælingarnar eru lagðar saman í kWst fyrir hverja prentun, fyrir innstungur án orkumælis eða með mæli sem uppfærist sjaldan. Ef orkumælir er líka valinn er mælirinn notaður.",
           "fm_daily": "Einu sinni á dag (kl. 10:00) er Filament Manager athugaður með tilliti til nýrra kefla. Þú færð tilkynningu með hnappi til að bæta þeim við; engu er bætt við sjálfkrafa.",
           "dry_days": "Minnir þig á að þurrka kefli í AMS þetta mörgum dögum eftir þurrkunardaginn sem er stilltur í keflaritlinum. 0 slekkur á því.",
+          "stock_check_days": "Minnir þig einu sinni í viku á að vigta kefli sem hafa ekki verið vigtuð í þennan fjölda daga. 0 slekkur á þessu.",
           "humidity_sensor": "Rakastig við filamentið, t.d. raki í AMS eða skynjari í þurrkboxinu þínu. Sýnt á spjaldinu, með tilkynningu þegar það er of hátt.",
           "humidity_max": "Yfir þessu rakastigi færðu tilkynningu."
         },
@@ -101,7 +103,9 @@
               "slot": "Kefli í AMS (óþekkt eða úthlutað sjálfkrafa)",
               "dry": "Kominn tími til að þurrka filament",
               "humidity": "Rakastig er hátt",
-              "fm_new": "Ný kefli í Filament Manager"
+              "fm_new": "Ný kefli í Filament Manager",
+              "maint": "Viðhald prentarans er á gjalddaga",
+              "stock_check": "Kominn tími til að vigta kefli"
             }
           }
         }
@@ -140,7 +144,9 @@
         "slot": "Kefli í AMS (óþekkt eða úthlutað sjálfkrafa)",
         "dry": "Kominn tími til að þurrka filament",
         "humidity": "Rakastig er hátt",
-        "fm_new": "Ný kefli í Filament Manager"
+        "fm_new": "Ný kefli í Filament Manager",
+        "maint": "Viðhald prentarans er á gjalddaga",
+        "stock_check": "Kominn tími til að vigta kefli"
       }
     }
   },
@@ -175,6 +181,9 @@
       },
       "month_cost": {
         "name": "Prentkostnaður í þessum mánuði"
+      },
+      "print_hours": {
+        "name": "Prenttímar"
       }
     },
     "select": {
@@ -191,6 +200,9 @@
       },
       "mismatch_ext": {
         "name": "Athugun ytra keflis {n}"
+      },
+      "maintenance": {
+        "name": "Viðhalds er þörf"
       }
     }
   },
@@ -248,6 +260,21 @@
     },
     "bad_backup": {
       "message": "Þetta er ekki öryggisafrit af Bambu Auto Filament Organiser."
+    },
+    "task_not_found": {
+      "message": "Viðhaldsverkefnið fannst ekki."
+    },
+    "bad_task_kind": {
+      "message": "Tegund verkefnis verður að vera plate, lube, nozzle eða custom."
+    },
+    "task_name": {
+      "message": "Sérsniðið viðhaldsverkefni þarf að hafa nafn."
+    },
+    "project_not_found": {
+      "message": "Verkefnið fannst ekki."
+    },
+    "project_name": {
+      "message": "Verkefni þarf að hafa nafn."
     }
   },
   "services": {
@@ -428,6 +455,10 @@
         "archived": {
           "name": "Í safni",
           "description": "Felur keflið á lagernum."
+        },
+        "weighed": {
+          "name": "Vigtað",
+          "description": "Dagsetning þegar keflið var síðast vigtað (YYYY-MM-DD). Er stillt sjálfkrafa þegar þú vigtar keflið eða breytir þyngd sem eftir er."
         }
       }
     },
@@ -722,6 +753,136 @@
         "backup": {
           "name": "Öryggisafrit",
           "description": "Innihald afritsskrár."
+        }
+      }
+    },
+    "save_maintenance": {
+      "name": "Vista viðhaldsverkefni",
+      "description": "Bætir við viðhaldsverkefni fyrir prentara eða breytir því hve oft það á að vera unnið. Prenttímar koma úr skráðum prentunum.",
+      "fields": {
+        "printer": {
+          "name": "Prentari",
+          "description": "Heiti prentara eða auðkenni færslu. Skildu eftir autt fyrir fyrsta prentarann."
+        },
+        "task": {
+          "name": "Verkefni",
+          "description": "Auðkenni verkefnis sem á að breyta. Skildu eftir autt til að bæta við nýju."
+        },
+        "kind": {
+          "name": "Tegund",
+          "description": "plate (hreinsa prentflötinn), lube (smyrja stengurnar), nozzle (athuga stútinn) eða custom."
+        },
+        "name": {
+          "name": "Heiti",
+          "description": "Heiti sérsniðins verkefnis."
+        },
+        "every_h": {
+          "name": "Á hverjum (klst.)",
+          "description": "Prenttímar á milli þess sem verkefnið er á gjalddaga. 0 slekkur á áminningunni."
+        }
+      }
+    },
+    "maintenance_done": {
+      "name": "Viðhaldi lokið",
+      "description": "Merkir viðhaldsverkefni sem lokið núna og byrjar að telja prenttíma upp á nýtt.",
+      "fields": {
+        "printer": {
+          "name": "Prentari",
+          "description": "Heiti prentara eða auðkenni færslu. Skildu eftir autt fyrir fyrsta prentarann."
+        },
+        "task": {
+          "name": "Verkefni",
+          "description": "Auðkenni verkefnisins."
+        }
+      }
+    },
+    "remove_maintenance": {
+      "name": "Fjarlægja viðhaldsverkefni",
+      "description": "Eyðir viðhaldsverkefni prentara.",
+      "fields": {
+        "printer": {
+          "name": "Prentari",
+          "description": "Heiti prentara eða auðkenni færslu. Skildu eftir autt fyrir fyrsta prentarann."
+        },
+        "task": {
+          "name": "Verkefni",
+          "description": "Auðkenni verkefnisins."
+        }
+      }
+    },
+    "save_project": {
+      "name": "Vista verkefni",
+      "description": "Bætir við verkefni (hópi prentana með söluverði) eða breytir verkefni.",
+      "fields": {
+        "project": {
+          "name": "Verkefni",
+          "description": "Auðkenni verkefnis sem á að breyta. Skildu eftir autt til að bæta við nýju."
+        },
+        "name": {
+          "name": "Heiti",
+          "description": "Heiti verkefnisins."
+        },
+        "customer": {
+          "name": "Viðskiptavinur",
+          "description": "Fyrir hvern prentanirnar eru."
+        },
+        "pieces": {
+          "name": "Stykki",
+          "description": "Hve mörg stykki verkefnið framleiðir (fyrir verð á stykki)."
+        },
+        "extra": {
+          "name": "Annar kostnaður",
+          "description": "Umbúðir, vinna og annar kostnaður sem bætist við kostnað prentananna."
+        },
+        "margin": {
+          "name": "Álagning (%)",
+          "description": "Álagning sem bætist við heildarkostnað til að fá söluverð."
+        },
+        "closed": {
+          "name": "Lokað",
+          "description": "Lokað verkefni fær engar nýjar prentanir."
+        },
+        "note": {
+          "name": "Athugasemd",
+          "description": "Frjáls texti."
+        },
+        "active": {
+          "name": "Nýjar prentanir fara hingað",
+          "description": "Á: lokið prentanir eru settar í þetta verkefni. Af: hættir því ef þetta verkefni er það virka."
+        }
+      }
+    },
+    "remove_project": {
+      "name": "Fjarlægja verkefni",
+      "description": "Eyðir verkefni. Prentanir þess haldast, en án verkefnis.",
+      "fields": {
+        "project": {
+          "name": "Verkefni",
+          "description": "Auðkenni verkefnisins."
+        }
+      }
+    },
+    "set_print_project": {
+      "name": "Velja verkefni fyrir prentun",
+      "description": "Setur skráða prentun í verkefni eða tekur hana úr verkefni.",
+      "fields": {
+        "print_id": {
+          "name": "Prentun",
+          "description": "Auðkenni prentunarinnar úr prentsögunni."
+        },
+        "project": {
+          "name": "Verkefni",
+          "description": "Auðkenni verkefnisins. Skildu eftir autt til að taka prentunina úr verkefni sínu."
+        }
+      }
+    },
+    "report": {
+      "name": "Mánaðarskýrsla",
+      "description": "Skilar prentunum mánaðar með kostnaði og samtölum, fyrir bókhald.",
+      "fields": {
+        "month": {
+          "name": "Mánuður",
+          "description": "Mánuður á sniðinu YYYY-MM."
         }
       }
     }

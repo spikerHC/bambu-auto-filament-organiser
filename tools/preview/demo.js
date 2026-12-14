@@ -25,3 +25,37 @@ window.DATA.templates = [
   const p = {d00: "PLA Basic", d04: "PLA Basic", d19: "PLA Basic", d05: "PLA Matte", d06: "PETG HF", d17: "TPU 95A HF", d01: "PLA Pro", d18: "PLA Pro", d08: "PLA Pro", d09: "PLA+ 2.0", d02: "PETG Basic"};
   for (const sp of window.DATA.spools) if (p[sp.id]) sp.product = p[sp.id];
 })();
+// 1.5.0: print hours and maintenance, projects, price per kg, stock check, monthly report
+(() => {
+  const D = window.DATA;
+  D.print_hours = 137.4;
+  const task = (id, kind, every, used, last_at, name) => ({id, kind, name: name || "", every_h: every, last_h: +(137.4 - used).toFixed(1), last_at, used_h: used, left_h: +(every - used).toFixed(1), due: used >= every, pct: Math.round(used / every * 100)});
+  D.maint = [task("m1", "plate", 25, 27.5, "2026-11-12"), task("m3", "custom", 100, 61, "2026-10-02", "Clean the AMS gears"), task("m2", "lube", 200, 137.4, ""), task("m4", "nozzle", 500, 137.4, "")]
+    .sort((a, b) => a.left_h - b.left_h);
+  D.stock_days = 60;
+  // weighed dates: 3 active spools are older than 60 days or never weighed
+  const wd = {d01: 70, d04: 5, d05: 20, d07: null, d09: 95};
+  const day = n => { const x = new Date(); x.setDate(x.getDate() - n); return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, "0")}-${String(x.getDate()).padStart(2, "0")}`; };
+  for (const sp of D.spools) { const n = sp.id in wd ? wd[sp.id] : 10; if (n != null) sp.weighed = day(n); }
+  D.projects = [
+    {id: "pj1", name: "Craft fair planters", customer: "Market stall", pieces: 12, extra: 8.5, margin: 40, closed: false, note: "Packaging and labels included", created: "2026-11-01", prints: 2, grams: 153.6, hours: 6.2, material: 2.83, energy: 0.24, cost: 3.07, total_cost: 11.57, price: 16.2, price_piece: 1.35, profit: 4.63},
+    {id: "pj2", name: "Office cable clips", customer: "ACME s.r.o.", pieces: 50, extra: 0, margin: 30, closed: true, note: "", created: "2026-10-05", prints: 1, grams: 35.2, hours: 1.4, material: 0.62, energy: 0.05, cost: 0.67, total_cost: 0.67, price: 0.87, price_piece: 0.02, profit: 0.2},
+  ];
+  D.active_project = "pj1";
+  D.prints[0].project = "pj2"; D.prints[1].project = "pj1"; D.prints[2].project = "pj1";
+  // price per kg from the spool prices (same rule as logic.price_per_kg)
+  const grp = f => { const m = {}; for (const s of D.spools) if (s.price > 0 && s.net_g > 0) (m[f(s)] ||= []).push(s);
+    return Object.entries(m).map(([name, l]) => { const k = l.map(s => s.price / (s.net_g / 1000)); return {name, spools: l.length, avg: +(l.reduce((a, s) => a + s.price, 0) / (l.reduce((a, s) => a + s.net_g, 0) / 1000)).toFixed(2), min: +Math.min(...k).toFixed(2), max: +Math.max(...k).toFixed(2)}; }).sort((a, b) => a.avg - b.avg); };
+  D.price_kg = {brand: grp(s => s.brand || ""), type: grp(s => `${s.brand || ""} ${s.product || s.material}`.trim())};
+  // answer of the report service
+  window.demoReport = month => {
+    const mo = ts => { const x = new Date(ts * 1000); return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, "0")}`; };
+    const ps = D.prints.filter(p => mo(p.ended) === month);
+    const pn = id => (D.projects.find(x => x.id === id) || {}).name || "";
+    const prints = ps.map(p => ({ended: p.ended, printer: D.printer.name, name: p.name, state: p.state, grams: p.total_g, hours: +(p.total_g / 25).toFixed(2), material: p.cost.material, energy: p.cost.energy, total: p.cost.total, project: pn(p.project)}));
+    const sum = k => +prints.reduce((a, p) => a + p[k], 0).toFixed(2), agg = f => { const m = {}; ps.forEach(p => p.parts.forEach(x => { const sp = D.spools.find(s => s.id === x.spool_id); if (!sp) return; const e = m[f(sp)] ||= [f(sp), 0, 0]; e[1] += x.grams; e[2] += x.grams * sp.price / sp.net_g; })); return Object.values(m).map(e => [e[0], +e[1].toFixed(1), +e[2].toFixed(2)]).sort((a, b) => b[1] - a[1]); };
+    const byp = {}; ps.forEach(p => { if (p.project) { const e = byp[p.project] ||= [pn(p.project), 0, 0, 0]; e[1]++; e[2] += p.total_g; e[3] += p.cost.total; } });
+    return {month, currency: D.currency, printers: [D.printer.name], prints, totals: {prints: prints.length, grams: sum("grams"), hours: sum("hours"), material: sum("material"), energy: sum("energy"), total: sum("total"), kwh: +ps.reduce((a, p) => a + p.cost.kwh, 0).toFixed(2)},
+      by_material: agg(s => s.material), by_brand: agg(s => s.brand), by_project: Object.values(byp)};
+  };
+})();

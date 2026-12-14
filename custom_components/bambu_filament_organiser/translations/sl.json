@@ -67,6 +67,7 @@
           "power_sensor": "Senzor moči vtičnice tiskalnika (neobvezno)",
           "fm_daily": "Vsak dan preveri Bambu Filament Manager",
           "dry_days": "Opomnik za sušenje po (dneh)",
+          "stock_check_days": "Opomnik za pregled zaloge po (dneh)",
           "humidity_sensor": "Senzor vlage (neobvezno)",
           "humidity_max": "Najvišja vlaga (%)"
         },
@@ -85,6 +86,7 @@
           "power_sensor": "Senzor moči (W) pametne vtičnice. Njegove meritve se za vsak tisk seštevajo v kWh, za vtičnice brez števca energije ali s števcem, ki se redko posodablja. Če je nastavljen tudi števec energije, se uporabi števec.",
           "fm_daily": "Enkrat na dan (ob 10:00) se v Filament Managerju preveri, ali so nove tuljave. Prejmete obvestilo z gumbom za dodajanje; nič se ne doda samo.",
           "dry_days": "Opomni vas, da posušite tuljavo v AMS toliko dni po datumu sušenja, nastavljenem v urejevalniku tuljave. 0 izklopi.",
+          "stock_check_days": "Enkrat na teden vas opomni, naj stehtate tuljave, ki jih ni bilo tehtanih toliko dni. 0 izklopi.",
           "humidity_sensor": "Vlaga pri vašem filamentu, npr. vlaga AMS ali senzor v škatli za sušenje. Prikazana je na kartici, z obvestilom, ko je previsoka.",
           "humidity_max": "Nad to vlago prejmete obvestilo."
         },
@@ -101,7 +103,9 @@
               "slot": "Tuljava v AMS (neznana ali samodejno dodeljena)",
               "dry": "Čas za sušenje filamenta",
               "humidity": "Vlaga je visoka",
-              "fm_new": "Nove tuljave v Filament Managerju"
+              "fm_new": "Nove tuljave v Filament Managerju",
+              "maint": "Potrebno vzdrževanje tiskalnika",
+              "stock_check": "Čas je za tehtanje tuljav"
             }
           }
         }
@@ -140,7 +144,9 @@
         "slot": "Tuljava v AMS (neznana ali samodejno dodeljena)",
         "dry": "Čas za sušenje filamenta",
         "humidity": "Vlaga je visoka",
-        "fm_new": "Nove tuljave v Filament Managerju"
+        "fm_new": "Nove tuljave v Filament Managerju",
+        "maint": "Potrebno vzdrževanje tiskalnika",
+        "stock_check": "Čas je za tehtanje tuljav"
       }
     }
   },
@@ -175,6 +181,9 @@
       },
       "month_cost": {
         "name": "Stroški tiskanja ta mesec"
+      },
+      "print_hours": {
+        "name": "Ure tiskanja"
       }
     },
     "select": {
@@ -191,6 +200,9 @@
       },
       "mismatch_ext": {
         "name": "Preverjanje zunanje tuljave {n}"
+      },
+      "maintenance": {
+        "name": "Potrebno vzdrževanje"
       }
     }
   },
@@ -248,6 +260,21 @@
     },
     "bad_backup": {
       "message": "To ni varnostna kopija Bambu Auto Filament Organiser."
+    },
+    "task_not_found": {
+      "message": "Naloga vzdrževanja ni bila najdena."
+    },
+    "bad_task_kind": {
+      "message": "Vrsta naloge mora biti plate, lube, nozzle ali custom."
+    },
+    "task_name": {
+      "message": "Lastna naloga vzdrževanja potrebuje ime."
+    },
+    "project_not_found": {
+      "message": "Projekt ni bil najden."
+    },
+    "project_name": {
+      "message": "Projekt potrebuje ime."
     }
   },
   "services": {
@@ -428,6 +455,10 @@
         "archived": {
           "name": "Arhivirana",
           "description": "Skrij tuljavo iz zaloge."
+        },
+        "weighed": {
+          "name": "Stehtano",
+          "description": "Datum zadnjega tehtanja tuljave (YYYY-MM-DD). Nastavi se samodejno, ko stehtate tuljavo ali spremenite preostalo težo."
         }
       }
     },
@@ -722,6 +753,136 @@
         "backup": {
           "name": "Varnostna kopija",
           "description": "Vsebina datoteke varnostne kopije."
+        }
+      }
+    },
+    "save_maintenance": {
+      "name": "Shrani nalogo vzdrževanja",
+      "description": "Doda nalogo vzdrževanja tiskalnika ali spremeni, kako pogosto je potrebna. Ure tiskanja izhajajo iz zabeleženih tiskov.",
+      "fields": {
+        "printer": {
+          "name": "Tiskalnik",
+          "description": "Ime tiskalnika ali ID vnosa. Pustite prazno za prvi tiskalnik."
+        },
+        "task": {
+          "name": "Naloga",
+          "description": "ID obstoječe naloge za spremembo. Pustite prazno za novo."
+        },
+        "kind": {
+          "name": "Vrsta",
+          "description": "plate (očistiti ploščo), lube (podmazati vodila), nozzle (preveriti šobo) ali custom."
+        },
+        "name": {
+          "name": "Ime",
+          "description": "Ime lastne naloge."
+        },
+        "every_h": {
+          "name": "Vsakih (ur)",
+          "description": "Ure tiskanja med dvema opomnikoma za nalogo. 0 izklopi opomnik."
+        }
+      }
+    },
+    "maintenance_done": {
+      "name": "Vzdrževanje opravljeno",
+      "description": "Označi nalogo vzdrževanja kot opravljeno zdaj in znova začne šteti ure tiskanja.",
+      "fields": {
+        "printer": {
+          "name": "Tiskalnik",
+          "description": "Ime tiskalnika ali ID vnosa. Pustite prazno za prvi tiskalnik."
+        },
+        "task": {
+          "name": "Naloga",
+          "description": "ID naloge."
+        }
+      }
+    },
+    "remove_maintenance": {
+      "name": "Odstrani nalogo vzdrževanja",
+      "description": "Izbriše nalogo vzdrževanja tiskalnika.",
+      "fields": {
+        "printer": {
+          "name": "Tiskalnik",
+          "description": "Ime tiskalnika ali ID vnosa. Pustite prazno za prvi tiskalnik."
+        },
+        "task": {
+          "name": "Naloga",
+          "description": "ID naloge."
+        }
+      }
+    },
+    "save_project": {
+      "name": "Shrani projekt",
+      "description": "Doda projekt (skupino tiskov s prodajno ceno) ali spremeni obstoječega.",
+      "fields": {
+        "project": {
+          "name": "Projekt",
+          "description": "ID obstoječega projekta za spremembo. Pustite prazno za novega."
+        },
+        "name": {
+          "name": "Ime",
+          "description": "Ime projekta."
+        },
+        "customer": {
+          "name": "Stranka",
+          "description": "Za koga so tiski."
+        },
+        "pieces": {
+          "name": "Kosi",
+          "description": "Koliko kosov projekt izdela (za ceno na kos)."
+        },
+        "extra": {
+          "name": "Drugi stroški",
+          "description": "Embalaža, delo in drugi stroški, prišteti stroškom tiskov."
+        },
+        "margin": {
+          "name": "Marža (%)",
+          "description": "Marža, prišteta skupnim stroškom za prodajno ceno."
+        },
+        "closed": {
+          "name": "Zaprto",
+          "description": "Zaprt projekt ne prejema novih tiskov."
+        },
+        "note": {
+          "name": "Opomba",
+          "description": "Prosto besedilo."
+        },
+        "active": {
+          "name": "Novi tiski gredo sem",
+          "description": "Vklopljeno: končani tiski se dodajo v ta projekt. Izklopljeno: to preneha, če je ta projekt aktiven."
+        }
+      }
+    },
+    "remove_project": {
+      "name": "Odstrani projekt",
+      "description": "Izbriše projekt. Njegovi tiski ostanejo, brez projekta.",
+      "fields": {
+        "project": {
+          "name": "Projekt",
+          "description": "ID projekta."
+        }
+      }
+    },
+    "set_print_project": {
+      "name": "Nastavi projekt tiska",
+      "description": "Doda zabeleženi tisk v projekt ali ga odstrani iz projekta.",
+      "fields": {
+        "print_id": {
+          "name": "Tisk",
+          "description": "ID tiska iz zgodovine tiskov."
+        },
+        "project": {
+          "name": "Projekt",
+          "description": "ID projekta. Pustite prazno, da tisk odstranite iz projekta."
+        }
+      }
+    },
+    "report": {
+      "name": "Mesečno poročilo",
+      "description": "Vrne tiske meseca s stroški in vsotami, za knjigovodstvo.",
+      "fields": {
+        "month": {
+          "name": "Mesec",
+          "description": "Mesec v obliki YYYY-MM."
         }
       }
     }

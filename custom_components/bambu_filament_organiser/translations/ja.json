@@ -67,6 +67,7 @@
           "power_sensor": "プリンターのコンセントの電力センサー（任意）",
           "fm_daily": "Bambu フィラメントマネージャーを毎日確認",
           "dry_days": "乾燥リマインダー（日後）",
+          "stock_check_days": "在庫チェックのリマインダー（日数）",
           "humidity_sensor": "湿度センサー（任意）",
           "humidity_max": "最大湿度（%）"
         },
@@ -85,6 +86,7 @@
           "power_sensor": "スマートプラグの電力センサー（W）。印刷ごとに値を kWh に積算します。電力量計のないプラグや、更新がまれなプラグ向けです。電力量センサーも設定されている場合はそちらを使います。",
           "fm_daily": "1 日 1 回（10:00）フィラメントマネージャーの新しいスプールを確認します。追加ボタン付きの通知が届きます。自動では追加しません。",
           "dry_days": "スプール編集で入力した乾燥日からこの日数が過ぎると、AMS のスプールを乾燥するよう通知します。0 でオフ。",
+          "stock_check_days": "この日数以上計量していないスプールについて、週に 1 回通知します。0 でオフ。",
           "humidity_sensor": "フィラメント付近の湿度。例：AMS の湿度やドライボックスのセンサー。カードに表示し、高すぎるときは通知します。",
           "humidity_max": "この湿度を超えると通知します。"
         },
@@ -101,7 +103,9 @@
               "slot": "AMS のスプール（不明または自動割り当て）",
               "dry": "フィラメントを乾燥する時期",
               "humidity": "湿度が高い",
-              "fm_new": "Filament Manager の新しいスプール"
+              "fm_new": "Filament Manager の新しいスプール",
+              "maint": "プリンターのメンテナンス時期",
+              "stock_check": "スプールを計量する時期"
             }
           }
         }
@@ -140,7 +144,9 @@
         "slot": "AMS のスプール（不明または自動割り当て）",
         "dry": "フィラメントを乾燥する時期",
         "humidity": "湿度が高い",
-        "fm_new": "Filament Manager の新しいスプール"
+        "fm_new": "Filament Manager の新しいスプール",
+        "maint": "プリンターのメンテナンス時期",
+        "stock_check": "スプールを計量する時期"
       }
     }
   },
@@ -175,6 +181,9 @@
       },
       "month_cost": {
         "name": "今月の印刷コスト"
+      },
+      "print_hours": {
+        "name": "印刷時間"
       }
     },
     "select": {
@@ -191,6 +200,9 @@
       },
       "mismatch_ext": {
         "name": "外部スプール {n} のチェック"
+      },
+      "maintenance": {
+        "name": "メンテナンス時期"
       }
     }
   },
@@ -248,6 +260,21 @@
     },
     "bad_backup": {
       "message": "これは Bambu Auto Filament Organiser のバックアップではありません。"
+    },
+    "task_not_found": {
+      "message": "メンテナンスタスクが見つかりません。"
+    },
+    "bad_task_kind": {
+      "message": "タスクの種類は plate、lube、nozzle、custom のいずれかにしてください。"
+    },
+    "task_name": {
+      "message": "カスタムのメンテナンスタスクには名前が必要です。"
+    },
+    "project_not_found": {
+      "message": "プロジェクトが見つかりません。"
+    },
+    "project_name": {
+      "message": "プロジェクトには名前が必要です。"
     }
   },
   "services": {
@@ -428,6 +455,10 @@
         "archived": {
           "name": "アーカイブ済み",
           "description": "在庫からスプールを非表示にします。"
+        },
+        "weighed": {
+          "name": "計量日",
+          "description": "スプールを最後に計量した日（YYYY-MM-DD）。スプールを計量したり残量を変更したりすると自動で設定されます。"
         }
       }
     },
@@ -722,6 +753,136 @@
         "backup": {
           "name": "バックアップ",
           "description": "バックアップファイルの内容。"
+        }
+      }
+    },
+    "save_maintenance": {
+      "name": "メンテナンスタスクを保存",
+      "description": "プリンターのメンテナンスタスクを追加するか、実施間隔を変更します。印刷時間は記録された印刷から集計されます。",
+      "fields": {
+        "printer": {
+          "name": "プリンター",
+          "description": "プリンター名またはエントリー ID。空欄の場合は最初のプリンター。"
+        },
+        "task": {
+          "name": "タスク",
+          "description": "変更する既存タスクの ID。空欄の場合は新規追加します。"
+        },
+        "kind": {
+          "name": "種類",
+          "description": "plate（ビルドプレートの清掃）、lube（ロッドの給油）、nozzle（ノズルの点検）、または custom。"
+        },
+        "name": {
+          "name": "名前",
+          "description": "カスタムタスクの名前。"
+        },
+        "every_h": {
+          "name": "間隔（時間）",
+          "description": "次の実施までの印刷時間。0 でリマインダーをオフにします。"
+        }
+      }
+    },
+    "maintenance_done": {
+      "name": "メンテナンス完了",
+      "description": "メンテナンスタスクを今完了したことにして、印刷時間のカウントをやり直します。",
+      "fields": {
+        "printer": {
+          "name": "プリンター",
+          "description": "プリンター名またはエントリー ID。空欄の場合は最初のプリンター。"
+        },
+        "task": {
+          "name": "タスク",
+          "description": "タスクの ID。"
+        }
+      }
+    },
+    "remove_maintenance": {
+      "name": "メンテナンスタスクを削除",
+      "description": "プリンターのメンテナンスタスクを削除します。",
+      "fields": {
+        "printer": {
+          "name": "プリンター",
+          "description": "プリンター名またはエントリー ID。空欄の場合は最初のプリンター。"
+        },
+        "task": {
+          "name": "タスク",
+          "description": "タスクの ID。"
+        }
+      }
+    },
+    "save_project": {
+      "name": "プロジェクトを保存",
+      "description": "プロジェクト（販売価格を持つ印刷のグループ）を追加または変更します。",
+      "fields": {
+        "project": {
+          "name": "プロジェクト",
+          "description": "変更する既存プロジェクトの ID。空欄の場合は新規追加します。"
+        },
+        "name": {
+          "name": "名前",
+          "description": "プロジェクトの名前。"
+        },
+        "customer": {
+          "name": "顧客",
+          "description": "印刷物の依頼主。"
+        },
+        "pieces": {
+          "name": "個数",
+          "description": "プロジェクトで作る個数（1 個あたりの価格の計算用）。"
+        },
+        "extra": {
+          "name": "その他の費用",
+          "description": "梱包、人件費などの費用。印刷のコストに加算されます。"
+        },
+        "margin": {
+          "name": "利益率（%）",
+          "description": "販売価格を求めるために総コストへ上乗せする利益率。"
+        },
+        "closed": {
+          "name": "終了",
+          "description": "終了したプロジェクトには新しい印刷が追加されません。"
+        },
+        "note": {
+          "name": "メモ",
+          "description": "自由記述。"
+        },
+        "active": {
+          "name": "新しい印刷をここに入れる",
+          "description": "オン：完了した印刷をこのプロジェクトに入れます。オフ：このプロジェクトが現在のものである場合、入れるのをやめます。"
+        }
+      }
+    },
+    "remove_project": {
+      "name": "プロジェクトを削除",
+      "description": "プロジェクトを削除します。印刷は残り、プロジェクトなしになります。",
+      "fields": {
+        "project": {
+          "name": "プロジェクト",
+          "description": "プロジェクトの ID。"
+        }
+      }
+    },
+    "set_print_project": {
+      "name": "印刷のプロジェクトを設定",
+      "description": "記録された印刷をプロジェクトに入れる、またはプロジェクトから外します。",
+      "fields": {
+        "print_id": {
+          "name": "印刷",
+          "description": "印刷履歴にある印刷の ID。"
+        },
+        "project": {
+          "name": "プロジェクト",
+          "description": "プロジェクトの ID。空欄の場合、印刷をプロジェクトから外します。"
+        }
+      }
+    },
+    "report": {
+      "name": "月次レポート",
+      "description": "1 か月分の印刷をコストと合計つきで返します。帳簿付け用です。",
+      "fields": {
+        "month": {
+          "name": "月",
+          "description": "月（YYYY-MM 形式）。"
         }
       }
     }

@@ -67,6 +67,7 @@
           "power_sensor": "Senzor snage utičnice štampača (opciono)",
           "fm_daily": "Svaki dan proveri Bambu Filament Manager",
           "dry_days": "Podsetnik za sušenje posle (dana)",
+          "stock_check_days": "Podsetnik za proveru zaliha (dani)",
           "humidity_sensor": "Senzor vlažnosti (opciono)",
           "humidity_max": "Najveća vlažnost (%)"
         },
@@ -85,6 +86,7 @@
           "power_sensor": "Senzor snage (W) pametne utičnice. Njegova očitavanja se za svaku štampu sabiraju u kWh, za utičnice bez brojila energije ili sa brojilom koje se retko ažurira. Ako je podešeno i brojilo energije, koristi se brojilo.",
           "fm_daily": "Jednom dnevno (u 10:00) Filament Manager se proverava zbog novih kalemova. Dobijate obaveštenje sa dugmetom za njihovo dodavanje; ništa se ne dodaje samo.",
           "dry_days": "Podseća vas da osušite kalem u AMS-u toliko dana posle datuma sušenja podešenog u uređivaču kalema. 0 isključuje.",
+          "stock_check_days": "Jednom nedeljno podseća da izvagate kalemove koji nisu vagani toliko dana. 0 ga isključuje.",
           "humidity_sensor": "Vlažnost kod vašeg filamenta, npr. vlažnost AMS-a ili senzor u kutiji za sušenje. Prikazuje se na kartici, sa obaveštenjem kada je previsoka.",
           "humidity_max": "Iznad ove vlažnosti dobijate obaveštenje."
         },
@@ -101,7 +103,9 @@
               "slot": "Kalem u AMS-u (nepoznat ili automatski dodeljen)",
               "dry": "Vreme je za sušenje filamenta",
               "humidity": "Vlažnost je visoka",
-              "fm_new": "Novi kalemovi u Filament Manager-u"
+              "fm_new": "Novi kalemovi u Filament Manager-u",
+              "maint": "Potrebno je održavanje štampača",
+              "stock_check": "Vreme je za vaganje kalemova"
             }
           }
         }
@@ -140,7 +144,9 @@
         "slot": "Kalem u AMS-u (nepoznat ili automatski dodeljen)",
         "dry": "Vreme je za sušenje filamenta",
         "humidity": "Vlažnost je visoka",
-        "fm_new": "Novi kalemovi u Filament Manager-u"
+        "fm_new": "Novi kalemovi u Filament Manager-u",
+        "maint": "Potrebno je održavanje štampača",
+        "stock_check": "Vreme je za vaganje kalemova"
       }
     }
   },
@@ -175,6 +181,9 @@
       },
       "month_cost": {
         "name": "Troškovi štampe ovog meseca"
+      },
+      "print_hours": {
+        "name": "Sati štampe"
       }
     },
     "select": {
@@ -191,6 +200,9 @@
       },
       "mismatch_ext": {
         "name": "Provera spoljnog kalema {n}"
+      },
+      "maintenance": {
+        "name": "Potrebno je održavanje"
       }
     }
   },
@@ -248,6 +260,21 @@
     },
     "bad_backup": {
       "message": "Ovo nije rezervna kopija Bambu Auto Filament Organiser."
+    },
+    "task_not_found": {
+      "message": "Zadatak održavanja nije pronađen."
+    },
+    "bad_task_kind": {
+      "message": "Vrsta zadatka mora biti plate, lube, nozzle ili custom."
+    },
+    "task_name": {
+      "message": "Prilagođeni zadatak održavanja mora imati naziv."
+    },
+    "project_not_found": {
+      "message": "Projekat nije pronađen."
+    },
+    "project_name": {
+      "message": "Projekat mora imati naziv."
     }
   },
   "services": {
@@ -428,6 +455,10 @@
         "archived": {
           "name": "Arhiviran",
           "description": "Sakrij kalem iz zalihe."
+        },
+        "weighed": {
+          "name": "Izvagano",
+          "description": "Datum kada je kalem poslednji put vagnut (YYYY-MM-DD). Postavlja se automatski kada izvagate kalem ili promenite preostalu težinu."
         }
       }
     },
@@ -722,6 +753,136 @@
         "backup": {
           "name": "Rezervna kopija",
           "description": "Sadržaj datoteke rezervne kopije."
+        }
+      }
+    },
+    "save_maintenance": {
+      "name": "Sačuvaj zadatak održavanja",
+      "description": "Dodaje zadatak održavanja štampača ili menja koliko često je potreban. Sati štampe potiču iz evidentiranih štampi.",
+      "fields": {
+        "printer": {
+          "name": "Štampač",
+          "description": "Naziv štampača ili id unosa. Ostavite prazno za prvi štampač."
+        },
+        "task": {
+          "name": "Zadatak",
+          "description": "Id postojećeg zadatka koji se menja. Ostavite prazno da dodate novi."
+        },
+        "kind": {
+          "name": "Vrsta",
+          "description": "plate (čišćenje radne ploče), lube (podmazivanje vođica), nozzle (provera mlaznice) ili custom."
+        },
+        "name": {
+          "name": "Naziv",
+          "description": "Naziv prilagođenog zadatka."
+        },
+        "every_h": {
+          "name": "Na svakih (sati)",
+          "description": "Sati štampe između dva puta kada je zadatak potreban. 0 isključuje podsetnik."
+        }
+      }
+    },
+    "maintenance_done": {
+      "name": "Održavanje obavljeno",
+      "description": "Označava zadatak održavanja kao obavljen sada i ponovo počinje da broji sate štampe.",
+      "fields": {
+        "printer": {
+          "name": "Štampač",
+          "description": "Naziv štampača ili id unosa. Ostavite prazno za prvi štampač."
+        },
+        "task": {
+          "name": "Zadatak",
+          "description": "Id zadatka."
+        }
+      }
+    },
+    "remove_maintenance": {
+      "name": "Ukloni zadatak održavanja",
+      "description": "Briše zadatak održavanja štampača.",
+      "fields": {
+        "printer": {
+          "name": "Štampač",
+          "description": "Naziv štampača ili id unosa. Ostavite prazno za prvi štampač."
+        },
+        "task": {
+          "name": "Zadatak",
+          "description": "Id zadatka."
+        }
+      }
+    },
+    "save_project": {
+      "name": "Sačuvaj projekat",
+      "description": "Dodaje projekat (grupu štampi sa prodajnom cenom) ili menja postojeći.",
+      "fields": {
+        "project": {
+          "name": "Projekat",
+          "description": "Id postojećeg projekta koji se menja. Ostavite prazno da dodate novi."
+        },
+        "name": {
+          "name": "Naziv",
+          "description": "Naziv projekta."
+        },
+        "customer": {
+          "name": "Kupac",
+          "description": "Za koga su štampe."
+        },
+        "pieces": {
+          "name": "Komada",
+          "description": "Koliko komada projekat proizvodi (za cenu po komadu)."
+        },
+        "extra": {
+          "name": "Ostali troškovi",
+          "description": "Ambalaža, rad i ostali troškovi koji se dodaju trošku štampi."
+        },
+        "margin": {
+          "name": "Marža (%)",
+          "description": "Marža koja se dodaje ukupnom trošku da bi se dobila prodajna cena."
+        },
+        "closed": {
+          "name": "Zatvoren",
+          "description": "Zatvoren projekat ne dobija nove štampe."
+        },
+        "note": {
+          "name": "Beleška",
+          "description": "Slobodan tekst."
+        },
+        "active": {
+          "name": "Nove štampe idu ovde",
+          "description": "Uključeno: završene štampe se stavljaju u ovaj projekat. Isključeno: to prestaje ako je ovaj projekat aktivan."
+        }
+      }
+    },
+    "remove_project": {
+      "name": "Ukloni projekat",
+      "description": "Briše projekat. Njegove štampe ostaju, bez projekta.",
+      "fields": {
+        "project": {
+          "name": "Projekat",
+          "description": "Id projekta."
+        }
+      }
+    },
+    "set_print_project": {
+      "name": "Postavi projekat štampe",
+      "description": "Stavlja evidentiranu štampu u projekat ili je uklanja iz projekta.",
+      "fields": {
+        "print_id": {
+          "name": "Štampa",
+          "description": "Id štampe iz istorije štampi."
+        },
+        "project": {
+          "name": "Projekat",
+          "description": "Id projekta. Ostavite prazno da uklonite štampu iz njenog projekta."
+        }
+      }
+    },
+    "report": {
+      "name": "Mesečni izveštaj",
+      "description": "Vraća štampe za mesec sa troškovima i zbirovima, za knjigovodstvo.",
+      "fields": {
+        "month": {
+          "name": "Mesec",
+          "description": "Mesec kao YYYY-MM."
         }
       }
     }

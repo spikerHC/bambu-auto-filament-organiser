@@ -54,6 +54,10 @@ CONF_HUMIDITY_SENSOR = "humidity_sensor"
 CONF_HUMIDITY_MAX = "humidity_max"
 DEFAULT_FM_DAILY = False
 DEFAULT_DRY_DAYS = 0
+CONF_STOCK_DAYS = "stock_check_days"  # remind to weigh spools not weighed for this many days (0 = off)
+DEFAULT_STOCK_DAYS = 60
+# printer maintenance: print hours between two times a task is due
+MAINT_DEFAULTS = {"plate": 25, "lube": 200, "nozzle": 500}
 DEFAULT_HUMIDITY_MAX = 40
 FM_DAILY_HOUR = 10
 DEFAULT_ENERGY_PRICE = 0.20  # per kWh, in the Home Assistant currency
@@ -62,7 +66,7 @@ CONF_POWER_SENSOR = "power_sensor"  # W of the printer plug, added up to kWh whe
 # notification types: each can be turned off and sent to its own notify services (else CONF_NOTIFY_TARGETS)
 CONF_NOTIFY_KINDS = "notify_kinds"
 CONF_NOTIFY_BY_KIND = "notify_by_kind"  # options section {kind: [notify services]}
-NOTIFY_KINDS = ["low", "not_enough", "print_done", "empty", "unassigned", "slot", "dry", "humidity", "fm_new"]
+NOTIFY_KINDS = ["low", "not_enough", "print_done", "empty", "unassigned", "slot", "dry", "humidity", "fm_new", "maint", "stock_check"]
 DEFAULT_NOTIFY_KINDS = [k for k in NOTIFY_KINDS if k != "print_done"]
 
 # printer states (lower case, from the Bambu Lab integration)

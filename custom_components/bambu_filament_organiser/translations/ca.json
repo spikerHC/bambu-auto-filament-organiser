@@ -67,6 +67,7 @@
           "power_sensor": "Sensor de potència de l'endoll de la impressora (opcional)",
           "fm_daily": "Comprova el Bambu Filament Manager cada dia",
           "dry_days": "Recordatori d'assecat al cap de (dies)",
+          "stock_check_days": "Recordatori de revisió d'estoc després de (dies)",
           "humidity_sensor": "Sensor d'humitat (opcional)",
           "humidity_max": "Humitat màxima (%)"
         },
@@ -85,6 +86,7 @@
           "power_sensor": "Sensor de potència (W) d'un endoll intel·ligent. Les seves lectures se sumen en kWh per a cada impressió, per a endolls sense comptador d'energia o amb un que s'actualitza poc. Si també hi ha un comptador d'energia, s'utilitza el comptador.",
           "fm_daily": "Un cop al dia (10:00) es comprova si hi ha bobines noves al Filament Manager. Reps una notificació amb un botó per afegir-les; no s'afegeix res sol.",
           "dry_days": "Et recorda assecar una bobina de l'AMS tants dies després de la data d'assecat indicada a l'editor de la bobina. 0 ho desactiva.",
+          "stock_check_days": "Et recorda un cop per setmana que pesis les bobines que no s'han pesat en tants dies. 0 ho desactiva.",
           "humidity_sensor": "Humitat al costat del filament, p. ex. la humitat de l'AMS o un sensor a la caixa assecadora. Es mostra a la targeta, amb una notificació quan és massa alta.",
           "humidity_max": "Per sobre d'aquesta humitat reps una notificació."
         },
@@ -101,7 +103,9 @@
               "slot": "Bobina a l'AMS (desconeguda o assignada automàticament)",
               "dry": "És hora d'assecar el filament",
               "humidity": "La humitat és alta",
-              "fm_new": "Bobines noves al Filament Manager"
+              "fm_new": "Bobines noves al Filament Manager",
+              "maint": "Cal fer el manteniment de la impressora",
+              "stock_check": "És hora de pesar les bobines"
             }
           }
         }
@@ -140,7 +144,9 @@
         "slot": "Bobina a l'AMS (desconeguda o assignada automàticament)",
         "dry": "És hora d'assecar el filament",
         "humidity": "La humitat és alta",
-        "fm_new": "Bobines noves al Filament Manager"
+        "fm_new": "Bobines noves al Filament Manager",
+        "maint": "Cal fer el manteniment de la impressora",
+        "stock_check": "És hora de pesar les bobines"
       }
     }
   },
@@ -175,6 +181,9 @@
       },
       "month_cost": {
         "name": "Costos d'impressió aquest mes"
+      },
+      "print_hours": {
+        "name": "Hores d'impressió"
       }
     },
     "select": {
@@ -191,6 +200,9 @@
       },
       "mismatch_ext": {
         "name": "Comprovació de la bobina externa {n}"
+      },
+      "maintenance": {
+        "name": "Manteniment pendent"
       }
     }
   },
@@ -248,6 +260,21 @@
     },
     "bad_backup": {
       "message": "Això no és una còpia de seguretat de Bambu Auto Filament Organiser."
+    },
+    "task_not_found": {
+      "message": "No s'ha trobat la tasca de manteniment."
+    },
+    "bad_task_kind": {
+      "message": "El tipus de tasca ha de ser plate, lube, nozzle o custom."
+    },
+    "task_name": {
+      "message": "Una tasca de manteniment personalitzada necessita un nom."
+    },
+    "project_not_found": {
+      "message": "No s'ha trobat el projecte."
+    },
+    "project_name": {
+      "message": "Un projecte necessita un nom."
     }
   },
   "services": {
@@ -428,6 +455,10 @@
         "archived": {
           "name": "Arxivada",
           "description": "Amaga la bobina de l'inventari."
+        },
+        "weighed": {
+          "name": "Pesada",
+          "description": "Data en què es va pesar la bobina per última vegada (YYYY-MM-DD). S'estableix automàticament quan peses la bobina o canvies el pes restant."
         }
       }
     },
@@ -722,6 +753,136 @@
         "backup": {
           "name": "Còpia de seguretat",
           "description": "El contingut d'un fitxer de còpia de seguretat."
+        }
+      }
+    },
+    "save_maintenance": {
+      "name": "Desa la tasca de manteniment",
+      "description": "Afegeix una tasca de manteniment d'una impressora o en canvia la freqüència. Les hores d'impressió provenen de les impressions registrades.",
+      "fields": {
+        "printer": {
+          "name": "Impressora",
+          "description": "Nom de la impressora o identificador de l'entrada. Deixa-ho buit per a la primera impressora."
+        },
+        "task": {
+          "name": "Tasca",
+          "description": "Identificador d'una tasca existent per canviar-la. Deixa-ho buit per afegir-ne una de nova."
+        },
+        "kind": {
+          "name": "Tipus",
+          "description": "plate (netejar la placa), lube (greixar les guies), nozzle (revisar el broquet) o custom."
+        },
+        "name": {
+          "name": "Nom",
+          "description": "Nom d'una tasca personalitzada."
+        },
+        "every_h": {
+          "name": "Cada (hores)",
+          "description": "Hores d'impressió entre dos avisos de la tasca. 0 desactiva l'avís."
+        }
+      }
+    },
+    "maintenance_done": {
+      "name": "Manteniment fet",
+      "description": "Marca una tasca de manteniment com a feta ara i torna a comptar les hores d'impressió.",
+      "fields": {
+        "printer": {
+          "name": "Impressora",
+          "description": "Nom de la impressora o identificador de l'entrada. Deixa-ho buit per a la primera impressora."
+        },
+        "task": {
+          "name": "Tasca",
+          "description": "Identificador de la tasca."
+        }
+      }
+    },
+    "remove_maintenance": {
+      "name": "Elimina la tasca de manteniment",
+      "description": "Elimina una tasca de manteniment d'una impressora.",
+      "fields": {
+        "printer": {
+          "name": "Impressora",
+          "description": "Nom de la impressora o identificador de l'entrada. Deixa-ho buit per a la primera impressora."
+        },
+        "task": {
+          "name": "Tasca",
+          "description": "Identificador de la tasca."
+        }
+      }
+    },
+    "save_project": {
+      "name": "Desa el projecte",
+      "description": "Afegeix un projecte (un grup d'impressions amb un preu de venda) o en canvia un.",
+      "fields": {
+        "project": {
+          "name": "Projecte",
+          "description": "Identificador d'un projecte existent per canviar-lo. Deixa-ho buit per afegir-ne un de nou."
+        },
+        "name": {
+          "name": "Nom",
+          "description": "Nom del projecte."
+        },
+        "customer": {
+          "name": "Client",
+          "description": "Per a qui són les impressions."
+        },
+        "pieces": {
+          "name": "Peces",
+          "description": "Quantes peces fa el projecte (per al preu per peça)."
+        },
+        "extra": {
+          "name": "Altres costos",
+          "description": "Embalatge, mà d'obra i altres costos afegits al cost de les impressions."
+        },
+        "margin": {
+          "name": "Marge (%)",
+          "description": "Marge afegit al cost total per obtenir el preu de venda."
+        },
+        "closed": {
+          "name": "Tancat",
+          "description": "Un projecte tancat no rep impressions noves."
+        },
+        "note": {
+          "name": "Nota",
+          "description": "Text lliure."
+        },
+        "active": {
+          "name": "Les noves impressions van aquí",
+          "description": "Activat: les impressions acabades es posen en aquest projecte. Desactivat: ho atura si aquest projecte és l'actiu."
+        }
+      }
+    },
+    "remove_project": {
+      "name": "Elimina el projecte",
+      "description": "Elimina un projecte. Les seves impressions es mantenen, sense projecte.",
+      "fields": {
+        "project": {
+          "name": "Projecte",
+          "description": "Identificador del projecte."
+        }
+      }
+    },
+    "set_print_project": {
+      "name": "Defineix el projecte d'una impressió",
+      "description": "Posa una impressió registrada en un projecte o la treu d'un projecte.",
+      "fields": {
+        "print_id": {
+          "name": "Impressió",
+          "description": "Identificador de la impressió de l'historial d'impressions."
+        },
+        "project": {
+          "name": "Projecte",
+          "description": "Identificador del projecte. Deixa-ho buit per treure la impressió del seu projecte."
+        }
+      }
+    },
+    "report": {
+      "name": "Informe mensual",
+      "description": "Retorna les impressions d'un mes amb costos i totals, per a la comptabilitat.",
+      "fields": {
+        "month": {
+          "name": "Mes",
+          "description": "Mes en format YYYY-MM."
         }
       }
     }

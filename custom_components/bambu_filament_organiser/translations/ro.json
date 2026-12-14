@@ -67,6 +67,7 @@
           "power_sensor": "Senzor de putere al prizei imprimantei (opțional)",
           "fm_daily": "Verifică zilnic Bambu Filament Manager",
           "dry_days": "Memento de uscare după (zile)",
+          "stock_check_days": "Memento verificare stoc după (zile)",
           "humidity_sensor": "Senzor de umiditate (opțional)",
           "humidity_max": "Umiditate maximă (%)"
         },
@@ -85,6 +86,7 @@
           "power_sensor": "Senzor de putere (W) al unei prize inteligente. Valorile lui sunt adunate în kWh pentru fiecare imprimare, pentru prize fără contor de energie sau cu unul care se actualizează rar. Dacă este setat și un contor de energie, se folosește contorul.",
           "fm_daily": "O dată pe zi (la 10:00) Filament Manager este verificat pentru bobine noi. Primiți o notificare cu un buton pentru a le adăuga; nimic nu se adaugă singur.",
           "dry_days": "Vă amintește să uscați o bobină din AMS după atâtea zile de la data uscării setată în editorul bobinei. 0 îl dezactivează.",
+          "stock_check_days": "Îți amintește o dată pe săptămână să cântărești bobinele care nu au fost cântărite de atâtea zile. 0 îl dezactivează.",
           "humidity_sensor": "Umiditatea la filament, de ex. umiditatea din AMS sau un senzor din cutia de uscare. Afișată pe card, cu o notificare când este prea mare.",
           "humidity_max": "Peste această umiditate primiți o notificare."
         },
@@ -101,7 +103,9 @@
               "slot": "Bobină în AMS (necunoscută sau alocată automat)",
               "dry": "E timpul să uscați filamentul",
               "humidity": "Umiditate ridicată",
-              "fm_new": "Bobine noi în Filament Manager"
+              "fm_new": "Bobine noi în Filament Manager",
+              "maint": "Întreținerea imprimantei este scadentă",
+              "stock_check": "Este timpul să cântărești bobinele"
             }
           }
         }
@@ -140,7 +144,9 @@
         "slot": "Bobină în AMS (necunoscută sau alocată automat)",
         "dry": "E timpul să uscați filamentul",
         "humidity": "Umiditate ridicată",
-        "fm_new": "Bobine noi în Filament Manager"
+        "fm_new": "Bobine noi în Filament Manager",
+        "maint": "Întreținerea imprimantei este scadentă",
+        "stock_check": "Este timpul să cântărești bobinele"
       }
     }
   },
@@ -175,6 +181,9 @@
       },
       "month_cost": {
         "name": "Costuri de imprimare luna aceasta"
+      },
+      "print_hours": {
+        "name": "Ore de imprimare"
       }
     },
     "select": {
@@ -191,6 +200,9 @@
       },
       "mismatch_ext": {
         "name": "Verificare bobină externă {n}"
+      },
+      "maintenance": {
+        "name": "Întreținere scadentă"
       }
     }
   },
@@ -248,6 +260,21 @@
     },
     "bad_backup": {
       "message": "Aceasta nu este o copie de rezervă Bambu Auto Filament Organiser."
+    },
+    "task_not_found": {
+      "message": "Sarcina de întreținere nu a fost găsită."
+    },
+    "bad_task_kind": {
+      "message": "Tipul sarcinii trebuie să fie plate, lube, nozzle sau custom."
+    },
+    "task_name": {
+      "message": "O sarcină de întreținere personalizată are nevoie de un nume."
+    },
+    "project_not_found": {
+      "message": "Proiectul nu a fost găsit."
+    },
+    "project_name": {
+      "message": "Un proiect are nevoie de un nume."
     }
   },
   "services": {
@@ -428,6 +455,10 @@
         "archived": {
           "name": "Arhivată",
           "description": "Ascunde bobina din stoc."
+        },
+        "weighed": {
+          "name": "Cântărită",
+          "description": "Data la care bobina a fost cântărită ultima dată (YYYY-MM-DD). Se setează automat când cântărești bobina sau schimbi greutatea rămasă."
         }
       }
     },
@@ -722,6 +753,136 @@
         "backup": {
           "name": "Copie de rezervă",
           "description": "Conținutul unui fișier de rezervă."
+        }
+      }
+    },
+    "save_maintenance": {
+      "name": "Salvează sarcina de întreținere",
+      "description": "Adaugă o sarcină de întreținere a unei imprimante sau schimbă cât de des este scadentă. Orele de imprimare provin din imprimările înregistrate.",
+      "fields": {
+        "printer": {
+          "name": "Imprimantă",
+          "description": "Numele imprimantei sau ID-ul intrării. Lasă gol pentru prima imprimantă."
+        },
+        "task": {
+          "name": "Sarcină",
+          "description": "ID-ul unei sarcini existente de modificat. Lasă gol pentru a adăuga una nouă."
+        },
+        "kind": {
+          "name": "Tip",
+          "description": "plate (curățarea plăcii de construcție), lube (lubrifierea tijelor), nozzle (verificarea duzei) sau custom."
+        },
+        "name": {
+          "name": "Nume",
+          "description": "Numele unei sarcini personalizate."
+        },
+        "every_h": {
+          "name": "La fiecare (ore)",
+          "description": "Orele de imprimare dintre două scadențe ale sarcinii. 0 dezactivează memento-ul."
+        }
+      }
+    },
+    "maintenance_done": {
+      "name": "Întreținere efectuată",
+      "description": "Marchează o sarcină de întreținere ca efectuată acum și reîncepe numărarea orelor de imprimare.",
+      "fields": {
+        "printer": {
+          "name": "Imprimantă",
+          "description": "Numele imprimantei sau ID-ul intrării. Lasă gol pentru prima imprimantă."
+        },
+        "task": {
+          "name": "Sarcină",
+          "description": "ID-ul sarcinii."
+        }
+      }
+    },
+    "remove_maintenance": {
+      "name": "Elimină sarcina de întreținere",
+      "description": "Șterge o sarcină de întreținere a unei imprimante.",
+      "fields": {
+        "printer": {
+          "name": "Imprimantă",
+          "description": "Numele imprimantei sau ID-ul intrării. Lasă gol pentru prima imprimantă."
+        },
+        "task": {
+          "name": "Sarcină",
+          "description": "ID-ul sarcinii."
+        }
+      }
+    },
+    "save_project": {
+      "name": "Salvează proiectul",
+      "description": "Adaugă un proiect (un grup de imprimări cu preț de vânzare) sau modifică unul.",
+      "fields": {
+        "project": {
+          "name": "Proiect",
+          "description": "ID-ul unui proiect existent de modificat. Lasă gol pentru a adăuga unul nou."
+        },
+        "name": {
+          "name": "Nume",
+          "description": "Numele proiectului."
+        },
+        "customer": {
+          "name": "Client",
+          "description": "Pentru cine sunt imprimările."
+        },
+        "pieces": {
+          "name": "Bucăți",
+          "description": "Câte bucăți produce proiectul (pentru prețul pe bucată)."
+        },
+        "extra": {
+          "name": "Alte costuri",
+          "description": "Ambalaj, manoperă și alte costuri adăugate la costul imprimărilor."
+        },
+        "margin": {
+          "name": "Marjă (%)",
+          "description": "Marja adăugată la costul total pentru a obține prețul de vânzare."
+        },
+        "closed": {
+          "name": "Închis",
+          "description": "Un proiect închis nu mai primește imprimări noi."
+        },
+        "note": {
+          "name": "Notă",
+          "description": "Text liber."
+        },
+        "active": {
+          "name": "Imprimările noi merg aici",
+          "description": "Pornit: imprimările terminate sunt puse în acest proiect. Oprit: oprește acest lucru dacă acest proiect este cel activ."
+        }
+      }
+    },
+    "remove_project": {
+      "name": "Elimină proiectul",
+      "description": "Șterge un proiect. Imprimările sale rămân, fără proiect.",
+      "fields": {
+        "project": {
+          "name": "Proiect",
+          "description": "ID-ul proiectului."
+        }
+      }
+    },
+    "set_print_project": {
+      "name": "Setează proiectul unei imprimări",
+      "description": "Pune o imprimare înregistrată într-un proiect sau o scoate dintr-unul.",
+      "fields": {
+        "print_id": {
+          "name": "Imprimare",
+          "description": "ID-ul imprimării din istoricul imprimărilor."
+        },
+        "project": {
+          "name": "Proiect",
+          "description": "ID-ul proiectului. Lasă gol pentru a scoate imprimarea din proiectul ei."
+        }
+      }
+    },
+    "report": {
+      "name": "Raport lunar",
+      "description": "Returnează imprimările unei luni cu costuri și totaluri, pentru contabilitate.",
+      "fields": {
+        "month": {
+          "name": "Luna",
+          "description": "Luna în formatul YYYY-MM."
         }
       }
     }

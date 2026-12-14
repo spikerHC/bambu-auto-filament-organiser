@@ -16,7 +16,7 @@ async def async_setup_entry(
     hass: HomeAssistant, entry: FilamentConfigEntry, async_add_entities: AddConfigEntryEntitiesCallback
 ) -> None:
     mgr = entry.runtime_data
-    async_add_entities(MismatchSensor(mgr, slot) for slot in mgr.slots)
+    async_add_entities([*(MismatchSensor(mgr, slot) for slot in mgr.slots), MaintenanceSensor(mgr)])
 
 
 class MismatchSensor(FilamentEntity, BinarySensorEntity):
@@ -40,3 +40,25 @@ class MismatchSensor(FilamentEntity, BinarySensorEntity):
     @property
     def extra_state_attributes(self) -> dict[str, Any]:
         return dict(self.manager.mismatch.get(self.slot) or {})
+
+
+class MaintenanceSensor(FilamentEntity, BinarySensorEntity):
+    """On when a maintenance task of the printer is due."""
+
+    _attr_device_class = BinarySensorDeviceClass.PROBLEM
+    _attr_translation_key = "maintenance"
+
+    def __init__(self, manager) -> None:
+        super().__init__(manager, "maintenance", "filament_maintenance")
+        self.entity_id = self.eid("binary_sensor.filament_maintenance")
+
+    def _due(self) -> list[dict]:
+        return [t for t in self.manager.maint() if t["due"]]
+
+    @property
+    def is_on(self) -> bool:
+        return bool(self._due())
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any]:
+        return {"due": [self.manager._task_name(t) for t in self._due()]}

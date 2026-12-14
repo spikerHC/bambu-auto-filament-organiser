@@ -67,6 +67,7 @@
           "power_sensor": "Cảm biến công suất của ổ cắm máy in (tùy chọn)",
           "fm_daily": "Kiểm tra Bambu Filament Manager mỗi ngày",
           "dry_days": "Nhắc sấy sau (ngày)",
+          "stock_check_days": "Nhắc kiểm kho sau (ngày)",
           "humidity_sensor": "Cảm biến độ ẩm (tùy chọn)",
           "humidity_max": "Độ ẩm tối đa (%)"
         },
@@ -85,6 +86,7 @@
           "power_sensor": "Cảm biến công suất (W) của ổ cắm thông minh. Các số đo được cộng dồn thành kWh cho mỗi lần in, dành cho ổ cắm không có công tơ điện hoặc công tơ cập nhật thưa. Nếu cũng đặt công tơ điện thì công tơ sẽ được dùng.",
           "fm_daily": "Mỗi ngày một lần (10:00) Filament Manager được kiểm tra xem có cuộn mới không. Bạn nhận thông báo kèm nút để thêm; không có gì tự được thêm.",
           "dry_days": "Nhắc bạn sấy một cuộn trong AMS sau từng này ngày kể từ ngày sấy đặt trong trình sửa cuộn. 0 để tắt.",
+          "stock_check_days": "Mỗi tuần nhắc một lần cân những cuộn chưa được cân trong chừng đó ngày. 0 là tắt.",
           "humidity_sensor": "Độ ẩm nơi để sợi nhựa, ví dụ độ ẩm AMS hoặc cảm biến trong hộp sấy. Hiển thị trên thẻ, kèm thông báo khi quá cao.",
           "humidity_max": "Trên độ ẩm này bạn sẽ nhận thông báo."
         },
@@ -101,7 +103,9 @@
               "slot": "Cuộn trong AMS (không xác định hoặc được gán tự động)",
               "dry": "Đến lúc sấy sợi nhựa",
               "humidity": "Độ ẩm cao",
-              "fm_new": "Cuộn mới trong Filament Manager"
+              "fm_new": "Cuộn mới trong Filament Manager",
+              "maint": "Đến hạn bảo trì máy in",
+              "stock_check": "Đến lúc cân các cuộn"
             }
           }
         }
@@ -140,7 +144,9 @@
         "slot": "Cuộn trong AMS (không xác định hoặc được gán tự động)",
         "dry": "Đến lúc sấy sợi nhựa",
         "humidity": "Độ ẩm cao",
-        "fm_new": "Cuộn mới trong Filament Manager"
+        "fm_new": "Cuộn mới trong Filament Manager",
+        "maint": "Đến hạn bảo trì máy in",
+        "stock_check": "Đến lúc cân các cuộn"
       }
     }
   },
@@ -175,6 +181,9 @@
       },
       "month_cost": {
         "name": "Chi phí in tháng này"
+      },
+      "print_hours": {
+        "name": "Giờ in"
       }
     },
     "select": {
@@ -191,6 +200,9 @@
       },
       "mismatch_ext": {
         "name": "Kiểm tra cuộn ngoài {n}"
+      },
+      "maintenance": {
+        "name": "Đến hạn bảo trì"
       }
     }
   },
@@ -248,6 +260,21 @@
     },
     "bad_backup": {
       "message": "Đây không phải bản sao lưu của Bambu Auto Filament Organiser."
+    },
+    "task_not_found": {
+      "message": "Không tìm thấy tác vụ bảo trì."
+    },
+    "bad_task_kind": {
+      "message": "Loại tác vụ phải là plate, lube, nozzle hoặc custom."
+    },
+    "task_name": {
+      "message": "Tác vụ bảo trì tùy chỉnh cần có tên."
+    },
+    "project_not_found": {
+      "message": "Không tìm thấy dự án."
+    },
+    "project_name": {
+      "message": "Dự án cần có tên."
     }
   },
   "services": {
@@ -428,6 +455,10 @@
         "archived": {
           "name": "Đã lưu trữ",
           "description": "Ẩn cuộn khỏi kho."
+        },
+        "weighed": {
+          "name": "Đã cân",
+          "description": "Ngày cân cuộn gần nhất (YYYY-MM-DD). Tự động đặt khi bạn cân cuộn hoặc đổi khối lượng còn lại."
         }
       }
     },
@@ -722,6 +753,136 @@
         "backup": {
           "name": "Sao lưu",
           "description": "Nội dung của tệp sao lưu."
+        }
+      }
+    },
+    "save_maintenance": {
+      "name": "Lưu tác vụ bảo trì",
+      "description": "Thêm tác vụ bảo trì cho máy in hoặc đổi tần suất đến hạn. Giờ in được lấy từ các lần in đã ghi.",
+      "fields": {
+        "printer": {
+          "name": "Máy in",
+          "description": "Tên máy in hoặc ID mục. Để trống để chọn máy in đầu tiên."
+        },
+        "task": {
+          "name": "Tác vụ",
+          "description": "ID của tác vụ hiện có cần sửa. Để trống để thêm mới."
+        },
+        "kind": {
+          "name": "Loại",
+          "description": "plate (lau bàn in), lube (bôi trơn thanh trượt), nozzle (kiểm tra đầu phun) hoặc custom."
+        },
+        "name": {
+          "name": "Tên",
+          "description": "Tên của tác vụ tùy chỉnh."
+        },
+        "every_h": {
+          "name": "Mỗi (giờ)",
+          "description": "Số giờ in giữa hai lần đến hạn của tác vụ. 0 là tắt nhắc."
+        }
+      }
+    },
+    "maintenance_done": {
+      "name": "Đã bảo trì xong",
+      "description": "Đánh dấu tác vụ bảo trì là đã làm xong ngay bây giờ và bắt đầu đếm lại giờ in.",
+      "fields": {
+        "printer": {
+          "name": "Máy in",
+          "description": "Tên máy in hoặc ID mục. Để trống để chọn máy in đầu tiên."
+        },
+        "task": {
+          "name": "Tác vụ",
+          "description": "ID của tác vụ."
+        }
+      }
+    },
+    "remove_maintenance": {
+      "name": "Xóa tác vụ bảo trì",
+      "description": "Xóa một tác vụ bảo trì của máy in.",
+      "fields": {
+        "printer": {
+          "name": "Máy in",
+          "description": "Tên máy in hoặc ID mục. Để trống để chọn máy in đầu tiên."
+        },
+        "task": {
+          "name": "Tác vụ",
+          "description": "ID của tác vụ."
+        }
+      }
+    },
+    "save_project": {
+      "name": "Lưu dự án",
+      "description": "Thêm một dự án (nhóm các lần in có giá bán) hoặc sửa dự án hiện có.",
+      "fields": {
+        "project": {
+          "name": "Dự án",
+          "description": "ID của dự án hiện có cần sửa. Để trống để thêm mới."
+        },
+        "name": {
+          "name": "Tên",
+          "description": "Tên dự án."
+        },
+        "customer": {
+          "name": "Khách hàng",
+          "description": "Các bản in dành cho ai."
+        },
+        "pieces": {
+          "name": "Số lượng",
+          "description": "Dự án làm ra bao nhiêu sản phẩm (để tính giá mỗi sản phẩm)."
+        },
+        "extra": {
+          "name": "Chi phí khác",
+          "description": "Bao bì, nhân công và các chi phí khác cộng vào chi phí các lần in."
+        },
+        "margin": {
+          "name": "Biên lợi nhuận (%)",
+          "description": "Biên lợi nhuận cộng vào tổng chi phí để ra giá bán."
+        },
+        "closed": {
+          "name": "Đã đóng",
+          "description": "Dự án đã đóng sẽ không nhận thêm lần in mới."
+        },
+        "note": {
+          "name": "Ghi chú",
+          "description": "Văn bản tự do."
+        },
+        "active": {
+          "name": "Lần in mới vào đây",
+          "description": "Bật: các lần in hoàn tất được đưa vào dự án này. Tắt: dừng việc đó nếu dự án này đang là dự án hiện hoạt."
+        }
+      }
+    },
+    "remove_project": {
+      "name": "Xóa dự án",
+      "description": "Xóa một dự án. Các lần in của nó vẫn còn, nhưng không thuộc dự án nào.",
+      "fields": {
+        "project": {
+          "name": "Dự án",
+          "description": "ID của dự án."
+        }
+      }
+    },
+    "set_print_project": {
+      "name": "Đặt dự án cho lần in",
+      "description": "Đưa một lần in đã ghi vào dự án hoặc đưa ra khỏi dự án.",
+      "fields": {
+        "print_id": {
+          "name": "Lần in",
+          "description": "ID của lần in trong lịch sử in."
+        },
+        "project": {
+          "name": "Dự án",
+          "description": "ID của dự án. Để trống để đưa lần in ra khỏi dự án."
+        }
+      }
+    },
+    "report": {
+      "name": "Báo cáo tháng",
+      "description": "Trả về các lần in trong tháng kèm chi phí và tổng, dùng cho kế toán.",
+      "fields": {
+        "month": {
+          "name": "Tháng",
+          "description": "Tháng theo dạng YYYY-MM."
         }
       }
     }

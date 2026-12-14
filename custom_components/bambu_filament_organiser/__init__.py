@@ -57,6 +57,7 @@ _SPOOL_SCHEMA = {
     vol.Optional("slot"): vol.Any(None, cv.string),
     vol.Optional("empty"): cv.boolean,
     vol.Optional("estimate"): cv.boolean,
+    vol.Optional("weighed"): vol.Any(None, cv.string),
     vol.Optional("printer"): cv.string,
 }
 
@@ -323,6 +324,85 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
         return await get_inventory(hass).async_restore(call.data["backup"])
 
     reg(DOMAIN, "restore", restore, vol.Schema({vol.Required("backup"): dict}), supports_response=SupportsResponse.OPTIONAL)
+
+    async def save_maintenance(call: ServiceCall) -> ServiceResponse:
+        return await _for(hass, call).async_save_maint(call.data.get("task"), call.data["kind"], call.data.get("name"), call.data["every_h"])
+
+    reg(
+        DOMAIN,
+        "save_maintenance",
+        save_maintenance,
+        vol.Schema(
+            {
+                vol.Optional("task"): cv.string,
+                vol.Required("kind"): vol.In(["plate", "lube", "nozzle", "custom"]),
+                vol.Optional("name"): cv.string,
+                vol.Required("every_h"): vol.All(vol.Coerce(float), vol.Range(min=0)),
+                **_PRINTER,
+            }
+        ),
+        supports_response=opt,
+    )
+
+    async def maintenance_done(call: ServiceCall) -> ServiceResponse:
+        return await _for(hass, call).async_maint_done(call.data["task"])
+
+    reg(DOMAIN, "maintenance_done", maintenance_done, vol.Schema({vol.Required("task"): cv.string, **_PRINTER}), supports_response=opt)
+
+    async def remove_maintenance(call: ServiceCall) -> ServiceResponse:
+        return await _for(hass, call).async_remove_maint(call.data["task"])
+
+    reg(DOMAIN, "remove_maintenance", remove_maintenance, vol.Schema({vol.Required("task"): cv.string, **_PRINTER}), supports_response=opt)
+
+    async def save_project(call: ServiceCall) -> ServiceResponse:
+        return await _manager(hass).async_save_project(dict(call.data))
+
+    reg(
+        DOMAIN,
+        "save_project",
+        save_project,
+        vol.Schema(
+            {
+                vol.Optional("project"): cv.string,
+                vol.Optional("name"): cv.string,
+                vol.Optional("customer"): cv.string,
+                vol.Optional("pieces"): vol.All(vol.Coerce(int), vol.Range(min=1)),
+                vol.Optional("extra"): vol.All(vol.Coerce(float), vol.Range(min=0)),
+                vol.Optional("margin"): vol.All(vol.Coerce(float), vol.Range(min=0)),
+                vol.Optional("closed"): cv.boolean,
+                vol.Optional("note"): cv.string,
+                vol.Optional("active"): cv.boolean,
+            }
+        ),
+        supports_response=opt,
+    )
+
+    async def remove_project(call: ServiceCall) -> ServiceResponse:
+        return await _manager(hass).async_remove_project(call.data["project"])
+
+    reg(DOMAIN, "remove_project", remove_project, vol.Schema({vol.Required("project"): cv.string}), supports_response=opt)
+
+    async def set_print_project(call: ServiceCall) -> ServiceResponse:
+        return await _manager(hass).async_set_print_project(call.data["print_id"], call.data.get("project"))
+
+    reg(
+        DOMAIN,
+        "set_print_project",
+        set_print_project,
+        vol.Schema({vol.Required("print_id"): ident, vol.Optional("project"): vol.Any(None, cv.string)}),
+        supports_response=opt,
+    )
+
+    async def report(call: ServiceCall) -> ServiceResponse:
+        return _manager(hass).report(call.data["month"])
+
+    reg(
+        DOMAIN,
+        "report",
+        report,
+        vol.Schema({vol.Required("month"): vol.All(cv.string, vol.Match(r"^\d{4}-(0[1-9]|1[0-2])$"))}),
+        supports_response=SupportsResponse.ONLY,
+    )
 
     websocket_api.async_register_command(hass, ws_subscribe)
     return True

@@ -67,6 +67,7 @@
           "power_sensor": "A nyomtató aljzatának teljesítményérzékelője (nem kötelező)",
           "fm_daily": "A Bambu Filament Manager napi ellenőrzése",
           "dry_days": "Szárítási emlékeztető ennyi nap után",
+          "stock_check_days": "Készletellenőrzési emlékeztető (nap)",
           "humidity_sensor": "Páratartalom-érzékelő (nem kötelező)",
           "humidity_max": "Legmagasabb páratartalom (%)"
         },
@@ -85,6 +86,7 @@
           "power_sensor": "Okosaljzat teljesítményérzékelője (W). Értékei minden nyomtatásnál kWh-vá adódnak össze — energiamérő nélküli vagy ritkán frissülő mérővel rendelkező aljzatokhoz. Ha energiamérő is be van állítva, a mérő érvényes.",
           "fm_daily": "Naponta egyszer (10:00-kor) a Filament Manager új orsókat keres. Értesítést kap egy gombbal a hozzáadásukhoz; semmi nem adódik hozzá magától.",
           "dry_days": "Ennyi nappal az orsószerkesztőben megadott szárítási dátum után emlékeztet egy AMS-ben lévő orsó szárítására. A 0 kikapcsolja.",
+          "stock_check_days": "Hetente egyszer emlékeztet azokra az orsókra, amelyeket ennyi napja nem mértek meg. A 0 kikapcsolja.",
           "humidity_sensor": "Páratartalom a filament mellett, pl. az AMS páratartalma vagy egy szárítódobozban lévő érzékelő. A kártyán látszik, és értesítést küld, ha túl magas.",
           "humidity_max": "E páratartalom felett értesítést kap."
         },
@@ -101,7 +103,9 @@
               "slot": "Orsó az AMS-ben (ismeretlen vagy automatikusan hozzárendelt)",
               "dry": "Ideje szárítani a filamentet",
               "humidity": "Magas a páratartalom",
-              "fm_new": "Új orsók a Filament Managerben"
+              "fm_new": "Új orsók a Filament Managerben",
+              "maint": "Nyomtatókarbantartás esedékes",
+              "stock_check": "Ideje megmérni az orsókat"
             }
           }
         }
@@ -140,7 +144,9 @@
         "slot": "Orsó az AMS-ben (ismeretlen vagy automatikusan hozzárendelt)",
         "dry": "Ideje szárítani a filamentet",
         "humidity": "Magas a páratartalom",
-        "fm_new": "Új orsók a Filament Managerben"
+        "fm_new": "Új orsók a Filament Managerben",
+        "maint": "Nyomtatókarbantartás esedékes",
+        "stock_check": "Ideje megmérni az orsókat"
       }
     }
   },
@@ -175,6 +181,9 @@
       },
       "month_cost": {
         "name": "Nyomtatási költségek ebben a hónapban"
+      },
+      "print_hours": {
+        "name": "Nyomtatási órák"
       }
     },
     "select": {
@@ -191,6 +200,9 @@
       },
       "mismatch_ext": {
         "name": "Külső orsó {n} ellenőrzése"
+      },
+      "maintenance": {
+        "name": "Karbantartás esedékes"
       }
     }
   },
@@ -248,6 +260,21 @@
     },
     "bad_backup": {
       "message": "Ez nem a Bambu Auto Filament Organiser biztonsági mentése."
+    },
+    "task_not_found": {
+      "message": "A karbantartási feladat nem található."
+    },
+    "bad_task_kind": {
+      "message": "A feladat típusa plate, lube, nozzle vagy custom lehet."
+    },
+    "task_name": {
+      "message": "Az egyéni karbantartási feladatnak nevet kell adni."
+    },
+    "project_not_found": {
+      "message": "A projekt nem található."
+    },
+    "project_name": {
+      "message": "A projektnek nevet kell adni."
     }
   },
   "services": {
@@ -428,6 +455,10 @@
         "archived": {
           "name": "Archivált",
           "description": "Az orsó elrejtése a raktárból."
+        },
+        "weighed": {
+          "name": "Megmérve",
+          "description": "Az orsó utolsó mérésének dátuma (ÉÉÉÉ-HH-NN, azaz YYYY-MM-DD). Automatikusan beáll, ha megméri az orsót vagy módosítja a hátralévő tömeget."
         }
       }
     },
@@ -722,6 +753,136 @@
         "backup": {
           "name": "Biztonsági mentés",
           "description": "Egy biztonsági mentés fájl tartalma."
+        }
+      }
+    },
+    "save_maintenance": {
+      "name": "Karbantartási feladat mentése",
+      "description": "Karbantartási feladatot ad egy nyomtatóhoz, vagy módosítja az esedékesség gyakoriságát. A nyomtatási órák a rögzített nyomtatásokból származnak.",
+      "fields": {
+        "printer": {
+          "name": "Nyomtató",
+          "description": "A nyomtató neve vagy bejegyzésazonosítója. Üresen az első nyomtatót jelenti."
+        },
+        "task": {
+          "name": "Feladat",
+          "description": "A módosítandó feladat azonosítója. Üresen új feladat jön létre."
+        },
+        "kind": {
+          "name": "Típus",
+          "description": "plate (a nyomtatótálca tisztítása), lube (a rudak kenése), nozzle (a fúvóka ellenőrzése) vagy custom."
+        },
+        "name": {
+          "name": "Név",
+          "description": "Az egyéni feladat neve."
+        },
+        "every_h": {
+          "name": "Gyakoriság (óra)",
+          "description": "Hány nyomtatási óránként esedékes a feladat. A 0 kikapcsolja az emlékeztetőt."
+        }
+      }
+    },
+    "maintenance_done": {
+      "name": "Karbantartás kész",
+      "description": "A karbantartási feladatot most elvégzettnek jelöli, és újraindítja a nyomtatási órák számlálását.",
+      "fields": {
+        "printer": {
+          "name": "Nyomtató",
+          "description": "A nyomtató neve vagy bejegyzésazonosítója. Üresen az első nyomtatót jelenti."
+        },
+        "task": {
+          "name": "Feladat",
+          "description": "A feladat azonosítója."
+        }
+      }
+    },
+    "remove_maintenance": {
+      "name": "Karbantartási feladat törlése",
+      "description": "Töröl egy karbantartási feladatot a nyomtatóról.",
+      "fields": {
+        "printer": {
+          "name": "Nyomtató",
+          "description": "A nyomtató neve vagy bejegyzésazonosítója. Üresen az első nyomtatót jelenti."
+        },
+        "task": {
+          "name": "Feladat",
+          "description": "A feladat azonosítója."
+        }
+      }
+    },
+    "save_project": {
+      "name": "Projekt mentése",
+      "description": "Projektet (eladási árral rendelkező nyomtatáscsoportot) ad hozzá vagy módosít.",
+      "fields": {
+        "project": {
+          "name": "Projekt",
+          "description": "A módosítandó projekt azonosítója. Üresen új projekt jön létre."
+        },
+        "name": {
+          "name": "Név",
+          "description": "A projekt neve."
+        },
+        "customer": {
+          "name": "Ügyfél",
+          "description": "Kinek készülnek a nyomtatások."
+        },
+        "pieces": {
+          "name": "Darabszám",
+          "description": "Hány darabot készít a projekt (a darabonkénti árhoz)."
+        },
+        "extra": {
+          "name": "Egyéb költségek",
+          "description": "Csomagolás, munkaerő és egyéb költségek, amelyek a nyomtatások költségéhez adódnak."
+        },
+        "margin": {
+          "name": "Árrés (%)",
+          "description": "Az eladási ár megállapításához a teljes költséghez adott árrés."
+        },
+        "closed": {
+          "name": "Lezárva",
+          "description": "A lezárt projektbe nem kerülnek új nyomtatások."
+        },
+        "note": {
+          "name": "Megjegyzés",
+          "description": "Szabad szöveg."
+        },
+        "active": {
+          "name": "Az új nyomtatások ide kerülnek",
+          "description": "Be: a befejezett nyomtatások ebbe a projektbe kerülnek. Ki: ez leáll, ha ez az aktív projekt."
+        }
+      }
+    },
+    "remove_project": {
+      "name": "Projekt törlése",
+      "description": "Töröl egy projektet. A nyomtatások megmaradnak, projekt nélkül.",
+      "fields": {
+        "project": {
+          "name": "Projekt",
+          "description": "A projekt azonosítója."
+        }
+      }
+    },
+    "set_print_project": {
+      "name": "Nyomtatás projektjének beállítása",
+      "description": "Egy rögzített nyomtatást projektbe tesz, vagy kivesz egy projektből.",
+      "fields": {
+        "print_id": {
+          "name": "Nyomtatás",
+          "description": "A nyomtatás azonosítója a nyomtatási előzményekből."
+        },
+        "project": {
+          "name": "Projekt",
+          "description": "A projekt azonosítója. Üresen kiveszi a nyomtatást a projektjéből."
+        }
+      }
+    },
+    "report": {
+      "name": "Havi jelentés",
+      "description": "Egy hónap nyomtatásait adja vissza költségekkel és összesítéssel, könyveléshez.",
+      "fields": {
+        "month": {
+          "name": "Hónap",
+          "description": "A hónap ÉÉÉÉ-HH formában (YYYY-MM)."
         }
       }
     }
