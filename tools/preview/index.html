@@ -16,6 +16,8 @@ const get = (o, path) => path.split(".").reduce((a, k) => a && a[k], o);
 const localize = k => { const m = k.match(/^component\.bambu_filament_organiser\.(.*)$/); const v = m && get(window.EN, m[1]); return typeof v === "string" ? v : k; };
 const el = document.createElement("bambu-filament-organiser-card");
 el.setConfig(SCHEME ? {scheme: SCHEME} : {});
+// ?status=pause|failed|… shows another print state
+if (q.get("status")) window.STATES["sensor.a1_print_status"] = {state: q.get("status")};
 el.hass = {language: LANG, states: window.STATES, localize, loadBackendTranslation: async () => {}, connection: {subscribeMessage: async cb => { setTimeout(() => cb(window.DATA), 30); return () => {}; }}, callService: async () => ({response: {}})};
 document.body.appendChild(el);
 window.card = () => el.shadowRoot;
