@@ -1,0 +1,729 @@
+{
+  "config": {
+    "step": {
+      "no_printer": {
+        "title": "No s'ha trobat cap impressora Bambu Lab",
+        "description": "No s'ha trobat la integració Bambu Lab (ha-bambulab) o encara no té cap impressora. Instal·la-la primer des de HACS, o continua i tria les entitats de la impressora a mà."
+      },
+      "pick": {
+        "title": "Tria la impressora",
+        "description": "S'han trobat diverses impressores Bambu Lab. Tria aquella el filament de la qual s'ha de comptar.",
+        "data": {
+          "printer": "Impressora"
+        }
+      },
+      "confirm": {
+        "title": "Impressora trobada",
+        "description": "S'ha trobat **{printer}** automàticament.\n\nEstat de la impressió: `{status}`\nPes de la impressió: `{weight}`\nRanures AMS ({count}):\n{trays}\n\nEls grams de cada impressió es resten de la bobina de la ranura que la va imprimir.",
+        "data": {
+          "use_found": "Utilitza les entitats trobades"
+        },
+        "data_description": {
+          "use_found": "Desactiva-ho per triar les entitats a mà."
+        }
+      },
+      "manual": {
+        "title": "Tria les entitats de la impressora",
+        "description": "Tria els sensors de la integració Bambu Lab. L'estat i el pes de la impressió són obligatoris, a més d'almenys una ranura AMS.",
+        "data": {
+          "printer_name": "Nom de la impressora",
+          "print_status": "Estat de la impressió",
+          "print_weight": "Pes de la impressió",
+          "print_progress": "Progrés de la impressió",
+          "subtask_name": "Nom de la tasca",
+          "active_tray": "Safata activa",
+          "tray_1": "Ranura AMS 1",
+          "tray_2": "Ranura AMS 2",
+          "tray_3": "Ranura AMS 3",
+          "tray_4": "Ranura AMS 4",
+          "tray_ext": "Bobina externa"
+        }
+      }
+    },
+    "error": {
+      "no_trays": "Tria almenys una ranura AMS o la bobina externa."
+    },
+    "abort": {
+      "already_configured": "Totes les impressores trobades ja estan configurades. Cada impressora s'afegeix una vegada; totes comparteixen un mateix inventari de bobines.",
+      "single_instance_allowed": "De moment només s'admet una impressora."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Configuració de Filament Organiser",
+        "data": {
+          "low_threshold": "Avisa quan un color baixi a (g)",
+          "notify_targets": "Notificacions mòbils",
+          "persistent_notification": "Notificacions a Home Assistant",
+          "notify_kinds": "Notificacions a enviar",
+          "auto_assign": "Assigna les bobines automàticament",
+          "count_failed": "Compta les impressions fallides i cancel·lades",
+          "check_before_print": "Comprova el filament abans d'imprimir",
+          "energy_price": "Preu de l'electricitat per kWh",
+          "energy_price_entity": "Entitat del preu de l'electricitat (opcional)",
+          "printer_power": "Potència mitjana de la impressora (W)",
+          "energy_sensor": "Comptador d'energia de l'endoll de la impressora (opcional)",
+          "power_sensor": "Sensor de potència de l'endoll de la impressora (opcional)",
+          "fm_daily": "Comprova el Bambu Filament Manager cada dia",
+          "dry_days": "Recordatori d'assecat al cap de (dies)",
+          "humidity_sensor": "Sensor d'humitat (opcional)",
+          "humidity_max": "Humitat màxima (%)"
+        },
+        "data_description": {
+          "low_threshold": "Grams totals d'un color (totes les bobines del mateix material, color i acabat) als quals reps un avís.",
+          "notify_targets": "Serveis de notificació de l'app de Home Assistant al teu telèfon, p. ex. mobile_app_iphone.",
+          "persistent_notification": "Mostra els avisos a la llista de notificacions de Home Assistant.",
+          "notify_kinds": "Tria les notificacions que vulguis. «Impressió acabada» està desactivada fins que l'activis.",
+          "auto_assign": "Quan l'AMS informa d'un filament que coincideix clarament amb una bobina de l'inventari, aquesta bobina es posa sola a la ranura.",
+          "count_failed": "Resta la part del filament impresa abans que s'aturés la impressió, segons el progrés. Els grams són una estimació; pesa la bobina per tenir un valor exacte.",
+          "check_before_print": "Quan comença una impressió i una bobina té menys filament del que cal, reps una notificació de seguida.",
+          "energy_price": "S'utilitza per a la part d'energia del cost d'impressió, en la moneda de Home Assistant.",
+          "energy_price_entity": "Sensor o nombre amb el preu actual per kWh, per a tarifes horàries o dinàmiques (Tempo, punta/vall, Tibber, Nord Pool …). L'energia d'una impressió se suma minut a minut al preu d'aquell minut. Funcionen unitats per kWh, MWh, Wh i en cèntims. Quan no hi ha cap nombre, s'utilitza el preu fix de dalt.",
+          "printer_power": "S'utilitza quan no hi ha cap comptador d'energia. Una Bambu Lab A1 o P1 consumeix de mitjana uns 100 W amb PLA.",
+          "energy_sensor": "Sensor d'energia (kWh) de l'endoll intel·ligent on és la impressora. Si s'estableix, es mesura el consum real de cada impressió.",
+          "power_sensor": "Sensor de potència (W) d'un endoll intel·ligent. Les seves lectures se sumen en kWh per a cada impressió, per a endolls sense comptador d'energia o amb un que s'actualitza poc. Si també hi ha un comptador d'energia, s'utilitza el comptador.",
+          "fm_daily": "Un cop al dia (10:00) es comprova si hi ha bobines noves al Filament Manager. Reps una notificació amb un botó per afegir-les; no s'afegeix res sol.",
+          "dry_days": "Et recorda assecar una bobina de l'AMS tants dies després de la data d'assecat indicada a l'editor de la bobina. 0 ho desactiva.",
+          "humidity_sensor": "Humitat al costat del filament, p. ex. la humitat de l'AMS o un sensor a la caixa assecadora. Es mostra a la targeta, amb una notificació quan és massa alta.",
+          "humidity_max": "Per sobre d'aquesta humitat reps una notificació."
+        },
+        "sections": {
+          "notify_by_kind": {
+            "name": "Destinataris de notificacions per tipus",
+            "description": "Deixa un tipus buit perquè vagi a les notificacions mòbils de dalt. Tria altres serveis de notificació per enviar aquest tipus a un altre lloc.",
+            "data": {
+              "low": "S'acaba el filament",
+              "not_enough": "No hi ha prou filament per a la impressió",
+              "print_done": "Impressió acabada",
+              "empty": "La bobina és buida",
+              "unassigned": "Consum de filament sense assignar",
+              "slot": "Bobina a l'AMS (desconeguda o assignada automàticament)",
+              "dry": "És hora d'assecar el filament",
+              "humidity": "La humitat és alta",
+              "fm_new": "Bobines noves al Filament Manager"
+            }
+          }
+        }
+      }
+    }
+  },
+  "selector": {
+    "printer": {
+      "options": {
+        "manual": "Tria les entitats a mà"
+      }
+    },
+    "finish": {
+      "options": {
+        "matte": "Mat",
+        "silk": "Seda",
+        "wood": "Fusta",
+        "marble": "Marbre",
+        "galaxy": "Galàxia",
+        "rainbow": "Arc de Sant Martí",
+        "neon": "Neó",
+        "clear": "Transparent",
+        "stone": "Pedra",
+        "dual": "Bicolor",
+        "tri": "Tricolor",
+        "gradient": "Degradat"
+      }
+    },
+    "notify_kind": {
+      "options": {
+        "low": "S'acaba el filament",
+        "not_enough": "No hi ha prou filament per a la impressió",
+        "print_done": "Impressió acabada",
+        "empty": "La bobina és buida",
+        "unassigned": "Consum de filament sense assignar",
+        "slot": "Bobina a l'AMS (desconeguda o assignada automàticament)",
+        "dry": "És hora d'assecar el filament",
+        "humidity": "La humitat és alta",
+        "fm_new": "Bobines noves al Filament Manager"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "slot": {
+        "name": "Ranura {slot}"
+      },
+      "slot_ext": {
+        "name": "Bobina externa{n}"
+      },
+      "stock": {
+        "name": "Filament en estoc"
+      },
+      "low": {
+        "name": "Colors que s'acaben"
+      },
+      "last_print": {
+        "name": "Última impressió"
+      },
+      "print_count": {
+        "name": "Impressions registrades"
+      },
+      "unassigned": {
+        "name": "Filament sense ranura"
+      },
+      "print_cost": {
+        "name": "Cost de la impressió"
+      },
+      "month_usage": {
+        "name": "Filament aquest mes"
+      },
+      "month_cost": {
+        "name": "Costos d'impressió aquest mes"
+      }
+    },
+    "select": {
+      "spool": {
+        "name": "Bobina a la ranura {slot}"
+      },
+      "spool_ext": {
+        "name": "Bobina al suport extern{n}"
+      }
+    },
+    "binary_sensor": {
+      "mismatch": {
+        "name": "Comprovació de la ranura {slot}"
+      },
+      "mismatch_ext": {
+        "name": "Comprovació de la bobina externa {n}"
+      }
+    }
+  },
+  "exceptions": {
+    "not_loaded": {
+      "message": "Bambu Auto Filament Organiser no està configurat."
+    },
+    "spool_not_found": {
+      "message": "No s'ha trobat la bobina {spool} a l'inventari."
+    },
+    "bad_number": {
+      "message": "{field} ha de ser un nombre igual o superior a 0."
+    },
+    "brand_required": {
+      "message": "Introdueix la marca."
+    },
+    "slot_empty": {
+      "message": "La ranura {slot} és buida o l'AMS no n'informa del filament."
+    },
+    "unknown_slot": {
+      "message": "Ranura desconeguda {slot}. Disponibles: {slots}."
+    },
+    "print_not_found": {
+      "message": "No s'ha trobat cap impressió per desfer."
+    },
+    "bad_abbr": {
+      "message": "L'abreviatura {abbr} no és vàlida. Utilitza d'1 a 4 lletres o xifres amb almenys una lletra."
+    },
+    "abbr_taken": {
+      "message": "L'abreviatura {abbr} ja la utilitza {brand}."
+    },
+    "material_required": {
+      "message": "Introdueix el material."
+    },
+    "material_builtin": {
+      "message": "{material} ja és a la llista de materials."
+    },
+    "fm_not_found": {
+      "message": "No s'ha trobat el Bambu Filament Manager. Afegeix l'entrada Filament Inventory a la integració Bambu Lab (versió 3.0 o posterior)."
+    },
+    "fm_nothing_to_undo": {
+      "message": "No hi ha cap importació per desfer."
+    },
+    "printer_not_found": {
+      "message": "No s'ha trobat la impressora {printer}. Impressores: {printers}."
+    },
+    "template_not_found": {
+      "message": "No s'ha trobat la plantilla {template}."
+    },
+    "template_fields": {
+      "message": "Indica una bobina, o almenys una marca o un material, per a la plantilla."
+    },
+    "template_exists": {
+      "message": "Ja existeix una plantilla anomenada {template}."
+    },
+    "bad_backup": {
+      "message": "Això no és una còpia de seguretat de Bambu Auto Filament Organiser."
+    }
+  },
+  "services": {
+    "add_spool": {
+      "name": "Afegeix una bobina",
+      "description": "Afegeix una bobina a l'inventari de filament. El codi es crea automàticament si es deixa buit.",
+      "fields": {
+        "printer": {
+          "name": "Impressora",
+          "description": "Només amb diverses impressores: el nom, el número de sèrie o l'id d'entrada de la impressora. Sense això s'utilitza la primera impressora."
+        },
+        "code": {
+          "name": "Codi",
+          "description": "Codi curt de bobina com A-CIE-BL. Es crea automàticament si és buit. Un codi automàtic segueix el canvi de marca (A-CIE passa a A-CIE-BL); el codi antic continua trobant la bobina."
+        },
+        "brand": {
+          "name": "Marca",
+          "description": "Fabricant, p. ex. Bambu Lab, Sunlu, Prusament."
+        },
+        "material": {
+          "name": "Material",
+          "description": "PLA, PETG, ASA…"
+        },
+        "product": {
+          "name": "Tipus de filament",
+          "description": "Línia de producte exacta, p. ex. PLA Basic, PLA Matte, PLA+ 2.0. Buit mostra el material."
+        },
+        "color_name": {
+          "name": "Nom del color",
+          "description": "Nom del color, p. ex. Negre."
+        },
+        "color": {
+          "name": "Color",
+          "description": "Color del filament."
+        },
+        "finish": {
+          "name": "Acabat",
+          "description": "Superfície del filament."
+        },
+        "colors": {
+          "name": "Més colors",
+          "description": "Segon i tercer color d'un filament bicolor, tricolor o degradat, com a valors hex separats per comes, p. ex. #D4A640,#C8CCD2."
+        },
+        "dried": {
+          "name": "Assecada",
+          "description": "Data de l'últim assecat de la bobina (AAAA-MM-DD)."
+        },
+        "net_g": {
+          "name": "Pes net",
+          "description": "Pes del filament d'una bobina plena."
+        },
+        "remaining_g": {
+          "name": "Restant",
+          "description": "Filament que queda a la bobina."
+        },
+        "gross_g": {
+          "name": "Pes a la bàscula",
+          "description": "Bobina amb filament a la bàscula. Es resta el pes de la bobina buida."
+        },
+        "tare_g": {
+          "name": "Pes de la bobina buida",
+          "description": "Pes de la bobina buida. Si es deixa buit: valor conegut de la marca o 200 g."
+        },
+        "price": {
+          "name": "Preu",
+          "description": "Preu de la bobina."
+        },
+        "location": {
+          "name": "Ubicació",
+          "description": "On es guarda la bobina."
+        },
+        "low_g": {
+          "name": "Límit d'avís propi",
+          "description": "Límit d'avís per a aquest color en lloc del general."
+        },
+        "note": {
+          "name": "Nota",
+          "description": "Qualsevol nota."
+        },
+        "template": {
+          "name": "Plantilla",
+          "description": "Plantilla (nom o id) que omple tot excepte el color: marca, material, acabat, pes net, preu i pes de la bobina buida. Els camps indicats aquí tenen prioritat."
+        },
+        "slot": {
+          "name": "Ranura",
+          "description": "Ranura AMS: 1–4, 2-1 per a l'AMS 2, ext per a la bobina externa. Buit la buida."
+        }
+      }
+    },
+    "update_spool": {
+      "name": "Actualitza la bobina",
+      "description": "Canvia les dades d'una bobina de l'inventari.",
+      "fields": {
+        "printer": {
+          "name": "Impressora",
+          "description": "Només amb diverses impressores: el nom, el número de sèrie o l'id d'entrada de la impressora. Sense això s'utilitza la primera impressora."
+        },
+        "spool": {
+          "name": "Bobina",
+          "description": "Codi de la bobina (p. ex. A-CIE-BL) o id."
+        },
+        "code": {
+          "name": "Codi",
+          "description": "Codi curt de bobina com A-CIE-BL. Es crea automàticament si és buit. Un codi automàtic segueix el canvi de marca (A-CIE passa a A-CIE-BL); el codi antic continua trobant la bobina."
+        },
+        "brand": {
+          "name": "Marca",
+          "description": "Fabricant, p. ex. Bambu Lab, Sunlu, Prusament."
+        },
+        "material": {
+          "name": "Material",
+          "description": "PLA, PETG, ASA…"
+        },
+        "product": {
+          "name": "Tipus de filament",
+          "description": "Línia de producte exacta, p. ex. PLA Basic, PLA Matte, PLA+ 2.0. Buit mostra el material."
+        },
+        "color_name": {
+          "name": "Nom del color",
+          "description": "Nom del color, p. ex. Negre."
+        },
+        "color": {
+          "name": "Color",
+          "description": "Color del filament."
+        },
+        "finish": {
+          "name": "Acabat",
+          "description": "Superfície del filament."
+        },
+        "colors": {
+          "name": "Més colors",
+          "description": "Segon i tercer color d'un filament bicolor, tricolor o degradat, com a valors hex separats per comes, p. ex. #D4A640,#C8CCD2."
+        },
+        "dried": {
+          "name": "Assecada",
+          "description": "Data de l'últim assecat de la bobina (AAAA-MM-DD)."
+        },
+        "net_g": {
+          "name": "Pes net",
+          "description": "Pes del filament d'una bobina plena."
+        },
+        "remaining_g": {
+          "name": "Restant",
+          "description": "Filament que queda a la bobina."
+        },
+        "gross_g": {
+          "name": "Pes a la bàscula",
+          "description": "Bobina amb filament a la bàscula. Es resta el pes de la bobina buida."
+        },
+        "tare_g": {
+          "name": "Pes de la bobina buida",
+          "description": "Pes de la bobina buida. Si es deixa buit: valor conegut de la marca o 200 g."
+        },
+        "price": {
+          "name": "Preu",
+          "description": "Preu de la bobina."
+        },
+        "location": {
+          "name": "Ubicació",
+          "description": "On es guarda la bobina."
+        },
+        "low_g": {
+          "name": "Límit d'avís propi",
+          "description": "Límit d'avís per a aquest color en lloc del general."
+        },
+        "note": {
+          "name": "Nota",
+          "description": "Qualsevol nota."
+        },
+        "slot": {
+          "name": "Ranura",
+          "description": "Ranura AMS: 1–4, 2-1 per a l'AMS 2, ext per a la bobina externa. Buit la buida."
+        },
+        "empty": {
+          "name": "Buida",
+          "description": "La bobina s'ha esgotat."
+        },
+        "archived": {
+          "name": "Arxivada",
+          "description": "Amaga la bobina de l'inventari."
+        }
+      }
+    },
+    "remove_spool": {
+      "name": "Elimina la bobina",
+      "description": "Arxiva una bobina (o l'esborra definitivament).",
+      "fields": {
+        "spool": {
+          "name": "Bobina",
+          "description": "Codi de la bobina (p. ex. A-CIE-BL) o id."
+        },
+        "delete": {
+          "name": "Esborra definitivament",
+          "description": "Esborra en lloc d'arxivar."
+        }
+      }
+    },
+    "assign_slot": {
+      "name": "Assigna una bobina a una ranura",
+      "description": "Indica quina bobina de l'inventari hi ha en una ranura AMS. Deixa la bobina buida per buidar la ranura.",
+      "fields": {
+        "printer": {
+          "name": "Impressora",
+          "description": "Només amb diverses impressores: el nom, el número de sèrie o l'id d'entrada de la impressora. Sense això s'utilitza la primera impressora."
+        },
+        "slot": {
+          "name": "Ranura",
+          "description": "Ranura AMS: 1–4, 2-1 per a l'AMS 2, ext per a la bobina externa. Buit la buida."
+        },
+        "spool": {
+          "name": "Bobina",
+          "description": "Codi de la bobina (p. ex. A-CIE-BL) o id."
+        }
+      }
+    },
+    "weigh_spool": {
+      "name": "Pesa la bobina",
+      "description": "Estableix el filament restant a partir del pes de la bobina a la bàscula, menys la bobina buida.",
+      "fields": {
+        "spool": {
+          "name": "Bobina",
+          "description": "Codi de la bobina (p. ex. A-CIE-BL) o id."
+        },
+        "gross_g": {
+          "name": "Pes a la bàscula",
+          "description": "Bobina amb filament a la bàscula. Es resta el pes de la bobina buida."
+        },
+        "tare_g": {
+          "name": "Pes de la bobina buida",
+          "description": "Pes de la bobina buida. Si es deixa buit: valor conegut de la marca o 200 g."
+        },
+        "remember_tare": {
+          "name": "Recorda per a la marca",
+          "description": "Utilitza aquest pes de bobina buida per a totes les bobines de la marca."
+        }
+      }
+    },
+    "set_empty_spool_weight": {
+      "name": "Estableix el pes de la bobina buida",
+      "description": "Recorda quant pesa una bobina buida d'una marca.",
+      "fields": {
+        "brand": {
+          "name": "Marca",
+          "description": "Fabricant, p. ex. Bambu Lab, Sunlu, Prusament."
+        },
+        "tare_g": {
+          "name": "Pes de la bobina buida",
+          "description": "Pes de la bobina buida. Si es deixa buit: valor conegut de la marca o 200 g."
+        }
+      }
+    },
+    "import_spools": {
+      "name": "Importa bobines",
+      "description": "Afegeix bobines d'una llista, p. ex. un fitxer CSV llegit per la targeta del tauler. Les bobines el codi de les quals ja és a l'inventari s'actualitzen.",
+      "fields": {
+        "spools": {
+          "name": "Bobines",
+          "description": "Llista de bobines amb els mateixos camps que Afegeix una bobina."
+        },
+        "update_existing": {
+          "name": "Actualitza les existents",
+          "description": "Actualitza les bobines el codi de les quals ja és a l'inventari en lloc d'ometre-les."
+        }
+      }
+    },
+    "filament_manager_preview": {
+      "name": "Filament Manager: previsualitza la importació",
+      "description": "Mostra què afegiria una importació del Bambu Filament Manager, quines bobines ja tens i on difereixen els pesos. No es canvia res."
+    },
+    "filament_manager_import": {
+      "name": "Filament Manager: importa",
+      "description": "Afegeix bobines del Bambu Filament Manager (sensor Filament inventory de la integració Bambu Lab). Les bobines que ja tens no se sobreescriuen mai i conserven el seu pes.",
+      "fields": {
+        "add": {
+          "name": "Afegeix",
+          "description": "Ids del Filament Manager de les bobines a afegir. Omet-ho per afegir totes les bobines noves."
+        },
+        "link": {
+          "name": "Enllaça",
+          "description": "Id del Filament Manager cap a l'id de la nostra bobina, per a bobines que són la mateixa bobina. El seu pes no canvia."
+        }
+      }
+    },
+    "filament_manager_undo": {
+      "name": "Filament Manager: desfés la importació",
+      "description": "Elimina les bobines afegides per l'última importació, tret que s'hagin fet servir en una impressió o s'hagin posat en una ranura mentrestant."
+    },
+    "set_brand": {
+      "name": "Estableix la marca",
+      "description": "Afegeix una marca pròpia o en canvia l'abreviatura del codi i el pes de la bobina buida.",
+      "fields": {
+        "brand": {
+          "name": "Marca",
+          "description": "Fabricant, p. ex. Bambu Lab, Sunlu, Prusament."
+        },
+        "abbreviation": {
+          "name": "Abreviatura",
+          "description": "Part de la marca del codi de bobina, 1–4 lletres o xifres, p. ex. BL a A-CIE-BL. Buit: es crea a partir del nom."
+        },
+        "tare_g": {
+          "name": "Pes de la bobina buida",
+          "description": "Pes de la bobina buida. Si es deixa buit: valor conegut de la marca o 200 g."
+        }
+      }
+    },
+    "save_template": {
+      "name": "Desa la plantilla",
+      "description": "Desa tot el d'una bobina excepte el color (marca, material, acabat, pes net, preu, pes de la bobina buida) com a plantilla, perquè les bobines d'altres colors s'afegeixin ràpidament.",
+      "fields": {
+        "spool": {
+          "name": "Bobina",
+          "description": "Bobina de la qual es pren la plantilla: codi (p. ex. B-YEL-GEM) o id."
+        },
+        "template": {
+          "name": "Plantilla",
+          "description": "Plantilla (nom o id) a canviar o reanomenar. Buit: una plantilla nova; se substitueix la que tingui el mateix nom."
+        },
+        "name": {
+          "name": "Nom",
+          "description": "Nom de la plantilla, p. ex. Gembird ABS 1 kg. Buit: es crea a partir de la marca, el material i el pes net."
+        },
+        "brand": {
+          "name": "Marca",
+          "description": "Fabricant, p. ex. Bambu Lab, Sunlu, Prusament."
+        },
+        "material": {
+          "name": "Material",
+          "description": "PLA, PETG, ASA…"
+        },
+        "product": {
+          "name": "Tipus de filament",
+          "description": "Línia de producte exacta, p. ex. PLA Basic, PLA Matte, PLA+ 2.0. Buit mostra el material."
+        },
+        "finish": {
+          "name": "Acabat",
+          "description": "Superfície del filament."
+        },
+        "net_g": {
+          "name": "Pes net",
+          "description": "Pes del filament d'una bobina plena."
+        },
+        "price": {
+          "name": "Preu",
+          "description": "Preu de la bobina."
+        },
+        "tare_g": {
+          "name": "Pes de la bobina buida",
+          "description": "Pes de la bobina buida. Si es deixa buit: valor conegut de la marca o 200 g."
+        }
+      }
+    },
+    "remove_template": {
+      "name": "Elimina la plantilla",
+      "description": "Elimina una plantilla de bobina. Les bobines afegides a partir d'ella es queden com estan.",
+      "fields": {
+        "template": {
+          "name": "Plantilla",
+          "description": "Nom o id de la plantilla."
+        }
+      }
+    },
+    "set_material": {
+      "name": "Estableix el material",
+      "description": "Afegeix un material propi amb l'inici del seu codi de bobina, canvia aquest inici de codi o elimina el material.",
+      "fields": {
+        "material": {
+          "name": "Material",
+          "description": "PLA, PETG, ASA…"
+        },
+        "code_prefix": {
+          "name": "Inici del codi",
+          "description": "Primera part del codi de bobina per a aquest material, 1–4 lletres o xifres, p. ex. PEB a PEB-BLA-BL. Buit: es crea a partir del nom."
+        },
+        "remove": {
+          "name": "Elimina",
+          "description": "Elimina aquest material propi de la llista. Les bobines conserven el material i el codi."
+        }
+      }
+    },
+    "add_spool_from_slot": {
+      "name": "Afegeix una bobina des d'una ranura AMS",
+      "description": "Afegeix a l'inventari la bobina que l'AMS indica en una ranura i l'assigna.",
+      "fields": {
+        "printer": {
+          "name": "Impressora",
+          "description": "Només amb diverses impressores: el nom, el número de sèrie o l'id d'entrada de la impressora. Sense això s'utilitza la primera impressora."
+        },
+        "slot": {
+          "name": "Ranura",
+          "description": "Ranura AMS: 1–4, 2-1 per a l'AMS 2, ext per a la bobina externa. Buit la buida."
+        },
+        "remaining_g": {
+          "name": "Restant",
+          "description": "Filament que queda a la bobina."
+        },
+        "brand": {
+          "name": "Marca",
+          "description": "Fabricant, p. ex. Bambu Lab, Sunlu, Prusament."
+        }
+      }
+    },
+    "revert_print": {
+      "name": "Desfés la impressió",
+      "description": "Retorna el filament restat per una impressió (l'última si no es dona cap id).",
+      "fields": {
+        "printer": {
+          "name": "Impressora",
+          "description": "Només amb diverses impressores: el nom, el número de sèrie o l'id d'entrada de la impressora. Sense això s'utilitza la primera impressora."
+        },
+        "print_id": {
+          "name": "Id de la impressió",
+          "description": "Id del sensor de l'última impressió. Buit: l'última impressió."
+        }
+      }
+    },
+    "edit_print": {
+      "name": "Edita la impressió",
+      "description": "Corregeix una impressió registrada: quina bobina va imprimir cada part i quants grams. Les bobines recuperen o perden els grams.",
+      "fields": {
+        "printer": {
+          "name": "Impressora",
+          "description": "Només amb diverses impressores: el nom, el número de sèrie o l'id d'entrada de la impressora. Sense això s'utilitza la primera impressora."
+        },
+        "print_id": {
+          "name": "Id de la impressió",
+          "description": "Id del sensor de l'última impressió o de l'historial."
+        },
+        "parts": {
+          "name": "Parts",
+          "description": "Llista de parts: ranura, bobina (id o codi, buit per a filament sense bobina) i grams."
+        }
+      }
+    },
+    "get_inventory": {
+      "name": "Obtén l'inventari",
+      "description": "Retorna totes les bobines, ranures i impressions recents.",
+      "fields": {
+        "printer": {
+          "name": "Impressora",
+          "description": "Només amb diverses impressores: el nom, el número de sèrie o l'id d'entrada de la impressora. Sense això s'utilitza la primera impressora."
+        }
+      }
+    },
+    "mark_ordered": {
+      "name": "Marca com a demanat",
+      "description": "Marca un color que s'acaba com a demanat. La targeta ho mostra i el recordatori calla. La marca desapareix quan el color torna a ser suficient.",
+      "fields": {
+        "key": {
+          "name": "Color",
+          "description": "Clau del grup de color de la llista dels que s'acaben (material|color|acabat)."
+        },
+        "ordered": {
+          "name": "Demanat",
+          "description": "Desactivat treu la marca."
+        }
+      }
+    },
+    "backup": {
+      "name": "Còpia de seguretat",
+      "description": "Retorna tot l'inventari com a còpia de seguretat (bobines, marques, materials, plantilles, ranures, impressions, estadístiques mensuals) o el desa en un fitxer.",
+      "fields": {
+        "save_file": {
+          "name": "Desa en un fitxer",
+          "description": "Desa-ho a config/bambu_filament_organiser/backups en lloc de retornar-ho."
+        }
+      }
+    },
+    "restore": {
+      "name": "Restaura",
+      "description": "Substitueix l'inventari per una còpia de seguretat. L'estat actual es desa primer en un fitxer.",
+      "fields": {
+        "backup": {
+          "name": "Còpia de seguretat",
+          "description": "El contingut d'un fitxer de còpia de seguretat."
+        }
+      }
+    }
+  }
+}

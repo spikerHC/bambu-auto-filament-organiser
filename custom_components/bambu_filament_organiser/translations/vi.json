@@ -1,0 +1,729 @@
+{
+  "config": {
+    "step": {
+      "no_printer": {
+        "title": "Không tìm thấy máy in Bambu Lab",
+        "description": "Không tìm thấy tích hợp Bambu Lab (ha-bambulab) hoặc tích hợp chưa có máy in. Hãy cài đặt nó từ HACS trước, hoặc tiếp tục và chọn thủ công các thực thể của máy in."
+      },
+      "pick": {
+        "title": "Chọn máy in",
+        "description": "Tìm thấy nhiều máy in Bambu Lab. Chọn máy in cần đếm sợi nhựa.",
+        "data": {
+          "printer": "Máy in"
+        }
+      },
+      "confirm": {
+        "title": "Đã tìm thấy máy in",
+        "description": "Đã tự động tìm thấy **{printer}**.\n\nTrạng thái in: `{status}`\nKhối lượng in: `{weight}`\nKhe AMS ({count}):\n{trays}\n\nSố gam của mỗi lần in sẽ được trừ khỏi cuộn trong khe đã in nó.",
+        "data": {
+          "use_found": "Dùng các thực thể đã tìm thấy"
+        },
+        "data_description": {
+          "use_found": "Tắt để chọn thực thể thủ công."
+        }
+      },
+      "manual": {
+        "title": "Chọn các thực thể của máy in",
+        "description": "Chọn các cảm biến của tích hợp Bambu Lab. Trạng thái in và khối lượng in là bắt buộc, cùng ít nhất một khe AMS.",
+        "data": {
+          "printer_name": "Tên máy in",
+          "print_status": "Trạng thái in",
+          "print_weight": "Khối lượng in",
+          "print_progress": "Tiến độ in",
+          "subtask_name": "Tên tác vụ",
+          "active_tray": "Khay đang dùng",
+          "tray_1": "Khe AMS 1",
+          "tray_2": "Khe AMS 2",
+          "tray_3": "Khe AMS 3",
+          "tray_4": "Khe AMS 4",
+          "tray_ext": "Cuộn ngoài"
+        }
+      }
+    },
+    "error": {
+      "no_trays": "Chọn ít nhất một khe AMS hoặc cuộn ngoài."
+    },
+    "abort": {
+      "already_configured": "Mọi máy in tìm thấy đều đã được thiết lập. Mỗi máy in chỉ thêm một lần; tất cả dùng chung một kho cuộn.",
+      "single_instance_allowed": "Hiện chỉ hỗ trợ một máy in."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Cài đặt Filament Organiser",
+        "data": {
+          "low_threshold": "Cảnh báo khi một màu giảm xuống (g)",
+          "notify_targets": "Thông báo di động",
+          "persistent_notification": "Thông báo trong Home Assistant",
+          "notify_kinds": "Thông báo cần gửi",
+          "auto_assign": "Tự động gán cuộn",
+          "count_failed": "Tính cả lần in thất bại và bị hủy",
+          "check_before_print": "Kiểm tra sợi nhựa trước khi in",
+          "energy_price": "Giá điện mỗi kWh",
+          "energy_price_entity": "Thực thể giá điện (tùy chọn)",
+          "printer_power": "Công suất trung bình của máy in (W)",
+          "energy_sensor": "Công tơ điện của ổ cắm máy in (tùy chọn)",
+          "power_sensor": "Cảm biến công suất của ổ cắm máy in (tùy chọn)",
+          "fm_daily": "Kiểm tra Bambu Filament Manager mỗi ngày",
+          "dry_days": "Nhắc sấy sau (ngày)",
+          "humidity_sensor": "Cảm biến độ ẩm (tùy chọn)",
+          "humidity_max": "Độ ẩm tối đa (%)"
+        },
+        "data_description": {
+          "low_threshold": "Tổng số gam của một màu (mọi cuộn cùng vật liệu, màu và bề mặt) mà khi đạt tới bạn sẽ nhận cảnh báo.",
+          "notify_targets": "Dịch vụ thông báo của ứng dụng Home Assistant trên điện thoại, ví dụ mobile_app_iphone.",
+          "persistent_notification": "Hiển thị cảnh báo trong danh sách thông báo của Home Assistant.",
+          "notify_kinds": "Chọn các thông báo bạn muốn. In xong sẽ tắt cho đến khi bạn bật.",
+          "auto_assign": "Khi AMS báo một sợi nhựa khớp rõ ràng với một cuộn trong kho, cuộn đó sẽ tự được đặt vào khe.",
+          "count_failed": "Trừ phần sợi nhựa đã in trước khi lần in dừng, theo tiến độ. Số gam là ước tính; hãy cân cuộn để có giá trị chính xác.",
+          "check_before_print": "Khi lần in bắt đầu mà một cuộn có ít sợi nhựa hơn mức cần, bạn sẽ nhận thông báo ngay.",
+          "energy_price": "Dùng cho phần năng lượng của chi phí in, theo đơn vị tiền tệ của Home Assistant.",
+          "energy_price_entity": "Cảm biến hoặc số với giá hiện tại mỗi kWh, cho biểu giá theo giờ hoặc động (Tempo, cao điểm/thấp điểm, Tibber, Nord Pool …). Năng lượng của lần in được cộng dồn theo từng phút với giá của phút đó. Hỗ trợ đơn vị theo kWh, MWh, Wh và theo xu. Khi không có số, giá cố định ở trên sẽ được dùng.",
+          "printer_power": "Dùng khi chưa đặt công tơ điện. Bambu Lab A1 hoặc P1 dùng trung bình khoảng 100 W với PLA.",
+          "energy_sensor": "Cảm biến năng lượng (kWh) của ổ cắm thông minh cấp điện cho máy in. Khi được đặt, mức tiêu thụ thực của mỗi lần in sẽ được đo.",
+          "power_sensor": "Cảm biến công suất (W) của ổ cắm thông minh. Các số đo được cộng dồn thành kWh cho mỗi lần in, dành cho ổ cắm không có công tơ điện hoặc công tơ cập nhật thưa. Nếu cũng đặt công tơ điện thì công tơ sẽ được dùng.",
+          "fm_daily": "Mỗi ngày một lần (10:00) Filament Manager được kiểm tra xem có cuộn mới không. Bạn nhận thông báo kèm nút để thêm; không có gì tự được thêm.",
+          "dry_days": "Nhắc bạn sấy một cuộn trong AMS sau từng này ngày kể từ ngày sấy đặt trong trình sửa cuộn. 0 để tắt.",
+          "humidity_sensor": "Độ ẩm nơi để sợi nhựa, ví dụ độ ẩm AMS hoặc cảm biến trong hộp sấy. Hiển thị trên thẻ, kèm thông báo khi quá cao.",
+          "humidity_max": "Trên độ ẩm này bạn sẽ nhận thông báo."
+        },
+        "sections": {
+          "notify_by_kind": {
+            "name": "Đích thông báo theo loại",
+            "description": "Để trống một loại để gửi tới thông báo di động ở trên. Chọn dịch vụ thông báo khác để gửi loại đó đi nơi khác.",
+            "data": {
+              "low": "Sợi nhựa sắp hết",
+              "not_enough": "Không đủ sợi nhựa cho lần in",
+              "print_done": "In xong",
+              "empty": "Cuộn đã hết",
+              "unassigned": "Lượng sợi dùng chưa được gán",
+              "slot": "Cuộn trong AMS (không xác định hoặc được gán tự động)",
+              "dry": "Đến lúc sấy sợi nhựa",
+              "humidity": "Độ ẩm cao",
+              "fm_new": "Cuộn mới trong Filament Manager"
+            }
+          }
+        }
+      }
+    }
+  },
+  "selector": {
+    "printer": {
+      "options": {
+        "manual": "Chọn thực thể thủ công"
+      }
+    },
+    "finish": {
+      "options": {
+        "matte": "Nhám",
+        "silk": "Lụa",
+        "wood": "Gỗ",
+        "marble": "Đá cẩm thạch",
+        "galaxy": "Thiên hà",
+        "rainbow": "Cầu vồng",
+        "neon": "Neon",
+        "clear": "Trong suốt",
+        "stone": "Đá",
+        "dual": "Hai màu",
+        "tri": "Ba màu",
+        "gradient": "Chuyển màu"
+      }
+    },
+    "notify_kind": {
+      "options": {
+        "low": "Sợi nhựa sắp hết",
+        "not_enough": "Không đủ sợi nhựa cho lần in",
+        "print_done": "In xong",
+        "empty": "Cuộn đã hết",
+        "unassigned": "Lượng sợi dùng chưa được gán",
+        "slot": "Cuộn trong AMS (không xác định hoặc được gán tự động)",
+        "dry": "Đến lúc sấy sợi nhựa",
+        "humidity": "Độ ẩm cao",
+        "fm_new": "Cuộn mới trong Filament Manager"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "slot": {
+        "name": "Khe {slot}"
+      },
+      "slot_ext": {
+        "name": "Cuộn ngoài{n}"
+      },
+      "stock": {
+        "name": "Sợi nhựa trong kho"
+      },
+      "low": {
+        "name": "Màu sắp hết"
+      },
+      "last_print": {
+        "name": "Lần in gần nhất"
+      },
+      "print_count": {
+        "name": "Lần in đã ghi"
+      },
+      "unassigned": {
+        "name": "Sợi nhựa không có khe"
+      },
+      "print_cost": {
+        "name": "Chi phí in"
+      },
+      "month_usage": {
+        "name": "Sợi nhựa tháng này"
+      },
+      "month_cost": {
+        "name": "Chi phí in tháng này"
+      }
+    },
+    "select": {
+      "spool": {
+        "name": "Cuộn ở khe {slot}"
+      },
+      "spool_ext": {
+        "name": "Cuộn trên giá ngoài{n}"
+      }
+    },
+    "binary_sensor": {
+      "mismatch": {
+        "name": "Kiểm tra khe {slot}"
+      },
+      "mismatch_ext": {
+        "name": "Kiểm tra cuộn ngoài {n}"
+      }
+    }
+  },
+  "exceptions": {
+    "not_loaded": {
+      "message": "Bambu Auto Filament Organiser chưa được thiết lập."
+    },
+    "spool_not_found": {
+      "message": "Không tìm thấy cuộn {spool} trong kho."
+    },
+    "bad_number": {
+      "message": "{field} phải là số từ 0 trở lên."
+    },
+    "brand_required": {
+      "message": "Nhập thương hiệu."
+    },
+    "slot_empty": {
+      "message": "Khe {slot} trống hoặc AMS không báo sợi nhựa của nó."
+    },
+    "unknown_slot": {
+      "message": "Khe không xác định {slot}. Có sẵn: {slots}."
+    },
+    "print_not_found": {
+      "message": "Không tìm thấy lần in nào để hoàn tác."
+    },
+    "bad_abbr": {
+      "message": "Viết tắt {abbr} không hợp lệ. Dùng 1 đến 4 chữ cái hoặc chữ số, có ít nhất một chữ cái."
+    },
+    "abbr_taken": {
+      "message": "Viết tắt {abbr} đã được {brand} dùng."
+    },
+    "material_required": {
+      "message": "Nhập vật liệu."
+    },
+    "material_builtin": {
+      "message": "{material} đã có trong danh sách vật liệu."
+    },
+    "fm_not_found": {
+      "message": "Không tìm thấy Bambu Filament Manager. Hãy thêm mục Filament Inventory trong tích hợp Bambu Lab (phiên bản 3.0 trở lên)."
+    },
+    "fm_nothing_to_undo": {
+      "message": "Không có lần nhập nào để hoàn tác."
+    },
+    "printer_not_found": {
+      "message": "Không tìm thấy máy in {printer}. Máy in: {printers}."
+    },
+    "template_not_found": {
+      "message": "Không tìm thấy mẫu {template}."
+    },
+    "template_fields": {
+      "message": "Hãy chỉ định một cuộn, hoặc ít nhất thương hiệu hay vật liệu, cho mẫu."
+    },
+    "template_exists": {
+      "message": "Đã có mẫu tên {template}."
+    },
+    "bad_backup": {
+      "message": "Đây không phải bản sao lưu của Bambu Auto Filament Organiser."
+    }
+  },
+  "services": {
+    "add_spool": {
+      "name": "Thêm cuộn",
+      "description": "Thêm một cuộn vào kho sợi nhựa. Mã sẽ tự tạo nếu để trống.",
+      "fields": {
+        "printer": {
+          "name": "Máy in",
+          "description": "Chỉ khi có nhiều máy in: tên, số sê-ri hoặc id mục của máy in. Nếu không có, máy in đầu tiên sẽ được dùng."
+        },
+        "code": {
+          "name": "Mã",
+          "description": "Mã cuộn ngắn như A-CIE-BL. Tự tạo nếu để trống. Mã tự động thay đổi theo thương hiệu (A-CIE thành A-CIE-BL); mã cũ vẫn tìm được cuộn."
+        },
+        "brand": {
+          "name": "Thương hiệu",
+          "description": "Nhà sản xuất, ví dụ Bambu Lab, Sunlu, Prusament."
+        },
+        "material": {
+          "name": "Vật liệu",
+          "description": "PLA, PETG, ASA…"
+        },
+        "product": {
+          "name": "Loại sợi nhựa",
+          "description": "Dòng sản phẩm chính xác, ví dụ PLA Basic, PLA Matte, PLA+ 2.0. Để trống sẽ hiển thị vật liệu."
+        },
+        "color_name": {
+          "name": "Tên màu",
+          "description": "Tên của màu, ví dụ Đen."
+        },
+        "color": {
+          "name": "Màu",
+          "description": "Màu của sợi nhựa."
+        },
+        "finish": {
+          "name": "Bề mặt",
+          "description": "Bề mặt của sợi nhựa."
+        },
+        "colors": {
+          "name": "Màu khác",
+          "description": "Màu thứ hai và thứ ba của sợi hai màu, ba màu hoặc chuyển màu, dạng giá trị hex cách nhau bằng dấu phẩy, ví dụ #D4A640,#C8CCD2."
+        },
+        "dried": {
+          "name": "Đã sấy",
+          "description": "Ngày sấy cuộn gần nhất (YYYY-MM-DD)."
+        },
+        "net_g": {
+          "name": "Khối lượng tịnh",
+          "description": "Khối lượng sợi nhựa của một cuộn đầy."
+        },
+        "remaining_g": {
+          "name": "Còn lại",
+          "description": "Sợi nhựa còn lại trên cuộn."
+        },
+        "gross_g": {
+          "name": "Khối lượng trên cân",
+          "description": "Cuộn kèm sợi nhựa trên cân. Khối lượng cuộn rỗng sẽ được trừ."
+        },
+        "tare_g": {
+          "name": "Khối lượng cuộn rỗng",
+          "description": "Khối lượng cuộn rỗng. Để trống: giá trị đã biết của thương hiệu hoặc 200 g."
+        },
+        "price": {
+          "name": "Giá",
+          "description": "Giá của cuộn."
+        },
+        "location": {
+          "name": "Vị trí",
+          "description": "Nơi cất cuộn."
+        },
+        "low_g": {
+          "name": "Ngưỡng cảnh báo riêng",
+          "description": "Ngưỡng cảnh báo cho màu này thay cho ngưỡng chung."
+        },
+        "note": {
+          "name": "Ghi chú",
+          "description": "Ghi chú bất kỳ."
+        },
+        "template": {
+          "name": "Mẫu",
+          "description": "Mẫu (tên hoặc id) điền mọi thứ trừ màu: thương hiệu, vật liệu, bề mặt, khối lượng tịnh, giá và khối lượng cuộn rỗng. Các trường nhập ở đây được ưu tiên."
+        },
+        "slot": {
+          "name": "Khe",
+          "description": "Khe AMS: 1–4, 2-1 cho AMS 2, ext cho cuộn ngoài. Để trống sẽ xóa."
+        }
+      }
+    },
+    "update_spool": {
+      "name": "Cập nhật cuộn",
+      "description": "Thay đổi thông tin của một cuộn trong kho.",
+      "fields": {
+        "printer": {
+          "name": "Máy in",
+          "description": "Chỉ khi có nhiều máy in: tên, số sê-ri hoặc id mục của máy in. Nếu không có, máy in đầu tiên sẽ được dùng."
+        },
+        "spool": {
+          "name": "Cuộn",
+          "description": "Mã cuộn (ví dụ A-CIE-BL) hoặc id."
+        },
+        "code": {
+          "name": "Mã",
+          "description": "Mã cuộn ngắn như A-CIE-BL. Tự tạo nếu để trống. Mã tự động thay đổi theo thương hiệu (A-CIE thành A-CIE-BL); mã cũ vẫn tìm được cuộn."
+        },
+        "brand": {
+          "name": "Thương hiệu",
+          "description": "Nhà sản xuất, ví dụ Bambu Lab, Sunlu, Prusament."
+        },
+        "material": {
+          "name": "Vật liệu",
+          "description": "PLA, PETG, ASA…"
+        },
+        "product": {
+          "name": "Loại sợi nhựa",
+          "description": "Dòng sản phẩm chính xác, ví dụ PLA Basic, PLA Matte, PLA+ 2.0. Để trống sẽ hiển thị vật liệu."
+        },
+        "color_name": {
+          "name": "Tên màu",
+          "description": "Tên của màu, ví dụ Đen."
+        },
+        "color": {
+          "name": "Màu",
+          "description": "Màu của sợi nhựa."
+        },
+        "finish": {
+          "name": "Bề mặt",
+          "description": "Bề mặt của sợi nhựa."
+        },
+        "colors": {
+          "name": "Màu khác",
+          "description": "Màu thứ hai và thứ ba của sợi hai màu, ba màu hoặc chuyển màu, dạng giá trị hex cách nhau bằng dấu phẩy, ví dụ #D4A640,#C8CCD2."
+        },
+        "dried": {
+          "name": "Đã sấy",
+          "description": "Ngày sấy cuộn gần nhất (YYYY-MM-DD)."
+        },
+        "net_g": {
+          "name": "Khối lượng tịnh",
+          "description": "Khối lượng sợi nhựa của một cuộn đầy."
+        },
+        "remaining_g": {
+          "name": "Còn lại",
+          "description": "Sợi nhựa còn lại trên cuộn."
+        },
+        "gross_g": {
+          "name": "Khối lượng trên cân",
+          "description": "Cuộn kèm sợi nhựa trên cân. Khối lượng cuộn rỗng sẽ được trừ."
+        },
+        "tare_g": {
+          "name": "Khối lượng cuộn rỗng",
+          "description": "Khối lượng cuộn rỗng. Để trống: giá trị đã biết của thương hiệu hoặc 200 g."
+        },
+        "price": {
+          "name": "Giá",
+          "description": "Giá của cuộn."
+        },
+        "location": {
+          "name": "Vị trí",
+          "description": "Nơi cất cuộn."
+        },
+        "low_g": {
+          "name": "Ngưỡng cảnh báo riêng",
+          "description": "Ngưỡng cảnh báo cho màu này thay cho ngưỡng chung."
+        },
+        "note": {
+          "name": "Ghi chú",
+          "description": "Ghi chú bất kỳ."
+        },
+        "slot": {
+          "name": "Khe",
+          "description": "Khe AMS: 1–4, 2-1 cho AMS 2, ext cho cuộn ngoài. Để trống sẽ xóa."
+        },
+        "empty": {
+          "name": "Đã hết",
+          "description": "Cuộn đã dùng hết."
+        },
+        "archived": {
+          "name": "Đã lưu trữ",
+          "description": "Ẩn cuộn khỏi kho."
+        }
+      }
+    },
+    "remove_spool": {
+      "name": "Xóa cuộn",
+      "description": "Lưu trữ một cuộn (hoặc xóa vĩnh viễn).",
+      "fields": {
+        "spool": {
+          "name": "Cuộn",
+          "description": "Mã cuộn (ví dụ A-CIE-BL) hoặc id."
+        },
+        "delete": {
+          "name": "Xóa vĩnh viễn",
+          "description": "Xóa thay vì lưu trữ."
+        }
+      }
+    },
+    "assign_slot": {
+      "name": "Gán cuộn vào khe",
+      "description": "Cho biết cuộn nào trong kho đang ở một khe AMS. Để trống cuộn để xóa khe.",
+      "fields": {
+        "printer": {
+          "name": "Máy in",
+          "description": "Chỉ khi có nhiều máy in: tên, số sê-ri hoặc id mục của máy in. Nếu không có, máy in đầu tiên sẽ được dùng."
+        },
+        "slot": {
+          "name": "Khe",
+          "description": "Khe AMS: 1–4, 2-1 cho AMS 2, ext cho cuộn ngoài. Để trống sẽ xóa."
+        },
+        "spool": {
+          "name": "Cuộn",
+          "description": "Mã cuộn (ví dụ A-CIE-BL) hoặc id."
+        }
+      }
+    },
+    "weigh_spool": {
+      "name": "Cân cuộn",
+      "description": "Đặt lượng sợi còn lại từ khối lượng cuộn trên cân, trừ đi cuộn rỗng.",
+      "fields": {
+        "spool": {
+          "name": "Cuộn",
+          "description": "Mã cuộn (ví dụ A-CIE-BL) hoặc id."
+        },
+        "gross_g": {
+          "name": "Khối lượng trên cân",
+          "description": "Cuộn kèm sợi nhựa trên cân. Khối lượng cuộn rỗng sẽ được trừ."
+        },
+        "tare_g": {
+          "name": "Khối lượng cuộn rỗng",
+          "description": "Khối lượng cuộn rỗng. Để trống: giá trị đã biết của thương hiệu hoặc 200 g."
+        },
+        "remember_tare": {
+          "name": "Ghi nhớ cho thương hiệu",
+          "description": "Dùng khối lượng cuộn rỗng này cho mọi cuộn của thương hiệu."
+        }
+      }
+    },
+    "set_empty_spool_weight": {
+      "name": "Đặt khối lượng cuộn rỗng",
+      "description": "Ghi nhớ cuộn rỗng của một thương hiệu nặng bao nhiêu.",
+      "fields": {
+        "brand": {
+          "name": "Thương hiệu",
+          "description": "Nhà sản xuất, ví dụ Bambu Lab, Sunlu, Prusament."
+        },
+        "tare_g": {
+          "name": "Khối lượng cuộn rỗng",
+          "description": "Khối lượng cuộn rỗng. Để trống: giá trị đã biết của thương hiệu hoặc 200 g."
+        }
+      }
+    },
+    "import_spools": {
+      "name": "Nhập cuộn",
+      "description": "Thêm cuộn từ một danh sách, ví dụ tệp CSV do thẻ bảng điều khiển đọc. Cuộn có mã đã có trong kho sẽ được cập nhật.",
+      "fields": {
+        "spools": {
+          "name": "Cuộn",
+          "description": "Danh sách cuộn với các trường giống Thêm cuộn."
+        },
+        "update_existing": {
+          "name": "Cập nhật cuộn hiện có",
+          "description": "Cập nhật cuộn có mã đã có trong kho thay vì bỏ qua."
+        }
+      }
+    },
+    "filament_manager_preview": {
+      "name": "Filament Manager: xem trước khi nhập",
+      "description": "Cho thấy lần nhập từ Bambu Filament Manager sẽ thêm gì, cuộn nào bạn đã có và khối lượng khác nhau ở đâu. Không có gì bị thay đổi."
+    },
+    "filament_manager_import": {
+      "name": "Filament Manager: nhập",
+      "description": "Thêm cuộn từ Bambu Filament Manager (cảm biến Filament inventory của tích hợp Bambu Lab). Cuộn bạn đã có không bao giờ bị ghi đè và giữ nguyên khối lượng.",
+      "fields": {
+        "add": {
+          "name": "Thêm",
+          "description": "Id trong Filament Manager của các cuộn cần thêm. Bỏ trống để thêm mọi cuộn mới."
+        },
+        "link": {
+          "name": "Liên kết",
+          "description": "Id trong Filament Manager ứng với id cuộn của chúng tôi, cho các cuộn là cùng một cuộn. Khối lượng không thay đổi."
+        }
+      }
+    },
+    "filament_manager_undo": {
+      "name": "Filament Manager: hoàn tác nhập",
+      "description": "Xóa các cuộn do lần nhập gần nhất thêm vào, trừ khi trong lúc đó chúng đã được dùng để in hoặc đặt vào khe."
+    },
+    "set_brand": {
+      "name": "Đặt thương hiệu",
+      "description": "Thêm thương hiệu riêng hoặc đổi viết tắt mã và khối lượng cuộn rỗng của nó.",
+      "fields": {
+        "brand": {
+          "name": "Thương hiệu",
+          "description": "Nhà sản xuất, ví dụ Bambu Lab, Sunlu, Prusament."
+        },
+        "abbreviation": {
+          "name": "Viết tắt",
+          "description": "Phần thương hiệu của mã cuộn, 1–4 chữ cái hoặc chữ số, ví dụ BL trong A-CIE-BL. Để trống: tạo từ tên."
+        },
+        "tare_g": {
+          "name": "Khối lượng cuộn rỗng",
+          "description": "Khối lượng cuộn rỗng. Để trống: giá trị đã biết của thương hiệu hoặc 200 g."
+        }
+      }
+    },
+    "save_template": {
+      "name": "Lưu mẫu",
+      "description": "Lưu mọi thứ của một cuộn trừ màu (thương hiệu, vật liệu, bề mặt, khối lượng tịnh, giá, khối lượng cuộn rỗng) thành mẫu, để thêm nhanh cuộn màu khác.",
+      "fields": {
+        "spool": {
+          "name": "Cuộn",
+          "description": "Cuộn để lấy mẫu: mã (ví dụ B-YEL-GEM) hoặc id."
+        },
+        "template": {
+          "name": "Mẫu",
+          "description": "Mẫu (tên hoặc id) cần sửa hoặc đổi tên. Để trống: mẫu mới; mẫu cùng tên sẽ bị thay thế."
+        },
+        "name": {
+          "name": "Tên",
+          "description": "Tên mẫu, ví dụ Gembird ABS 1 kg. Để trống: tạo từ thương hiệu, vật liệu và khối lượng tịnh."
+        },
+        "brand": {
+          "name": "Thương hiệu",
+          "description": "Nhà sản xuất, ví dụ Bambu Lab, Sunlu, Prusament."
+        },
+        "material": {
+          "name": "Vật liệu",
+          "description": "PLA, PETG, ASA…"
+        },
+        "product": {
+          "name": "Loại sợi nhựa",
+          "description": "Dòng sản phẩm chính xác, ví dụ PLA Basic, PLA Matte, PLA+ 2.0. Để trống sẽ hiển thị vật liệu."
+        },
+        "finish": {
+          "name": "Bề mặt",
+          "description": "Bề mặt của sợi nhựa."
+        },
+        "net_g": {
+          "name": "Khối lượng tịnh",
+          "description": "Khối lượng sợi nhựa của một cuộn đầy."
+        },
+        "price": {
+          "name": "Giá",
+          "description": "Giá của cuộn."
+        },
+        "tare_g": {
+          "name": "Khối lượng cuộn rỗng",
+          "description": "Khối lượng cuộn rỗng. Để trống: giá trị đã biết của thương hiệu hoặc 200 g."
+        }
+      }
+    },
+    "remove_template": {
+      "name": "Xóa mẫu",
+      "description": "Xóa một mẫu cuộn. Các cuộn đã thêm từ nó giữ nguyên.",
+      "fields": {
+        "template": {
+          "name": "Mẫu",
+          "description": "Tên hoặc id của mẫu."
+        }
+      }
+    },
+    "set_material": {
+      "name": "Đặt vật liệu",
+      "description": "Thêm vật liệu riêng cùng phần đầu mã cuộn, đổi phần đầu mã đó hoặc xóa vật liệu.",
+      "fields": {
+        "material": {
+          "name": "Vật liệu",
+          "description": "PLA, PETG, ASA…"
+        },
+        "code_prefix": {
+          "name": "Đầu mã",
+          "description": "Phần đầu của mã cuộn cho vật liệu này, 1–4 chữ cái hoặc chữ số, ví dụ PEB trong PEB-BLA-BL. Để trống: tạo từ tên."
+        },
+        "remove": {
+          "name": "Xóa",
+          "description": "Xóa vật liệu riêng này khỏi danh sách. Các cuộn giữ nguyên vật liệu và mã."
+        }
+      }
+    },
+    "add_spool_from_slot": {
+      "name": "Thêm cuộn từ khe AMS",
+      "description": "Thêm vào kho cuộn mà AMS báo trong một khe và gán nó.",
+      "fields": {
+        "printer": {
+          "name": "Máy in",
+          "description": "Chỉ khi có nhiều máy in: tên, số sê-ri hoặc id mục của máy in. Nếu không có, máy in đầu tiên sẽ được dùng."
+        },
+        "slot": {
+          "name": "Khe",
+          "description": "Khe AMS: 1–4, 2-1 cho AMS 2, ext cho cuộn ngoài. Để trống sẽ xóa."
+        },
+        "remaining_g": {
+          "name": "Còn lại",
+          "description": "Sợi nhựa còn lại trên cuộn."
+        },
+        "brand": {
+          "name": "Thương hiệu",
+          "description": "Nhà sản xuất, ví dụ Bambu Lab, Sunlu, Prusament."
+        }
+      }
+    },
+    "revert_print": {
+      "name": "Hoàn tác lần in",
+      "description": "Trả lại sợi nhựa đã bị một lần in trừ (lần gần nhất nếu không có id).",
+      "fields": {
+        "printer": {
+          "name": "Máy in",
+          "description": "Chỉ khi có nhiều máy in: tên, số sê-ri hoặc id mục của máy in. Nếu không có, máy in đầu tiên sẽ được dùng."
+        },
+        "print_id": {
+          "name": "Id lần in",
+          "description": "Id từ cảm biến lần in gần nhất. Để trống: lần in gần nhất."
+        }
+      }
+    },
+    "edit_print": {
+      "name": "Sửa lần in",
+      "description": "Sửa một lần in đã ghi: cuộn nào đã in từng phần và bao nhiêu gam. Các cuộn được trả lại hoặc bị trừ gam.",
+      "fields": {
+        "printer": {
+          "name": "Máy in",
+          "description": "Chỉ khi có nhiều máy in: tên, số sê-ri hoặc id mục của máy in. Nếu không có, máy in đầu tiên sẽ được dùng."
+        },
+        "print_id": {
+          "name": "Id lần in",
+          "description": "Id từ cảm biến lần in gần nhất hoặc từ lịch sử."
+        },
+        "parts": {
+          "name": "Các phần",
+          "description": "Danh sách phần: khe, cuộn (id hoặc mã, để trống cho sợi không có cuộn) và số gam."
+        }
+      }
+    },
+    "get_inventory": {
+      "name": "Lấy kho",
+      "description": "Trả về mọi cuộn, khe và các lần in gần đây.",
+      "fields": {
+        "printer": {
+          "name": "Máy in",
+          "description": "Chỉ khi có nhiều máy in: tên, số sê-ri hoặc id mục của máy in. Nếu không có, máy in đầu tiên sẽ được dùng."
+        }
+      }
+    },
+    "mark_ordered": {
+      "name": "Đánh dấu đã đặt hàng",
+      "description": "Đánh dấu một màu sắp hết là đã đặt hàng. Thẻ sẽ hiển thị và lời nhắc sẽ im lặng. Dấu sẽ biến mất khi màu đó lại đủ.",
+      "fields": {
+        "key": {
+          "name": "Màu",
+          "description": "Khóa của nhóm màu trong danh sách sắp hết (vật liệu|màu|bề mặt)."
+        },
+        "ordered": {
+          "name": "Đã đặt hàng",
+          "description": "Tắt sẽ bỏ dấu."
+        }
+      }
+    },
+    "backup": {
+      "name": "Sao lưu",
+      "description": "Trả về toàn bộ kho dưới dạng bản sao lưu (cuộn, thương hiệu, vật liệu, mẫu, khe, lần in, thống kê tháng) hoặc lưu thành tệp.",
+      "fields": {
+        "save_file": {
+          "name": "Lưu thành tệp",
+          "description": "Lưu vào config/bambu_filament_organiser/backups thay vì trả về."
+        }
+      }
+    },
+    "restore": {
+      "name": "Khôi phục",
+      "description": "Thay kho bằng một bản sao lưu. Trạng thái hiện tại được lưu thành tệp trước.",
+      "fields": {
+        "backup": {
+          "name": "Sao lưu",
+          "description": "Nội dung của tệp sao lưu."
+        }
+      }
+    }
+  }
+}
