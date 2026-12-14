@@ -51,6 +51,8 @@ MESSAGES: dict[str, dict[str, str]] = {
         "done_body": "\"{job}\": {grams} g in {time}.",
         "done_line": "{slot}: {spool} used {grams} g, {left} g left.",
         "cost_line": "Cost {total} (filament {material}, energy {energy}).",
+        "month_summary_title": "Print summary for {month}",
+        "month_summary_body": "{prints} prints, {grams} g, cost {cost} (filament {material}, energy {energy}). Success rate {rate} %: {failed} failed, {cancelled} cancelled, wasted {waste_g} g ({waste_cost}).",
     },
     "sk": {
         "act_ordered": "Objednané",

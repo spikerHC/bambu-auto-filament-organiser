@@ -152,7 +152,7 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
         mgr = _for(hass, call)
         if not call.data.get("printer"):
             mgr = next((m for m in get_inventory(hass).printers() if any(r["id"] == print_id for r in m.data["prints"])), mgr)
-        rec = await mgr.async_edit_print(print_id, call.data["parts"])
+        rec = await mgr.async_edit_print(print_id, call.data["parts"], call.data.get("state"))
         return {"print": rec}
 
     async def get_inventory_service(call: ServiceCall) -> ServiceResponse:
@@ -296,7 +296,7 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
         DOMAIN,
         "edit_print",
         edit_print,
-        vol.Schema({vol.Required("print_id"): ident, vol.Required("parts"): vol.All(cv.ensure_list, [part]), **_PRINTER}),
+        vol.Schema({vol.Required("print_id"): ident, vol.Required("parts"): vol.All(cv.ensure_list, [part]), vol.Optional("state"): vol.In(["finish", "failed", "cancelled"]), **_PRINTER}),
         supports_response=opt,
     )
     reg(DOMAIN, "get_inventory", get_inventory_service, vol.Schema(_PRINTER), supports_response=SupportsResponse.ONLY)

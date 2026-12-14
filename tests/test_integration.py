@@ -770,7 +770,7 @@ async def test_price_entity_running_cost_and_stats(hass: HomeAssistant, bambu) -
     attrs = hass.states.get("sensor.filament_print_cost").attributes
     assert attrs["energy_price_source"] == "entity"
     month = mgr.data["months"][mgr._month()]
-    assert month["mat"] == {"PLA": [50.0, 1.0]} and month["brand"] == {"Sunlu": [50.0, 1.0]}
+    assert month["mat"] == {"PLA": [50.0, 1.0, 0.0]} and month["brand"] == {"Sunlu": [50.0, 1.0, 0.0]}
     # without a number the fixed price is used
     hass.states.async_set("sensor.tempo_price", "unavailable")
     assert mgr.price_now() == (0.25, "fixed")
@@ -1262,3 +1262,68 @@ async def test_unknown_spool_added_from_the_phone(hass: HomeAssistant, bambu) ->
     m = entry.runtime_data
     spool = m.data["spools"][m.data["slots"]["3"]]
     assert spool["material"] == "PETG" and spool["color"].upper() == "#FE0101"
+
+
+async def test_failed_and_cancelled_counted_edit_state_and_month_summary(hass: HomeAssistant, bambu) -> None:
+    """1.5.0: every attempt counts in months and days; a print's result can be edited; monthly summary notification."""
+    from datetime import datetime
+    from unittest.mock import patch
+
+    from homeassistant.util import dt as dt_util
+
+    entry = await setup(hass, bambu, {"count_failed": True, "notify_kinds": ["month_summary"]})
+    mgr = entry.runtime_data
+    await svc(hass, "add_spool", {"material": "PLA", "color_name": "Biela", "color": "#FFFFFF", "remaining_g": 500, "price": 20, "slot": "1"})
+
+    async def run(end_state, progress):
+        hass.states.async_set(P + "stav_tlace", "running")
+        hass.states.async_set(P + "vaha_tlace", "40", {"AMS 1 Tray 1": 40.0, "unit_of_measurement": "g"})
+        hass.states.async_set(P + "priebeh_tlace", str(progress))
+        await hass.async_block_till_done()
+        hass.states.async_set(P + "stav_tlace", end_state)
+        await hass.async_block_till_done()
+
+    await run("finish", 100)
+    await run("failed", 50)
+    await run("idle", 25)  # running -> idle without finish/failed: cancelled
+    m = mgr.period_stats("month")
+    d = mgr.period_stats("week")
+    assert (m["prints"], m["ok"], m["failed"], m["cancelled"]) == (3, 1, 1, 1)
+    assert m["waste_g"] == 30.0 and m["grams"] == 40.0 + 20.0 + 10.0
+    assert d["prints"] == 3 and mgr.period_stats("year")["failed"] == 1
+    today = mgr._day()
+    assert mgr.data["days"][today]["cancelled"] == 1
+    assert hass.states.get("sensor.filament_month_success_rate").state == "33.3"
+    assert hass.states.get("sensor.filament_month_waste").state == "30.0"
+    assert hass.states.get("sensor.filament_week_cost") is not None and hass.states.get("sensor.filament_year_cost") is not None
+    assert mgr.data["months"][mgr._month()]["col"]["#ffffff|Biela"][0] == 70.0
+
+    # the cancelled print was really a failed one -> edit its result
+    cancelled = next(p for p in mgr.data["prints"] if p["state"] == "cancelled")
+    spool_id = next(iter(mgr.data["spools"]))
+    await svc(hass, "edit_print", {"print_id": cancelled["id"], "state": "failed", "parts": [{"slot": "1", "spool": spool_id, "grams": 10}]}, True)
+    m = mgr.period_stats("month")
+    assert (m["ok"], m["failed"], m["cancelled"]) == (1, 2, 0) and m["waste_g"] == 30.0
+    assert mgr.period_stats("week")["failed"] == 2
+    await svc(hass, "edit_print", {"print_id": cancelled["id"], "state": "cancelled", "parts": [{"slot": "1", "spool": spool_id, "grams": 10}]}, True)
+    assert mgr.period_stats("month")["cancelled"] == 1
+    await svc(hass, "revert_print", {"print_id": cancelled["id"]})
+    assert mgr.period_stats("week")["prints"] == 2 and mgr.period_stats("week")["cancelled"] == 0
+
+    # month summary: sent once after the 1st 09:00 for the month before, remembered
+    mgr.data["months"]["2026-04"] = {"grams": 100.0, "prints": 4, "cost": 8.0, "material": 6.0, "energy": 2.0, "kwh": 1.0, "ok": 3, "failed": 1, "cancelled": 0, "waste_g": 10.0, "waste_cost": 1.5}
+    mgr.data["summary_sent"] = ""
+    tz = dt_util.get_default_time_zone()
+    with patch.object(dt_util, "now", return_value=datetime(2026, 5, 1, 8, 0, tzinfo=tz)):
+        mgr._check_summary()
+    assert f"{D}_month_summary" not in notes(hass) and mgr.data["summary_sent"] == ""
+    with patch.object(dt_util, "now", return_value=datetime(2026, 5, 1, 9, 0, tzinfo=tz)):
+        mgr._check_summary()
+        await hass.async_block_till_done()
+        body = notes(hass)[f"{D}_month_summary"]["message"]
+        assert "4 prints" in body and "75 %" in body and "1 failed" in body and "10 g" in body
+        assert mgr.data["summary_sent"] == "2026-04"
+        # not again in the same month, also when the type is off (turning it on later sends no old month)
+        notes(hass).pop(f"{D}_month_summary")
+        mgr._check_summary()
+        assert f"{D}_month_summary" not in notes(hass)

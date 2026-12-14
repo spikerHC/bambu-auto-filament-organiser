@@ -31,12 +31,15 @@ const ALERT_ICON = {
 const ALERT_COLOR = {pause: "#f5a524", failed: "var(--error-color,#db4437)"};
 
 // texts by Home Assistant language: pt-BR first, then pt, then English; nn reads nb
-const langOf = lang => { const c = lang || "en", b = c.split("-")[0].toLowerCase(), a = {nn: "nb", no: "nb", "zh-TW": "zh-Hant", "zh-HK": "zh-Hant"}; return L[a[c] || c] || L[a[b] || b] || L.en; };
+// a language that lacks a text (not translated yet) shows the English one
+const LFB = new Map();
+const langOf = lang => { const c = lang || "en", b = c.split("-")[0].toLowerCase(), a = {nn: "nb", no: "nb", "zh-TW": "zh-Hant", "zh-HK": "zh-Hant"}, x = L[a[c] || c] || L[a[b] || b] || L.en;
+  if (x === L.en) return x; if (!LFB.has(x)) LFB.set(x, {...L.en, ...x}); return LFB.get(x); };
 // support link of the author, a small cup at the spool shelf heading
 const KOFI = "https://ko-fi.com/spikerhc";
 const KOFI_ICON = `<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 5h14a1 1 0 0 1 1 1v1h1.5a3.5 3.5 0 0 1 0 7H18v.5A4.5 4.5 0 0 1 13.5 19h-6A4.5 4.5 0 0 1 3 14.5V6a1 1 0 0 1 1-1Zm15 4v3h1.5a1.5 1.5 0 0 0 0-3H18Z"/><path fill="#ff5e5b" d="M10.5 15.6 7.9 13.1a1.9 1.9 0 0 1 2.6-2.8 1.9 1.9 0 0 1 2.6 2.8Z"/></svg>`;
 const L = {
-  en: {title:"Filament Organiser", pausedHint:"Print paused. The remaining time stops until it resumes.", failedHint:"Print failed. Check the printer.", printSuggest:"The spool now in the slot is suggested for grams without a spool. Check it before saving.", fmEmpty:"Do you keep your spools in Bambu Handy or Bambu Studio? Import them from the Filament Manager.", noSpoolG:"{g} g without a spool · assign", pcL:"Progress colour", pcMode:{accent:"Accent colour (default)", fixed:"One colour", thresholds:"By progress"}, colorL:"Colour", stepFrom:"Step {n}: from %", stepColor:"Step {n}: colour", smooth:"Smooth transition between colours", acL:"Frame of the printing spool", acMode:{accent:"Accent colour (default)", filament:"Filament colour", custom:"Own colour"}, backup:"Backup", bkTitle:"Backup and restore", bkHint:"A backup holds the whole inventory: spools, brands, materials, templates, and for each printer the slots, prints and monthly statistics. A backup file is also saved every night to {dir} (the last 7 are kept), and Home Assistant backups include the inventory too.", bkDownload:"Download backup", bkRestore:"Restore from a backup", bkFound:"Backup from {date}: {n} spools, {p} prints.", bkWarn:"Restoring replaces the current inventory. The current state is saved first, so you can go back.", bkGo:"Restore", bkDone:"Restored {n} spools. The previous state was saved as {file}.", bkBad:"This file is not a backup of this integration.", markOrdered:"Mark as ordered", ordered:"Ordered {d}", kofi:"Support on Ko-fi", overview:"Overview", stock:"In stock", lastPrint:"Last print", showMore:"Show more", showLess:"Show less", lowSpools:"Almost empty spools", templates:"Templates", fromTpl:"From template", saveTpl:"Save as template", tplSaved:"Template saved: {name}", tplName:"Template name", tplHint:"A template keeps everything of a spool except the colour: brand, material, finish, net weight, price and empty spool weight. Save one in the spool details, then pick it in Add spool → From template.", noTpl:"No templates yet. Open a spool and tap Save as template.", byColor:"Colour", leftPct:"{p} % left", cg:{white:"White", grey:"Grey", black:"Black", beige:"Beige", brown:"Brown", red:"Red", orange:"Orange", yellow:"Yellow", green:"Green", turquoise:"Turquoise", blue:"Blue", purple:"Purple", pink:"Pink"}, printHint:"Pick the spool that really printed each part and correct the grams if needed. The spools get their grams back or lose them.", edited:"edited", stats:"Statistics", allTime:"All time", dried:"Dried", driedToday:"Today", dryDue:"Dry it", daysAgo:"{n} days ago", humidity:"Humidity", noData:"No prints in this period", labels:"Labels", labelsT:"Print labels", labelsHint:"Labels with a QR code for the ticked spools. Print them on a sheet and cut them apart, or one by one on a label printer.", sheet:"A4 sheet (3 × 8)", roll:"Label printer (one per label)", selAll:"All", selNone:"None", third:"Third colour", collapse:"Collapse", fmSimilar:"a similar spool is in stock", fmLinkTo:"Link with an existing spool", fmAsNew:"add as a new spool", camBtn:"From camera", camHint:"Hold the spool in daylight without flash, fill the circle with filament and tap Capture. Shiny, silk and clear filament is only approximate.", camNoLive:"The live camera needs HTTPS (for example Nabu Casa). Take a photo instead.", camCapture:"Capture", camPhoto:"Take a photo", camWhite:"Calibrate on white paper", camReset:"Reset calibration", camWhiteHint:"Point the circle at white paper in the same light and tap Capture or take a photo.", camWhiteDone:"White balance saved. Now capture the filament.", camUse:"Use this colour", printersL:"Printers", groupBy:"Group by", byMat:"Material", byBrand:"Brand", byType:"Brand + type", allBrands:"All brands", noBrand:"No brand", fm:"Bambu Filament Manager", fmHint:"Spools from the Filament Manager in Bambu Handy or Bambu Studio. Nothing in your stock is overwritten: spools you already have keep their weight. Tick what should be added.", fmNew:"New spools", fmSame:"Probably already in stock", fmSameHint:"Tick to add it anyway as another spool. Unticked, it is only linked to your spool.", fmLinked:"{n} spools were imported before and are skipped.", fmDiff:"Weights differ, your weight is kept", fmDone:"Added {a}, linked {l}.", fmUndo:"Undo last import", fmUndone:"Removed {r} spools, {k} kept because they were used meanwhile.", fmNothing:"Nothing new to import.", label:"QR / NFC", labelHint:"Stick the label on the spool. Scan the QR code with the Home Assistant app, or write tag {id} to an NFC sticker. After scanning, your phone asks which slot the spool went into.", print:"Print", copyTag:"Copy tag", copied:"Copied", printer:"Printer", ams:"AMS and external spool", low:"Running low", shelf:"Spool shelf", history:"Prints", code:"Spool code",
+  en: {title:"Filament Organiser", statWeek:"Week", statMonth:"Month", statYear:"Year", byColor:"Colour", costTotal:"Cost", grams:"Filament used", successRate:"Success rate", failedN:"Failed", cancelledN:"Cancelled", wasted:"Wasted", wasteRow:"{g} wasted", topPrints:"Most expensive prints", weekNote:"The weekly breakdown comes from the prints list.", cancelled:"Cancelled", resultP:"Result", pausedHint:"Print paused. The remaining time stops until it resumes.", failedHint:"Print failed. Check the printer.", printSuggest:"The spool now in the slot is suggested for grams without a spool. Check it before saving.", fmEmpty:"Do you keep your spools in Bambu Handy or Bambu Studio? Import them from the Filament Manager.", noSpoolG:"{g} g without a spool · assign", pcL:"Progress colour", pcMode:{accent:"Accent colour (default)", fixed:"One colour", thresholds:"By progress"}, colorL:"Colour", stepFrom:"Step {n}: from %", stepColor:"Step {n}: colour", smooth:"Smooth transition between colours", acL:"Frame of the printing spool", acMode:{accent:"Accent colour (default)", filament:"Filament colour", custom:"Own colour"}, backup:"Backup", bkTitle:"Backup and restore", bkHint:"A backup holds the whole inventory: spools, brands, materials, templates, and for each printer the slots, prints and monthly statistics. A backup file is also saved every night to {dir} (the last 7 are kept), and Home Assistant backups include the inventory too.", bkDownload:"Download backup", bkRestore:"Restore from a backup", bkFound:"Backup from {date}: {n} spools, {p} prints.", bkWarn:"Restoring replaces the current inventory. The current state is saved first, so you can go back.", bkGo:"Restore", bkDone:"Restored {n} spools. The previous state was saved as {file}.", bkBad:"This file is not a backup of this integration.", markOrdered:"Mark as ordered", ordered:"Ordered {d}", kofi:"Support on Ko-fi", overview:"Overview", stock:"In stock", lastPrint:"Last print", showMore:"Show more", showLess:"Show less", lowSpools:"Almost empty spools", templates:"Templates", fromTpl:"From template", saveTpl:"Save as template", tplSaved:"Template saved: {name}", tplName:"Template name", tplHint:"A template keeps everything of a spool except the colour: brand, material, finish, net weight, price and empty spool weight. Save one in the spool details, then pick it in Add spool → From template.", noTpl:"No templates yet. Open a spool and tap Save as template.", byColor:"Colour", leftPct:"{p} % left", cg:{white:"White", grey:"Grey", black:"Black", beige:"Beige", brown:"Brown", red:"Red", orange:"Orange", yellow:"Yellow", green:"Green", turquoise:"Turquoise", blue:"Blue", purple:"Purple", pink:"Pink"}, printHint:"Pick the spool that really printed each part and correct the grams if needed. The spools get their grams back or lose them.", edited:"edited", stats:"Statistics", allTime:"All time", dried:"Dried", driedToday:"Today", dryDue:"Dry it", daysAgo:"{n} days ago", humidity:"Humidity", noData:"No prints in this period", labels:"Labels", labelsT:"Print labels", labelsHint:"Labels with a QR code for the ticked spools. Print them on a sheet and cut them apart, or one by one on a label printer.", sheet:"A4 sheet (3 × 8)", roll:"Label printer (one per label)", selAll:"All", selNone:"None", third:"Third colour", collapse:"Collapse", fmSimilar:"a similar spool is in stock", fmLinkTo:"Link with an existing spool", fmAsNew:"add as a new spool", camBtn:"From camera", camHint:"Hold the spool in daylight without flash, fill the circle with filament and tap Capture. Shiny, silk and clear filament is only approximate.", camNoLive:"The live camera needs HTTPS (for example Nabu Casa). Take a photo instead.", camCapture:"Capture", camPhoto:"Take a photo", camWhite:"Calibrate on white paper", camReset:"Reset calibration", camWhiteHint:"Point the circle at white paper in the same light and tap Capture or take a photo.", camWhiteDone:"White balance saved. Now capture the filament.", camUse:"Use this colour", printersL:"Printers", groupBy:"Group by", byMat:"Material", byBrand:"Brand", byType:"Brand + type", allBrands:"All brands", noBrand:"No brand", fm:"Bambu Filament Manager", fmHint:"Spools from the Filament Manager in Bambu Handy or Bambu Studio. Nothing in your stock is overwritten: spools you already have keep their weight. Tick what should be added.", fmNew:"New spools", fmSame:"Probably already in stock", fmSameHint:"Tick to add it anyway as another spool. Unticked, it is only linked to your spool.", fmLinked:"{n} spools were imported before and are skipped.", fmDiff:"Weights differ, your weight is kept", fmDone:"Added {a}, linked {l}.", fmUndo:"Undo last import", fmUndone:"Removed {r} spools, {k} kept because they were used meanwhile.", fmNothing:"Nothing new to import.", label:"QR / NFC", labelHint:"Stick the label on the spool. Scan the QR code with the Home Assistant app, or write tag {id} to an NFC sticker. After scanning, your phone asks which slot the spool went into.", print:"Print", copyTag:"Copy tag", copied:"Copied", printer:"Printer", ams:"AMS and external spool", low:"Running low", shelf:"Spool shelf", history:"Prints", code:"Spool code",
     add:"Add spool", edit:"Edit", weigh:"Weigh", save:"Save", cancel:"Cancel", del:"Delete", archive:"Archive", close:"Close", search:"Search colour, brand, code…",
     none:"— no spool —", reports:"In AMS", unknown:"The AMS reports {t}, but the slot has no spool from stock.", changed:"The AMS reports a different colour than {n}. Was the spool swapped?",
     isIt:"Is it {n}?", addAms:"New spool from AMS", empty:"Empty", showEmpty:"empty", gross:"Weight on scale (g)", tare:"Empty spool (g)", remember:"Remember for brand",
@@ -417,6 +420,21 @@ const stackKey = x => [String(x.brand || "").trim().toLowerCase(), String(x.mate
 const PRINTER_SVCS = ["add_spool", "update_spool", "assign_slot", "add_spool_from_slot", "revert_print", "edit_print"];
 const extName = (t, slot) => t.ext + (slot === "ext2" ? " 2" : "");
 const fmt = (s, o) => s.replace(/\{(\w+)\}/g, (_, k) => o[k] ?? "");
+
+// statistics helpers: records of months and days (missing numbers count as 0, missing "ok" as prints - failed - cancelled)
+const pad2 = n => String(n).padStart(2, "0");
+const dKey = d => `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
+const dParse = k => { const [y, m, d] = k.split("-").map(Number); return new Date(y, m - 1, d); };
+const mondayOf = d => { const x = new Date(d.getFullYear(), d.getMonth(), d.getDate()); x.setDate(x.getDate() - (x.getDay() + 6) % 7); return x; };
+const weekRange = k => { const a = dParse(k); return [a.getTime(), new Date(a.getFullYear(), a.getMonth(), a.getDate() + 7).getTime()]; };
+const sNorm = r => { r = r || {}; const n = k => num(r[k]) || 0, pr = n("prints"), f = n("failed"), c = n("cancelled");
+  return {g: n("grams"), pr, cost: n("cost"), mat: n("material"), en: n("energy"), f, c, ok: r.ok != null ? n("ok") : Math.max(0, pr - f - c), wg: n("waste_g"), wc: n("waste_cost")}; };
+const sAdd = (a, b) => { for (const k in b) a[k] += b[k]; return a; };
+// [key, record] pairs of a printer inside one period: week = its 7 days, month, year or all = months
+const statKeys = (p, mode, key) => {
+  if (mode === "week") { const a = dParse(key); return Array.from({length: 7}, (_, i) => dKey(new Date(a.getFullYear(), a.getMonth(), a.getDate() + i))).filter(k => p.days?.[k]).map(k => [k, p.days[k]]); }
+  return Object.entries(p.months || {}).filter(([k]) => mode === "all" || k === key || (mode === "year" && k.startsWith(key + "-")));
+};
 const matBase = m => String(m || "").toUpperCase().split(/[\s+-]/)[0];
 const codeKey = v => String(v || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toUpperCase().replace(/[^A-Z0-9]/g, "");
 const isActive = s => !s.archived && !s.empty;
@@ -682,6 +700,22 @@ const STYLE = `
   .pacts{display:flex;flex-direction:column;gap:4px;align-items:flex-end}
   .statl{display:flex;flex-direction:column;gap:6px;margin:10px 0}.statl .st{display:grid;grid-template-columns:minmax(80px,1.2fr) 2fr 64px 64px;gap:10px;align-items:center;font-size:13px}
   .statl .st .mono{text-align:right}.statl .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.statl .bar{height:8px;border-radius:4px;background:var(--divider-color);overflow:hidden}.statl .bar i{display:block;height:100%;background:var(--bfo-accent);border-radius:4px}
+  .sxm{display:flex;gap:6px;flex-wrap:wrap}
+  .sxg{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:10px 12px;margin:2px 0 6px}
+  .sxg b{display:block;font-size:17px;font-weight:500;overflow-wrap:anywhere}.sxg .muted{font-size:12px;line-height:1.25;display:block}
+  .sxg .wide{grid-column:span 2}.sxg .bad b{color:var(--error-color,#db4437)}.sxg .warnc b{color:#b45309}
+  .sxs{margin-bottom:6px}.sxn{margin:-4px 0 8px;font-size:12px}
+  .sxc{display:flex;gap:4px;align-items:stretch;justify-content:center;margin:12px 0 4px}
+  .sxb{flex:1 1 0;min-width:0;max-width:64px;border:0;background:none;padding:0;cursor:pointer;display:flex;flex-direction:column;gap:3px;font:inherit;font-size:10px;color:var(--secondary-text-color)}
+  .sxb .cl{height:84px;display:flex;flex-direction:column;justify-content:flex-end;border-radius:4px;background:rgba(127,127,127,.1);overflow:hidden}
+  .sxb .cl i,.sxl i{display:block}.sxb .mt,.sxl .mt{background:var(--bfo-accent)}.sxb .en,.sxl .en{background:#f5a524}
+  .sxb .lb{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:center}
+  .sxb.on .cl{outline:2px solid var(--primary-text-color);outline-offset:1px}.sxb.on .lb{color:var(--primary-text-color);font-weight:600}
+  .sxl{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;margin-bottom:10px}.sxl span{display:flex;gap:5px;align-items:center}.sxl i{width:10px;height:10px;border-radius:3px}
+  .sxt{margin:12px 0 0;gap:6px}.sxh{margin:14px 0 0;font-size:14px;font-weight:600}
+  .statl .st .w{grid-column:1/-1;margin-top:-4px;font-size:12px}.statl .nm .dot{margin-right:6px;vertical-align:-1px}
+  .statl .st.tp{grid-template-columns:minmax(0,1fr) auto auto}.statl .tp .nm{white-space:normal;overflow-wrap:anywhere}.statl .tp .tpd{display:block;font-size:11px}
+  .xm{font-size:11px;padding:1px 6px;border-radius:6px;background:rgba(219,68,55,.14);color:var(--error-color,#db4437);font-weight:600;white-space:nowrap}.xm.c{background:rgba(245,158,11,.16);color:#b45309}
   .lbl-list{max-height:46vh;overflow:auto;display:flex;flex-direction:column;gap:2px;margin:8px 0;border:1px solid var(--divider-color);border-radius:8px;padding:6px 8px}
   .lbl-list .ck{display:flex;gap:8px;align-items:center;font-size:13px;padding:3px 0}.lbl-list .dot{width:12px;height:12px;border-radius:50%;flex:none;border:1px solid var(--divider-color)}
   .qrlabel .sw{display:inline-block;width:10px;height:10px;border-radius:50%;border:1px solid #999;margin-right:4px;vertical-align:-1px}
@@ -878,6 +912,7 @@ class FilamentOrganiserCard extends HTMLElement {
     const rest = words.filter((w, i) => { const lw = w.toLowerCase(); if (i > 0 && FINISHES.includes(lw) && lw) { f ||= lw; return false; } return true; });
     return [rest.join(" "), f ? this.finishName(f) : ""].filter(Boolean).join(" ");
   }
+  stateName(s) { return s === "cancelled" ? this.t.cancelled : this.t.st[s] || s; }
   label(s) { return [s.code, this.name(s), s.brand].filter(Boolean).join(" · "); }
   slotName(slot) { return (this._data?.slots?.[slot] || {}).label || slot; }
   st(e) { const id = this._data?.printer?.entities?.[e]; return id ? this._hass?.states?.[id] : undefined; }
@@ -1258,7 +1293,7 @@ class FilamentOrganiserCard extends HTMLElement {
     const when = ts => { if (!ts) return ""; const x = new Date(ts * 1000); return `${x.toLocaleDateString(lang, {day: "numeric", month: "numeric"})}<br>${x.toLocaleTimeString(lang, {hour: "2-digit", minute: "2-digit"})}`; };
     const list = (d.prints || []).slice(0, this._config.history_rows || 50);
     const rows = list.map(p => `<tr class="${p.reverted ? "off" : ""}">
-      <td class="mono nw">${when(p.ended)}</td><td class="pn">${esc(p.name || "—")}<div class="muted">${esc(t.st[p.state] || p.state)}${p.factor < 1 ? ` · ${Math.round(p.factor * 100)} %` : ""}${p.edited ? ` · ${t.edited}` : ""}</div>
+      <td class="mono nw">${when(p.ended)}</td><td class="pn">${esc(p.name || "—")}<div class="muted">${p.state === "failed" || p.state === "cancelled" ? `<span class="xm${p.state === "cancelled" ? " c" : ""}">${esc(this.stateName(p.state))}</span>` : esc(this.stateName(p.state))}${p.factor < 1 ? ` · ${Math.round(p.factor * 100)} %` : ""}${p.edited ? ` · ${t.edited}` : ""}</div>
         <div class="parts mono">${(p.parts || []).filter(x => x.spool_id).map(x => `<span>${esc(x.code || "?")} ${x.grams.toFixed(1)} g</span>`).join("")}${p.unassigned_g > 0 ? (p.reverted ? `<span class="muted">${p.unassigned_g.toFixed(1)} g ${t.unassigned}</span>` : `<button class="nosp" data-pedit="${esc(p.id)}">${esc(fmt(t.noSpoolG, {g: p.unassigned_g.toFixed(1)}))}</button>`) : ""}</div></td>
       <td class="mono nw" style="text-align:right"><b>${p.total_g.toFixed(1)}&nbsp;g</b>${p.cost ? `<div title="${esc(this.costText(p.cost))}">${this.money(p.cost.total)}</div>` : ""}</td>
       <td style="text-align:right">${p.reverted ? `<span class="muted">${t.reverted}</span>` : `<div class="pacts"><button class="b s" data-pedit="${esc(p.id)}">${t.edit}</button><button class="b s" data-revert="${esc(p.id)}">${t.revert}</button></div>`}</td></tr>`).join("");
@@ -1362,40 +1397,111 @@ class FilamentOrganiserCard extends HTMLElement {
     });
   }
 
-  statRows(period, dim) {
-    const rows = {}, tot = {g: 0, c: 0, n: 0};
-    for (const p of this._data.stats || []) {
-      for (const [k, m] of Object.entries(p.months || {})) {
-        if (period !== "all" && !(k === period || (period.length === 4 && k.startsWith(period + "-")))) continue;
-        tot.g += num(m.grams) || 0; tot.c += num(m.cost) || 0; tot.n += num(m.prints) || 0;
-        const add = (name, g, c) => { const r = rows[name] ||= [0, 0]; r[0] += g; r[1] += c; };
-        if (dim === "printer") add(p.printer, num(m.grams) || 0, num(m.cost) || 0);
-        else for (const [name, [g, c]] of Object.entries(m[dim] || {})) add(name, num(g) || 0, num(c) || 0);
-      }
+  // ---- statistics. A month or day record may lack the newer fields: missing numbers count as 0, missing ok as prints - failed - cancelled
+  statsSrc() { return this._data.stats || []; }
+  // sum of one period over all printers (or one printer). Week: keys of `days`; month/year/all: keys of `months`
+  statTotal(mode, key, only) {
+    const tot = sNorm();
+    for (const p of this.statsSrc()) {
+      if (only && p.printer !== only) continue;
+      for (const [k, r] of statKeys(p, mode, key)) sAdd(tot, sNorm(r));
     }
-    return {tot, rows: Object.entries(rows).filter(([, [g]]) => g > 0).sort((a, b) => b[1][0] - a[1][0])};
+    return tot;
+  }
+  // grams, cost and waste per name for one dimension; the week has no breakdown in `days`, so it comes from the prints list
+  statRows(mode, key, dim) {
+    const rows = {}, add = (name, g, c, w) => { const r = rows[name] ||= [0, 0, 0]; r[0] += g; r[1] += c; r[2] += w; };
+    if (dim === "printer") {
+      for (const p of this.statsSrc()) { const x = this.statTotal(mode, key, p.printer); add(p.printer, x.g, x.cost, x.wg); }
+    } else if (mode === "week") {
+      const [a, b] = weekRange(key);
+      for (const p of this._data.prints || []) {
+        if (p.reverted || !p.ended || p.ended * 1000 < a || p.ended * 1000 >= b) continue;
+        const tg = num(p.total_g) || 0, tc = num(p.cost?.total) || 0;
+        for (const x of p.parts || []) {
+          const g = num(x.grams) || 0; if (g <= 0) continue;
+          const sp = x.spool_id ? this.spool(x.spool_id) : null, c = tg > 0 ? tc * g / tg : 0, w = p.state && p.state !== "finish" ? g : 0;
+          const name = dim === "mat" ? (x.material || sp?.material) : dim === "brand" ? (x.brand || sp?.brand)
+            : (() => { const h = x.color || sp?.color || "", n = x.color_name || sp?.color_name || ""; return h || n ? `${String(h).toLowerCase()}|${n}` : ""; })();
+          add(name || "?", g, c, w);
+        }
+      }
+    } else {
+      for (const p of this.statsSrc()) for (const [, m] of statKeys(p, mode, key))
+        for (const [name, v] of Object.entries(m[dim] || {})) add(name, num(v?.[0]) || 0, num(v?.[1]) || 0, num(v?.[2]) || 0);
+    }
+    return Object.entries(rows).filter(([, [g]]) => g > 0).sort((a, b) => b[1][0] - a[1][0]);
+  }
+  // most expensive prints of the period
+  statTop(mode, key) {
+    let list = [];
+    if (mode === "week") {
+      const [a, b] = weekRange(key);
+      list = (this._data.prints || []).filter(p => !p.reverted && p.ended && p.ended * 1000 >= a && p.ended * 1000 < b && p.cost)
+        .map(p => ({id: p.id, name: p.name, cost: num(p.cost.total) || 0, grams: num(p.total_g) || 0, ended: p.ended, state: p.state}));
+    } else {
+      for (const p of this.statsSrc()) for (const [, m] of statKeys(p, mode, key)) list.push(...(m.top || []));
+    }
+    return list.sort((x, y) => (num(y.cost) || 0) - (num(x.cost) || 0)).slice(0, 5);
   }
 
   openStats() {
-    const t = this.t, lang = this._hass?.language;
-    const keys = [...new Set((this._data.stats || []).flatMap(p => Object.keys(p.months || {})))].sort().reverse();
-    const years = [...new Set(keys.map(k => k.slice(0, 4)))];
-    const mname = k => { const [y, m] = k.split("-"); return new Date(+y, m - 1, 1).toLocaleDateString(lang, {month: "long", year: "numeric"}); };
-    let period = keys[0] || "all", dim = "mat";
-    const many = (this._data.stats || []).length > 1;
-    const body = () => {
-      const {tot, rows} = this.statRows(period, dim), top = rows.length ? rows[0][1][0] : 1;
-      return `<div class="monthline"><b>${esc(period === "all" ? t.allTime : period.length === 4 ? period : mname(period))}</b><span class="mono">${g0(tot.g)}</span><span class="mono">${this.money(tot.c)}</span><span class="muted">${tot.n} ${t.printsN}</span></div>
-        ${rows.length ? `<div class="statl">${rows.map(([name, [g, c]]) => `<div class="st"><span class="nm">${esc(name === "?" ? "—" : name)}</span><span class="bar"><i style="width:${(g / top * 100).toFixed(1)}%"></i></span><span class="mono">${g0(g)}</span><span class="mono">${this.money(c)}</span></div>`).join("")}</div>` : `<p class="muted">${t.noData}</p>`}`;
+    const t = this.t, lang = this._hass?.language, src = this.statsSrc(), many = src.length > 1;
+    const now = new Date(), curWeek = dKey(mondayOf(now));
+    const mkeys = [...new Set(src.flatMap(p => Object.keys(p.months || {})))].sort().reverse();
+    const wkeys = [...new Set([curWeek, ...src.flatMap(p => Object.keys(p.days || {}).map(k => dKey(mondayOf(dParse(k)))))])].sort().reverse();
+    const years = [...new Set(mkeys.map(k => k.slice(0, 4)))];
+    const D = (d, o) => d.toLocaleDateString(lang, o);
+    const mname = k => { const [y, m] = k.split("-"); return D(new Date(+y, m - 1, 1), {month: "long", year: "numeric"}); };
+    const wname = k => { const a = dParse(k), b = new Date(a.getFullYear(), a.getMonth(), a.getDate() + 6);
+      return `${D(a, {day: "numeric", month: "numeric"})} – ${D(b, {day: "numeric", month: "numeric", year: "numeric"})}`; };
+    const keysOf = {week: wkeys, month: mkeys.length ? mkeys : [dKey(now).slice(0, 7)], year: years.length ? years : [String(now.getFullYear())], all: ["all"]};
+    const label = (mode, k) => mode === "week" ? wname(k) : mode === "month" ? mname(k) : mode === "year" ? k : t.allTime;
+    let mode = "month", key = keysOf.month[0], dim = "mat";
+    const dims = [["mat", t.byMat], ["brand", t.byBrand], ["col", t.byColor], ...(many ? [["printer", t.printer]] : [])];
+    // bars of the chart: last 8 weeks, last 12 months, every year
+    const buckets = () => {
+      if (mode === "week") { const sel = keysOf.week.includes(key) ? key : curWeek; let end = dParse(curWeek);
+        if (dParse(sel) < new Date(end.getFullYear(), end.getMonth(), end.getDate() - 49)) end = new Date(dParse(sel).getFullYear(), dParse(sel).getMonth(), dParse(sel).getDate() + 49);
+        return Array.from({length: 8}, (_, i) => { const d = new Date(end.getFullYear(), end.getMonth(), end.getDate() - 7 * (7 - i)); return ["week", dKey(d), D(d, {day: "numeric", month: "numeric"})]; }); }
+      if (mode === "month") { let y = now.getFullYear(), m = now.getMonth(); const [ky, km] = key.split("-").map(Number);
+        if (ky * 12 + km - 1 < y * 12 + m - 11) { y = ky; m = km - 1 + 11; y += Math.floor(m / 12); m %= 12; }
+        return Array.from({length: 12}, (_, i) => { const d = new Date(y, m - 11 + i, 1); return ["month", `${d.getFullYear()}-${pad2(d.getMonth() + 1)}`, D(d, {month: "short"})]; }); }
+      const ys = keysOf.year.slice().reverse(); return ys.map(y => ["year", y, y]);
     };
-    this.dialog(`<h3>${t.stats}</h3>
-      <div class="tools"><select id="per" class="chip" style="width:auto">${keys.map(k => `<option value="${k}">${esc(mname(k))}</option>`).join("")}${years.map(y => `<option value="${y}">${y}</option>`).join("")}<option value="all">${esc(t.allTime)}</option></select>
-        <label class="muted" style="display:flex;gap:6px;align-items:center">${t.groupBy} <select id="dim" class="chip" style="width:auto"><option value="mat">${t.byMat}</option><option value="brand">${t.byBrand}</option>${many ? `<option value="printer">${t.printer}</option>` : ""}</select></label></div>
-      <div id="sb">${body()}</div>
+    const chart = () => {
+      const bs = buckets().map(([m, k, lb]) => [m, k, lb, this.statTotal(m, k)]), mx = Math.max(...bs.map(b => b[3].cost), 0.01);
+      const sel = mode === "all" ? null : key;
+      return `<div class="sxc">${bs.map(([m, k, lb, x]) => `<button class="sxb${k === sel ? " on" : ""}" data-bar="${m}|${k}" title="${esc(label(m, k))}: ${esc(this.money(x.cost))}"><span class="cl"><i class="en" style="height:${(x.en / mx * 100).toFixed(1)}%"></i><i class="mt" style="height:${(x.mat / mx * 100).toFixed(1)}%"></i></span><span class="lb">${esc(lb)}</span></button>`).join("")}</div>
+        <div class="muted sxl"><span><i class="mt"></i>${t.costMat}</span><span><i class="en"></i>${t.costEnergy}</span></div>`;
+    };
+    const body = () => {
+      const x = this.statTotal(mode, key), rows = this.statRows(mode, key, dim), top = rows.length ? rows[0][1][0] : 1, tops = this.statTop(mode, key);
+      const rate = x.pr > 0 ? `${Math.round(x.ok / x.pr * 100)} %` : "—", cell = (v, l, cls = "") => `<div class="${cls}"><b>${v}</b><span class="muted">${esc(l)}</span></div>`;
+      const dot = k => { const h = k.split("|")[0]; return /^#[0-9a-f]{3,8}$/i.test(h) ? `<span class="dot" style="background:${esc(h)}"></span>` : ""; };
+      const nm = n => dim === "col" ? (n.includes("|") ? n.split("|").slice(1).join("|") || n.split("|")[0] : n) : n;
+      const dt = ts => ts ? D(new Date((num(ts) || 0) * (num(ts) > 1e11 ? 1 : 1000)), {day: "numeric", month: "numeric", year: "numeric"}) : "";
+      return `<div class="monthline"><b>${esc(label(mode, key))}</b><span class="muted">${x.pr} ${t.printsN}</span></div>
+        <div class="sxg">${cell(this.money(x.cost), t.costTotal, "wide")}${cell(g0(x.g), t.grams)}${cell(rate, t.successRate)}${cell(x.f, t.failedN, x.f ? "bad" : "")}${cell(x.c, t.cancelledN, x.c ? "warnc" : "")}${cell(g0(x.wg), `${t.wasted}${x.wc > 0 ? ` · ${this.money(x.wc)}` : ""}`, x.wg ? "bad wide" : "wide")}</div>
+        <div class="muted sxs">${t.costMat} ${this.money(x.mat)} · ${t.costEnergy} ${this.money(x.en)}</div>
+        ${chart()}
+        <div class="tools sxt"><span class="muted">${t.groupBy}</span>${dims.map(([k, n]) => `<button class="chip${k === dim ? " on" : ""}" data-dim="${k}">${esc(n)}</button>`).join("")}</div>
+        ${rows.length ? `<div class="statl">${rows.map(([name, [g, c, w]]) => `<div class="st"><span class="nm" title="${esc(nm(name))}">${dim === "col" ? dot(name) : ""}${esc(name === "?" ? "—" : nm(name))}</span><span class="bar"><i style="width:${(g / top * 100).toFixed(1)}%"></i></span><span class="mono">${g0(g)}</span><span class="mono">${this.money(c)}</span>${w > 0 ? `<span class="w bad-t">${esc(fmt(t.wasteRow, {g: g0(w)}))}</span>` : ""}</div>`).join("")}</div>${mode === "week" && dim !== "printer" ? `<p class="muted sxn">${t.weekNote}</p>` : ""}` : `<p class="muted">${t.noData}</p>`}
+        ${tops.length ? `<h4 class="sxh">${t.topPrints}</h4><div class="statl">${tops.map(p => `<div class="st tp"><span class="nm"><span class="tpn">${esc(p.name || "—")}</span>${p.state === "failed" || p.state === "cancelled" ? ` <span class="xm ${p.state === "cancelled" ? "c" : ""}">${esc(this.stateName(p.state))}</span>` : ""}<span class="muted tpd">${esc(dt(p.ended))}</span></span><span class="mono">${g0(p.grams)}</span><span class="mono">${this.money(p.cost)}</span></div>`).join("")}</div>` : ""}`;
+    };
+    const head = () => `<div class="tools"><span class="sxm">${[["week", t.statWeek], ["month", t.statMonth], ["year", t.statYear], ["all", t.allTime]].map(([m, n]) => `<button class="chip${m === mode ? " on" : ""}" data-mode="${m}">${esc(n)}</button>`).join("")}</span>
+        ${mode === "all" ? "" : `<select id="per" class="chip" style="width:auto;max-width:100%">${keysOf[mode].map(k => `<option value="${k}"${k === key ? " selected" : ""}>${esc(label(mode, k))}</option>`).join("")}</select>`}</div>`;
+    this.dialog(`<h3>${t.stats}</h3><div id="sh">${head()}</div><div id="sb">${body()}</div>
       <div class="dacts"><button class="b s" id="c">${t.close}</button></div>`, dlg => {
-      const sb = dlg.querySelector("#sb");
-      dlg.querySelector("#per").onchange = e => { period = e.target.value; sb.innerHTML = body(); };
-      dlg.querySelector("#dim").onchange = e => { dim = e.target.value; sb.innerHTML = body(); };
+      const sh = dlg.querySelector("#sh"), sb = dlg.querySelector("#sb");
+      const draw = (all = true) => { if (all) sh.innerHTML = head(); sb.innerHTML = body(); };
+      dlg.onclick = e => {
+        const b = e.target.closest?.("[data-mode],[data-dim],[data-bar]"); if (!b) return;
+        if (b.dataset.mode) { mode = b.dataset.mode; key = mode === "week" ? curWeek : keysOf[mode][0]; draw(); }
+        else if (b.dataset.dim) { dim = b.dataset.dim; draw(); }
+        else if (b.dataset.bar) { [mode, key] = b.dataset.bar.split("|"); draw(); }
+      };
+      dlg.onchange = e => { if (e.target.id === "per") { key = e.target.value; draw(false); } };
       dlg.querySelector("#c").onclick = () => dlg.close();
     });
   }
@@ -1874,13 +1980,15 @@ class FilamentOrganiserCard extends HTMLElement {
         + list.map(x => `<option value="${esc(x.id)}" ${x.id === cur ? "selected" : ""}>${esc(this.label(x))} · ${g0(x.remaining_g)}</option>`).join("");
     };
     this.dialog(`<h3>${t.edit}: ${esc(p.name || "—")}</h3><p class="muted">${esc(t.printHint)}</p>${suggest.length ? `<p class="warn info">${esc(t.printSuggest)}</p>` : ""}
-      <div class="form">${rows.map((r, i) => `<label class="full">${esc(slots[r.slot]?.label || r.slot || t.unassigned)}
+      <div class="form"><label class="full">${t.resultP}<select id="pst">${["finish", "failed", "cancelled"].map(k => `<option value="${k}" ${k === (p.state || "finish") ? "selected" : ""}>${esc(this.stateName(k))}</option>`).join("")}</select></label>${rows.map((r, i) => `<label class="full">${esc(slots[r.slot]?.label || r.slot || t.unassigned)}
         <span class="prow"><select data-ps="${i}">${opts(r)}</select><input data-pg="${i}" type="number" min="0" step="0.1" value="${r.grams}"><span>g</span></span></label>`).join("")}</div>
       <div class="dacts"><button class="b s" id="cancel">${t.cancel}</button><button class="b" id="save">${t.save}</button></div>`, dlg => {
       dlg.querySelector("#cancel").onclick = () => dlg.close();
       dlg.querySelector("#save").onclick = async () => {
         const parts = rows.map((r, i) => ({slot: r.slot, spool: dlg.querySelector(`[data-ps="${i}"]`).value || null, grams: Math.max(0, Number(dlg.querySelector(`[data-pg="${i}"]`).value) || 0)}));
-        if (await this.call("edit_print", {print_id: id, parts})) dlg.close();
+        const state = dlg.querySelector("#pst").value, data = {print_id: id, parts};
+        if (state !== (p.state || "finish")) data.state = state;
+        if (await this.call("edit_print", data)) dlg.close();
       };
     });
   }

@@ -1045,26 +1045,105 @@ def truthy(value: Any) -> bool:
     return str(value or "").strip().lower() in _TRUE
 
 
-def add_to_month(months: dict[str, dict], key: str, record: dict, sign: int = 1) -> None:
-    """Add (or with sign -1 take away) one print in the monthly totals, also per material and per brand."""
-    m = months.setdefault(key, {"grams": 0.0, "prints": 0, "cost": 0.0, "material": 0.0, "energy": 0.0, "kwh": 0.0, "mat": {}, "brand": {}})
+TOP_PRINTS = 5
+STAT_KEYS = ("grams", "prints", "cost", "material", "energy", "kwh", "ok", "failed", "cancelled", "waste_g", "waste_cost")
+
+
+def ok_prints(m: dict) -> int:
+    """Successful prints of a month or day; totals from before 1.5 have no 'ok'."""
+    if "ok" in m:
+        return int(m["ok"])
+    return max(0, int(m.get("prints") or 0) - int(m.get("failed") or 0) - int(m.get("cancelled") or 0))
+
+
+def _add_totals(m: dict, record: dict, sign: int) -> None:
+    """Grams, counts, costs and waste of one print in a month or day dict (shared by add_to_month/add_to_day)."""
+    if "ok" not in m:
+        m["ok"] = ok_prints(m)
+    for k in ("failed", "cancelled", "waste_g", "waste_cost"):
+        m.setdefault(k, 0)
     cost = record.get("cost") or {}
-    m["grams"] = round(max(0.0, m["grams"] + sign * (num(record.get("total_g")) or 0.0)), 2)
+    state = record.get("state") or "finish"
+    grams = num(record.get("total_g")) or 0.0
+    m["grams"] = round(max(0.0, m["grams"] + sign * grams), 2)
     m["prints"] = max(0, m["prints"] + sign)
     for k, src in (("cost", "total"), ("material", "material"), ("energy", "energy"), ("kwh", "kwh")):
         m[k] = round(max(0.0, m[k] + sign * (num(cost.get(src)) or 0.0)), 3)
+    which = state if state in ("failed", "cancelled") else "ok"
+    m[which] = max(0, m[which] + sign)
+    if which != "ok":  # what a failed or cancelled print used is wasted
+        m["waste_g"] = round(max(0.0, m["waste_g"] + sign * grams), 2)
+        m["waste_cost"] = round(max(0.0, m["waste_cost"] + sign * (num(cost.get("total")) or 0.0)), 3)
+
+
+def _new_period() -> dict:
+    return {"grams": 0.0, "prints": 0, "cost": 0.0, "material": 0.0, "energy": 0.0, "kwh": 0.0, "ok": 0, "failed": 0, "cancelled": 0, "waste_g": 0.0, "waste_cost": 0.0}
+
+
+def add_to_month(months: dict[str, dict], key: str, record: dict, sign: int = 1) -> None:
+    """Add (or with sign -1 take away) one print in the monthly totals, also per material, brand and colour, and the top list."""
+    m = months.setdefault(key, {**_new_period(), "mat": {}, "brand": {}, "col": {}, "top": []})
+    _add_totals(m, record, sign)
     add_breakdown(m, record, sign)
+    top = [t for t in m.get("top") or [] if t.get("id") != record.get("id") or not record.get("id")]
+    cost = num((record.get("cost") or {}).get("total")) or 0.0
+    if sign > 0 and record.get("id") and cost > 0:
+        top.append({"id": record["id"], "name": record.get("name") or "", "cost": round(cost, 2), "grams": round(num(record.get("total_g")) or 0.0, 2), "ended": record.get("ended"), "state": record.get("state") or "finish"})
+    m["top"] = sorted(top, key=lambda t: -(t.get("cost") or 0))[:TOP_PRINTS]
 
 
-def add_breakdown(m: dict, record: dict, sign: int = 1) -> None:
-    """Grams and filament cost of one print per material and per brand: {name: [grams, cost]}."""
-    for dim, field in (("mat", "material"), ("brand", "brand")):
+def add_to_day(days: dict[str, dict], key: str, record: dict, sign: int = 1) -> None:
+    """Same totals as a month for one local day ("YYYY-MM-DD"), without breakdown (for weeks and the charts)."""
+    d = days.setdefault(key, _new_period())
+    _add_totals(d, record, sign)
+    if d["prints"] <= 0 and d["grams"] <= 0 and d["cost"] <= 0:
+        days.pop(key)
+
+
+def prune_days(days: dict[str, dict], keep: int = 400) -> None:
+    """Keep only the newest `keep` days."""
+    for key in sorted(days, reverse=True)[keep:]:
+        days.pop(key)
+
+
+def sum_days(days: dict[str, dict], first_key: str, last_key: str) -> dict:
+    """Totals of the entries from first_key to last_key (inclusive; ISO keys, so days or months work)."""
+    out = _new_period()
+    for key, d in days.items():
+        if first_key <= key <= last_key:
+            for k in ("grams", "cost", "material", "energy", "kwh", "waste_g", "waste_cost"):
+                out[k] += num(d.get(k)) or 0.0
+            for k in ("prints", "failed", "cancelled"):
+                out[k] += int(d.get(k) or 0)
+            out["ok"] += ok_prints(d)
+    for k in ("grams", "waste_g"):
+        out[k] = round(out[k], 2)
+    for k in ("cost", "material", "energy", "kwh", "waste_cost"):
+        out[k] = round(out[k], 3)
+    return out
+
+
+def color_key(part: dict) -> str:
+    """Key of the colour breakdown: "#rrggbb|Name", "?" when the spool has neither."""
+    color, name = str(part.get("color") or "").strip().lower(), str(part.get("color_name") or "").strip()
+    return f"{color}|{name}" if color or name else "?"
+
+
+def add_breakdown(m: dict, record: dict, sign: int = 1, dims: tuple[str, ...] = ("mat", "brand", "col")) -> None:
+    """Grams, filament cost and wasted grams of one print per material, brand and colour: {name: [grams, cost, waste_g]}."""
+    wasted = (record.get("state") or "finish") != "finish"
+    for dim in dims:
         out = m.setdefault(dim, {})
         for part in record.get("parts") or []:
-            name = str(part.get(field) or "").strip() or "?"
-            row = out.setdefault(name, [0.0, 0.0])
-            row[0] = round(max(0.0, row[0] + sign * (num(part.get("grams")) or 0.0)), 2)
+            name = color_key(part) if dim == "col" else str(part.get("material" if dim == "mat" else "brand") or "").strip() or "?"
+            row = out.setdefault(name, [0.0, 0.0, 0.0])
+            if len(row) < 3:
+                row.append(0.0)
+            grams = num(part.get("grams")) or 0.0
+            row[0] = round(max(0.0, row[0] + sign * grams), 2)
             row[1] = round(max(0.0, row[1] + sign * (num(part.get("cost")) or 0.0)), 3)
+            if wasted:
+                row[2] = round(max(0.0, row[2] + sign * grams), 2)
             if row[0] <= 0 and row[1] <= 0:
                 out.pop(name)
 
@@ -1082,7 +1161,48 @@ def backfill_breakdown(months: dict[str, dict], prints: list[dict], spools: dict
             sp = spools.get(part.get("spool_id") or "") or {}
             part.setdefault("material", sp.get("material") or "")
             part.setdefault("brand", sp.get("brand") or "")
-        add_breakdown(months[key], rec)
+        add_breakdown(months[key], rec, dims=("mat", "brand"))
+
+
+def backfill_outcomes(months: dict[str, dict], days: dict[str, dict], prints: list[dict], spools: dict[str, dict], month_of, day_of) -> None:
+    """Stores from before 1.5: months without 'ok' get counts, waste, colours and top list from the prints still in
+    the history (older prints keep counting as successful); a store without days gets them from the history."""
+    todo = {k for k, m in months.items() if "ok" not in m}
+    for k in todo:
+        m = months[k]
+        m.update({"ok": m.get("prints", 0), "failed": 0, "cancelled": 0, "waste_g": 0.0, "waste_cost": 0.0, "col": {}, "top": []})
+    for rec in prints:
+        if rec.get("reverted") or not rec.get("ended"):
+            continue
+        for part in rec.get("parts") or []:
+            sp = spools.get(part.get("spool_id") or "") or {}
+            part.setdefault("color", sp.get("color") or "")
+            part.setdefault("color_name", sp.get("color_name") or "")
+        key = month_of(rec["ended"])
+        if key in todo:
+            m = months[key]
+            state = rec.get("state") or "finish"
+            cost = rec.get("cost") or {}
+            add_breakdown(m, rec, dims=("col",))
+            if state != "finish":
+                m["failed"] += 1
+                m["ok"] = max(0, m["ok"] - 1)
+                m["waste_g"] = round(m["waste_g"] + (num(rec.get("total_g")) or 0.0), 2)
+                m["waste_cost"] = round(m["waste_cost"] + (num(cost.get("total")) or 0.0), 3)
+                for dim in ("mat", "brand"):  # rows from before 1.5 have no waste column
+                    for part in rec.get("parts") or []:
+                        row = m.setdefault(dim, {}).get(str(part.get("material" if dim == "mat" else "brand") or "").strip() or "?")
+                        if row is not None:
+                            if len(row) < 3:
+                                row.append(0.0)
+                            row[2] = round(row[2] + (num(part.get("grams")) or 0.0), 2)
+            top = m["top"] + ([{"id": rec.get("id"), "name": rec.get("name") or "", "cost": round(num(cost.get("total")) or 0.0, 2), "grams": round(num(rec.get("total_g")) or 0.0, 2), "ended": rec["ended"], "state": state}] if rec.get("id") and (num(cost.get("total")) or 0) > 0 else [])
+            m["top"] = sorted(top, key=lambda t: -t["cost"])[:TOP_PRINTS]
+    if not days:
+        for rec in prints:
+            if not rec.get("reverted") and rec.get("ended"):
+                add_to_day(days, day_of(rec["ended"]), rec)
+        prune_days(days)
 
 
 def shortfalls(split: dict[str, float], remaining: dict[str, float | None]) -> list[tuple[str, float, float]]:

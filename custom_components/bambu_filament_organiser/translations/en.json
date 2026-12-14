@@ -101,7 +101,8 @@
               "slot": "Spool in the AMS (unknown or assigned automatically)",
               "dry": "Time to dry filament",
               "humidity": "Humidity is high",
-              "fm_new": "New spools in the Filament Manager"
+              "fm_new": "New spools in the Filament Manager",
+              "month_summary": "Monthly print summary"
             }
           }
         }
@@ -140,7 +141,15 @@
         "slot": "Spool in the AMS (unknown or assigned automatically)",
         "dry": "Time to dry filament",
         "humidity": "Humidity is high",
-        "fm_new": "New spools in the Filament Manager"
+        "fm_new": "New spools in the Filament Manager",
+        "month_summary": "Monthly print summary"
+      }
+    },
+    "print_state": {
+      "options": {
+        "finish": "Finished",
+        "failed": "Failed",
+        "cancelled": "Cancelled"
       }
     }
   },
@@ -175,6 +184,18 @@
       },
       "month_cost": {
         "name": "Print costs this month"
+      },
+      "week_cost": {
+        "name": "Print costs this week"
+      },
+      "year_cost": {
+        "name": "Print costs this year"
+      },
+      "month_waste": {
+        "name": "Wasted filament this month"
+      },
+      "month_success_rate": {
+        "name": "Print success rate this month"
       }
     },
     "select": {
@@ -678,6 +699,10 @@
         "parts": {
           "name": "Parts",
           "description": "List of parts: slot, spool (id or code, empty for filament without a spool) and grams."
+        },
+        "state": {
+          "name": "Result",
+          "description": "Changes how the print ended: finish, failed or cancelled. Leave empty to keep it."
         }
       }
     },

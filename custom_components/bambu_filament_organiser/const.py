@@ -62,8 +62,8 @@ CONF_POWER_SENSOR = "power_sensor"  # W of the printer plug, added up to kWh whe
 # notification types: each can be turned off and sent to its own notify services (else CONF_NOTIFY_TARGETS)
 CONF_NOTIFY_KINDS = "notify_kinds"
 CONF_NOTIFY_BY_KIND = "notify_by_kind"  # options section {kind: [notify services]}
-NOTIFY_KINDS = ["low", "not_enough", "print_done", "empty", "unassigned", "slot", "dry", "humidity", "fm_new"]
-DEFAULT_NOTIFY_KINDS = [k for k in NOTIFY_KINDS if k != "print_done"]
+NOTIFY_KINDS = ["low", "not_enough", "print_done", "empty", "unassigned", "slot", "dry", "humidity", "fm_new", "month_summary"]
+DEFAULT_NOTIFY_KINDS = [k for k in NOTIFY_KINDS if k not in ("print_done", "month_summary")]
 
 # printer states (lower case, from the Bambu Lab integration)
 RUNNING_STATES = ("running", "pause", "prepare", "slicing", "init")
