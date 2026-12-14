@@ -1,6 +1,7 @@
 """Notification texts in the supported languages.
 
-en, de, fr, sk, cs, pl, ru, es, zh-Hans (key zh), ja, it, ro, pt, pt-BR, nl, sv, da, nb (also nn), fi, is.
+en, de, fr, sk, cs, pl, ru, es, zh-Hans (key zh), ja, it, ro, pt, pt-BR, nl, sv, da, nb (also nn), fi, is,
+uk, hu, ko, zh-Hant (also zh-TW, zh-HK), tr, hr, sl, sr, sr-Latn, bg, el, lt, lv, et, ca, vi, id, th.
 """
 
 from __future__ import annotations
@@ -1670,6 +1671,51 @@ MESSAGES: dict[str, dict[str, str]] = {
         "done_body": "\"{job}\": {grams} g dalam {time}.",
         "done_line": "{slot}: {spool} memakai {grams} g, sisa {left} g.",
         "cost_line": "Biaya {total} (filamen {material}, energi {energy}).",
+    },
+    "th": {
+        "act_ordered": "สั่งแล้ว",
+        "act_snooze": "เตือนพรุ่งนี้",
+        "act_open": "เปิด",
+        "act_is": "นี่คือ {code}",
+        "act_new": "เพิ่มลงคลัง",
+        "past_title": "งานพิมพ์ที่ไม่มีม้วน",
+        "past_body": "{slot}: งานพิมพ์ล่าสุด {n} งานใช้ {grams} g โดยไม่มีม้วน มาจาก {spool} หรือไม่?",
+        "act_past": "ใช่ {code}",
+        "fm_new_title": "ม้วนใหม่ใน Filament Manager",
+        "fm_new_body": "ม้วนใหม่ {n} ม้วนใน Bambu Filament Manager: {list} ยังไม่มีการเพิ่ม เพิ่มที่นี่หรือในการ์ด (Bambu Filament Manager)",
+        "fm_add": "เพิ่ม",
+        "fm_added": "เพิ่ม {n} ม้วนจาก Filament Manager แล้ว",
+        "dry_title": "ถึงเวลาอบฟิลาเมนต์",
+        "dry_line": "{slot}: {spool} อบเมื่อ {days} วันที่แล้ว",
+        "hum_title": "ความชื้นสูง",
+        "hum_body": "ความชื้นใกล้ฟิลาเมนต์ของคุณคือ {value} % สูงกว่า {limit} % อบม้วนหรือเปลี่ยนสารดูดความชื้นใหม่",
+        "tag_title": "ใส่ม้วนไว้ที่ไหน?",
+        "tag_body": "{spool}: เลือกช่องที่คุณใส่",
+        "tag_out": "ถอดออกแล้ว",
+        "tag_in_done": "{spool} อยู่ใน {slot} แล้ว",
+        "tag_out_done": "ถอด {spool} ออกจาก {slot} แล้ว",
+        "short_title": "ฟิลาเมนต์ไม่พอสำหรับงานพิมพ์",
+        "short_body": "งานพิมพ์ \"{job}\" จะมีฟิลาเมนต์ไม่พอ:",
+        "short_line": "{slot}: {spool} มี {left} g งานต้องใช้ {need} g (ขาดประมาณ {miss} g)",
+        "slot": "ช่อง {n}",
+        "ext": "ม้วนภายนอก",
+        "low_title": "ฟิลาเมนต์ใกล้หมด",
+        "low_body": "{name} ({code}): เหลือ {grams} g ในคลัง เกณฑ์ {limit} g",
+        "unknown_title": "ม้วนใน AMS ไม่อยู่ในคลัง",
+        "unknown_body": "{slot} รายงาน {type} {color} แต่ยังไม่ได้กำหนดม้วนจากคลัง เลือกม้วนในแผง Filament Organiser หรือเพิ่มเป็นม้วนใหม่",
+        "maybe": "ม้วนที่เป็นไปได้: {list}",
+        "changed_body": "{slot} ตอนนี้รายงาน {type} {color} แต่ในคลังกำหนดเป็น {spool} เปลี่ยนม้วนหรือไม่? เลือกม้วนที่ถูกต้องในแผง Filament Organiser",
+        "auto_title": "กำหนดม้วนอัตโนมัติ",
+        "auto_body": "{slot}: AMS รายงาน {type} {color} จึงกำหนด {spool} (เหลือ {grams} g) หากผิด เปลี่ยนในแผง Filament Organiser",
+        "unassigned_title": "การใช้ฟิลาเมนต์ที่ยังไม่ได้กำหนด",
+        "unassigned_body": "งานพิมพ์ \"{job}\" ใช้ {grams} g ที่ไม่ได้ไปที่ม้วนใด เลือกม้วนใน งานพิมพ์ → แก้ไข ในแผง Filament แม้ผ่านไปหลายวัน",
+        "empty_title": "ม้วนหมด",
+        "empty_body": "{spool} ใน {slot} ถึง 0 g ตามการนับแล้ว ชั่งหรือทำเครื่องหมายว่าหมด",
+        "done_title": "พิมพ์เสร็จ",
+        "failed_title": "การพิมพ์หยุด",
+        "done_body": "\"{job}\": {grams} g ใน {time}",
+        "done_line": "{slot}: {spool} ใช้ {grams} g เหลือ {left} g",
+        "cost_line": "ค่าใช้จ่าย {total} (ฟิลาเมนต์ {material} พลังงาน {energy})",
     },
 }
 

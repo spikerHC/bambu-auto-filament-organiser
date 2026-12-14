@@ -143,7 +143,10 @@ def test_chinese_japanese_russian_colour_codes() -> None:
         assert keys(json.loads((folder / f"{lang}.json").read_text(encoding="utf-8"))) == keys(en)
 
 
-LANGS = ["en", "de", "fr", "sk", "cs", "pl", "ru", "es", "zh-Hans", "ja", "it", "ro", "pt", "pt-BR", "nl", "sv", "da", "nb", "nn", "fi", "is"]
+LANGS = [
+    "en", "de", "fr", "sk", "cs", "pl", "ru", "es", "zh-Hans", "ja", "it", "ro", "pt", "pt-BR", "nl", "sv", "da", "nb", "nn", "fi", "is",
+    "uk", "hu", "ko", "zh-Hant", "tr", "hr", "sl", "sr", "sr-Latn", "bg", "el", "lt", "lv", "et", "ca", "vi", "id", "th",
+]
 
 
 def test_every_language_is_complete() -> None:
@@ -178,7 +181,8 @@ def test_every_language_is_complete() -> None:
             assert sorted(ph.findall(table[k])) == sorted(ph.findall(v)), (lang, k)
     # the card has a text table for every language (zh-Hans uses zh, nn uses nb)
     card = (folder.parent / "frontend" / "card.js").read_text(encoding="utf-8")
-    for key in ["en", "de", "fr", "sk", "cs", "pl", "ru", "es", "zh", "ja", "it", "ro", "pt", '"pt-BR"', "nl", "sv", "da", "nb", "fi", "is"]:
+    for key in ["en", "de", "fr", "sk", "cs", "pl", "ru", "es", "zh", "ja", "it", "ro", "pt", '"pt-BR"', "nl", "sv", "da", "nb", "fi", "is",
+                "uk", "hu", "ko", '"zh-Hant"', "tr", "hr", "sl", "sr", '"sr-Latn"', "bg", "el", "lt", "lv", "et", "ca", "vi", "id", "th"]:
         assert f"\n  {key}: {{title:" in card, key
 
 
@@ -198,6 +202,27 @@ def test_new_languages_pick_the_right_table() -> None:
     assert logic.guess_color_name("#8080ff", "fi") == "Vaaleansininen"
     assert logic.guess_color_name("#606060", "pt-BR") == "Cinza"
     assert logic.guess_color_name("#606060", "pt") == "Cinzento"
+
+
+def test_languages_of_1_5() -> None:
+    from custom_components.bambu_filament_organiser import messages
+
+    assert messages.text("zh-Hant", "ext") == "外掛料盤"
+    assert messages.text("zh-Hans", "ext") == "外挂料盘"
+    assert messages.text("zh-TW", "ext") == messages.text("zh-Hant", "ext")
+    assert messages.text("sr-Latn", "slot", n=1) == "Slot 1"
+    assert logic.guess_color_name("#ff8080", "hu") == "Világospiros"
+    assert logic.guess_color_name("#8080ff", "hr") == "Svijetloplava"
+    assert logic.guess_color_name("#ff8080", "ca") == "Vermell clar"
+    assert logic.guess_color_name("#ff8080", "th") == "แดงอ่อน"
+    assert logic.guess_color_name("#ff8080", "zh-Hant") == "淺紅色"
+    assert logic.guess_color_name("#ff8080", "el") == "Ανοιχτό κόκκινο"
+    # names without Latin letters still get a readable code
+    assert logic.color_abbr("แดงอ่อน") == logic.color_abbr("Light red")
+    assert logic.color_abbr("Светлочервен") == logic.color_abbr("Light red")
+    assert logic.color_abbr("파란색") == logic.color_abbr("Blue")
+    assert logic.color_abbr("Κόκκινο") == logic.color_abbr("Red")
+    assert logic.truthy("igen") and logic.truthy("ναι") and logic.truthy("так")
     assert logic.guess_color_name("#ff8080", "en") == "Light red"
     assert logic.truthy("sì") and logic.truthy("kyllä") and logic.truthy("já")
 

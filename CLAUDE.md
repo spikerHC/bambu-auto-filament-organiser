@@ -23,7 +23,7 @@ Owner: Tomas (GitHub `spikerHC`). Chat with him in Slovak; code, comments, READM
 | `sensor.py`, `select.py`, `binary_sensor.py`, `entity.py` | small | Entities: slot, stock, low, last print, count, unassigned, print cost, month usage/cost; slot spool select; slot mismatch problem sensor. |
 | `messages.py` | ~670 | Notification texts `MESSAGES[lang][key]` and `text()`, `slot_label()`. |
 | `services.yaml` | | Action fields (names and descriptions come from translations). |
-| `translations/*.json` | | Config, options, entities, actions, exceptions, selector options. 21 files. `strings.json` is generated locally and git-ignored; never commit it. |
+| `translations/*.json` | | Config, options, entities, actions, exceptions, selector options. 39 files. `strings.json` is generated locally and git-ignored; never commit it. |
 | `frontend/card.js` | ~1500 | Lovelace card `custom:bambu-filament-organiser-card` and its editor. Top: constants (`ALERT`/`alertOf`/`ALERT_ICON`/`ALERT_COLOR`: paused amber and failed red badge, banner `.alertbar`, ring and overview tile; failed only for `ALERT_FAILED_MS` after the state changed, the badge stays), `langOf`, the text table `L` (one entry per language), helpers (`progressColor`/`progSteps`, `activeFrame` for the card options `progress_color`/`active_spool_color`), spool drawing (`reel`, `pile`, `FX`, `FLANGE`), `STYLE` (CSS). Class `FilamentOrganiserCard`: `render` (full) and `_renderLive` (only changed sections), sections `sec_overview` (tiles on top)/`liveHtml`/`sec_ams` (`slotHtml`: colour glow, remaining ring)/`sec_code`/`sec_low` (colour lines with `ordChip`, then single spools `lowSpools`/`lowSpoolsHtml`, `LOW_SHORT` rows until *Show more*)/`sec_shelf` (group by material/brand/`type`/colour; `type` = brand + `typeName` (finish words in the material folded into the localised finish) in a `.gflow` grid of blocks, `.s2`/`.s3` spans capped by `@container gf`; colour groups `colorGroup`/`CG`)/`sec_history` (`.hist` scroll window sized by `_fitHistory`, `_observeLayout`), `bind` (event handlers), history chip `.nosp` (grams without a spool, opens `openPrint`), empty shelf offers the Filament Manager import when `fm`, dialogs `openSpool` (*Save as template*)/`openEdit` (add mode: *From template* select, `tplPreset`)/`openTemplates`/`openWeigh`/`openPrint` (edit a print; parts without a spool get the spool now in the slot as a suggestion, `printSuggest`)/`openStats`/`openLabels`/`openBrands`/`openMaterials`/`openImport`/`openBackup`/`openFm` (per row *Link with an existing spool* select `data-lk`). Editor `FilamentOrganiserCardEditor`: `ha-form`; `flat` turns `progress_color`/`active_spool_color` into flat `pc_*`/`ac_*` fields (three steps, `PROG_PRESET`) and `_changed` writes them back. |
 | `frontend/panel.js` | ~120 | Sidebar panel: the card with all sections, a colour scheme switch and a 🎨 popover for `progress_color`/`active_spool_color` (plain fields from `Card.colorFields`/`Card.colorConfig`, which share `FilamentOrganiserCardEditor.flat`/`unflat` with the card editor; stored in localStorage `bfo-panel-colors`, scheme in `bfo-scheme`). Preview: `tools/preview/panel.html`. `tools/preview/index.html?status=pause` (or `shot.js … <status>`) shows another print state. |
 | `frontend/qrcode.js` | | Third-party QR generator (MIT). Do not edit or read. |
@@ -40,18 +40,18 @@ Other: `tests/` (pytest, `conftest.py` fakes a Bambu A1 with AMS lite), `tools/c
 
 Storage: one HA `Store` for the domain. Inventory data (spools, brands, tares, materials, `templates`, `fm_seen`, `fm_offer`, `ordered`, `low_snooze` …) is shared; slots, prints, months, current job and `last_job` (what the printer still shows after the last print) are per printer entry. Add new stored fields with a default in `_empty_data` and, for spools, in `SPOOL_FIELDS`; old stores must keep loading. Spool `material` is the base material (codes, AMS pairing, statistics); `product` (1.2.0) is the exact product line ("PLA Basic", "PLA+ 2.0"), empty when it only repeats the material; the card shows `product || material`.
 
-## Languages (21 files, 20 languages)
+## Languages (39 files, 37 languages + 2 variants)
 
-en, de, fr, es, it, pt, pt-BR, ro, nl, sv, da, nb, nn, fi, is, pl, cs, sk, ru, zh-Hans, ja. `nn` is a copy of `nb`. Tomas does not want Hindi.
+en, de, fr, es, it, pt, pt-BR, ro, nl, sv, da, nb, nn, fi, is, pl, cs, sk, ru, zh-Hans, ja, and since 1.5.0 uk, hu, ko, zh-Hant, tr, hr, sl, sr, sr-Latn, bg, el, lt, lv, et, ca, vi, id, th. `nn` is a copy of `nb`; `sr-Latn` is `sr` (Cyrillic) transliterated to Latin. Tomas does not want Hindi, Arabic or Hebrew (no right-to-left layout).
 
 Every new or changed user-visible text goes into **all** of these places, never with English left in another language:
 
-1. `translations/<lang>.json` – all 21 files, same keys and same `{placeholders}` as `en.json`.
-2. `messages.py` `MESSAGES` – keys en, de, fr, sk, cs, pl, ru, es, zh, ja, it, ro, pt, pt-BR, nl, sv, da, nb, fi, is.
-3. `frontend/card.js` `L` – same keys as `messages.py` (zh for zh-Hans, `"pt-BR"` quoted).
-4. Colour names for spools from the AMS: `logic._COLOR_NAMES` (13 entries per language) and, for a new language, `_LIGHT_AFTER`/`_LIGHT_JOINED`; CSV yes words in `logic._TRUE`.
+1. `translations/<lang>.json` – all 39 files, same keys and same `{placeholders}` as `en.json`.
+2. `messages.py` `MESSAGES` – keys en, de, fr, sk, cs, pl, ru, es, zh, ja, it, ro, pt, pt-BR, nl, sv, da, nb, fi, is, uk, hu, ko, zh-Hant, tr, hr, sl, sr, sr-Latn, bg, el, lt, lv, et, ca, vi, id, th.
+3. `frontend/card.js` `L` – same keys as `messages.py` (zh for zh-Hans; `"pt-BR"`, `"zh-Hant"`, `"sr-Latn"` quoted).
+4. Colour names for spools from the AMS: `logic._COLOR_NAMES` (13 entries per language) and, for a new language, where "light" goes: before with a space (default), `_NO_SPACE` (zh, zh-Hant, ja), `_LIGHT_AFTER` (Rosso chiaro), `_LIGHT_JOINED` (Hellrot, Világospiros, Светлоцрвена), `_LIGHT_AFTER_JOINED` (Thai แดงอ่อน); CSV yes words in `logic._TRUE`. `_latin_color` turns names without Latin letters back into English for spool codes, so a new script needs its names in `_COLOR_NAMES`.
 
-Lookup: full code first (pt-BR), then the base (pt), `nn`/`no` → `nb`, else en (`logic.lang_key`, `langOf` in card.js). CSV column names in the import hint stay English (they are the real headers).
+Lookup: full code first (pt-BR, zh-Hant, sr-Latn), then the base (pt, zh → Simplified), `nn`/`no` → `nb`, `zh-TW`/`zh-HK` → `zh-Hant`, else en (`logic.lang_key`/`_LANG_ALIAS`, `langOf` in card.js). CSV column names in the import hint stay English (they are the real headers). `tools/check.py` and `tests/test_logic.py` (`LANGS`, card keys) list every language; add a new one there too.
 
 ## Versions and releases
 

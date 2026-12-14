@@ -334,7 +334,7 @@ _CJK_SHADE = [("浅", "Light"), ("淡", "Light"), ("明るい", "Light"), ("ラ�
 
 
 def _latin_color(name: Any) -> str:
-    """English colour name for a name written without Latin letters (Russian, Chinese, Japanese)."""
+    """English colour name for a name written without Latin letters (Cyrillic, Greek, Chinese, Japanese, Korean, Thai)."""
     text = str(name or "").strip()
     low = text.lower()
     en = _COLOR_NAMES["en"]
@@ -345,6 +345,11 @@ def _latin_color(name: Any) -> str:
         light = names[12].lower()
         if low.startswith(light):
             rest = low[len(light):].strip()
+            for i, word in enumerate(names[:12]):
+                if rest == word.lower():
+                    return f"Light {en[i]}"
+        if low.endswith(light) and low != light:  # Thai puts "light" after the colour
+            rest = low[: -len(light)].strip()
             for i, word in enumerate(names[:12]):
                 if rest == word.lower():
                     return f"Light {en[i]}"
@@ -759,12 +764,31 @@ _COLOR_NAMES = {
     "nb": ["Hvit", "Svart", "Lysegrå", "Grå", "Rød", "Oransje", "Gul", "Grønn", "Turkis", "Blå", "Lilla", "Rosa", "Lyse"],
     "fi": ["Valkoinen", "Musta", "Vaaleanharmaa", "Harmaa", "Punainen", "Oranssi", "Keltainen", "Vihreä", "Turkoosi", "Sininen", "Violetti", "Pinkki", "Vaalean"],
     "is": ["Hvítt", "Svart", "Ljósgrátt", "Grátt", "Rautt", "Appelsínugult", "Gult", "Grænt", "Grænblátt", "Blátt", "Fjólublátt", "Bleikt", "Ljós"],
+    "uk": ["Білий", "Чорний", "Світло-сірий", "Сірий", "Червоний", "Помаранчевий", "Жовтий", "Зелений", "Бірюзовий", "Синій", "Фіолетовий", "Рожевий", "Світлий"],
+    "hu": ["Fehér", "Fekete", "Világosszürke", "Szürke", "Piros", "Narancs", "Sárga", "Zöld", "Türkiz", "Kék", "Lila", "Rózsaszín", "Világos"],
+    "ko": ["흰색", "검은색", "밝은 회색", "회색", "빨간색", "주황색", "노란색", "초록색", "청록색", "파란색", "보라색", "분홍색", "밝은"],
+    "zh-Hant": ["白色", "黑色", "淺灰色", "灰色", "紅色", "橙色", "黃色", "綠色", "青色", "藍色", "紫色", "粉紅色", "淺"],
+    "tr": ["Beyaz", "Siyah", "Açık gri", "Gri", "Kırmızı", "Turuncu", "Sarı", "Yeşil", "Turkuaz", "Mavi", "Mor", "Pembe", "Açık"],
+    "hr": ["Bijela", "Crna", "Svijetlosiva", "Siva", "Crvena", "Narančasta", "Žuta", "Zelena", "Tirkizna", "Plava", "Ljubičasta", "Ružičasta", "Svijetlo"],
+    "sl": ["Bela", "Črna", "Svetlo siva", "Siva", "Rdeča", "Oranžna", "Rumena", "Zelena", "Turkizna", "Modra", "Vijolična", "Roza", "Svetlo"],
+    "sr": ["Бела", "Црна", "Светлосива", "Сива", "Црвена", "Наранџаста", "Жута", "Зелена", "Тиркизна", "Плава", "Љубичаста", "Розе", "Светло"],
+    "sr-Latn": ["Bela", "Crna", "Svetlosiva", "Siva", "Crvena", "Narandžasta", "Žuta", "Zelena", "Tirkizna", "Plava", "Ljubičasta", "Roze", "Svetlo"],
+    "bg": ["Бял", "Черен", "Светлосив", "Сив", "Червен", "Оранжев", "Жълт", "Зелен", "Тюркоазен", "Син", "Лилав", "Розов", "Светло"],
+    "el": ["Λευκό", "Μαύρο", "Ανοιχτό γκρι", "Γκρι", "Κόκκινο", "Πορτοκαλί", "Κίτρινο", "Πράσινο", "Τιρκουάζ", "Μπλε", "Μωβ", "Ροζ", "Ανοιχτό"],
+    "lt": ["Balta", "Juoda", "Šviesiai pilka", "Pilka", "Raudona", "Oranžinė", "Geltona", "Žalia", "Turkio", "Mėlyna", "Violetinė", "Rožinė", "Šviesiai"],
+    "lv": ["Balts", "Melns", "Gaiši pelēks", "Pelēks", "Sarkans", "Oranžs", "Dzeltens", "Zaļš", "Tirkīzs", "Zils", "Violets", "Rozā", "Gaiši"],
+    "et": ["Valge", "Must", "Helehall", "Hall", "Punane", "Oranž", "Kollane", "Roheline", "Türkiis", "Sinine", "Lilla", "Roosa", "Hele"],
+    "ca": ["Blanc", "Negre", "Gris clar", "Gris", "Vermell", "Taronja", "Groc", "Verd", "Turquesa", "Blau", "Lila", "Rosa", "Clar"],
+    "vi": ["Trắng", "Đen", "Xám nhạt", "Xám", "Đỏ", "Cam", "Vàng", "Xanh lá", "Xanh ngọc", "Xanh dương", "Tím", "Hồng", "Nhạt"],
+    "id": ["Putih", "Hitam", "Abu-abu muda", "Abu-abu", "Merah", "Oranye", "Kuning", "Hijau", "Toska", "Biru", "Ungu", "Merah muda", "Muda"],
+    "th": ["ขาว", "ดำ", "เทาอ่อน", "เทา", "แดง", "ส้ม", "เหลือง", "เขียว", "เขียวอมฟ้า", "น้ำเงิน", "ม่วง", "ชมพู", "อ่อน"],
 }
-_NO_SPACE = {"zh", "ja"}
-# where "light" goes: after the colour (Rosso chiaro), or joined to it (Hellrot)
-_LIGHT_AFTER = {"fr", "es", "it", "ro", "pt", "pt-BR"}
-_LIGHT_JOINED = {"de", "nl", "sv", "da", "nb", "fi", "is"}
-_LANG_ALIAS = {"nn": "nb", "no": "nb"}
+_NO_SPACE = {"zh", "zh-Hant", "ja"}
+# where "light" goes: after the colour (Rosso chiaro), joined to it (Hellrot), or after it without a space (Thai)
+_LIGHT_AFTER = {"fr", "es", "it", "ro", "pt", "pt-BR", "ca", "vi", "id"}
+_LIGHT_JOINED = {"de", "nl", "sv", "da", "nb", "fi", "is", "hu", "hr", "sr", "sr-Latn", "bg", "et"}
+_LIGHT_AFTER_JOINED = {"th"}
+_LANG_ALIAS = {"nn": "nb", "no": "nb", "zh-TW": "zh-Hant", "zh-HK": "zh-Hant"}
 
 
 def lang_key(language: str | None, table: dict) -> str:
@@ -809,6 +833,8 @@ def guess_color_name(hex_value: Any, language: str = "en") -> str:
             name = f"{names[12]}{name}"
         elif lang in _LIGHT_AFTER:
             name = f"{name} {names[12].lower()}"
+        elif lang in _LIGHT_AFTER_JOINED:
+            name = f"{name}{names[12]}"
         elif lang in _LIGHT_JOINED:
             name = f"{names[12]}{name.lower()}"
         else:
@@ -1009,7 +1035,7 @@ def migrate_codes(spools: list[dict], custom: dict[str, str] | None = None) -> l
     return out
 
 
-_TRUE = {"1", "true", "yes", "y", "x", "ano", "áno", "ja", "oui", "si", "sí", "tak", "да", "on", "是", "はい", "da", "já", "kyllä", "sim", "sì"}
+_TRUE = {"1", "true", "yes", "y", "x", "ano", "áno", "ja", "oui", "si", "sí", "tak", "да", "on", "是", "はい", "da", "já", "kyllä", "sim", "sì", "так", "igen", "예", "네", "evet", "ναι", "taip", "jā", "jah", "có", "ya", "ใช่", "是的"}
 
 
 def truthy(value: Any) -> bool:
