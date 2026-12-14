@@ -631,7 +631,9 @@ def notice_kind(notice_id: str) -> str | None:
     if nid in NOTIFY_KINDS:
         return nid
     head = nid.split("_", 1)[0]
-    return head if head in ("low", "empty", "slot") else None
+    if nid == "stock_check":
+        return "stock_check"
+    return head if head in ("low", "empty", "slot", "maint") else None
 
 
 def duration_text(seconds: Any) -> str:
@@ -1255,3 +1257,151 @@ def map_backup_printers(saved: list[dict], current: list[tuple[str, str]]) -> di
     if len(rest_now) == 1 and len(rest_saved) == 1:
         out[rest_now[0]] = rest_saved[0]
     return out
+
+
+# ---- printer maintenance, projects, price per kg, stock check, report (1.5.0)
+
+
+def maint_status(tasks: dict, hours: float) -> list[dict]:
+    """Maintenance tasks with the print hours used since last done and left until due, the most urgent first."""
+    out = []
+    for t in (tasks or {}).values():
+        every = num(t.get("every_h")) or 0.0
+        used = max(0.0, (num(hours) or 0.0) - (num(t.get("last_h")) or 0.0))
+        out.append(
+            {
+                **t,
+                "every_h": every,
+                "used_h": round(used, 1),
+                "left_h": round(every - used, 1),
+                "due": every > 0 and used >= every,
+                "pct": round(used / every * 100) if every > 0 else 0,
+            }
+        )
+    return sorted(out, key=lambda t: (t["left_h"] if t["every_h"] > 0 else math.inf, str(t.get("id"))))
+
+
+def project_totals(project: dict, records: list[dict]) -> dict:
+    """Costs and selling price of a project from the prints assigned to it."""
+    pid = project.get("id")
+    mine = [r for r in records if r.get("project") == pid and not r.get("reverted")]
+    grams = sum(num(r.get("total_g")) or 0.0 for r in mine)
+    seconds = sum(max(0.0, (num(r.get("ended")) or 0.0) - (num(r.get("started")) or num(r.get("ended")) or 0.0)) for r in mine)
+    material = sum(num((r.get("cost") or {}).get("material")) or 0.0 for r in mine)
+    energy = sum(num((r.get("cost") or {}).get("energy")) or 0.0 for r in mine)
+    cost = sum(num((r.get("cost") or {}).get("total")) or 0.0 for r in mine)
+    extra = num(project.get("extra")) or 0.0
+    margin = num(project.get("margin"))
+    margin = 30.0 if margin is None else margin
+    pieces = max(1, int(num(project.get("pieces")) or 1))
+    total = cost + extra
+    price = total * (1 + margin / 100)
+    return {
+        "prints": len(mine),
+        "grams": round(grams, 1),
+        "hours": round(seconds / 3600, 2),
+        "material": round(material, 2),
+        "energy": round(energy, 2),
+        "cost": round(cost, 2),
+        "extra": round(extra, 2),
+        "total_cost": round(total, 2),
+        "price": round(price, 2),
+        "price_piece": round(price / pieces, 2),
+        "profit": round(price - total, 2),
+    }
+
+
+def _kg_rows(groups: dict[str, list[dict]]) -> list[dict]:
+    rows = []
+    for name, items in groups.items():
+        per = [(num(s["price"]) or 0.0) / ((num(s["net_g"]) or 1.0) / 1000) for s in items]
+        kg = sum((num(s["net_g"]) or 0.0) / 1000 for s in items)
+        total = sum(num(s["price"]) or 0.0 for s in items)
+        rows.append({"name": name, "spools": len(items), "avg": round(total / kg, 2), "min": round(min(per), 2), "max": round(max(per), 2)})
+    return sorted(rows, key=lambda r: (r["avg"], r["name"].lower()))
+
+
+def price_per_kg(spools: list[dict]) -> dict:
+    """Price per kg of what was bought, by brand and by brand + type (all spools, also empty ones)."""
+    by_brand: dict[str, list[dict]] = {}
+    by_type: dict[str, list[dict]] = {}
+    for s in spools:
+        if (num(s.get("price")) or 0) <= 0 or (num(s.get("net_g")) or 0) <= 0:
+            continue
+        brand = str(s.get("brand") or "").strip()
+        by_brand.setdefault(brand, []).append(s)
+        kind = str(s.get("product") or s.get("material") or "").strip()
+        by_type.setdefault(f"{brand} {kind}".strip(), []).append(s)
+    return {"brand": _kg_rows(by_brand), "type": _kg_rows(by_type)}
+
+
+def stale_spools(spools: list[dict], today: Any, days: int) -> list[dict]:
+    """Spools in stock that were not weighed for more than `days` days (or never), the oldest first."""
+    if not days or days <= 0:
+        return []
+    out = []
+    for s in spools:
+        if not is_active(s):
+            continue
+        d = days_since(s.get("weighed"), today) if s.get("weighed") else None
+        if d is None or d > days:
+            out.append({"id": s.get("id"), "code": s.get("code"), "days": d})
+    return sorted(out, key=lambda r: (0, 0, str(r["code"])) if r["days"] is None else (1, -r["days"], str(r["code"])))
+
+
+def report(month: str, printers: list[tuple[str, list[dict]]], projects: dict, month_of: Any) -> dict:
+    """The prints of a month (local time via month_of(timestamp)) with totals, for bookkeeping."""
+    rows: list[dict] = []
+    mats: dict[str, list[float]] = {}
+    brands: dict[str, list[float]] = {}
+    procs: dict[str, list[float]] = {}
+    totals = {"prints": 0, "grams": 0.0, "hours": 0.0, "material": 0.0, "energy": 0.0, "total": 0.0, "kwh": 0.0}
+    for printer, records in printers:
+        for r in records:
+            if r.get("reverted") or not r.get("ended") or month_of(r["ended"]) != month:
+                continue
+            cost = r.get("cost") or {}
+            grams = num(r.get("total_g")) or 0.0
+            hours = max(0.0, (r["ended"] - (num(r.get("started")) or r["ended"])) / 3600)
+            pname = str((projects.get(r.get("project")) or {}).get("name") or "")
+            row = {
+                "ended": r["ended"],
+                "printer": printer,
+                "name": r.get("name") or "",
+                "state": r.get("state") or "",
+                "grams": round(grams, 1),
+                "hours": round(hours, 2),
+                "material": round(num(cost.get("material")) or 0.0, 2),
+                "energy": round(num(cost.get("energy")) or 0.0, 2),
+                "total": round(num(cost.get("total")) or 0.0, 2),
+                "project": pname,
+            }
+            rows.append(row)
+            totals["prints"] += 1
+            totals["grams"] += grams
+            totals["hours"] += hours
+            totals["material"] += row["material"]
+            totals["energy"] += row["energy"]
+            totals["total"] += row["total"]
+            totals["kwh"] += num(cost.get("kwh")) or 0.0
+            for part in r.get("parts") or []:
+                g, c = num(part.get("grams")) or 0.0, num(part.get("cost")) or 0.0
+                for table, key in ((mats, part.get("material") or ""), (brands, part.get("brand") or "")):
+                    t = table.setdefault(key, [0.0, 0.0])
+                    t[0] += g
+                    t[1] += c
+            if pname:
+                t = procs.setdefault(pname, [0.0, 0.0, 0.0])
+                t[0] += 1
+                t[1] += grams
+                t[2] += row["total"]
+    rows.sort(key=lambda x: x["ended"])
+    by = lambda d: sorted(([k, round(v[0], 1), round(v[1], 2)] for k, v in d.items()), key=lambda x: -x[1])  # noqa: E731
+    return {
+        "month": month,
+        "prints": rows,
+        "totals": {k: round(v, 2) if isinstance(v, float) else v for k, v in totals.items()},
+        "by_material": by(mats),
+        "by_brand": by(brands),
+        "by_project": sorted(([k, int(v[0]), round(v[1], 1), round(v[2], 2)] for k, v in procs.items()), key=lambda x: -x[2]),
+    }

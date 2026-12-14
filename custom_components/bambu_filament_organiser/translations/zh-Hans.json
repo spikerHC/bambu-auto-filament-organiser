@@ -68,7 +68,8 @@
           "fm_daily": "每天检查 Bambu 耗材管理器",
           "dry_days": "烘干提醒间隔（天）",
           "humidity_sensor": "湿度传感器（可选）",
-          "humidity_max": "最高湿度（%）"
+          "humidity_max": "最高湿度（%）",
+          "stock_check_days": "库存检查提醒（天数）"
         },
         "data_description": {
           "low_threshold": "同一颜色（材料、颜色和表面相同的所有料盘）的总克数降到此值时发出提醒。",
@@ -86,7 +87,8 @@
           "fm_daily": "每天一次（10:00）检查耗材管理器中的新料盘。您会收到带添加按钮的通知；不会自动添加。",
           "dry_days": "在料盘编辑器中填写的烘干日期之后经过这么多天，提醒烘干 AMS 中的料盘。0 表示关闭。",
           "humidity_sensor": "耗材处的湿度，例如 AMS 湿度或干燥箱中的传感器。显示在卡片上，湿度过高时发送通知。",
-          "humidity_max": "高于此湿度时发送通知。"
+          "humidity_max": "高于此湿度时发送通知。",
+          "stock_check_days": "每周提醒一次，称重超过这么多天未称重的料盘。0 表示关闭。"
         },
         "sections": {
           "notify_by_kind": {
@@ -102,7 +104,9 @@
               "dry": "该烘干耗材了",
               "humidity": "湿度过高",
               "fm_new": "Filament Manager 中的新料盘",
-              "month_summary": "每月打印汇总"
+              "month_summary": "每月打印汇总",
+              "maint": "打印机需要保养",
+              "stock_check": "该称重料盘了"
             }
           }
         }
@@ -142,7 +146,9 @@
         "dry": "该烘干耗材了",
         "humidity": "湿度过高",
         "fm_new": "Filament Manager 中的新料盘",
-        "month_summary": "每月打印汇总"
+        "month_summary": "每月打印汇总",
+        "maint": "打印机需要保养",
+        "stock_check": "该称重料盘了"
       }
     },
     "print_state": {
@@ -196,6 +202,9 @@
       },
       "month_success_rate": {
         "name": "本月打印成功率"
+      },
+      "print_hours": {
+        "name": "打印时长"
       }
     },
     "select": {
@@ -212,6 +221,9 @@
       },
       "mismatch_ext": {
         "name": "外挂料盘 {n} 检查"
+      },
+      "maintenance": {
+        "name": "需要保养"
       }
     }
   },
@@ -269,6 +281,21 @@
     },
     "bad_backup": {
       "message": "这不是 Bambu Auto Filament Organiser 的备份。"
+    },
+    "task_not_found": {
+      "message": "未找到保养任务。"
+    },
+    "bad_task_kind": {
+      "message": "任务类型必须是 plate、lube、nozzle 或 custom。"
+    },
+    "task_name": {
+      "message": "自定义保养任务需要名称。"
+    },
+    "project_not_found": {
+      "message": "未找到项目。"
+    },
+    "project_name": {
+      "message": "项目需要名称。"
     }
   },
   "services": {
@@ -449,6 +476,10 @@
         "archived": {
           "name": "已归档",
           "description": "在库存中隐藏该料盘。"
+        },
+        "weighed": {
+          "name": "称重日期",
+          "description": "料盘上次称重的日期（YYYY-MM-DD）。称重料盘或修改剩余重量时会自动设置。"
         }
       }
     },
@@ -747,6 +778,136 @@
         "backup": {
           "name": "备份",
           "description": "备份文件的内容。"
+        }
+      }
+    },
+    "save_maintenance": {
+      "name": "保存保养任务",
+      "description": "为打印机添加保养任务，或修改其到期间隔。打印时长来自已记录的打印。",
+      "fields": {
+        "printer": {
+          "name": "打印机",
+          "description": "打印机名称或条目 ID。留空则使用第一台打印机。"
+        },
+        "task": {
+          "name": "任务",
+          "description": "要修改的现有任务 ID。留空则添加新任务。"
+        },
+        "kind": {
+          "name": "类型",
+          "description": "plate（清洁打印板）、lube（润滑导杆）、nozzle（检查喷嘴）或 custom。"
+        },
+        "name": {
+          "name": "名称",
+          "description": "自定义任务的名称。"
+        },
+        "every_h": {
+          "name": "每隔（小时）",
+          "description": "两次到期之间的打印时长。0 表示关闭提醒。"
+        }
+      }
+    },
+    "maintenance_done": {
+      "name": "保养已完成",
+      "description": "将保养任务标记为现在完成，并重新开始累计打印时长。",
+      "fields": {
+        "printer": {
+          "name": "打印机",
+          "description": "打印机名称或条目 ID。留空则使用第一台打印机。"
+        },
+        "task": {
+          "name": "任务",
+          "description": "任务 ID。"
+        }
+      }
+    },
+    "remove_maintenance": {
+      "name": "删除保养任务",
+      "description": "删除打印机的一项保养任务。",
+      "fields": {
+        "printer": {
+          "name": "打印机",
+          "description": "打印机名称或条目 ID。留空则使用第一台打印机。"
+        },
+        "task": {
+          "name": "任务",
+          "description": "任务 ID。"
+        }
+      }
+    },
+    "save_project": {
+      "name": "保存项目",
+      "description": "添加项目（带售价的一组打印）或修改现有项目。",
+      "fields": {
+        "project": {
+          "name": "项目",
+          "description": "要修改的现有项目 ID。留空则添加新项目。"
+        },
+        "name": {
+          "name": "名称",
+          "description": "项目名称。"
+        },
+        "customer": {
+          "name": "客户",
+          "description": "打印件的客户。"
+        },
+        "pieces": {
+          "name": "件数",
+          "description": "项目生产的件数（用于计算单件价格）。"
+        },
+        "extra": {
+          "name": "其他成本",
+          "description": "包装、人工等其他费用，将加到打印成本中。"
+        },
+        "margin": {
+          "name": "利润率（%）",
+          "description": "加到总成本上以得出售价的利润率。"
+        },
+        "closed": {
+          "name": "已关闭",
+          "description": "已关闭的项目不再接收新的打印。"
+        },
+        "note": {
+          "name": "备注",
+          "description": "自由文本。"
+        },
+        "active": {
+          "name": "新打印放入此处",
+          "description": "开启：完成的打印会放入此项目。关闭：若此项目为当前项目，则停止放入。"
+        }
+      }
+    },
+    "remove_project": {
+      "name": "删除项目",
+      "description": "删除项目。其打印记录保留，但不再属于任何项目。",
+      "fields": {
+        "project": {
+          "name": "项目",
+          "description": "项目 ID。"
+        }
+      }
+    },
+    "set_print_project": {
+      "name": "设置打印所属项目",
+      "description": "将已记录的打印放入某个项目，或从项目中移出。",
+      "fields": {
+        "print_id": {
+          "name": "打印",
+          "description": "打印记录中的打印 ID。"
+        },
+        "project": {
+          "name": "项目",
+          "description": "项目 ID。留空则将打印移出其项目。"
+        }
+      }
+    },
+    "report": {
+      "name": "月度报告",
+      "description": "返回某个月的打印记录及成本和合计，用于记账。",
+      "fields": {
+        "month": {
+          "name": "月份",
+          "description": "月份，格式为 YYYY-MM。"
         }
       }
     }

@@ -6,7 +6,7 @@ from datetime import datetime, timedelta
 from typing import Any
 
 from homeassistant.components.sensor import SensorDeviceClass, SensorEntity, SensorStateClass
-from homeassistant.const import PERCENTAGE, UnitOfMass
+from homeassistant.const import PERCENTAGE, UnitOfMass, UnitOfTime
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from homeassistant.util import dt as dt_util
@@ -25,7 +25,7 @@ async def async_setup_entry(
         # the inventory is shared by all printers, its sensors exist once
         entities += [StockSensor(mgr), LowSensor(mgr)]
     entities += [LastPrintSensor(mgr), PrintCountSensor(mgr), UnassignedSensor(mgr)]
-    entities += [PrintCostSensor(mgr), MonthUsageSensor(mgr), MonthCostSensor(mgr)]
+    entities += [PrintCostSensor(mgr), MonthUsageSensor(mgr), MonthCostSensor(mgr), PrintHoursSensor(mgr)]
     entities += [PeriodCostSensor(mgr, "week"), PeriodCostSensor(mgr, "year"), MonthWasteSensor(mgr), MonthSuccessSensor(mgr)]
     async_add_entities(entities)
 
@@ -338,6 +338,34 @@ class MonthCostSensor(FilamentEntity, SensorEntity):
             "cancelled": m.get("cancelled", 0),
             "waste_g": m.get("waste_g", 0.0),
             "waste_cost": m.get("waste_cost", 0.0),
+        }
+
+
+class PrintHoursSensor(FilamentEntity, SensorEntity):
+    """Hours this printer has printed in total (from the recorded prints); the attributes hold the maintenance tasks."""
+
+    _attr_translation_key = "print_hours"
+    _attr_native_unit_of_measurement = UnitOfTime.HOURS
+    _attr_device_class = SensorDeviceClass.DURATION
+    _attr_state_class = SensorStateClass.TOTAL_INCREASING
+    _attr_suggested_display_precision = 1
+    _attr_icon = "mdi:timer-outline"
+
+    def __init__(self, manager) -> None:
+        super().__init__(manager, "print_hours", "filament_print_hours")
+        self.entity_id = self.eid("sensor.filament_print_hours")
+
+    @property
+    def native_value(self) -> float:
+        return self.manager.print_hours
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any]:
+        return {
+            "tasks": [
+                {"id": t["id"], "kind": t["kind"], "name": t.get("name") or None, "every_h": t["every_h"], "left_h": t["left_h"], "due": t["due"]}
+                for t in self.manager.maint()
+            ]
         }
 
 

@@ -68,7 +68,8 @@
           "fm_daily": "Periksa Bambu Filament Manager setiap hari",
           "dry_days": "Pengingat pengeringan setelah (hari)",
           "humidity_sensor": "Sensor kelembapan (opsional)",
-          "humidity_max": "Kelembapan tertinggi (%)"
+          "humidity_max": "Kelembapan tertinggi (%)",
+          "stock_check_days": "Pengingat cek stok setelah (hari)"
         },
         "data_description": {
           "low_threshold": "Total gram satu warna (semua spool dengan bahan, warna, dan permukaan yang sama) saat Anda mendapat peringatan.",
@@ -86,7 +87,8 @@
           "fm_daily": "Sekali sehari (10:00) Filament Manager diperiksa untuk spool baru. Anda mendapat notifikasi dengan tombol untuk menambahkannya; tidak ada yang ditambahkan sendiri.",
           "dry_days": "Mengingatkan Anda mengeringkan spool di AMS sekian hari setelah tanggal pengeringan yang diatur di editor spool. 0 menonaktifkannya.",
           "humidity_sensor": "Kelembapan di dekat filamen Anda, mis. kelembapan AMS atau sensor di kotak pengering. Ditampilkan di kartu, dengan notifikasi saat terlalu tinggi.",
-          "humidity_max": "Di atas kelembapan ini Anda mendapat notifikasi."
+          "humidity_max": "Di atas kelembapan ini Anda mendapat notifikasi.",
+          "stock_check_days": "Mengingatkan seminggu sekali untuk menimbang spool yang belum ditimbang selama sekian hari. 0 untuk mematikan."
         },
         "sections": {
           "notify_by_kind": {
@@ -102,7 +104,9 @@
               "dry": "Saatnya mengeringkan filamen",
               "humidity": "Kelembapan tinggi",
               "fm_new": "Spool baru di Filament Manager",
-              "month_summary": "Ringkasan cetak bulanan"
+              "month_summary": "Ringkasan cetak bulanan",
+              "maint": "Perawatan printer jatuh tempo",
+              "stock_check": "Saatnya menimbang spool"
             }
           }
         }
@@ -142,7 +146,9 @@
         "dry": "Saatnya mengeringkan filamen",
         "humidity": "Kelembapan tinggi",
         "fm_new": "Spool baru di Filament Manager",
-        "month_summary": "Ringkasan cetak bulanan"
+        "month_summary": "Ringkasan cetak bulanan",
+        "maint": "Perawatan printer jatuh tempo",
+        "stock_check": "Saatnya menimbang spool"
       }
     },
     "print_state": {
@@ -196,6 +202,9 @@
       },
       "month_success_rate": {
         "name": "Tingkat keberhasilan cetak bulan ini"
+      },
+      "print_hours": {
+        "name": "Jam cetak"
       }
     },
     "select": {
@@ -212,6 +221,9 @@
       },
       "mismatch_ext": {
         "name": "Pemeriksaan spool eksternal {n}"
+      },
+      "maintenance": {
+        "name": "Perawatan jatuh tempo"
       }
     }
   },
@@ -269,6 +281,21 @@
     },
     "bad_backup": {
       "message": "Ini bukan cadangan Bambu Auto Filament Organiser."
+    },
+    "task_not_found": {
+      "message": "Tugas perawatan tidak ditemukan."
+    },
+    "bad_task_kind": {
+      "message": "Jenis tugas harus plate, lube, nozzle, atau custom."
+    },
+    "task_name": {
+      "message": "Tugas perawatan kustom membutuhkan nama."
+    },
+    "project_not_found": {
+      "message": "Proyek tidak ditemukan."
+    },
+    "project_name": {
+      "message": "Proyek membutuhkan nama."
     }
   },
   "services": {
@@ -449,6 +476,10 @@
         "archived": {
           "name": "Diarsipkan",
           "description": "Sembunyikan spool dari stok."
+        },
+        "weighed": {
+          "name": "Ditimbang",
+          "description": "Tanggal terakhir spool ditimbang (YYYY-MM-DD). Diatur otomatis saat Anda menimbang spool atau mengubah berat tersisa."
         }
       }
     },
@@ -747,6 +778,136 @@
         "backup": {
           "name": "Cadangan",
           "description": "Isi file cadangan."
+        }
+      }
+    },
+    "save_maintenance": {
+      "name": "Simpan tugas perawatan",
+      "description": "Menambah tugas perawatan printer atau mengubah seberapa sering jatuh tempo. Jam cetak berasal dari cetakan yang tercatat.",
+      "fields": {
+        "printer": {
+          "name": "Printer",
+          "description": "Nama printer atau ID entri. Kosongkan untuk printer pertama."
+        },
+        "task": {
+          "name": "Tugas",
+          "description": "ID tugas yang sudah ada untuk diubah. Kosongkan untuk menambah yang baru."
+        },
+        "kind": {
+          "name": "Jenis",
+          "description": "plate (bersihkan plat cetak), lube (lumasi batang), nozzle (periksa nozel), atau custom."
+        },
+        "name": {
+          "name": "Nama",
+          "description": "Nama tugas kustom."
+        },
+        "every_h": {
+          "name": "Setiap (jam)",
+          "description": "Jam cetak di antara dua jatuh tempo tugas. 0 untuk mematikan pengingat."
+        }
+      }
+    },
+    "maintenance_done": {
+      "name": "Perawatan selesai",
+      "description": "Menandai tugas perawatan selesai sekarang dan mulai menghitung jam cetak lagi.",
+      "fields": {
+        "printer": {
+          "name": "Printer",
+          "description": "Nama printer atau ID entri. Kosongkan untuk printer pertama."
+        },
+        "task": {
+          "name": "Tugas",
+          "description": "ID tugas."
+        }
+      }
+    },
+    "remove_maintenance": {
+      "name": "Hapus tugas perawatan",
+      "description": "Menghapus tugas perawatan printer.",
+      "fields": {
+        "printer": {
+          "name": "Printer",
+          "description": "Nama printer atau ID entri. Kosongkan untuk printer pertama."
+        },
+        "task": {
+          "name": "Tugas",
+          "description": "ID tugas."
+        }
+      }
+    },
+    "save_project": {
+      "name": "Simpan proyek",
+      "description": "Menambah proyek (sekelompok cetakan dengan harga jual) atau mengubah yang sudah ada.",
+      "fields": {
+        "project": {
+          "name": "Proyek",
+          "description": "ID proyek yang sudah ada untuk diubah. Kosongkan untuk menambah yang baru."
+        },
+        "name": {
+          "name": "Nama",
+          "description": "Nama proyek."
+        },
+        "customer": {
+          "name": "Pelanggan",
+          "description": "Untuk siapa cetakan ini."
+        },
+        "pieces": {
+          "name": "Jumlah",
+          "description": "Berapa buah yang dihasilkan proyek (untuk harga per buah)."
+        },
+        "extra": {
+          "name": "Biaya lain",
+          "description": "Kemasan, tenaga kerja, dan biaya lain yang ditambahkan ke biaya cetakan."
+        },
+        "margin": {
+          "name": "Margin (%)",
+          "description": "Margin yang ditambahkan ke total biaya untuk mendapatkan harga jual."
+        },
+        "closed": {
+          "name": "Ditutup",
+          "description": "Proyek yang ditutup tidak menerima cetakan baru."
+        },
+        "note": {
+          "name": "Catatan",
+          "description": "Teks bebas."
+        },
+        "active": {
+          "name": "Cetakan baru masuk ke sini",
+          "description": "Aktif: cetakan yang selesai dimasukkan ke proyek ini. Nonaktif: menghentikannya jika proyek ini yang aktif."
+        }
+      }
+    },
+    "remove_project": {
+      "name": "Hapus proyek",
+      "description": "Menghapus proyek. Cetakannya tetap ada, tanpa proyek.",
+      "fields": {
+        "project": {
+          "name": "Proyek",
+          "description": "ID proyek."
+        }
+      }
+    },
+    "set_print_project": {
+      "name": "Atur proyek cetakan",
+      "description": "Memasukkan cetakan yang tercatat ke proyek atau mengeluarkannya dari proyek.",
+      "fields": {
+        "print_id": {
+          "name": "Cetakan",
+          "description": "ID cetakan dari riwayat cetak."
+        },
+        "project": {
+          "name": "Proyek",
+          "description": "ID proyek. Kosongkan untuk mengeluarkan cetakan dari proyeknya."
+        }
+      }
+    },
+    "report": {
+      "name": "Laporan bulanan",
+      "description": "Mengembalikan cetakan sebulan beserta biaya dan totalnya, untuk pembukuan.",
+      "fields": {
+        "month": {
+          "name": "Bulan",
+          "description": "Bulan dalam format YYYY-MM."
         }
       }
     }

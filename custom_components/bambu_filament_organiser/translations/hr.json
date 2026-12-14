@@ -68,7 +68,8 @@
           "fm_daily": "Svaki dan provjeri Bambu Filament Manager",
           "dry_days": "Podsjetnik za sušenje nakon (dana)",
           "humidity_sensor": "Senzor vlage (neobavezno)",
-          "humidity_max": "Najveća vlaga (%)"
+          "humidity_max": "Najveća vlaga (%)",
+          "stock_check_days": "Podsjetnik za provjeru zalihe nakon (dana)"
         },
         "data_description": {
           "low_threshold": "Ukupni grami jedne boje (svi koluti istog materijala, boje i površine) pri kojima dobivate upozorenje.",
@@ -86,7 +87,8 @@
           "fm_daily": "Jednom dnevno (u 10:00) Filament Manager se provjerava za nove kolute. Dobivate obavijest s gumbom za njihovo dodavanje; ništa se ne dodaje samo.",
           "dry_days": "Podsjeća vas da osušite kolut u AMS-u ovoliko dana nakon datuma sušenja postavljenog u uređivaču koluta. 0 isključuje.",
           "humidity_sensor": "Vlaga kod vašeg filamenta, npr. vlaga AMS-a ili senzor u kutiji za sušenje. Prikazuje se na kartici, s obaviješću kad je previsoka.",
-          "humidity_max": "Iznad ove vlage dobivate obavijest."
+          "humidity_max": "Iznad ove vlage dobivate obavijest.",
+          "stock_check_days": "Jednom tjedno podsjeća da izvažete kolute koji nisu vagani toliko dana. 0 isključuje."
         },
         "sections": {
           "notify_by_kind": {
@@ -102,7 +104,9 @@
               "dry": "Vrijeme za sušenje filamenta",
               "humidity": "Vlaga je visoka",
               "fm_new": "Novi koluti u Filament Manageru",
-              "month_summary": "Mjesečni sažetak ispisa"
+              "month_summary": "Mjesečni sažetak ispisa",
+              "maint": "Potrebno održavanje pisača",
+              "stock_check": "Vrijeme je za vaganje kolutova"
             }
           }
         }
@@ -142,7 +146,9 @@
         "dry": "Vrijeme za sušenje filamenta",
         "humidity": "Vlaga je visoka",
         "fm_new": "Novi koluti u Filament Manageru",
-        "month_summary": "Mjesečni sažetak ispisa"
+        "month_summary": "Mjesečni sažetak ispisa",
+        "maint": "Potrebno održavanje pisača",
+        "stock_check": "Vrijeme je za vaganje kolutova"
       }
     },
     "print_state": {
@@ -196,6 +202,9 @@
       },
       "month_success_rate": {
         "name": "Uspješnost ispisa ovaj mjesec"
+      },
+      "print_hours": {
+        "name": "Sati ispisa"
       }
     },
     "select": {
@@ -212,6 +221,9 @@
       },
       "mismatch_ext": {
         "name": "Provjera vanjskog koluta {n}"
+      },
+      "maintenance": {
+        "name": "Potrebno održavanje"
       }
     }
   },
@@ -269,6 +281,21 @@
     },
     "bad_backup": {
       "message": "Ovo nije sigurnosna kopija Bambu Auto Filament Organisera."
+    },
+    "task_not_found": {
+      "message": "Zadatak održavanja nije pronađen."
+    },
+    "bad_task_kind": {
+      "message": "Vrsta zadatka mora biti plate, lube, nozzle ili custom."
+    },
+    "task_name": {
+      "message": "Vlastiti zadatak održavanja treba naziv."
+    },
+    "project_not_found": {
+      "message": "Projekt nije pronađen."
+    },
+    "project_name": {
+      "message": "Projekt treba naziv."
     }
   },
   "services": {
@@ -449,6 +476,10 @@
         "archived": {
           "name": "Arhiviran",
           "description": "Sakrij kolut iz zalihe."
+        },
+        "weighed": {
+          "name": "Vagano",
+          "description": "Datum zadnjeg vaganja koluta (YYYY-MM-DD). Postavlja se automatski kad izvažete kolut ili promijenite preostalu težinu."
         }
       }
     },
@@ -747,6 +778,136 @@
         "backup": {
           "name": "Sigurnosna kopija",
           "description": "Sadržaj datoteke sigurnosne kopije."
+        }
+      }
+    },
+    "save_maintenance": {
+      "name": "Spremi zadatak održavanja",
+      "description": "Dodaje zadatak održavanja pisača ili mijenja koliko često je potreban. Sati ispisa dolaze iz zabilježenih ispisa.",
+      "fields": {
+        "printer": {
+          "name": "Pisač",
+          "description": "Naziv pisača ili ID unosa. Ostavite prazno za prvi pisač."
+        },
+        "task": {
+          "name": "Zadatak",
+          "description": "ID postojećeg zadatka za izmjenu. Ostavite prazno za novi."
+        },
+        "kind": {
+          "name": "Vrsta",
+          "description": "plate (očistiti podlogu), lube (podmazati vodilice), nozzle (provjeriti mlaznicu) ili custom."
+        },
+        "name": {
+          "name": "Naziv",
+          "description": "Naziv vlastitog zadatka."
+        },
+        "every_h": {
+          "name": "Svakih (sati)",
+          "description": "Sati ispisa između dva podsjetnika za zadatak. 0 isključuje podsjetnik."
+        }
+      }
+    },
+    "maintenance_done": {
+      "name": "Održavanje obavljeno",
+      "description": "Označava zadatak održavanja kao obavljen sada i ponovno počinje brojati sate ispisa.",
+      "fields": {
+        "printer": {
+          "name": "Pisač",
+          "description": "Naziv pisača ili ID unosa. Ostavite prazno za prvi pisač."
+        },
+        "task": {
+          "name": "Zadatak",
+          "description": "ID zadatka."
+        }
+      }
+    },
+    "remove_maintenance": {
+      "name": "Ukloni zadatak održavanja",
+      "description": "Briše zadatak održavanja pisača.",
+      "fields": {
+        "printer": {
+          "name": "Pisač",
+          "description": "Naziv pisača ili ID unosa. Ostavite prazno za prvi pisač."
+        },
+        "task": {
+          "name": "Zadatak",
+          "description": "ID zadatka."
+        }
+      }
+    },
+    "save_project": {
+      "name": "Spremi projekt",
+      "description": "Dodaje projekt (skupinu ispisa s prodajnom cijenom) ili mijenja postojeći.",
+      "fields": {
+        "project": {
+          "name": "Projekt",
+          "description": "ID postojećeg projekta za izmjenu. Ostavite prazno za novi."
+        },
+        "name": {
+          "name": "Naziv",
+          "description": "Naziv projekta."
+        },
+        "customer": {
+          "name": "Kupac",
+          "description": "Za koga su ispisi."
+        },
+        "pieces": {
+          "name": "Komadi",
+          "description": "Koliko komada projekt daje (za cijenu po komadu)."
+        },
+        "extra": {
+          "name": "Ostali troškovi",
+          "description": "Pakiranje, rad i drugi troškovi dodani trošku ispisa."
+        },
+        "margin": {
+          "name": "Marža (%)",
+          "description": "Marža dodana ukupnom trošku za dobivanje prodajne cijene."
+        },
+        "closed": {
+          "name": "Zatvoreno",
+          "description": "Zatvoreni projekt ne prima nove ispise."
+        },
+        "note": {
+          "name": "Bilješka",
+          "description": "Slobodan tekst."
+        },
+        "active": {
+          "name": "Novi ispisi idu ovdje",
+          "description": "Uključeno: završeni ispisi stavljaju se u ovaj projekt. Isključeno: prestaje to, ako je ovaj projekt aktivan."
+        }
+      }
+    },
+    "remove_project": {
+      "name": "Ukloni projekt",
+      "description": "Briše projekt. Njegovi ispisi ostaju, bez projekta.",
+      "fields": {
+        "project": {
+          "name": "Projekt",
+          "description": "ID projekta."
+        }
+      }
+    },
+    "set_print_project": {
+      "name": "Postavi projekt ispisa",
+      "description": "Stavlja zabilježeni ispis u projekt ili ga izbacuje iz projekta.",
+      "fields": {
+        "print_id": {
+          "name": "Ispis",
+          "description": "ID ispisa iz povijesti ispisa."
+        },
+        "project": {
+          "name": "Projekt",
+          "description": "ID projekta. Ostavite prazno za izbacivanje ispisa iz projekta."
+        }
+      }
+    },
+    "report": {
+      "name": "Mjesečno izvješće",
+      "description": "Vraća ispise u mjesecu s troškovima i zbrojevima, za knjigovodstvo.",
+      "fields": {
+        "month": {
+          "name": "Mjesec",
+          "description": "Mjesec u obliku YYYY-MM."
         }
       }
     }

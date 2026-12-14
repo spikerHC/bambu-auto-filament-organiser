@@ -68,7 +68,8 @@
           "fm_daily": "Každý deň skontrolovať Bambu Filament Manager",
           "dry_days": "Pripomenúť sušenie po (dňoch)",
           "humidity_sensor": "Senzor vlhkosti (nepovinné)",
-          "humidity_max": "Najvyššia vlhkosť (%)"
+          "humidity_max": "Najvyššia vlhkosť (%)",
+          "stock_check_days": "Pripomienka kontroly skladu po (dňoch)"
         },
         "data_description": {
           "low_threshold": "Súčet gramov jednej farby (všetky cievky rovnakého materiálu, farby a povrchu), pri ktorom príde upozornenie.",
@@ -86,7 +87,8 @@
           "fm_daily": "Raz denne (o 10:00) sa vo Filament Manageri hľadajú nové cievky. Príde upozornenie s tlačidlom na pridanie, samo sa nič nepridá.",
           "dry_days": "Pripomenie vysušiť cievku v AMS po toľkých dňoch od dátumu sušenia zadaného v úprave cievky. 0 vypne pripomienky.",
           "humidity_sensor": "Vlhkosť pri filamente, napr. vlhkosť AMS alebo senzor v suchom boxe. Zobrazí sa v karte a pri vysokej vlhkosti príde upozornenie.",
-          "humidity_max": "Nad touto vlhkosťou príde upozornenie."
+          "humidity_max": "Nad touto vlhkosťou príde upozornenie.",
+          "stock_check_days": "Raz týždenne pripomenie odvážiť cievky, ktoré neboli odvážené toľko dní. 0 pripomienku vypne."
         },
         "sections": {
           "notify_by_kind": {
@@ -102,7 +104,9 @@
               "dry": "Čas vysušiť filament",
               "humidity": "Vysoká vlhkosť",
               "fm_new": "Nové cievky vo Filament Manageri",
-              "month_summary": "Mesačný súhrn tlače"
+              "month_summary": "Mesačný súhrn tlače",
+              "maint": "Údržba tlačiarne je na rade",
+              "stock_check": "Čas odvážiť cievky"
             }
           }
         }
@@ -142,7 +146,9 @@
         "dry": "Čas vysušiť filament",
         "humidity": "Vysoká vlhkosť",
         "fm_new": "Nové cievky vo Filament Manageri",
-        "month_summary": "Mesačný súhrn tlače"
+        "month_summary": "Mesačný súhrn tlače",
+        "maint": "Údržba tlačiarne je na rade",
+        "stock_check": "Čas odvážiť cievky"
       }
     },
     "print_state": {
@@ -196,6 +202,9 @@
       },
       "month_success_rate": {
         "name": "Úspešnosť tlače tento mesiac"
+      },
+      "print_hours": {
+        "name": "Hodiny tlače"
       }
     },
     "select": {
@@ -212,6 +221,9 @@
       },
       "mismatch_ext": {
         "name": "Kontrola vonkajšej cievky{n}"
+      },
+      "maintenance": {
+        "name": "Údržba je na rade"
       }
     }
   },
@@ -269,6 +281,21 @@
     },
     "bad_backup": {
       "message": "Toto nie je záloha Bambu Auto Filament Organiser."
+    },
+    "task_not_found": {
+      "message": "Úloha údržby sa nenašla."
+    },
+    "bad_task_kind": {
+      "message": "Typ úlohy musí byť plate, lube, nozzle alebo custom."
+    },
+    "task_name": {
+      "message": "Vlastná úloha údržby musí mať názov."
+    },
+    "project_not_found": {
+      "message": "Projekt sa nenašiel."
+    },
+    "project_name": {
+      "message": "Projekt musí mať názov."
     }
   },
   "services": {
@@ -449,6 +476,10 @@
         "archived": {
           "name": "Archivovaná",
           "description": "Skryť cievku zo skladu."
+        },
+        "weighed": {
+          "name": "Odvážené",
+          "description": "Dátum, kedy bola cievka naposledy odvážená (YYYY-MM-DD). Nastaví sa automaticky pri vážení cievky alebo zmene zostávajúcej hmotnosti."
         }
       }
     },
@@ -747,6 +778,136 @@
         "backup": {
           "name": "Záloha",
           "description": "Obsah súboru zálohy."
+        }
+      }
+    },
+    "save_maintenance": {
+      "name": "Uložiť úlohu údržby",
+      "description": "Pridá úlohu údržby tlačiarne alebo zmení, ako často je na rade. Hodiny tlače sa berú zo zaznamenaných tlačí.",
+      "fields": {
+        "printer": {
+          "name": "Tlačiareň",
+          "description": "Názov tlačiarne alebo ID záznamu. Nechajte prázdne pre prvú tlačiareň."
+        },
+        "task": {
+          "name": "Úloha",
+          "description": "ID existujúcej úlohy na zmenu. Nechajte prázdne na pridanie novej."
+        },
+        "kind": {
+          "name": "Typ",
+          "description": "plate (vyčistiť tlačovú podložku), lube (namazať tyče), nozzle (skontrolovať trysku) alebo custom."
+        },
+        "name": {
+          "name": "Názov",
+          "description": "Názov vlastnej úlohy."
+        },
+        "every_h": {
+          "name": "Každých (hodín)",
+          "description": "Hodiny tlače medzi dvoma termínmi úlohy. 0 pripomienku vypne."
+        }
+      }
+    },
+    "maintenance_done": {
+      "name": "Údržba hotová",
+      "description": "Označí úlohu údržby ako práve vykonanú a začne znova počítať hodiny tlače.",
+      "fields": {
+        "printer": {
+          "name": "Tlačiareň",
+          "description": "Názov tlačiarne alebo ID záznamu. Nechajte prázdne pre prvú tlačiareň."
+        },
+        "task": {
+          "name": "Úloha",
+          "description": "ID úlohy."
+        }
+      }
+    },
+    "remove_maintenance": {
+      "name": "Odstrániť úlohu údržby",
+      "description": "Zmaže úlohu údržby tlačiarne.",
+      "fields": {
+        "printer": {
+          "name": "Tlačiareň",
+          "description": "Názov tlačiarne alebo ID záznamu. Nechajte prázdne pre prvú tlačiareň."
+        },
+        "task": {
+          "name": "Úloha",
+          "description": "ID úlohy."
+        }
+      }
+    },
+    "save_project": {
+      "name": "Uložiť projekt",
+      "description": "Pridá projekt (skupinu tlačí s predajnou cenou) alebo zmení existujúci.",
+      "fields": {
+        "project": {
+          "name": "Projekt",
+          "description": "ID existujúceho projektu na zmenu. Nechajte prázdne na pridanie nového."
+        },
+        "name": {
+          "name": "Názov",
+          "description": "Názov projektu."
+        },
+        "customer": {
+          "name": "Zákazník",
+          "description": "Pre koho sú tlače."
+        },
+        "pieces": {
+          "name": "Kusy",
+          "description": "Koľko kusov projekt vyrobí (pre cenu za kus)."
+        },
+        "extra": {
+          "name": "Ostatné náklady",
+          "description": "Balenie, práca a ďalšie náklady pripočítané k nákladom na tlače."
+        },
+        "margin": {
+          "name": "Marža (%)",
+          "description": "Marža pripočítaná k celkovým nákladom na získanie predajnej ceny."
+        },
+        "closed": {
+          "name": "Uzavretý",
+          "description": "Uzavretý projekt už nedostáva nové tlače."
+        },
+        "note": {
+          "name": "Poznámka",
+          "description": "Voľný text."
+        },
+        "active": {
+          "name": "Nové tlače patria sem",
+          "description": "Zapnuté: dokončené tlače sa ukladajú do tohto projektu. Vypnuté: ukladanie zastaví, ak je tento projekt aktívny."
+        }
+      }
+    },
+    "remove_project": {
+      "name": "Odstrániť projekt",
+      "description": "Zmaže projekt. Jeho tlače zostanú, ale bez projektu.",
+      "fields": {
+        "project": {
+          "name": "Projekt",
+          "description": "ID projektu."
+        }
+      }
+    },
+    "set_print_project": {
+      "name": "Nastaviť projekt tlače",
+      "description": "Zaradí zaznamenanú tlač do projektu alebo ju z projektu vyberie.",
+      "fields": {
+        "print_id": {
+          "name": "Tlač",
+          "description": "ID tlače z histórie tlačí."
+        },
+        "project": {
+          "name": "Projekt",
+          "description": "ID projektu. Nechajte prázdne na vybratie tlače z jej projektu."
+        }
+      }
+    },
+    "report": {
+      "name": "Mesačný report",
+      "description": "Vráti tlače za mesiac s nákladmi a súčtami pre účtovníctvo.",
+      "fields": {
+        "month": {
+          "name": "Mesiac",
+          "description": "Mesiac vo formáte YYYY-MM."
         }
       }
     }

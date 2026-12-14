@@ -68,7 +68,8 @@
           "fm_daily": "每天檢查 Bambu Filament Manager",
           "dry_days": "烘乾提醒間隔（天）",
           "humidity_sensor": "濕度感測器（選填）",
-          "humidity_max": "最高濕度（%）"
+          "humidity_max": "最高濕度（%）",
+          "stock_check_days": "庫存檢查提醒（天數）"
         },
         "data_description": {
           "low_threshold": "某一顏色（相同材料、顏色與表面的所有料盤）的總克數低於此值時發出提醒。",
@@ -86,7 +87,8 @@
           "fm_daily": "每天一次（10:00）檢查 Filament Manager 是否有新料盤。你會收到附有新增按鈕的通知；不會自動新增任何內容。",
           "dry_days": "在料盤編輯器中設定的烘乾日期過了這麼多天後，提醒你烘乾 AMS 中的料盤。設為 0 則關閉。",
           "humidity_sensor": "線材所在處的濕度，例如 AMS 濕度或乾燥箱中的感測器。顯示在卡片上，過高時會發送通知。",
-          "humidity_max": "濕度超過此值時會收到通知。"
+          "humidity_max": "濕度超過此值時會收到通知。",
+          "stock_check_days": "每週提醒一次，稱重超過這麼多天未稱重的料盤。0 表示關閉。"
         },
         "sections": {
           "notify_by_kind": {
@@ -102,7 +104,9 @@
               "dry": "該烘乾線材了",
               "humidity": "濕度過高",
               "fm_new": "Filament Manager 中的新料盤",
-              "month_summary": "每月列印彙總"
+              "month_summary": "每月列印彙總",
+              "maint": "印表機需要保養",
+              "stock_check": "該稱重料盤了"
             }
           }
         }
@@ -142,7 +146,9 @@
         "dry": "該烘乾線材了",
         "humidity": "濕度過高",
         "fm_new": "Filament Manager 中的新料盤",
-        "month_summary": "每月列印彙總"
+        "month_summary": "每月列印彙總",
+        "maint": "印表機需要保養",
+        "stock_check": "該稱重料盤了"
       }
     },
     "print_state": {
@@ -196,6 +202,9 @@
       },
       "month_success_rate": {
         "name": "本月列印成功率"
+      },
+      "print_hours": {
+        "name": "列印時數"
       }
     },
     "select": {
@@ -212,6 +221,9 @@
       },
       "mismatch_ext": {
         "name": "外掛料盤 {n} 檢查"
+      },
+      "maintenance": {
+        "name": "需要保養"
       }
     }
   },
@@ -269,6 +281,21 @@
     },
     "bad_backup": {
       "message": "這不是 Bambu Auto Filament Organiser 的備份。"
+    },
+    "task_not_found": {
+      "message": "找不到保養任務。"
+    },
+    "bad_task_kind": {
+      "message": "任務類型必須是 plate、lube、nozzle 或 custom。"
+    },
+    "task_name": {
+      "message": "自訂保養任務需要名稱。"
+    },
+    "project_not_found": {
+      "message": "找不到專案。"
+    },
+    "project_name": {
+      "message": "專案需要名稱。"
     }
   },
   "services": {
@@ -449,6 +476,10 @@
         "archived": {
           "name": "已封存",
           "description": "從庫存中隱藏料盤。"
+        },
+        "weighed": {
+          "name": "稱重日期",
+          "description": "料盤上次稱重的日期（YYYY-MM-DD）。稱重料盤或變更剩餘重量時會自動設定。"
         }
       }
     },
@@ -747,6 +778,136 @@
         "backup": {
           "name": "備份",
           "description": "備份檔案的內容。"
+        }
+      }
+    },
+    "save_maintenance": {
+      "name": "儲存保養任務",
+      "description": "為印表機新增保養任務，或變更其到期間隔。列印時數來自已記錄的列印。",
+      "fields": {
+        "printer": {
+          "name": "印表機",
+          "description": "印表機名稱或項目 ID。留空則使用第一台印表機。"
+        },
+        "task": {
+          "name": "任務",
+          "description": "要變更的現有任務 ID。留空則新增任務。"
+        },
+        "kind": {
+          "name": "類型",
+          "description": "plate（清潔列印板）、lube（潤滑導桿）、nozzle（檢查噴嘴）或 custom。"
+        },
+        "name": {
+          "name": "名稱",
+          "description": "自訂任務的名稱。"
+        },
+        "every_h": {
+          "name": "每隔（小時）",
+          "description": "兩次到期之間的列印時數。0 表示關閉提醒。"
+        }
+      }
+    },
+    "maintenance_done": {
+      "name": "保養已完成",
+      "description": "將保養任務標記為現在完成，並重新開始累計列印時數。",
+      "fields": {
+        "printer": {
+          "name": "印表機",
+          "description": "印表機名稱或項目 ID。留空則使用第一台印表機。"
+        },
+        "task": {
+          "name": "任務",
+          "description": "任務 ID。"
+        }
+      }
+    },
+    "remove_maintenance": {
+      "name": "移除保養任務",
+      "description": "刪除印表機的一項保養任務。",
+      "fields": {
+        "printer": {
+          "name": "印表機",
+          "description": "印表機名稱或項目 ID。留空則使用第一台印表機。"
+        },
+        "task": {
+          "name": "任務",
+          "description": "任務 ID。"
+        }
+      }
+    },
+    "save_project": {
+      "name": "儲存專案",
+      "description": "新增專案（附有售價的一組列印）或變更現有專案。",
+      "fields": {
+        "project": {
+          "name": "專案",
+          "description": "要變更的現有專案 ID。留空則新增專案。"
+        },
+        "name": {
+          "name": "名稱",
+          "description": "專案名稱。"
+        },
+        "customer": {
+          "name": "客戶",
+          "description": "列印成品的客戶。"
+        },
+        "pieces": {
+          "name": "件數",
+          "description": "專案製作的件數（用於計算單件價格）。"
+        },
+        "extra": {
+          "name": "其他成本",
+          "description": "包裝、人工等其他費用，將加到列印成本中。"
+        },
+        "margin": {
+          "name": "利潤率（%）",
+          "description": "加到總成本上以得出售價的利潤率。"
+        },
+        "closed": {
+          "name": "已結案",
+          "description": "已結案的專案不再接收新的列印。"
+        },
+        "note": {
+          "name": "備註",
+          "description": "自由文字。"
+        },
+        "active": {
+          "name": "新列印放入此處",
+          "description": "開啟：完成的列印會放入此專案。關閉：若此專案為目前專案，則停止放入。"
+        }
+      }
+    },
+    "remove_project": {
+      "name": "移除專案",
+      "description": "刪除專案。其列印紀錄會保留，但不再屬於任何專案。",
+      "fields": {
+        "project": {
+          "name": "專案",
+          "description": "專案 ID。"
+        }
+      }
+    },
+    "set_print_project": {
+      "name": "設定列印所屬專案",
+      "description": "將已記錄的列印放入某個專案，或從專案中移出。",
+      "fields": {
+        "print_id": {
+          "name": "列印",
+          "description": "列印紀錄中的列印 ID。"
+        },
+        "project": {
+          "name": "專案",
+          "description": "專案 ID。留空則將列印移出其專案。"
+        }
+      }
+    },
+    "report": {
+      "name": "月報表",
+      "description": "傳回某個月的列印紀錄及成本與合計，用於記帳。",
+      "fields": {
+        "month": {
+          "name": "月份",
+          "description": "月份，格式為 YYYY-MM。"
         }
       }
     }

@@ -68,7 +68,8 @@
           "fm_daily": "Bambu Filament Manager täglich prüfen",
           "dry_days": "Trocknungserinnerung nach (Tagen)",
           "humidity_sensor": "Feuchtigkeitssensor (optional)",
-          "humidity_max": "Höchste Luftfeuchtigkeit (%)"
+          "humidity_max": "Höchste Luftfeuchtigkeit (%)",
+          "stock_check_days": "Erinnerung an die Bestandskontrolle nach (Tagen)"
         },
         "data_description": {
           "low_threshold": "Gesamtgramm einer Farbe (alle Spulen mit gleichem Material, Farbe und Oberfläche), ab der gewarnt wird.",
@@ -86,7 +87,8 @@
           "fm_daily": "Einmal am Tag (10:00) wird der Filament Manager nach neuen Spulen durchsucht. Du bekommst eine Benachrichtigung mit einer Schaltfläche zum Hinzufügen; von selbst wird nichts hinzugefügt.",
           "dry_days": "Erinnert daran, eine Spule im AMS so viele Tage nach dem im Spulen-Editor eingetragenen Trocknungsdatum zu trocknen. 0 schaltet es aus.",
           "humidity_sensor": "Luftfeuchtigkeit beim Filament, z. B. die AMS-Feuchtigkeit oder ein Sensor in der Trockenbox. Wird in der Karte angezeigt, mit Benachrichtigung bei zu hoher Feuchtigkeit.",
-          "humidity_max": "Über diesem Wert kommt eine Benachrichtigung."
+          "humidity_max": "Über diesem Wert kommt eine Benachrichtigung.",
+          "stock_check_days": "Erinnert dich einmal pro Woche daran, Spulen zu wiegen, die so viele Tage nicht gewogen wurden. 0 schaltet es aus."
         },
         "sections": {
           "notify_by_kind": {
@@ -102,7 +104,9 @@
               "dry": "Zeit, Filament zu trocknen",
               "humidity": "Luftfeuchtigkeit ist hoch",
               "fm_new": "Neue Spulen im Filament Manager",
-              "month_summary": "Monatliche Druckzusammenfassung"
+              "month_summary": "Monatliche Druckzusammenfassung",
+              "maint": "Druckerwartung fällig",
+              "stock_check": "Zeit, Spulen zu wiegen"
             }
           }
         }
@@ -142,7 +146,9 @@
         "dry": "Zeit, Filament zu trocknen",
         "humidity": "Luftfeuchtigkeit ist hoch",
         "fm_new": "Neue Spulen im Filament Manager",
-        "month_summary": "Monatliche Druckzusammenfassung"
+        "month_summary": "Monatliche Druckzusammenfassung",
+        "maint": "Druckerwartung fällig",
+        "stock_check": "Zeit, Spulen zu wiegen"
       }
     },
     "print_state": {
@@ -196,6 +202,9 @@
       },
       "month_success_rate": {
         "name": "Druck-Erfolgsquote diesen Monat"
+      },
+      "print_hours": {
+        "name": "Druckstunden"
       }
     },
     "select": {
@@ -212,6 +221,9 @@
       },
       "mismatch_ext": {
         "name": "Prüfung externe Spule{n}"
+      },
+      "maintenance": {
+        "name": "Wartung fällig"
       }
     }
   },
@@ -269,6 +281,21 @@
     },
     "bad_backup": {
       "message": "Das ist keine Sicherung von Bambu Auto Filament Organiser."
+    },
+    "task_not_found": {
+      "message": "Die Wartungsaufgabe wurde nicht gefunden."
+    },
+    "bad_task_kind": {
+      "message": "Der Aufgabentyp muss plate, lube, nozzle oder custom sein."
+    },
+    "task_name": {
+      "message": "Eine eigene Wartungsaufgabe braucht einen Namen."
+    },
+    "project_not_found": {
+      "message": "Das Projekt wurde nicht gefunden."
+    },
+    "project_name": {
+      "message": "Ein Projekt braucht einen Namen."
     }
   },
   "services": {
@@ -449,6 +476,10 @@
         "archived": {
           "name": "Archiviert",
           "description": "Spule im Lager ausblenden."
+        },
+        "weighed": {
+          "name": "Gewogen",
+          "description": "Datum, an dem die Spule zuletzt gewogen wurde (YYYY-MM-DD). Wird automatisch gesetzt, wenn du die Spule wiegst oder das Restgewicht änderst."
         }
       }
     },
@@ -747,6 +778,136 @@
         "backup": {
           "name": "Sicherung",
           "description": "Der Inhalt einer Sicherungsdatei."
+        }
+      }
+    },
+    "save_maintenance": {
+      "name": "Wartungsaufgabe speichern",
+      "description": "Fügt eine Wartungsaufgabe für einen Drucker hinzu oder ändert das Intervall. Die Druckstunden stammen aus den aufgezeichneten Drucken.",
+      "fields": {
+        "printer": {
+          "name": "Drucker",
+          "description": "Druckername oder Entry-ID. Leer lassen für den ersten Drucker."
+        },
+        "task": {
+          "name": "Aufgabe",
+          "description": "ID einer bestehenden Aufgabe, die geändert werden soll. Leer lassen, um eine neue hinzuzufügen."
+        },
+        "kind": {
+          "name": "Typ",
+          "description": "plate (Druckplatte reinigen), lube (Stangen schmieren), nozzle (Düse prüfen) oder custom."
+        },
+        "name": {
+          "name": "Name",
+          "description": "Name einer eigenen Aufgabe."
+        },
+        "every_h": {
+          "name": "Alle (Stunden)",
+          "description": "Druckstunden zwischen zwei Fälligkeiten der Aufgabe. 0 schaltet die Erinnerung aus."
+        }
+      }
+    },
+    "maintenance_done": {
+      "name": "Wartung erledigt",
+      "description": "Markiert eine Wartungsaufgabe als jetzt erledigt und zählt die Druckstunden neu.",
+      "fields": {
+        "printer": {
+          "name": "Drucker",
+          "description": "Druckername oder Entry-ID. Leer lassen für den ersten Drucker."
+        },
+        "task": {
+          "name": "Aufgabe",
+          "description": "ID der Aufgabe."
+        }
+      }
+    },
+    "remove_maintenance": {
+      "name": "Wartungsaufgabe entfernen",
+      "description": "Löscht eine Wartungsaufgabe eines Druckers.",
+      "fields": {
+        "printer": {
+          "name": "Drucker",
+          "description": "Druckername oder Entry-ID. Leer lassen für den ersten Drucker."
+        },
+        "task": {
+          "name": "Aufgabe",
+          "description": "ID der Aufgabe."
+        }
+      }
+    },
+    "save_project": {
+      "name": "Projekt speichern",
+      "description": "Fügt ein Projekt (eine Gruppe von Drucken mit Verkaufspreis) hinzu oder ändert eines.",
+      "fields": {
+        "project": {
+          "name": "Projekt",
+          "description": "ID eines bestehenden Projekts, das geändert werden soll. Leer lassen, um ein neues hinzuzufügen."
+        },
+        "name": {
+          "name": "Name",
+          "description": "Name des Projekts."
+        },
+        "customer": {
+          "name": "Kunde",
+          "description": "Für wen die Drucke sind."
+        },
+        "pieces": {
+          "name": "Stück",
+          "description": "Wie viele Stücke das Projekt ergibt (für den Preis pro Stück)."
+        },
+        "extra": {
+          "name": "Sonstige Kosten",
+          "description": "Verpackung, Arbeitszeit und andere Kosten, die zu den Druckkosten addiert werden."
+        },
+        "margin": {
+          "name": "Marge (%)",
+          "description": "Marge, die auf die Gesamtkosten aufgeschlagen wird, um den Verkaufspreis zu erhalten."
+        },
+        "closed": {
+          "name": "Abgeschlossen",
+          "description": "Einem abgeschlossenen Projekt werden keine neuen Drucke mehr zugeordnet."
+        },
+        "note": {
+          "name": "Notiz",
+          "description": "Freitext."
+        },
+        "active": {
+          "name": "Neue Drucke kommen hierher",
+          "description": "An: Fertige Drucke werden in dieses Projekt gelegt. Aus: beendet das, wenn dieses Projekt das aktive ist."
+        }
+      }
+    },
+    "remove_project": {
+      "name": "Projekt entfernen",
+      "description": "Löscht ein Projekt. Die Drucke bleiben erhalten, ohne Projekt.",
+      "fields": {
+        "project": {
+          "name": "Projekt",
+          "description": "ID des Projekts."
+        }
+      }
+    },
+    "set_print_project": {
+      "name": "Projekt eines Drucks festlegen",
+      "description": "Legt einen aufgezeichneten Druck in ein Projekt oder nimmt ihn aus einem heraus.",
+      "fields": {
+        "print_id": {
+          "name": "Druck",
+          "description": "ID des Drucks aus dem Druckverlauf."
+        },
+        "project": {
+          "name": "Projekt",
+          "description": "ID des Projekts. Leer lassen, um den Druck aus seinem Projekt zu nehmen."
+        }
+      }
+    },
+    "report": {
+      "name": "Monatsbericht",
+      "description": "Liefert die Drucke eines Monats mit Kosten und Summen, für die Buchhaltung.",
+      "fields": {
+        "month": {
+          "name": "Monat",
+          "description": "Monat als YYYY-MM."
         }
       }
     }

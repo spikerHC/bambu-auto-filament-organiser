@@ -68,7 +68,8 @@
           "fm_daily": "Sprawdzaj Bambu Filament Manager codziennie",
           "dry_days": "Przypomnienie o suszeniu po (dniach)",
           "humidity_sensor": "Czujnik wilgotności (opcjonalnie)",
-          "humidity_max": "Najwyższa wilgotność (%)"
+          "humidity_max": "Najwyższa wilgotność (%)",
+          "stock_check_days": "Przypomnienie o kontroli zapasów po (dniach)"
         },
         "data_description": {
           "low_threshold": "Suma gramów jednego koloru (wszystkie szpule z tym samym materiałem, kolorem i wykończeniem), przy której pojawi się ostrzeżenie.",
@@ -86,7 +87,8 @@
           "fm_daily": "Raz dziennie (10:00) Filament Manager jest sprawdzany pod kątem nowych szpul. Dostajesz powiadomienie z przyciskiem do ich dodania; nic nie jest dodawane samo.",
           "dry_days": "Przypomina o wysuszeniu szpuli w AMS po tylu dniach od daty suszenia wpisanej w edytorze szpuli. 0 wyłącza.",
           "humidity_sensor": "Wilgotność przy filamencie, np. wilgotność AMS lub czujnik w suchym pudełku. Pokazywana na karcie, z powiadomieniem, gdy jest za wysoka.",
-          "humidity_max": "Powyżej tej wilgotności przychodzi powiadomienie."
+          "humidity_max": "Powyżej tej wilgotności przychodzi powiadomienie.",
+          "stock_check_days": "Raz w tygodniu przypomina o zważeniu szpul, które nie były ważone przez tyle dni. 0 wyłącza przypomnienie."
         },
         "sections": {
           "notify_by_kind": {
@@ -102,7 +104,9 @@
               "dry": "Czas wysuszyć filament",
               "humidity": "Wysoka wilgotność",
               "fm_new": "Nowe szpule w Filament Managerze",
-              "month_summary": "Miesięczne podsumowanie wydruków"
+              "month_summary": "Miesięczne podsumowanie wydruków",
+              "maint": "Konserwacja drukarki do wykonania",
+              "stock_check": "Czas zważyć szpule"
             }
           }
         }
@@ -142,7 +146,9 @@
         "dry": "Czas wysuszyć filament",
         "humidity": "Wysoka wilgotność",
         "fm_new": "Nowe szpule w Filament Managerze",
-        "month_summary": "Miesięczne podsumowanie wydruków"
+        "month_summary": "Miesięczne podsumowanie wydruków",
+        "maint": "Konserwacja drukarki do wykonania",
+        "stock_check": "Czas zważyć szpule"
       }
     },
     "print_state": {
@@ -196,6 +202,9 @@
       },
       "month_success_rate": {
         "name": "Skuteczność wydruków w tym miesiącu"
+      },
+      "print_hours": {
+        "name": "Godziny druku"
       }
     },
     "select": {
@@ -212,6 +221,9 @@
       },
       "mismatch_ext": {
         "name": "Kontrola szpuli zewnętrznej{n}"
+      },
+      "maintenance": {
+        "name": "Konserwacja do wykonania"
       }
     }
   },
@@ -269,6 +281,21 @@
     },
     "bad_backup": {
       "message": "To nie jest kopia zapasowa Bambu Auto Filament Organiser."
+    },
+    "task_not_found": {
+      "message": "Nie znaleziono zadania konserwacji."
+    },
+    "bad_task_kind": {
+      "message": "Typ zadania musi być plate, lube, nozzle lub custom."
+    },
+    "task_name": {
+      "message": "Własne zadanie konserwacji musi mieć nazwę."
+    },
+    "project_not_found": {
+      "message": "Nie znaleziono projektu."
+    },
+    "project_name": {
+      "message": "Projekt musi mieć nazwę."
     }
   },
   "services": {
@@ -449,6 +476,10 @@
         "archived": {
           "name": "Zarchiwizowana",
           "description": "Ukryj szpulę w magazynie."
+        },
+        "weighed": {
+          "name": "Ważono",
+          "description": "Data ostatniego ważenia szpuli (YYYY-MM-DD). Ustawiana automatycznie po zważeniu szpuli lub zmianie pozostałej wagi."
         }
       }
     },
@@ -747,6 +778,136 @@
         "backup": {
           "name": "Kopia zapasowa",
           "description": "Zawartość pliku kopii zapasowej."
+        }
+      }
+    },
+    "save_maintenance": {
+      "name": "Zapisz zadanie konserwacji",
+      "description": "Dodaje zadanie konserwacji drukarki lub zmienia, jak często jest wymagane. Godziny druku pochodzą z zapisanych wydruków.",
+      "fields": {
+        "printer": {
+          "name": "Drukarka",
+          "description": "Nazwa drukarki lub identyfikator wpisu. Zostaw puste, aby wybrać pierwszą drukarkę."
+        },
+        "task": {
+          "name": "Zadanie",
+          "description": "Identyfikator istniejącego zadania do zmiany. Zostaw puste, aby dodać nowe."
+        },
+        "kind": {
+          "name": "Typ",
+          "description": "plate (wyczyść płytę roboczą), lube (nasmaruj prowadnice), nozzle (sprawdź dyszę) lub custom."
+        },
+        "name": {
+          "name": "Nazwa",
+          "description": "Nazwa własnego zadania."
+        },
+        "every_h": {
+          "name": "Co (godzin)",
+          "description": "Godziny druku między kolejnymi terminami zadania. 0 wyłącza przypomnienie."
+        }
+      }
+    },
+    "maintenance_done": {
+      "name": "Konserwacja wykonana",
+      "description": "Oznacza zadanie konserwacji jako wykonane teraz i zaczyna liczyć godziny druku od nowa.",
+      "fields": {
+        "printer": {
+          "name": "Drukarka",
+          "description": "Nazwa drukarki lub identyfikator wpisu. Zostaw puste, aby wybrać pierwszą drukarkę."
+        },
+        "task": {
+          "name": "Zadanie",
+          "description": "Identyfikator zadania."
+        }
+      }
+    },
+    "remove_maintenance": {
+      "name": "Usuń zadanie konserwacji",
+      "description": "Usuwa zadanie konserwacji drukarki.",
+      "fields": {
+        "printer": {
+          "name": "Drukarka",
+          "description": "Nazwa drukarki lub identyfikator wpisu. Zostaw puste, aby wybrać pierwszą drukarkę."
+        },
+        "task": {
+          "name": "Zadanie",
+          "description": "Identyfikator zadania."
+        }
+      }
+    },
+    "save_project": {
+      "name": "Zapisz projekt",
+      "description": "Dodaje projekt (grupę wydruków z ceną sprzedaży) lub zmienia istniejący.",
+      "fields": {
+        "project": {
+          "name": "Projekt",
+          "description": "Identyfikator istniejącego projektu do zmiany. Zostaw puste, aby dodać nowy."
+        },
+        "name": {
+          "name": "Nazwa",
+          "description": "Nazwa projektu."
+        },
+        "customer": {
+          "name": "Klient",
+          "description": "Dla kogo są wydruki."
+        },
+        "pieces": {
+          "name": "Sztuki",
+          "description": "Ile sztuk powstaje w projekcie (do obliczenia ceny za sztukę)."
+        },
+        "extra": {
+          "name": "Inne koszty",
+          "description": "Opakowanie, robocizna i inne koszty doliczane do kosztu wydruków."
+        },
+        "margin": {
+          "name": "Marża (%)",
+          "description": "Marża doliczana do całkowitego kosztu, aby uzyskać cenę sprzedaży."
+        },
+        "closed": {
+          "name": "Zamknięty",
+          "description": "Zamknięty projekt nie otrzymuje nowych wydruków."
+        },
+        "note": {
+          "name": "Notatka",
+          "description": "Dowolny tekst."
+        },
+        "active": {
+          "name": "Nowe wydruki trafiają tutaj",
+          "description": "Włączone: zakończone wydruki trafiają do tego projektu. Wyłączone: kończy to, jeśli ten projekt jest aktywny."
+        }
+      }
+    },
+    "remove_project": {
+      "name": "Usuń projekt",
+      "description": "Usuwa projekt. Jego wydruki zostają, ale bez projektu.",
+      "fields": {
+        "project": {
+          "name": "Projekt",
+          "description": "Identyfikator projektu."
+        }
+      }
+    },
+    "set_print_project": {
+      "name": "Ustaw projekt wydruku",
+      "description": "Dodaje zapisany wydruk do projektu lub usuwa go z projektu.",
+      "fields": {
+        "print_id": {
+          "name": "Wydruk",
+          "description": "Identyfikator wydruku z historii wydruków."
+        },
+        "project": {
+          "name": "Projekt",
+          "description": "Identyfikator projektu. Zostaw puste, aby usunąć wydruk z jego projektu."
+        }
+      }
+    },
+    "report": {
+      "name": "Raport miesięczny",
+      "description": "Zwraca wydruki z miesiąca z kosztami i sumami, na potrzeby księgowości.",
+      "fields": {
+        "month": {
+          "name": "Miesiąc",
+          "description": "Miesiąc w formacie YYYY-MM."
         }
       }
     }

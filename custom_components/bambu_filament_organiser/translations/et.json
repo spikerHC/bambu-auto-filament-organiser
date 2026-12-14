@@ -68,7 +68,8 @@
           "fm_daily": "Kontrolli Bambu Filament Managerit iga päev",
           "dry_days": "Kuivatamise meeldetuletus pärast (päeva)",
           "humidity_sensor": "Niiskusandur (valikuline)",
-          "humidity_max": "Suurim niiskus (%)"
+          "humidity_max": "Suurim niiskus (%)",
+          "stock_check_days": "Laoseisu kontrolli meeldetuletus pärast (päeva)"
         },
         "data_description": {
           "low_threshold": "Ühe värvi grammid kokku (kõik sama materjali, värvi ja pinnaga poolid), mille juures saate hoiatuse.",
@@ -86,7 +87,8 @@
           "fm_daily": "Kord päevas (kell 10:00) kontrollitakse Filament Managerit uute poolide suhtes. Saate teavituse nupuga nende lisamiseks; midagi ei lisata iseenesest.",
           "dry_days": "Tuletab meelde kuivatada AMS-is olevat pooli nii mitu päeva pärast pooli redaktoris määratud kuivatamise kuupäeva. 0 lülitab välja.",
           "humidity_sensor": "Niiskus teie filamendi juures, nt AMS-i niiskus või andur kuivatuskastis. Kuvatakse kaardil, liiga kõrge korral saadetakse teavitus.",
-          "humidity_max": "Sellest niiskusest kõrgemal saate teavituse."
+          "humidity_max": "Sellest niiskusest kõrgemal saate teavituse.",
+          "stock_check_days": "Tuletab kord nädalas meelde kaaluda poole, mida pole nii mitu päeva kaalutud. 0 lülitab välja."
         },
         "sections": {
           "notify_by_kind": {
@@ -102,7 +104,9 @@
               "dry": "Aeg filamenti kuivatada",
               "humidity": "Niiskus on kõrge",
               "fm_new": "Uued poolid Filament Manageris",
-              "month_summary": "Igakuine printide kokkuvõte"
+              "month_summary": "Igakuine printide kokkuvõte",
+              "maint": "Printeri hooldus on vajalik",
+              "stock_check": "Aeg poole kaaluda"
             }
           }
         }
@@ -142,7 +146,9 @@
         "dry": "Aeg filamenti kuivatada",
         "humidity": "Niiskus on kõrge",
         "fm_new": "Uued poolid Filament Manageris",
-        "month_summary": "Igakuine printide kokkuvõte"
+        "month_summary": "Igakuine printide kokkuvõte",
+        "maint": "Printeri hooldus on vajalik",
+        "stock_check": "Aeg poole kaaluda"
       }
     },
     "print_state": {
@@ -196,6 +202,9 @@
       },
       "month_success_rate": {
         "name": "Printide edukuse määr sel kuul"
+      },
+      "print_hours": {
+        "name": "Printimistunnid"
       }
     },
     "select": {
@@ -212,6 +221,9 @@
       },
       "mismatch_ext": {
         "name": "Välise pooli {n} kontroll"
+      },
+      "maintenance": {
+        "name": "Hooldus on vajalik"
       }
     }
   },
@@ -269,6 +281,21 @@
     },
     "bad_backup": {
       "message": "See pole Bambu Auto Filament Organiseri varukoopia."
+    },
+    "task_not_found": {
+      "message": "Hooldusülesannet ei leitud."
+    },
+    "bad_task_kind": {
+      "message": "Ülesande tüüp peab olema plate, lube, nozzle või custom."
+    },
+    "task_name": {
+      "message": "Oma hooldusülesandel peab olema nimi."
+    },
+    "project_not_found": {
+      "message": "Projekti ei leitud."
+    },
+    "project_name": {
+      "message": "Projektil peab olema nimi."
     }
   },
   "services": {
@@ -449,6 +476,10 @@
         "archived": {
           "name": "Arhiveeritud",
           "description": "Peida pool laost."
+        },
+        "weighed": {
+          "name": "Kaalutud",
+          "description": "Poolil viimase kaalumise kuupäev (YYYY-MM-DD). Määratakse automaatselt, kui pooli kaalute või muudate järelejäänud kaalu."
         }
       }
     },
@@ -747,6 +778,136 @@
         "backup": {
           "name": "Varukoopia",
           "description": "Varukoopiafaili sisu."
+        }
+      }
+    },
+    "save_maintenance": {
+      "name": "Salvesta hooldusülesanne",
+      "description": "Lisab printeri hooldusülesande või muudab, kui tihti seda vaja on. Printimistunnid pärinevad salvestatud printidest.",
+      "fields": {
+        "printer": {
+          "name": "Printer",
+          "description": "Printeri nimi või kirje ID. Esimese printeri jaoks jätke tühjaks."
+        },
+        "task": {
+          "name": "Ülesanne",
+          "description": "Olemasoleva muudetava ülesande ID. Uue lisamiseks jätke tühjaks."
+        },
+        "kind": {
+          "name": "Tüüp",
+          "description": "plate (puhasta platvorm), lube (määri võllid), nozzle (kontrolli otsikut) või custom."
+        },
+        "name": {
+          "name": "Nimi",
+          "description": "Oma ülesande nimi."
+        },
+        "every_h": {
+          "name": "Iga (tundi)",
+          "description": "Printimistunnid ülesande kahe meeldetuletuse vahel. 0 lülitab meeldetuletuse välja."
+        }
+      }
+    },
+    "maintenance_done": {
+      "name": "Hooldus tehtud",
+      "description": "Märgib hooldusülesande praegu tehtuks ja hakkab printimistunde uuesti lugema.",
+      "fields": {
+        "printer": {
+          "name": "Printer",
+          "description": "Printeri nimi või kirje ID. Esimese printeri jaoks jätke tühjaks."
+        },
+        "task": {
+          "name": "Ülesanne",
+          "description": "Ülesande ID."
+        }
+      }
+    },
+    "remove_maintenance": {
+      "name": "Eemalda hooldusülesanne",
+      "description": "Kustutab printeri hooldusülesande.",
+      "fields": {
+        "printer": {
+          "name": "Printer",
+          "description": "Printeri nimi või kirje ID. Esimese printeri jaoks jätke tühjaks."
+        },
+        "task": {
+          "name": "Ülesanne",
+          "description": "Ülesande ID."
+        }
+      }
+    },
+    "save_project": {
+      "name": "Salvesta projekt",
+      "description": "Lisab projekti (müügihinnaga printide rühm) või muudab olemasolevat.",
+      "fields": {
+        "project": {
+          "name": "Projekt",
+          "description": "Olemasoleva muudetava projekti ID. Uue lisamiseks jätke tühjaks."
+        },
+        "name": {
+          "name": "Nimi",
+          "description": "Projekti nimi."
+        },
+        "customer": {
+          "name": "Klient",
+          "description": "Kellele printid on mõeldud."
+        },
+        "pieces": {
+          "name": "Tükke",
+          "description": "Mitu tükki projekt valmistab (tükihinna jaoks)."
+        },
+        "extra": {
+          "name": "Muud kulud",
+          "description": "Pakend, töö ja muud kulud, mis lisatakse printide kuludele."
+        },
+        "margin": {
+          "name": "Juurdehindlus (%)",
+          "description": "Juurdehindlus, mis lisatakse kogukulule müügihinna saamiseks."
+        },
+        "closed": {
+          "name": "Suletud",
+          "description": "Suletud projekt uusi printe ei saa."
+        },
+        "note": {
+          "name": "Märkus",
+          "description": "Vaba tekst."
+        },
+        "active": {
+          "name": "Uued printid lähevad siia",
+          "description": "Sees: lõpetatud printid pannakse sellesse projekti. Väljas: see lõpeb, kui see projekt on aktiivne."
+        }
+      }
+    },
+    "remove_project": {
+      "name": "Eemalda projekt",
+      "description": "Kustutab projekti. Selle printid jäävad alles, ilma projektita.",
+      "fields": {
+        "project": {
+          "name": "Projekt",
+          "description": "Projekti ID."
+        }
+      }
+    },
+    "set_print_project": {
+      "name": "Määra prindi projekt",
+      "description": "Paneb salvestatud prindi projekti või võtab selle projektist välja.",
+      "fields": {
+        "print_id": {
+          "name": "Print",
+          "description": "Prindi ID printide ajaloost."
+        },
+        "project": {
+          "name": "Projekt",
+          "description": "Projekti ID. Prindi projektist väljavõtmiseks jätke tühjaks."
+        }
+      }
+    },
+    "report": {
+      "name": "Kuuaruanne",
+      "description": "Tagastab kuu printid kulude ja summadega, raamatupidamiseks.",
+      "fields": {
+        "month": {
+          "name": "Kuu",
+          "description": "Kuu kujul YYYY-MM."
         }
       }
     }

@@ -68,7 +68,8 @@
           "fm_daily": "Kasdien tikrinti Bambu Filament Manager",
           "dry_days": "Priminimas džiovinti po (dienų)",
           "humidity_sensor": "Drėgmės jutiklis (nebūtina)",
-          "humidity_max": "Didžiausia drėgmė (%)"
+          "humidity_max": "Didžiausia drėgmė (%)",
+          "stock_check_days": "Atsargų patikros priminimas po (dienų)"
         },
         "data_description": {
           "low_threshold": "Bendras vienos spalvos gramų kiekis (visos tos pačios medžiagos, spalvos ir paviršiaus ritės), kuriam esant gaunate įspėjimą.",
@@ -86,7 +87,8 @@
           "fm_daily": "Kartą per dieną (10:00) Filament Manager tikrinamas dėl naujų ričių. Gaunate pranešimą su mygtuku joms pridėti; niekas nepridedama savaime.",
           "dry_days": "Primena išdžiovinti ritę AMS tiek dienų po džiovinimo datos, nustatytos ritės redaktoriuje. 0 išjungia.",
           "humidity_sensor": "Drėgmė prie jūsų gijos, pvz., AMS drėgmė ar jutiklis džiovinimo dėžėje. Rodoma kortelėje, su pranešimu, kai per didelė.",
-          "humidity_max": "Viršijus šią drėgmę gaunate pranešimą."
+          "humidity_max": "Viršijus šią drėgmę gaunate pranešimą.",
+          "stock_check_days": "Kartą per savaitę primena pasverti rites, kurios nebuvo sveriamos tiek dienų. 0 išjungia."
         },
         "sections": {
           "notify_by_kind": {
@@ -102,7 +104,9 @@
               "dry": "Laikas džiovinti giją",
               "humidity": "Didelė drėgmė",
               "fm_new": "Naujos ritės Filament Manager",
-              "month_summary": "Mėnesio spausdinimo suvestinė"
+              "month_summary": "Mėnesio spausdinimo suvestinė",
+              "maint": "Reikia spausdintuvo priežiūros",
+              "stock_check": "Laikas pasverti rites"
             }
           }
         }
@@ -142,7 +146,9 @@
         "dry": "Laikas džiovinti giją",
         "humidity": "Didelė drėgmė",
         "fm_new": "Naujos ritės Filament Manager",
-        "month_summary": "Mėnesio spausdinimo suvestinė"
+        "month_summary": "Mėnesio spausdinimo suvestinė",
+        "maint": "Reikia spausdintuvo priežiūros",
+        "stock_check": "Laikas pasverti rites"
       }
     },
     "print_state": {
@@ -196,6 +202,9 @@
       },
       "month_success_rate": {
         "name": "Spausdinimo sėkmės rodiklis šį mėnesį"
+      },
+      "print_hours": {
+        "name": "Spausdinimo valandos"
       }
     },
     "select": {
@@ -212,6 +221,9 @@
       },
       "mismatch_ext": {
         "name": "Išorinės ritės {n} patikra"
+      },
+      "maintenance": {
+        "name": "Reikia priežiūros"
       }
     }
   },
@@ -269,6 +281,21 @@
     },
     "bad_backup": {
       "message": "Tai ne Bambu Auto Filament Organiser atsarginė kopija."
+    },
+    "task_not_found": {
+      "message": "Priežiūros užduotis nerasta."
+    },
+    "bad_task_kind": {
+      "message": "Užduoties tipas turi būti plate, lube, nozzle arba custom."
+    },
+    "task_name": {
+      "message": "Savai priežiūros užduočiai reikia pavadinimo."
+    },
+    "project_not_found": {
+      "message": "Projektas nerastas."
+    },
+    "project_name": {
+      "message": "Projektui reikia pavadinimo."
     }
   },
   "services": {
@@ -449,6 +476,10 @@
         "archived": {
           "name": "Archyvuota",
           "description": "Paslėpti ritę atsargose."
+        },
+        "weighed": {
+          "name": "Pasverta",
+          "description": "Paskutinio ritės svėrimo data (YYYY-MM-DD). Nustatoma automatiškai, kai pasveriate ritę arba pakeičiate likusį svorį."
         }
       }
     },
@@ -747,6 +778,136 @@
         "backup": {
           "name": "Atsarginė kopija",
           "description": "Atsarginės kopijos failo turinys."
+        }
+      }
+    },
+    "save_maintenance": {
+      "name": "Išsaugoti priežiūros užduotį",
+      "description": "Prideda spausdintuvo priežiūros užduotį arba pakeičia, kaip dažnai jos reikia. Spausdinimo valandos imamos iš užfiksuotų spaudinių.",
+      "fields": {
+        "printer": {
+          "name": "Spausdintuvas",
+          "description": "Spausdintuvo pavadinimas arba įrašo ID. Palikite tuščią pirmam spausdintuvui."
+        },
+        "task": {
+          "name": "Užduotis",
+          "description": "Esamos užduoties ID, jei norite ją keisti. Palikite tuščią naujai."
+        },
+        "kind": {
+          "name": "Tipas",
+          "description": "plate (nuvalyti pagrindą), lube (sutepti ašis), nozzle (patikrinti purkštuką) arba custom."
+        },
+        "name": {
+          "name": "Pavadinimas",
+          "description": "Savos užduoties pavadinimas."
+        },
+        "every_h": {
+          "name": "Kas (valandų)",
+          "description": "Spausdinimo valandos tarp dviejų užduoties priminimų. 0 išjungia priminimą."
+        }
+      }
+    },
+    "maintenance_done": {
+      "name": "Priežiūra atlikta",
+      "description": "Pažymi priežiūros užduotį kaip atliktą dabar ir vėl pradeda skaičiuoti spausdinimo valandas.",
+      "fields": {
+        "printer": {
+          "name": "Spausdintuvas",
+          "description": "Spausdintuvo pavadinimas arba įrašo ID. Palikite tuščią pirmam spausdintuvui."
+        },
+        "task": {
+          "name": "Užduotis",
+          "description": "Užduoties ID."
+        }
+      }
+    },
+    "remove_maintenance": {
+      "name": "Pašalinti priežiūros užduotį",
+      "description": "Ištrina spausdintuvo priežiūros užduotį.",
+      "fields": {
+        "printer": {
+          "name": "Spausdintuvas",
+          "description": "Spausdintuvo pavadinimas arba įrašo ID. Palikite tuščią pirmam spausdintuvui."
+        },
+        "task": {
+          "name": "Užduotis",
+          "description": "Užduoties ID."
+        }
+      }
+    },
+    "save_project": {
+      "name": "Išsaugoti projektą",
+      "description": "Prideda projektą (spaudinių grupę su pardavimo kaina) arba pakeičia esamą.",
+      "fields": {
+        "project": {
+          "name": "Projektas",
+          "description": "Esamo projekto ID, jei norite jį keisti. Palikite tuščią naujam."
+        },
+        "name": {
+          "name": "Pavadinimas",
+          "description": "Projekto pavadinimas."
+        },
+        "customer": {
+          "name": "Klientas",
+          "description": "Kam skirti spaudiniai."
+        },
+        "pieces": {
+          "name": "Vienetai",
+          "description": "Kiek vienetų pagaminama pagal projektą (kainai už vienetą)."
+        },
+        "extra": {
+          "name": "Kitos išlaidos",
+          "description": "Pakuotė, darbas ir kitos išlaidos, pridedamos prie spaudinių savikainos."
+        },
+        "margin": {
+          "name": "Marža (%)",
+          "description": "Marža, pridedama prie bendros savikainos pardavimo kainai gauti."
+        },
+        "closed": {
+          "name": "Uždarytas",
+          "description": "Uždarytas projektas negauna naujų spaudinių."
+        },
+        "note": {
+          "name": "Pastaba",
+          "description": "Laisvas tekstas."
+        },
+        "active": {
+          "name": "Nauji spaudiniai čia",
+          "description": "Įjungta: baigti spaudiniai dedami į šį projektą. Išjungta: tai nutrūksta, jei šis projektas yra aktyvus."
+        }
+      }
+    },
+    "remove_project": {
+      "name": "Pašalinti projektą",
+      "description": "Ištrina projektą. Jo spaudiniai lieka, be projekto.",
+      "fields": {
+        "project": {
+          "name": "Projektas",
+          "description": "Projekto ID."
+        }
+      }
+    },
+    "set_print_project": {
+      "name": "Nustatyti spaudinio projektą",
+      "description": "Įdeda užfiksuotą spaudinį į projektą arba išima jį iš projekto.",
+      "fields": {
+        "print_id": {
+          "name": "Spaudinys",
+          "description": "Spaudinio ID iš spaudinių istorijos."
+        },
+        "project": {
+          "name": "Projektas",
+          "description": "Projekto ID. Palikite tuščią, kad spaudinys būtų išimtas iš projekto."
+        }
+      }
+    },
+    "report": {
+      "name": "Mėnesio ataskaita",
+      "description": "Grąžina mėnesio spaudinius su išlaidomis ir sumomis, buhalterijai.",
+      "fields": {
+        "month": {
+          "name": "Mėnuo",
+          "description": "Mėnuo formatu YYYY-MM."
         }
       }
     }

@@ -68,7 +68,8 @@
           "fm_daily": "Check the Bambu Filament Manager every day",
           "dry_days": "Drying reminder after (days)",
           "humidity_sensor": "Humidity sensor (optional)",
-          "humidity_max": "Highest humidity (%)"
+          "humidity_max": "Highest humidity (%)",
+          "stock_check_days": "Stock check reminder after (days)"
         },
         "data_description": {
           "low_threshold": "Total grams of one colour (all spools of the same material, colour and finish) at which you get a warning.",
@@ -86,7 +87,8 @@
           "fm_daily": "Once a day (10:00) the Filament Manager is checked for new spools. You get a notification with a button to add them; nothing is added on its own.",
           "dry_days": "Reminds you to dry a spool in the AMS this many days after the drying date set in the spool editor. 0 turns it off.",
           "humidity_sensor": "Humidity at your filament, e.g. the AMS humidity or a sensor in your dry box. Shown on the card, with a notification when it is too high.",
-          "humidity_max": "Above this humidity you get a notification."
+          "humidity_max": "Above this humidity you get a notification.",
+          "stock_check_days": "Reminds you once a week to weigh spools that were not weighed for this many days. 0 turns it off."
         },
         "sections": {
           "notify_by_kind": {
@@ -102,7 +104,9 @@
               "dry": "Time to dry filament",
               "humidity": "Humidity is high",
               "fm_new": "New spools in the Filament Manager",
-              "month_summary": "Monthly print summary"
+              "month_summary": "Monthly print summary",
+              "maint": "Printer maintenance due",
+              "stock_check": "Time to weigh spools"
             }
           }
         }
@@ -142,7 +146,9 @@
         "dry": "Time to dry filament",
         "humidity": "Humidity is high",
         "fm_new": "New spools in the Filament Manager",
-        "month_summary": "Monthly print summary"
+        "month_summary": "Monthly print summary",
+        "maint": "Printer maintenance due",
+        "stock_check": "Time to weigh spools"
       }
     },
     "print_state": {
@@ -196,6 +202,9 @@
       },
       "month_success_rate": {
         "name": "Print success rate this month"
+      },
+      "print_hours": {
+        "name": "Print hours"
       }
     },
     "select": {
@@ -212,6 +221,9 @@
       },
       "mismatch_ext": {
         "name": "External spool {n} check"
+      },
+      "maintenance": {
+        "name": "Maintenance due"
       }
     }
   },
@@ -269,6 +281,21 @@
     },
     "bad_backup": {
       "message": "This is not a backup of Bambu Auto Filament Organiser."
+    },
+    "task_not_found": {
+      "message": "Maintenance task was not found."
+    },
+    "bad_task_kind": {
+      "message": "The task type must be plate, lube, nozzle or custom."
+    },
+    "task_name": {
+      "message": "A custom maintenance task needs a name."
+    },
+    "project_not_found": {
+      "message": "Project was not found."
+    },
+    "project_name": {
+      "message": "A project needs a name."
     }
   },
   "services": {
@@ -449,6 +476,10 @@
         "archived": {
           "name": "Archived",
           "description": "Hide the spool from the inventory."
+        },
+        "weighed": {
+          "name": "Weighed",
+          "description": "Date when the spool was last weighed (YYYY-MM-DD). Set automatically when you weigh the spool or change the remaining weight."
         }
       }
     },
@@ -747,6 +778,136 @@
         "backup": {
           "name": "Backup",
           "description": "The content of a backup file."
+        }
+      }
+    },
+    "save_maintenance": {
+      "name": "Save maintenance task",
+      "description": "Adds a maintenance task of a printer or changes how often it is due. Print hours come from the recorded prints.",
+      "fields": {
+        "printer": {
+          "name": "Printer",
+          "description": "Printer name or entry id. Leave empty for the first printer."
+        },
+        "task": {
+          "name": "Task",
+          "description": "Id of an existing task to change. Leave empty to add a new one."
+        },
+        "kind": {
+          "name": "Type",
+          "description": "plate (clean the build plate), lube (lubricate rods), nozzle (check the nozzle) or custom."
+        },
+        "name": {
+          "name": "Name",
+          "description": "Name of a custom task."
+        },
+        "every_h": {
+          "name": "Every (hours)",
+          "description": "Print hours between two times the task is due. 0 turns the reminder off."
+        }
+      }
+    },
+    "maintenance_done": {
+      "name": "Maintenance done",
+      "description": "Marks a maintenance task as done now and starts counting print hours again.",
+      "fields": {
+        "printer": {
+          "name": "Printer",
+          "description": "Printer name or entry id. Leave empty for the first printer."
+        },
+        "task": {
+          "name": "Task",
+          "description": "Id of the task."
+        }
+      }
+    },
+    "remove_maintenance": {
+      "name": "Remove maintenance task",
+      "description": "Deletes a maintenance task of a printer.",
+      "fields": {
+        "printer": {
+          "name": "Printer",
+          "description": "Printer name or entry id. Leave empty for the first printer."
+        },
+        "task": {
+          "name": "Task",
+          "description": "Id of the task."
+        }
+      }
+    },
+    "save_project": {
+      "name": "Save project",
+      "description": "Adds a project (a group of prints with a selling price) or changes one.",
+      "fields": {
+        "project": {
+          "name": "Project",
+          "description": "Id of an existing project to change. Leave empty to add a new one."
+        },
+        "name": {
+          "name": "Name",
+          "description": "Name of the project."
+        },
+        "customer": {
+          "name": "Customer",
+          "description": "Who the prints are for."
+        },
+        "pieces": {
+          "name": "Pieces",
+          "description": "How many pieces the project makes (for the price per piece)."
+        },
+        "extra": {
+          "name": "Other costs",
+          "description": "Packaging, labour and other costs added to the cost of the prints."
+        },
+        "margin": {
+          "name": "Margin (%)",
+          "description": "Margin added to the total cost to get the selling price."
+        },
+        "closed": {
+          "name": "Closed",
+          "description": "A closed project gets no new prints."
+        },
+        "note": {
+          "name": "Note",
+          "description": "Free text."
+        },
+        "active": {
+          "name": "New prints go here",
+          "description": "On: finished prints are put into this project. Off: stops that if this project is the active one."
+        }
+      }
+    },
+    "remove_project": {
+      "name": "Remove project",
+      "description": "Deletes a project. Its prints stay, without a project.",
+      "fields": {
+        "project": {
+          "name": "Project",
+          "description": "Id of the project."
+        }
+      }
+    },
+    "set_print_project": {
+      "name": "Set project of a print",
+      "description": "Puts a recorded print into a project or takes it out of one.",
+      "fields": {
+        "print_id": {
+          "name": "Print",
+          "description": "Id of the print from the print history."
+        },
+        "project": {
+          "name": "Project",
+          "description": "Id of the project. Leave empty to take the print out of its project."
+        }
+      }
+    },
+    "report": {
+      "name": "Monthly report",
+      "description": "Returns the prints of a month with costs and totals, for bookkeeping.",
+      "fields": {
+        "month": {
+          "name": "Month",
+          "description": "Month as YYYY-MM."
         }
       }
     }

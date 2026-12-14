@@ -68,7 +68,8 @@
           "fm_daily": "Bambu Filament Manager'ı her gün kontrol et",
           "dry_days": "Kurutma hatırlatıcısı (gün sonra)",
           "humidity_sensor": "Nem sensörü (isteğe bağlı)",
-          "humidity_max": "En yüksek nem (%)"
+          "humidity_max": "En yüksek nem (%)",
+          "stock_check_days": "Stok kontrolü hatırlatması (gün)"
         },
         "data_description": {
           "low_threshold": "Bir rengin (aynı malzeme, renk ve yüzeydeki tüm makaralar) uyarı aldığınız toplam gram miktarı.",
@@ -86,7 +87,8 @@
           "fm_daily": "Günde bir kez (10:00) Filament Manager yeni makaralar için kontrol edilir. Onları eklemek için düğmeli bir bildirim alırsınız; hiçbir şey kendiliğinden eklenmez.",
           "dry_days": "Makara düzenleyicide ayarlanan kurutma tarihinden bu kadar gün sonra AMS'deki bir makarayı kurutmanızı hatırlatır. 0 kapatır.",
           "humidity_sensor": "Filamentinizin bulunduğu yerdeki nem, ör. AMS nemi veya kurutma kutunuzdaki bir sensör. Kartta gösterilir, çok yüksek olduğunda bildirim gönderilir.",
-          "humidity_max": "Bu nemin üzerinde bildirim alırsınız."
+          "humidity_max": "Bu nemin üzerinde bildirim alırsınız.",
+          "stock_check_days": "Bu kadar gündür tartılmamış makaralar için haftada bir hatırlatır. 0 kapatır."
         },
         "sections": {
           "notify_by_kind": {
@@ -102,7 +104,9 @@
               "dry": "Filamenti kurutma zamanı",
               "humidity": "Nem yüksek",
               "fm_new": "Filament Manager'da yeni makaralar",
-              "month_summary": "Aylık baskı özeti"
+              "month_summary": "Aylık baskı özeti",
+              "maint": "Yazıcı bakımı gerekiyor",
+              "stock_check": "Makaraları tartma zamanı"
             }
           }
         }
@@ -142,7 +146,9 @@
         "dry": "Filamenti kurutma zamanı",
         "humidity": "Nem yüksek",
         "fm_new": "Filament Manager'da yeni makaralar",
-        "month_summary": "Aylık baskı özeti"
+        "month_summary": "Aylık baskı özeti",
+        "maint": "Yazıcı bakımı gerekiyor",
+        "stock_check": "Makaraları tartma zamanı"
       }
     },
     "print_state": {
@@ -196,6 +202,9 @@
       },
       "month_success_rate": {
         "name": "Bu ayki baskı başarı oranı"
+      },
+      "print_hours": {
+        "name": "Baskı saatleri"
       }
     },
     "select": {
@@ -212,6 +221,9 @@
       },
       "mismatch_ext": {
         "name": "Harici makara {n} kontrolü"
+      },
+      "maintenance": {
+        "name": "Bakım gerekiyor"
       }
     }
   },
@@ -269,6 +281,21 @@
     },
     "bad_backup": {
       "message": "Bu bir Bambu Auto Filament Organiser yedeği değil."
+    },
+    "task_not_found": {
+      "message": "Bakım görevi bulunamadı."
+    },
+    "bad_task_kind": {
+      "message": "Görev türü plate, lube, nozzle veya custom olmalıdır."
+    },
+    "task_name": {
+      "message": "Özel bir bakım görevinin adı olmalıdır."
+    },
+    "project_not_found": {
+      "message": "Proje bulunamadı."
+    },
+    "project_name": {
+      "message": "Bir projenin adı olmalıdır."
     }
   },
   "services": {
@@ -449,6 +476,10 @@
         "archived": {
           "name": "Arşivlendi",
           "description": "Makarayı stoktan gizle."
+        },
+        "weighed": {
+          "name": "Tartıldı",
+          "description": "Makaranın en son tartıldığı tarih (YYYY-MM-DD). Makarayı tarttığınızda veya kalan ağırlığı değiştirdiğinizde otomatik ayarlanır."
         }
       }
     },
@@ -747,6 +778,136 @@
         "backup": {
           "name": "Yedek",
           "description": "Bir yedek dosyasının içeriği."
+        }
+      }
+    },
+    "save_maintenance": {
+      "name": "Bakım görevini kaydet",
+      "description": "Bir yazıcıya bakım görevi ekler veya ne sıklıkla gerektiğini değiştirir. Baskı saatleri kaydedilen baskılardan gelir.",
+      "fields": {
+        "printer": {
+          "name": "Yazıcı",
+          "description": "Yazıcı adı veya kayıt kimliği. Boş bırakılırsa ilk yazıcı kullanılır."
+        },
+        "task": {
+          "name": "Görev",
+          "description": "Değiştirilecek mevcut görevin kimliği. Yeni eklemek için boş bırakın."
+        },
+        "kind": {
+          "name": "Tür",
+          "description": "plate (baskı plakasını temizle), lube (milleri yağla), nozzle (nozulu kontrol et) veya custom."
+        },
+        "name": {
+          "name": "Ad",
+          "description": "Özel görevin adı."
+        },
+        "every_h": {
+          "name": "Her (saat)",
+          "description": "Görevin gerektiği iki zaman arasındaki baskı saati. 0 hatırlatmayı kapatır."
+        }
+      }
+    },
+    "maintenance_done": {
+      "name": "Bakım yapıldı",
+      "description": "Bir bakım görevini şimdi yapıldı olarak işaretler ve baskı saatlerini yeniden saymaya başlar.",
+      "fields": {
+        "printer": {
+          "name": "Yazıcı",
+          "description": "Yazıcı adı veya kayıt kimliği. Boş bırakılırsa ilk yazıcı kullanılır."
+        },
+        "task": {
+          "name": "Görev",
+          "description": "Görevin kimliği."
+        }
+      }
+    },
+    "remove_maintenance": {
+      "name": "Bakım görevini kaldır",
+      "description": "Bir yazıcının bakım görevini siler.",
+      "fields": {
+        "printer": {
+          "name": "Yazıcı",
+          "description": "Yazıcı adı veya kayıt kimliği. Boş bırakılırsa ilk yazıcı kullanılır."
+        },
+        "task": {
+          "name": "Görev",
+          "description": "Görevin kimliği."
+        }
+      }
+    },
+    "save_project": {
+      "name": "Projeyi kaydet",
+      "description": "Bir proje (satış fiyatı olan baskı grubu) ekler veya değiştirir.",
+      "fields": {
+        "project": {
+          "name": "Proje",
+          "description": "Değiştirilecek mevcut projenin kimliği. Yeni eklemek için boş bırakın."
+        },
+        "name": {
+          "name": "Ad",
+          "description": "Projenin adı."
+        },
+        "customer": {
+          "name": "Müşteri",
+          "description": "Baskıların kimin için olduğu."
+        },
+        "pieces": {
+          "name": "Adet",
+          "description": "Projenin kaç adet ürettiği (adet başına fiyat için)."
+        },
+        "extra": {
+          "name": "Diğer maliyetler",
+          "description": "Baskıların maliyetine eklenen ambalaj, işçilik ve diğer maliyetler."
+        },
+        "margin": {
+          "name": "Kâr marjı (%)",
+          "description": "Satış fiyatını bulmak için toplam maliyete eklenen marj."
+        },
+        "closed": {
+          "name": "Kapalı",
+          "description": "Kapalı bir projeye yeni baskı eklenmez."
+        },
+        "note": {
+          "name": "Not",
+          "description": "Serbest metin."
+        },
+        "active": {
+          "name": "Yeni baskılar buraya gider",
+          "description": "Açık: biten baskılar bu projeye konur. Kapalı: bu proje etkin olan ise bunu durdurur."
+        }
+      }
+    },
+    "remove_project": {
+      "name": "Projeyi kaldır",
+      "description": "Bir projeyi siler. Baskıları projesiz olarak kalır.",
+      "fields": {
+        "project": {
+          "name": "Proje",
+          "description": "Projenin kimliği."
+        }
+      }
+    },
+    "set_print_project": {
+      "name": "Baskının projesini ayarla",
+      "description": "Kaydedilmiş bir baskıyı projeye koyar veya projeden çıkarır.",
+      "fields": {
+        "print_id": {
+          "name": "Baskı",
+          "description": "Baskı geçmişindeki baskının kimliği."
+        },
+        "project": {
+          "name": "Proje",
+          "description": "Projenin kimliği. Baskıyı projesinden çıkarmak için boş bırakın."
+        }
+      }
+    },
+    "report": {
+      "name": "Aylık rapor",
+      "description": "Bir ayın baskılarını maliyetler ve toplamlarla birlikte döndürür, muhasebe için.",
+      "fields": {
+        "month": {
+          "name": "Ay",
+          "description": "YYYY-MM biçiminde ay."
         }
       }
     }

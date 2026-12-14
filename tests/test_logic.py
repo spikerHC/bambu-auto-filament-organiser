@@ -420,6 +420,94 @@ def test_backup_checks_and_printer_mapping():
     assert map_backup_printers(saved[:1], [("new", "Other")]) == {"new": 0}
 
 
+def test_maint_status():
+    tasks = {
+        "plate": {"id": "plate", "kind": "plate", "every_h": 25, "last_h": 0},
+        "lube": {"id": "lube", "kind": "lube", "every_h": 200, "last_h": 10},
+        "off": {"id": "off", "kind": "custom", "name": "x", "every_h": 0, "last_h": 0},
+    }
+    rows = logic.maint_status(tasks, 30.0)
+    assert [r["id"] for r in rows] == ["plate", "lube", "off"]
+    plate = rows[0]
+    assert plate["used_h"] == 30 and plate["left_h"] == -5 and plate["due"] and plate["pct"] == 120
+    assert rows[1]["used_h"] == 20 and not rows[1]["due"] and rows[1]["pct"] == 10
+    assert not rows[2]["due"]
+    assert logic.maint_status(tasks, 5)[1]["used_h"] == 0  # never negative
+
+
+def test_project_totals():
+    proj = {"id": "p1", "pieces": 4, "extra": 2.0, "margin": 50}
+    recs = [
+        {"project": "p1", "total_g": 10, "started": 1000, "ended": 4600, "cost": {"material": 1.0, "energy": 0.5, "total": 1.5}},
+        {"project": "p1", "total_g": 5, "started": 1000, "ended": 2800, "cost": {"total": 1.0, "material": 0.8, "energy": 0.2}},
+        {"project": "p1", "total_g": 99, "reverted": True, "cost": {"total": 50}},
+        {"project": "other", "total_g": 99, "cost": {"total": 50}},
+        {"total_g": 99},
+    ]
+    t = logic.project_totals(proj, recs)
+    assert t["prints"] == 2 and t["grams"] == 15 and t["hours"] == 1.5
+    assert t["material"] == 1.8 and t["energy"] == 0.7 and t["cost"] == 2.5
+    assert t["total_cost"] == 4.5 and t["price"] == 6.75 and t["price_piece"] == 1.69 and t["profit"] == 2.25
+    empty = logic.project_totals({"id": "z"}, [])
+    assert empty["prints"] == 0 and empty["price"] == 0 and empty["price_piece"] == 0
+
+
+def test_price_per_kg():
+    spools = [
+        {"brand": "A", "material": "PLA", "net_g": 1000, "price": 20},
+        {"brand": "A", "material": "PLA", "product": "PLA Matte", "net_g": 500, "price": 15, "empty": True},
+        {"brand": "B", "material": "PETG", "net_g": 1000, "price": 15},
+        {"brand": "B", "material": "PETG", "net_g": 1000, "price": None},
+        {"brand": "", "material": "ABS", "net_g": 0, "price": 10},
+    ]
+    res = logic.price_per_kg(spools)
+    assert [r["name"] for r in res["brand"]] == ["B", "A"]
+    a = res["brand"][1]
+    assert a["spools"] == 2 and a["avg"] == 23.33 and a["min"] == 20 and a["max"] == 30
+    assert [r["name"] for r in res["type"]] == ["B PETG", "A PLA", "A PLA Matte"]
+
+
+def test_stale_spools():
+    from datetime import date
+
+    today = date(2026, 6, 1)
+    spools = [
+        {"id": "1", "code": "A", "weighed": "2026-05-30"},
+        {"id": "2", "code": "B", "weighed": "2026-01-01"},
+        {"id": "3", "code": "C"},
+        {"id": "4", "code": "D", "weighed": "junk"},
+        {"id": "5", "code": "E", "weighed": "2025-01-01", "empty": True},
+        {"id": "6", "code": "F", "weighed": "2025-01-01", "archived": True},
+        {"id": "7", "code": "G", "weighed": "2026-04-02"},
+    ]
+    out = logic.stale_spools(spools, today, 60)
+    assert [(r["code"], r["days"]) for r in out] == [("C", None), ("D", None), ("B", 151)]
+    assert logic.stale_spools(spools, today, 0) == []
+
+
+def test_notice_kinds_maint_and_stock():
+    assert logic.notice_kind("maint_plate") == "maint" and logic.notice_kind("stock_check") == "stock_check"
+
+
+def test_report():
+    import datetime as dt
+
+    def month_of(ts):
+        return dt.datetime.fromtimestamp(ts, dt.timezone.utc).strftime("%Y-%m")
+
+    jan = dt.datetime(2026, 1, 10, 12, tzinfo=dt.timezone.utc).timestamp()
+    feb = dt.datetime(2026, 2, 10, 12, tzinfo=dt.timezone.utc).timestamp()
+    rec = lambda **k: {"name": "x", "state": "finish", "ended": jan, "started": jan - 3600, "total_g": 10, "cost": {"material": 1, "energy": 0.5, "total": 1.5, "kwh": 0.2}, "parts": [{"grams": 10, "cost": 1, "material": "PLA", "brand": "A"}], **k}  # noqa: E731
+    printers = [("P1", [rec(), rec(project="p", total_g=30, parts=[{"grams": 30, "cost": 3, "material": "PETG", "brand": "B"}]), rec(ended=feb), rec(reverted=True)])]
+    res = logic.report("2026-01", printers, {"p": {"name": "Lamp"}}, month_of)
+    assert len(res["prints"]) == 2 and res["prints"][0]["printer"] == "P1" and res["prints"][1]["project"] == "Lamp"
+    assert res["totals"]["prints"] == 2 and res["totals"]["grams"] == 40 and res["totals"]["hours"] == 2 and res["totals"]["total"] == 3 and res["totals"]["kwh"] == 0.4
+    assert res["by_material"] == [["PETG", 30, 3], ["PLA", 10, 1]]
+    assert [r[0] for r in res["by_brand"]] == ["B", "A"]
+    assert res["by_project"] == [["Lamp", 1, 30, 1.5]]
+    assert logic.report("2026-03", printers, {}, month_of)["prints"] == []
+
+
 # ---- 1.5 statistics: outcomes, waste, days, top prints ----
 
 

@@ -68,7 +68,8 @@
           "fm_daily": "Katru dienu pārbaudīt Bambu Filament Manager",
           "dry_days": "Atgādinājums žāvēt pēc (dienām)",
           "humidity_sensor": "Mitruma sensors (neobligāti)",
-          "humidity_max": "Augstākais mitrums (%)"
+          "humidity_max": "Augstākais mitrums (%)",
+          "stock_check_days": "Krājumu pārbaudes atgādinājums pēc (dienām)"
         },
         "data_description": {
           "low_threshold": "Vienas krāsas kopējie grami (visas tā paša materiāla, krāsas un virsmas spoles), pie kuriem saņemat brīdinājumu.",
@@ -86,7 +87,8 @@
           "fm_daily": "Reizi dienā (10:00) Filament Manager tiek pārbaudīts, vai nav jaunu spoļu. Jūs saņemat paziņojumu ar pogu to pievienošanai; nekas netiek pievienots pats.",
           "dry_days": "Atgādina izžāvēt spoli AMS tik dienas pēc žāvēšanas datuma, kas iestatīts spoles redaktorā. 0 izslēdz.",
           "humidity_sensor": "Mitrums pie jūsu filamenta, piem., AMS mitrums vai sensors žāvēšanas kastē. Rādīts kartītē, ar paziņojumu, ja tas ir pārāk augsts.",
-          "humidity_max": "Virs šī mitruma saņemat paziņojumu."
+          "humidity_max": "Virs šī mitruma saņemat paziņojumu.",
+          "stock_check_days": "Reizi nedēļā atgādina nosvērt spoles, kas nav svērtas tik dienu. 0 izslēdz."
         },
         "sections": {
           "notify_by_kind": {
@@ -102,7 +104,9 @@
               "dry": "Laiks žāvēt filamentu",
               "humidity": "Mitrums ir augsts",
               "fm_new": "Jaunas spoles Filament Manager",
-              "month_summary": "Mēneša drukas kopsavilkums"
+              "month_summary": "Mēneša drukas kopsavilkums",
+              "maint": "Jāveic printera apkope",
+              "stock_check": "Laiks nosvērt spoles"
             }
           }
         }
@@ -142,7 +146,9 @@
         "dry": "Laiks žāvēt filamentu",
         "humidity": "Mitrums ir augsts",
         "fm_new": "Jaunas spoles Filament Manager",
-        "month_summary": "Mēneša drukas kopsavilkums"
+        "month_summary": "Mēneša drukas kopsavilkums",
+        "maint": "Jāveic printera apkope",
+        "stock_check": "Laiks nosvērt spoles"
       }
     },
     "print_state": {
@@ -196,6 +202,9 @@
       },
       "month_success_rate": {
         "name": "Drukas sekmīgums šomēnes"
+      },
+      "print_hours": {
+        "name": "Drukas stundas"
       }
     },
     "select": {
@@ -212,6 +221,9 @@
       },
       "mismatch_ext": {
         "name": "Ārējās spoles {n} pārbaude"
+      },
+      "maintenance": {
+        "name": "Jāveic apkope"
       }
     }
   },
@@ -269,6 +281,21 @@
     },
     "bad_backup": {
       "message": "Šī nav Bambu Auto Filament Organiser rezerves kopija."
+    },
+    "task_not_found": {
+      "message": "Apkopes uzdevums nav atrasts."
+    },
+    "bad_task_kind": {
+      "message": "Uzdevuma veidam jābūt plate, lube, nozzle vai custom."
+    },
+    "task_name": {
+      "message": "Savam apkopes uzdevumam nepieciešams nosaukums."
+    },
+    "project_not_found": {
+      "message": "Projekts nav atrasts."
+    },
+    "project_name": {
+      "message": "Projektam nepieciešams nosaukums."
     }
   },
   "services": {
@@ -449,6 +476,10 @@
         "archived": {
           "name": "Arhivēta",
           "description": "Paslēpt spoli no krājuma."
+        },
+        "weighed": {
+          "name": "Nosvērta",
+          "description": "Spoles pēdējās nosvēršanas datums (YYYY-MM-DD). Tiek iestatīts automātiski, kad nosverat spoli vai mainiet atlikušo svaru."
         }
       }
     },
@@ -747,6 +778,136 @@
         "backup": {
           "name": "Rezerves kopija",
           "description": "Rezerves kopijas faila saturs."
+        }
+      }
+    },
+    "save_maintenance": {
+      "name": "Saglabāt apkopes uzdevumu",
+      "description": "Pievieno printera apkopes uzdevumu vai maina, cik bieži tas jāveic. Drukas stundas tiek ņemtas no ierakstītajām drukām.",
+      "fields": {
+        "printer": {
+          "name": "Printeris",
+          "description": "Printera nosaukums vai ieraksta ID. Atstājiet tukšu pirmajam printerim."
+        },
+        "task": {
+          "name": "Uzdevums",
+          "description": "Esoša uzdevuma ID, ko mainīt. Atstājiet tukšu, lai pievienotu jaunu."
+        },
+        "kind": {
+          "name": "Veids",
+          "description": "plate (notīrīt pamatni), lube (ieeļļot stieņus), nozzle (pārbaudīt sprauslu) vai custom."
+        },
+        "name": {
+          "name": "Nosaukums",
+          "description": "Pielāgotā uzdevuma nosaukums."
+        },
+        "every_h": {
+          "name": "Ik pēc (stundām)",
+          "description": "Drukas stundas starp diviem uzdevuma atgādinājumiem. 0 izslēdz atgādinājumu."
+        }
+      }
+    },
+    "maintenance_done": {
+      "name": "Apkope veikta",
+      "description": "Atzīmē apkopes uzdevumu kā veiktu tagad un sāk skaitīt drukas stundas no jauna.",
+      "fields": {
+        "printer": {
+          "name": "Printeris",
+          "description": "Printera nosaukums vai ieraksta ID. Atstājiet tukšu pirmajam printerim."
+        },
+        "task": {
+          "name": "Uzdevums",
+          "description": "Uzdevuma ID."
+        }
+      }
+    },
+    "remove_maintenance": {
+      "name": "Noņemt apkopes uzdevumu",
+      "description": "Dzēš printera apkopes uzdevumu.",
+      "fields": {
+        "printer": {
+          "name": "Printeris",
+          "description": "Printera nosaukums vai ieraksta ID. Atstājiet tukšu pirmajam printerim."
+        },
+        "task": {
+          "name": "Uzdevums",
+          "description": "Uzdevuma ID."
+        }
+      }
+    },
+    "save_project": {
+      "name": "Saglabāt projektu",
+      "description": "Pievieno projektu (drukas grupu ar pārdošanas cenu) vai maina esošu.",
+      "fields": {
+        "project": {
+          "name": "Projekts",
+          "description": "Esoša projekta ID, ko mainīt. Atstājiet tukšu, lai pievienotu jaunu."
+        },
+        "name": {
+          "name": "Nosaukums",
+          "description": "Projekta nosaukums."
+        },
+        "customer": {
+          "name": "Klients",
+          "description": "Kam druka paredzēta."
+        },
+        "pieces": {
+          "name": "Gabali",
+          "description": "Cik gabalu projekts ražo (cenai par gabalu)."
+        },
+        "extra": {
+          "name": "Citas izmaksas",
+          "description": "Iepakojums, darbs un citas izmaksas, ko pieskaita drukas izmaksām."
+        },
+        "margin": {
+          "name": "Uzcenojums (%)",
+          "description": "Uzcenojums, ko pieskaita kopējām izmaksām, lai iegūtu pārdošanas cenu."
+        },
+        "closed": {
+          "name": "Slēgts",
+          "description": "Slēgtam projektam netiek pievienotas jaunas drukas."
+        },
+        "note": {
+          "name": "Piezīme",
+          "description": "Brīvs teksts."
+        },
+        "active": {
+          "name": "Jaunās drukas nonāk šeit",
+          "description": "Ieslēgts: pabeigtās drukas tiek ievietotas šajā projektā. Izslēgts: tas beidzas, ja šis projekts ir aktīvais."
+        }
+      }
+    },
+    "remove_project": {
+      "name": "Noņemt projektu",
+      "description": "Dzēš projektu. Tā drukas paliek, bez projekta.",
+      "fields": {
+        "project": {
+          "name": "Projekts",
+          "description": "Projekta ID."
+        }
+      }
+    },
+    "set_print_project": {
+      "name": "Iestatīt drukas projektu",
+      "description": "Ievieto ierakstītu druku projektā vai izņem to no projekta.",
+      "fields": {
+        "print_id": {
+          "name": "Druka",
+          "description": "Drukas ID no drukas vēstures."
+        },
+        "project": {
+          "name": "Projekts",
+          "description": "Projekta ID. Atstājiet tukšu, lai izņemtu druku no projekta."
+        }
+      }
+    },
+    "report": {
+      "name": "Mēneša pārskats",
+      "description": "Atgriež mēneša drukas ar izmaksām un kopsummām grāmatvedībai.",
+      "fields": {
+        "month": {
+          "name": "Mēnesis",
+          "description": "Mēnesis formātā YYYY-MM."
         }
       }
     }

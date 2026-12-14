@@ -68,7 +68,8 @@
           "fm_daily": "Kontrollér Bambu Filament Manager hver dag",
           "dry_days": "Påmindelse om tørring efter (dage)",
           "humidity_sensor": "Fugtsensor (valgfrit)",
-          "humidity_max": "Højeste luftfugtighed (%)"
+          "humidity_max": "Højeste luftfugtighed (%)",
+          "stock_check_days": "Påmindelse om lagertjek efter (dage)"
         },
         "data_description": {
           "low_threshold": "Samlet antal gram af én farve (alle spoler med samme materiale, farve og overflade), hvor du får en advarsel.",
@@ -86,7 +87,8 @@
           "fm_daily": "Én gang om dagen (kl. 10:00) kontrolleres Filament Manager for nye spoler. Du får en notifikation med en knap til at tilføje dem; intet tilføjes af sig selv.",
           "dry_days": "Minder dig om at tørre en spole i AMS så mange dage efter tørringsdatoen, der er angivet i spoleeditoren. 0 slår det fra.",
           "humidity_sensor": "Luftfugtigheden ved dit filament, f.eks. AMS-fugtigheden eller en sensor i din tørreboks. Vises på kortet med en notifikation, når den er for høj.",
-          "humidity_max": "Over denne luftfugtighed får du en notifikation."
+          "humidity_max": "Over denne luftfugtighed får du en notifikation.",
+          "stock_check_days": "Minder dig én gang om ugen om at veje spoler, der ikke er vejet i så mange dage. 0 slår det fra."
         },
         "sections": {
           "notify_by_kind": {
@@ -102,7 +104,9 @@
               "dry": "Tid til at tørre filament",
               "humidity": "Høj luftfugtighed",
               "fm_new": "Nye spoler i Filament Manager",
-              "month_summary": "Månedlig printoversigt"
+              "month_summary": "Månedlig printoversigt",
+              "maint": "Vedligeholdelse af printeren forfalder",
+              "stock_check": "Tid til at veje spoler"
             }
           }
         }
@@ -142,7 +146,9 @@
         "dry": "Tid til at tørre filament",
         "humidity": "Høj luftfugtighed",
         "fm_new": "Nye spoler i Filament Manager",
-        "month_summary": "Månedlig printoversigt"
+        "month_summary": "Månedlig printoversigt",
+        "maint": "Vedligeholdelse af printeren forfalder",
+        "stock_check": "Tid til at veje spoler"
       }
     },
     "print_state": {
@@ -196,6 +202,9 @@
       },
       "month_success_rate": {
         "name": "Succesrate for print denne måned"
+      },
+      "print_hours": {
+        "name": "Printtimer"
       }
     },
     "select": {
@@ -212,6 +221,9 @@
       },
       "mismatch_ext": {
         "name": "Kontrol af ekstern spole {n}"
+      },
+      "maintenance": {
+        "name": "Vedligeholdelse forfalder"
       }
     }
   },
@@ -269,6 +281,21 @@
     },
     "bad_backup": {
       "message": "Dette er ikke en sikkerhedskopi af Bambu Auto Filament Organiser."
+    },
+    "task_not_found": {
+      "message": "Vedligeholdelsesopgaven blev ikke fundet."
+    },
+    "bad_task_kind": {
+      "message": "Opgavetypen skal være plate, lube, nozzle eller custom."
+    },
+    "task_name": {
+      "message": "En brugerdefineret vedligeholdelsesopgave skal have et navn."
+    },
+    "project_not_found": {
+      "message": "Projektet blev ikke fundet."
+    },
+    "project_name": {
+      "message": "Et projekt skal have et navn."
     }
   },
   "services": {
@@ -449,6 +476,10 @@
         "archived": {
           "name": "Arkiveret",
           "description": "Skjuler spolen på lageret."
+        },
+        "weighed": {
+          "name": "Vejet",
+          "description": "Datoen, hvor spolen sidst blev vejet (YYYY-MM-DD). Sættes automatisk, når du vejer spolen eller ændrer den resterende vægt."
         }
       }
     },
@@ -747,6 +778,136 @@
         "backup": {
           "name": "Sikkerhedskopi",
           "description": "Indholdet af en sikkerhedskopi."
+        }
+      }
+    },
+    "save_maintenance": {
+      "name": "Gem vedligeholdelsesopgave",
+      "description": "Tilføjer en vedligeholdelsesopgave til en printer eller ændrer, hvor ofte den forfalder. Printtimerne kommer fra de registrerede prints.",
+      "fields": {
+        "printer": {
+          "name": "Printer",
+          "description": "Printerens navn eller entry-id. Lad stå tomt for den første printer."
+        },
+        "task": {
+          "name": "Opgave",
+          "description": "Id på en eksisterende opgave, der skal ændres. Lad stå tomt for at tilføje en ny."
+        },
+        "kind": {
+          "name": "Type",
+          "description": "plate (rens byggepladen), lube (smør stængerne), nozzle (tjek dysen) eller custom."
+        },
+        "name": {
+          "name": "Navn",
+          "description": "Navnet på en brugerdefineret opgave."
+        },
+        "every_h": {
+          "name": "Hver (timer)",
+          "description": "Printtimer mellem to gange, opgaven forfalder. 0 slår påmindelsen fra."
+        }
+      }
+    },
+    "maintenance_done": {
+      "name": "Vedligeholdelse udført",
+      "description": "Markerer en vedligeholdelsesopgave som udført nu og begynder at tælle printtimer forfra.",
+      "fields": {
+        "printer": {
+          "name": "Printer",
+          "description": "Printerens navn eller entry-id. Lad stå tomt for den første printer."
+        },
+        "task": {
+          "name": "Opgave",
+          "description": "Opgavens id."
+        }
+      }
+    },
+    "remove_maintenance": {
+      "name": "Fjern vedligeholdelsesopgave",
+      "description": "Sletter en vedligeholdelsesopgave på en printer.",
+      "fields": {
+        "printer": {
+          "name": "Printer",
+          "description": "Printerens navn eller entry-id. Lad stå tomt for den første printer."
+        },
+        "task": {
+          "name": "Opgave",
+          "description": "Opgavens id."
+        }
+      }
+    },
+    "save_project": {
+      "name": "Gem projekt",
+      "description": "Tilføjer et projekt (en gruppe prints med en salgspris) eller ændrer et.",
+      "fields": {
+        "project": {
+          "name": "Projekt",
+          "description": "Id på et eksisterende projekt, der skal ændres. Lad stå tomt for at tilføje et nyt."
+        },
+        "name": {
+          "name": "Navn",
+          "description": "Projektets navn."
+        },
+        "customer": {
+          "name": "Kunde",
+          "description": "Hvem printsene er til."
+        },
+        "pieces": {
+          "name": "Stk.",
+          "description": "Hvor mange stykker projektet laver (til prisen pr. stk.)."
+        },
+        "extra": {
+          "name": "Andre omkostninger",
+          "description": "Emballage, arbejdsløn og andre omkostninger, der lægges oven i printsenes pris."
+        },
+        "margin": {
+          "name": "Avance (%)",
+          "description": "Avance, der lægges oven i de samlede omkostninger for at få salgsprisen."
+        },
+        "closed": {
+          "name": "Afsluttet",
+          "description": "Et afsluttet projekt får ikke flere nye prints."
+        },
+        "note": {
+          "name": "Note",
+          "description": "Fri tekst."
+        },
+        "active": {
+          "name": "Nye prints kommer hertil",
+          "description": "Til: færdige prints lægges i dette projekt. Fra: stopper det, hvis projektet er det aktive."
+        }
+      }
+    },
+    "remove_project": {
+      "name": "Fjern projekt",
+      "description": "Sletter et projekt. Dets prints bliver, men uden projekt.",
+      "fields": {
+        "project": {
+          "name": "Projekt",
+          "description": "Projektets id."
+        }
+      }
+    },
+    "set_print_project": {
+      "name": "Angiv projekt for et print",
+      "description": "Lægger et registreret print i et projekt eller tager det ud af et.",
+      "fields": {
+        "print_id": {
+          "name": "Print",
+          "description": "Id på printet fra printhistorikken."
+        },
+        "project": {
+          "name": "Projekt",
+          "description": "Projektets id. Lad stå tomt for at tage printet ud af dets projekt."
+        }
+      }
+    },
+    "report": {
+      "name": "Månedsrapport",
+      "description": "Returnerer en måneds prints med omkostninger og totaler, til bogføring.",
+      "fields": {
+        "month": {
+          "name": "Måned",
+          "description": "Måned som YYYY-MM."
         }
       }
     }
