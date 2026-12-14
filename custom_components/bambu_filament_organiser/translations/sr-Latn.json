@@ -1,0 +1,915 @@
+{
+  "config": {
+    "step": {
+      "no_printer": {
+        "title": "Štampač Bambu Lab nije pronađen",
+        "description": "Integracija Bambu Lab (ha-bambulab) nije pronađena ili još nema štampač. Prvo je instalirajte iz HACS-a ili nastavite i ručno izaberite entitete štampača."
+      },
+      "pick": {
+        "title": "Izaberite štampač",
+        "description": "Pronađeno je nekoliko štampača Bambu Lab. Izaberite onaj čiji filament treba brojati.",
+        "data": {
+          "printer": "Štampač"
+        }
+      },
+      "confirm": {
+        "title": "Štampač pronađen",
+        "description": "**{printer}** je pronađen automatski.\n\nStatus štampe: `{status}`\nTežina štampe: `{weight}`\nAMS slotovi ({count}):\n{trays}\n\nGrami svake štampe oduzimaju se od kalema u slotu koji ju je odštampao.",
+        "data": {
+          "use_found": "Koristi pronađene entitete"
+        },
+        "data_description": {
+          "use_found": "Isključite za ručni izbor entiteta."
+        }
+      },
+      "manual": {
+        "title": "Izaberite entitete štampača",
+        "description": "Izaberite senzore integracije Bambu Lab. Status štampe i težina štampe su obavezni, plus bar jedan AMS slot.",
+        "data": {
+          "printer_name": "Naziv štampača",
+          "print_status": "Status štampe",
+          "print_weight": "Težina štampe",
+          "print_progress": "Napredak štampe",
+          "subtask_name": "Naziv zadatka",
+          "active_tray": "Aktivna fioka",
+          "tray_1": "AMS slot 1",
+          "tray_2": "AMS slot 2",
+          "tray_3": "AMS slot 3",
+          "tray_4": "AMS slot 4",
+          "tray_ext": "Spoljni kalem"
+        }
+      }
+    },
+    "error": {
+      "no_trays": "Izaberite bar jedan AMS slot ili spoljni kalem."
+    },
+    "abort": {
+      "already_configured": "Svi pronađeni štampači su već podešeni. Svaki štampač se dodaje jednom; svi dele jednu zalihu kalemova.",
+      "single_instance_allowed": "Za sada je podržan samo jedan štampač."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Podešavanja Filament Organiser",
+        "data": {
+          "low_threshold": "Upozori kada boja padne na (g)",
+          "notify_targets": "Mobilna obaveštenja",
+          "persistent_notification": "Obaveštenja u Home Assistant-u",
+          "notify_kinds": "Obaveštenja za slanje",
+          "auto_assign": "Automatski dodeli kalemove",
+          "count_failed": "Broji neuspele i otkazane štampe",
+          "check_before_print": "Proveri filament pre štampe",
+          "energy_price": "Cena struje po kWh",
+          "energy_price_entity": "Entitet cene struje (opciono)",
+          "printer_power": "Prosečna snaga štampača (W)",
+          "energy_sensor": "Brojilo energije utičnice štampača (opciono)",
+          "power_sensor": "Senzor snage utičnice štampača (opciono)",
+          "fm_daily": "Svaki dan proveri Bambu Filament Manager",
+          "dry_days": "Podsetnik za sušenje posle (dana)",
+          "humidity_sensor": "Senzor vlažnosti (opciono)",
+          "humidity_max": "Najveća vlažnost (%)",
+          "stock_check_days": "Podsetnik za proveru zaliha (dani)"
+        },
+        "data_description": {
+          "low_threshold": "Ukupni grami jedne boje (svi kalemovi istog materijala, boje i površine) pri kojima dobijate upozorenje.",
+          "notify_targets": "Usluge obaveštenja aplikacije Home Assistant na vašem telefonu, npr. mobile_app_iphone.",
+          "persistent_notification": "Prikaži upozorenja na listi obaveštenja Home Assistant-a.",
+          "notify_kinds": "Izaberite obaveštenja koja želite. Štampa završena je isključena dok je ne uključite.",
+          "auto_assign": "Kada AMS prijavi filament koji jasno odgovara jednom kalemu na zalihi, taj kalem se sam stavlja u slot.",
+          "count_failed": "Oduzmi deo filamenta odštampan pre zaustavljanja štampe, prema napretku štampe. Grami su procena; za tačnu vrednost izmerite kalem.",
+          "check_before_print": "Kada štampa počne, a kalem ima manje filamenta nego što štampi treba, odmah dobijate obaveštenje.",
+          "energy_price": "Koristi se za energetski deo troška štampe, u valuti Home Assistant-a.",
+          "energy_price_entity": "Senzor ili broj sa trenutnom cenom po kWh, za vremenske ili dinamičke tarife (Tempo, viša/niža tarifa, Tibber, Nord Pool …). Energija štampe sabira se minut po minut po ceni tog minuta. Rade jedinice po kWh, MWh, Wh i u centima. Kada nema broja, koristi se fiksna cena iznad.",
+          "printer_power": "Koristi se kada brojilo energije nije podešeno. Bambu Lab A1 ili P1 sa PLA troši u proseku oko 100 W.",
+          "energy_sensor": "Senzor energije (kWh) pametne utičnice na kojoj je štampač. Kada je podešen, meri se stvarna potrošnja svake štampe.",
+          "power_sensor": "Senzor snage (W) pametne utičnice. Njegova očitavanja se za svaku štampu sabiraju u kWh, za utičnice bez brojila energije ili sa brojilom koje se retko ažurira. Ako je podešeno i brojilo energije, koristi se brojilo.",
+          "fm_daily": "Jednom dnevno (u 10:00) Filament Manager se proverava zbog novih kalemova. Dobijate obaveštenje sa dugmetom za njihovo dodavanje; ništa se ne dodaje samo.",
+          "dry_days": "Podseća vas da osušite kalem u AMS-u toliko dana posle datuma sušenja podešenog u uređivaču kalema. 0 isključuje.",
+          "humidity_sensor": "Vlažnost kod vašeg filamenta, npr. vlažnost AMS-a ili senzor u kutiji za sušenje. Prikazuje se na kartici, sa obaveštenjem kada je previsoka.",
+          "humidity_max": "Iznad ove vlažnosti dobijate obaveštenje.",
+          "stock_check_days": "Jednom nedeljno podseća da izvagate kalemove koji nisu vagani toliko dana. 0 ga isključuje."
+        },
+        "sections": {
+          "notify_by_kind": {
+            "name": "Odredišta obaveštenja po vrsti",
+            "description": "Ostavite vrstu praznom da ide na mobilna obaveštenja iznad. Izaberite druge usluge obaveštenja da tu vrstu pošaljete negde drugde.",
+            "data": {
+              "low": "Filament je pri kraju",
+              "not_enough": "Nedovoljno filamenta za štampu",
+              "print_done": "Štampa završena",
+              "empty": "Kalem je prazan",
+              "unassigned": "Potrošnja filamenta nije dodeljena",
+              "slot": "Kalem u AMS-u (nepoznat ili automatski dodeljen)",
+              "dry": "Vreme je za sušenje filamenta",
+              "humidity": "Vlažnost je visoka",
+              "fm_new": "Novi kalemovi u Filament Manager-u",
+              "month_summary": "Mesečni rezime štampe",
+              "maint": "Potrebno je održavanje štampača",
+              "stock_check": "Vreme je za vaganje kalemova"
+            }
+          }
+        }
+      }
+    }
+  },
+  "selector": {
+    "printer": {
+      "options": {
+        "manual": "Ručno izaberi entitete"
+      }
+    },
+    "finish": {
+      "options": {
+        "matte": "Mat",
+        "silk": "Svila",
+        "wood": "Drvo",
+        "marble": "Mermer",
+        "galaxy": "Galaksija",
+        "rainbow": "Duga",
+        "neon": "Neon",
+        "clear": "Providno",
+        "stone": "Kamen",
+        "dual": "Dvobojno",
+        "tri": "Trobojno",
+        "gradient": "Prelaz"
+      }
+    },
+    "notify_kind": {
+      "options": {
+        "low": "Filament je pri kraju",
+        "not_enough": "Nedovoljno filamenta za štampu",
+        "print_done": "Štampa završena",
+        "empty": "Kalem je prazan",
+        "unassigned": "Potrošnja filamenta nije dodeljena",
+        "slot": "Kalem u AMS-u (nepoznat ili automatski dodeljen)",
+        "dry": "Vreme je za sušenje filamenta",
+        "humidity": "Vlažnost je visoka",
+        "fm_new": "Novi kalemovi u Filament Manager-u",
+        "month_summary": "Mesečni rezime štampe",
+        "maint": "Potrebno je održavanje štampača",
+        "stock_check": "Vreme je za vaganje kalemova"
+      }
+    },
+    "print_state": {
+      "options": {
+        "finish": "Završena",
+        "failed": "Neuspela",
+        "cancelled": "Otkazana"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "slot": {
+        "name": "Slot {slot}"
+      },
+      "slot_ext": {
+        "name": "Spoljni kalem{n}"
+      },
+      "stock": {
+        "name": "Filament na zalihi"
+      },
+      "low": {
+        "name": "Boje pri kraju"
+      },
+      "last_print": {
+        "name": "Poslednja štampa"
+      },
+      "print_count": {
+        "name": "Zabeležene štampe"
+      },
+      "unassigned": {
+        "name": "Filament bez slota"
+      },
+      "print_cost": {
+        "name": "Trošak štampe"
+      },
+      "month_usage": {
+        "name": "Filament ovog meseca"
+      },
+      "month_cost": {
+        "name": "Troškovi štampe ovog meseca"
+      },
+      "week_cost": {
+        "name": "Troškovi štampe ove nedelje"
+      },
+      "year_cost": {
+        "name": "Troškovi štampe ove godine"
+      },
+      "month_waste": {
+        "name": "Bačen filament ovog meseca"
+      },
+      "month_success_rate": {
+        "name": "Uspešnost štampe ovog meseca"
+      },
+      "print_hours": {
+        "name": "Sati štampe"
+      }
+    },
+    "select": {
+      "spool": {
+        "name": "Kalem u slotu {slot}"
+      },
+      "spool_ext": {
+        "name": "Kalem na spoljnom držaču{n}"
+      }
+    },
+    "binary_sensor": {
+      "mismatch": {
+        "name": "Provera slota {slot}"
+      },
+      "mismatch_ext": {
+        "name": "Provera spoljnog kalema {n}"
+      },
+      "maintenance": {
+        "name": "Potrebno je održavanje"
+      }
+    }
+  },
+  "exceptions": {
+    "not_loaded": {
+      "message": "Bambu Auto Filament Organiser nije podešen."
+    },
+    "spool_not_found": {
+      "message": "Kalem {spool} nije pronađen na zalihi."
+    },
+    "bad_number": {
+      "message": "{field} mora biti broj 0 ili veći."
+    },
+    "brand_required": {
+      "message": "Unesite marku."
+    },
+    "slot_empty": {
+      "message": "Slot {slot} je prazan ili AMS ne prijavljuje njegov filament."
+    },
+    "unknown_slot": {
+      "message": "Nepoznat slot {slot}. Dostupni: {slots}."
+    },
+    "print_not_found": {
+      "message": "Nije pronađena štampa za poništavanje."
+    },
+    "bad_abbr": {
+      "message": "Skraćenica {abbr} nije ispravna. Koristite 1 do 4 slova ili cifre sa bar jednim slovom."
+    },
+    "abbr_taken": {
+      "message": "Skraćenicu {abbr} već koristi {brand}."
+    },
+    "material_required": {
+      "message": "Unesite materijal."
+    },
+    "material_builtin": {
+      "message": "{material} je već na listi materijala."
+    },
+    "fm_not_found": {
+      "message": "Bambu Filament Manager nije pronađen. Dodajte unos Filament Inventory u integraciji Bambu Lab (verzija 3.0 ili novija)."
+    },
+    "fm_nothing_to_undo": {
+      "message": "Nema uvoza za poništavanje."
+    },
+    "printer_not_found": {
+      "message": "Štampač {printer} nije pronađen. Štampači: {printers}."
+    },
+    "template_not_found": {
+      "message": "Šablon {template} nije pronađen."
+    },
+    "template_fields": {
+      "message": "Za šablon navedite kalem ili bar marku ili materijal."
+    },
+    "template_exists": {
+      "message": "Šablon sa nazivom {template} već postoji."
+    },
+    "bad_backup": {
+      "message": "Ovo nije rezervna kopija Bambu Auto Filament Organiser."
+    },
+    "task_not_found": {
+      "message": "Zadatak održavanja nije pronađen."
+    },
+    "bad_task_kind": {
+      "message": "Vrsta zadatka mora biti plate, lube, nozzle ili custom."
+    },
+    "task_name": {
+      "message": "Prilagođeni zadatak održavanja mora imati naziv."
+    },
+    "project_not_found": {
+      "message": "Projekat nije pronađen."
+    },
+    "project_name": {
+      "message": "Projekat mora imati naziv."
+    }
+  },
+  "services": {
+    "add_spool": {
+      "name": "Dodaj kalem",
+      "description": "Dodaje kalem u zalihu filamenta. Kod se automatski pravi ako je prazan.",
+      "fields": {
+        "printer": {
+          "name": "Štampač",
+          "description": "Samo sa više štampača: naziv štampača, serijski broj ili id unosa. Bez toga se koristi prvi štampač."
+        },
+        "code": {
+          "name": "Kod",
+          "description": "Kratak kod kalema kao A-CIE-BL. Automatski se pravi ako je prazan. Automatski kod prati promenu marke (A-CIE postaje A-CIE-BL); stari kod i dalje pronalazi kalem."
+        },
+        "brand": {
+          "name": "Marka",
+          "description": "Proizvođač, npr. Bambu Lab, Sunlu, Prusament."
+        },
+        "material": {
+          "name": "Materijal",
+          "description": "PLA, PETG, ASA…"
+        },
+        "product": {
+          "name": "Vrsta filamenta",
+          "description": "Tačna linija proizvoda, npr. PLA Basic, PLA Matte, PLA+ 2.0. Prazno prikazuje materijal."
+        },
+        "color_name": {
+          "name": "Naziv boje",
+          "description": "Naziv boje, npr. Crna."
+        },
+        "color": {
+          "name": "Boja",
+          "description": "Boja filamenta."
+        },
+        "finish": {
+          "name": "Površina",
+          "description": "Površina filamenta."
+        },
+        "colors": {
+          "name": "Još boja",
+          "description": "Druga i treća boja dvobojnog, trobojnog ili prelaznog filamenta, kao hex vrednosti odvojene zarezima, npr. #D4A640,#C8CCD2."
+        },
+        "dried": {
+          "name": "Osušeno",
+          "description": "Datum poslednjeg sušenja kalema (GGGG-MM-DD)."
+        },
+        "net_g": {
+          "name": "Neto težina",
+          "description": "Težina filamenta punog kalema."
+        },
+        "remaining_g": {
+          "name": "Preostalo",
+          "description": "Filament preostao na kalemu."
+        },
+        "gross_g": {
+          "name": "Težina na vagi",
+          "description": "Kalem sa filamentom na vagi. Težina praznog kalema se oduzima."
+        },
+        "tare_g": {
+          "name": "Težina praznog kalema",
+          "description": "Težina praznog kalema. Prazno: poznata vrednost za marku ili 200 g."
+        },
+        "price": {
+          "name": "Cena",
+          "description": "Cena kalema."
+        },
+        "location": {
+          "name": "Lokacija",
+          "description": "Gde se kalem čuva."
+        },
+        "low_g": {
+          "name": "Sopstvena granica upozorenja",
+          "description": "Granica upozorenja za ovu boju umesto opšte."
+        },
+        "note": {
+          "name": "Beleška",
+          "description": "Bilo kakva beleška."
+        },
+        "template": {
+          "name": "Šablon",
+          "description": "Šablon (naziv ili id) koji popunjava sve osim boje: marku, materijal, površinu, neto težinu, cenu i težinu praznog kalema. Ovde navedena polja imaju prednost."
+        },
+        "slot": {
+          "name": "Slot",
+          "description": "AMS slot: 1–4, 2-1 za AMS 2, ext za spoljni kalem. Prazno ga briše."
+        }
+      }
+    },
+    "update_spool": {
+      "name": "Ažuriraj kalem",
+      "description": "Menja podatke kalema na zalihi.",
+      "fields": {
+        "printer": {
+          "name": "Štampač",
+          "description": "Samo sa više štampača: naziv štampača, serijski broj ili id unosa. Bez toga se koristi prvi štampač."
+        },
+        "spool": {
+          "name": "Kalem",
+          "description": "Kod kalema (npr. A-CIE-BL) ili id."
+        },
+        "code": {
+          "name": "Kod",
+          "description": "Kratak kod kalema kao A-CIE-BL. Automatski se pravi ako je prazan. Automatski kod prati promenu marke (A-CIE postaje A-CIE-BL); stari kod i dalje pronalazi kalem."
+        },
+        "brand": {
+          "name": "Marka",
+          "description": "Proizvođač, npr. Bambu Lab, Sunlu, Prusament."
+        },
+        "material": {
+          "name": "Materijal",
+          "description": "PLA, PETG, ASA…"
+        },
+        "product": {
+          "name": "Vrsta filamenta",
+          "description": "Tačna linija proizvoda, npr. PLA Basic, PLA Matte, PLA+ 2.0. Prazno prikazuje materijal."
+        },
+        "color_name": {
+          "name": "Naziv boje",
+          "description": "Naziv boje, npr. Crna."
+        },
+        "color": {
+          "name": "Boja",
+          "description": "Boja filamenta."
+        },
+        "finish": {
+          "name": "Površina",
+          "description": "Površina filamenta."
+        },
+        "colors": {
+          "name": "Još boja",
+          "description": "Druga i treća boja dvobojnog, trobojnog ili prelaznog filamenta, kao hex vrednosti odvojene zarezima, npr. #D4A640,#C8CCD2."
+        },
+        "dried": {
+          "name": "Osušeno",
+          "description": "Datum poslednjeg sušenja kalema (GGGG-MM-DD)."
+        },
+        "net_g": {
+          "name": "Neto težina",
+          "description": "Težina filamenta punog kalema."
+        },
+        "remaining_g": {
+          "name": "Preostalo",
+          "description": "Filament preostao na kalemu."
+        },
+        "gross_g": {
+          "name": "Težina na vagi",
+          "description": "Kalem sa filamentom na vagi. Težina praznog kalema se oduzima."
+        },
+        "tare_g": {
+          "name": "Težina praznog kalema",
+          "description": "Težina praznog kalema. Prazno: poznata vrednost za marku ili 200 g."
+        },
+        "price": {
+          "name": "Cena",
+          "description": "Cena kalema."
+        },
+        "location": {
+          "name": "Lokacija",
+          "description": "Gde se kalem čuva."
+        },
+        "low_g": {
+          "name": "Sopstvena granica upozorenja",
+          "description": "Granica upozorenja za ovu boju umesto opšte."
+        },
+        "note": {
+          "name": "Beleška",
+          "description": "Bilo kakva beleška."
+        },
+        "slot": {
+          "name": "Slot",
+          "description": "AMS slot: 1–4, 2-1 za AMS 2, ext za spoljni kalem. Prazno ga briše."
+        },
+        "empty": {
+          "name": "Prazan",
+          "description": "Kalem je potrošen."
+        },
+        "archived": {
+          "name": "Arhiviran",
+          "description": "Sakrij kalem iz zalihe."
+        },
+        "weighed": {
+          "name": "Izvagano",
+          "description": "Datum kada je kalem poslednji put vagnut (YYYY-MM-DD). Postavlja se automatski kada izvagate kalem ili promenite preostalu težinu."
+        }
+      }
+    },
+    "remove_spool": {
+      "name": "Ukloni kalem",
+      "description": "Arhivira kalem (ili ga trajno briše).",
+      "fields": {
+        "spool": {
+          "name": "Kalem",
+          "description": "Kod kalema (npr. A-CIE-BL) ili id."
+        },
+        "delete": {
+          "name": "Trajno obriši",
+          "description": "Obriši umesto arhiviranja."
+        }
+      }
+    },
+    "assign_slot": {
+      "name": "Dodeli kalem slotu",
+      "description": "Navodi koji kalem iz zalihe je u AMS slotu. Ostavite kalem praznim da se slot očisti.",
+      "fields": {
+        "printer": {
+          "name": "Štampač",
+          "description": "Samo sa više štampača: naziv štampača, serijski broj ili id unosa. Bez toga se koristi prvi štampač."
+        },
+        "slot": {
+          "name": "Slot",
+          "description": "AMS slot: 1–4, 2-1 za AMS 2, ext za spoljni kalem. Prazno ga briše."
+        },
+        "spool": {
+          "name": "Kalem",
+          "description": "Kod kalema (npr. A-CIE-BL) ili id."
+        }
+      }
+    },
+    "weigh_spool": {
+      "name": "Izmeri kalem",
+      "description": "Postavlja preostali filament iz težine kalema na vagi, umanjeno za prazan kalem.",
+      "fields": {
+        "spool": {
+          "name": "Kalem",
+          "description": "Kod kalema (npr. A-CIE-BL) ili id."
+        },
+        "gross_g": {
+          "name": "Težina na vagi",
+          "description": "Kalem sa filamentom na vagi. Težina praznog kalema se oduzima."
+        },
+        "tare_g": {
+          "name": "Težina praznog kalema",
+          "description": "Težina praznog kalema. Prazno: poznata vrednost za marku ili 200 g."
+        },
+        "remember_tare": {
+          "name": "Zapamti za marku",
+          "description": "Koristi ovu težinu praznog kalema za svaki kalem marke."
+        }
+      }
+    },
+    "set_empty_spool_weight": {
+      "name": "Postavi težinu praznog kalema",
+      "description": "Pamti koliko teži prazan kalem neke marke.",
+      "fields": {
+        "brand": {
+          "name": "Marka",
+          "description": "Proizvođač, npr. Bambu Lab, Sunlu, Prusament."
+        },
+        "tare_g": {
+          "name": "Težina praznog kalema",
+          "description": "Težina praznog kalema. Prazno: poznata vrednost za marku ili 200 g."
+        }
+      }
+    },
+    "import_spools": {
+      "name": "Uvezi kalemove",
+      "description": "Dodaje kalemove sa liste, npr. iz CSV datoteke koju je pročitala kartica kontrolne table. Kalemovi čiji je kod već na zalihi se ažuriraju.",
+      "fields": {
+        "spools": {
+          "name": "Kalemovi",
+          "description": "Lista kalemova sa istim poljima kao Dodaj kalem."
+        },
+        "update_existing": {
+          "name": "Ažuriraj postojeće",
+          "description": "Ažuriraj kalemove čiji je kod već na zalihi umesto da ih preskočiš."
+        }
+      }
+    },
+    "filament_manager_preview": {
+      "name": "Filament Manager: pregled uvoza",
+      "description": "Pokazuje šta bi uvoz iz Bambu Filament Manager-a dodao, koje kalemove već imate i gde se težine razlikuju. Ništa se ne menja."
+    },
+    "filament_manager_import": {
+      "name": "Filament Manager: uvoz",
+      "description": "Dodaje kalemove iz Bambu Filament Manager-a (senzor Filament inventory integracije Bambu Lab). Kalemovi koje već imate nikad se ne prepisuju i zadržavaju svoju težinu.",
+      "fields": {
+        "add": {
+          "name": "Dodaj",
+          "description": "Id-ovi kalemova u Filament Manager-u koje treba dodati. Izostavite da se dodaju svi novi kalemovi."
+        },
+        "link": {
+          "name": "Poveži",
+          "description": "Id iz Filament Manager-a na id našeg kalema, za kalemove koji su isti kalem. Njihova težina se ne menja."
+        }
+      }
+    },
+    "filament_manager_undo": {
+      "name": "Filament Manager: poništi uvoz",
+      "description": "Uklanja kalemove dodate poslednjim uvozom, osim ako su u međuvremenu korišćeni u štampi ili stavljeni u slot."
+    },
+    "set_brand": {
+      "name": "Postavi marku",
+      "description": "Dodaje sopstvenu marku ili menja njenu skraćenicu u kodu i težinu praznog kalema.",
+      "fields": {
+        "brand": {
+          "name": "Marka",
+          "description": "Proizvođač, npr. Bambu Lab, Sunlu, Prusament."
+        },
+        "abbreviation": {
+          "name": "Skraćenica",
+          "description": "Deo koda kalema za marku, 1–4 slova ili cifre, npr. BL u A-CIE-BL. Prazno: izvodi se iz naziva."
+        },
+        "tare_g": {
+          "name": "Težina praznog kalema",
+          "description": "Težina praznog kalema. Prazno: poznata vrednost za marku ili 200 g."
+        }
+      }
+    },
+    "save_template": {
+      "name": "Sačuvaj šablon",
+      "description": "Čuva sve o kalemu osim boje (marku, materijal, površinu, neto težinu, cenu, težinu praznog kalema) kao šablon, da se kalemovi drugih boja brzo dodaju.",
+      "fields": {
+        "spool": {
+          "name": "Kalem",
+          "description": "Kalem iz kog se uzima šablon: kod (npr. B-YEL-GEM) ili id."
+        },
+        "template": {
+          "name": "Šablon",
+          "description": "Šablon (naziv ili id) za izmenu ili preimenovanje. Prazno: novi šablon; onaj sa istim nazivom se zamenjuje."
+        },
+        "name": {
+          "name": "Naziv",
+          "description": "Naziv šablona, npr. Gembird ABS 1 kg. Prazno: izvodi se iz marke, materijala i neto težine."
+        },
+        "brand": {
+          "name": "Marka",
+          "description": "Proizvođač, npr. Bambu Lab, Sunlu, Prusament."
+        },
+        "material": {
+          "name": "Materijal",
+          "description": "PLA, PETG, ASA…"
+        },
+        "product": {
+          "name": "Vrsta filamenta",
+          "description": "Tačna linija proizvoda, npr. PLA Basic, PLA Matte, PLA+ 2.0. Prazno prikazuje materijal."
+        },
+        "finish": {
+          "name": "Površina",
+          "description": "Površina filamenta."
+        },
+        "net_g": {
+          "name": "Neto težina",
+          "description": "Težina filamenta punog kalema."
+        },
+        "price": {
+          "name": "Cena",
+          "description": "Cena kalema."
+        },
+        "tare_g": {
+          "name": "Težina praznog kalema",
+          "description": "Težina praznog kalema. Prazno: poznata vrednost za marku ili 200 g."
+        }
+      }
+    },
+    "remove_template": {
+      "name": "Ukloni šablon",
+      "description": "Uklanja šablon kalema. Kalemovi dodati iz njega ostaju kakvi jesu.",
+      "fields": {
+        "template": {
+          "name": "Šablon",
+          "description": "Naziv ili id šablona."
+        }
+      }
+    },
+    "set_material": {
+      "name": "Postavi materijal",
+      "description": "Dodaje sopstveni materijal sa početkom koda kalema, menja taj početak koda ili uklanja materijal.",
+      "fields": {
+        "material": {
+          "name": "Materijal",
+          "description": "PLA, PETG, ASA…"
+        },
+        "code_prefix": {
+          "name": "Početak koda",
+          "description": "Prvi deo koda kalema za ovaj materijal, 1–4 slova ili cifre, npr. PEB u PEB-BLA-BL. Prazno: izvodi se iz naziva."
+        },
+        "remove": {
+          "name": "Ukloni",
+          "description": "Ukloni ovaj sopstveni materijal sa liste. Kalemovi zadržavaju materijal i kod."
+        }
+      }
+    },
+    "add_spool_from_slot": {
+      "name": "Dodaj kalem iz AMS slota",
+      "description": "Dodaje u zalihu kalem koji AMS prijavljuje u slotu i dodeljuje ga.",
+      "fields": {
+        "printer": {
+          "name": "Štampač",
+          "description": "Samo sa više štampača: naziv štampača, serijski broj ili id unosa. Bez toga se koristi prvi štampač."
+        },
+        "slot": {
+          "name": "Slot",
+          "description": "AMS slot: 1–4, 2-1 za AMS 2, ext za spoljni kalem. Prazno ga briše."
+        },
+        "remaining_g": {
+          "name": "Preostalo",
+          "description": "Filament preostao na kalemu."
+        },
+        "brand": {
+          "name": "Marka",
+          "description": "Proizvođač, npr. Bambu Lab, Sunlu, Prusament."
+        }
+      }
+    },
+    "revert_print": {
+      "name": "Poništi štampu",
+      "description": "Vraća filament oduzet štampom (poslednjom ako id nije naveden).",
+      "fields": {
+        "printer": {
+          "name": "Štampač",
+          "description": "Samo sa više štampača: naziv štampača, serijski broj ili id unosa. Bez toga se koristi prvi štampač."
+        },
+        "print_id": {
+          "name": "Id štampe",
+          "description": "Id iz senzora poslednje štampe. Prazno: poslednja štampa."
+        }
+      }
+    },
+    "edit_print": {
+      "name": "Uredi štampu",
+      "description": "Ispravlja zabeleženu štampu: koji kalem je odštampao koji deo i koliko grama. Kalemovi dobijaju grame nazad ili ih gube.",
+      "fields": {
+        "printer": {
+          "name": "Štampač",
+          "description": "Samo sa više štampača: naziv štampača, serijski broj ili id unosa. Bez toga se koristi prvi štampač."
+        },
+        "print_id": {
+          "name": "Id štampe",
+          "description": "Id iz senzora poslednje štampe ili iz istorije."
+        },
+        "parts": {
+          "name": "Delovi",
+          "description": "Lista delova: slot, kalem (id ili kod, prazno za filament bez kalema) i grami."
+        },
+        "state": {
+          "name": "Rezultat",
+          "description": "Menja kako je štampa završena: završena, neuspela ili otkazana. Ostavite prazno da ostane isto."
+        }
+      }
+    },
+    "get_inventory": {
+      "name": "Preuzmi zalihu",
+      "description": "Vraća sve kalemove, slotove i nedavne štampe.",
+      "fields": {
+        "printer": {
+          "name": "Štampač",
+          "description": "Samo sa više štampača: naziv štampača, serijski broj ili id unosa. Bez toga se koristi prvi štampač."
+        }
+      }
+    },
+    "mark_ordered": {
+      "name": "Označi kao naručeno",
+      "description": "Označava boju pri kraju kao naručenu. Kartica to prikazuje, a podsetnik ćuti. Oznaka nestaje čim boje opet ima dovoljno.",
+      "fields": {
+        "key": {
+          "name": "Boja",
+          "description": "Ključ grupe boja sa liste onih pri kraju (materijal|boja|površina)."
+        },
+        "ordered": {
+          "name": "Naručeno",
+          "description": "Isključeno uklanja oznaku."
+        }
+      }
+    },
+    "backup": {
+      "name": "Rezervna kopija",
+      "description": "Vraća celu zalihu kao rezervnu kopiju (kalemovi, marke, materijali, šabloni, slotovi, štampe, mesečna statistika) ili je čuva u datoteku.",
+      "fields": {
+        "save_file": {
+          "name": "Sačuvaj u datoteku",
+          "description": "Sačuvaj u config/bambu_filament_organiser/backups umesto vraćanja."
+        }
+      }
+    },
+    "restore": {
+      "name": "Vrati",
+      "description": "Zamenjuje zalihu rezervnom kopijom. Trenutno stanje se prvo čuva u datoteku.",
+      "fields": {
+        "backup": {
+          "name": "Rezervna kopija",
+          "description": "Sadržaj datoteke rezervne kopije."
+        }
+      }
+    },
+    "save_maintenance": {
+      "name": "Sačuvaj zadatak održavanja",
+      "description": "Dodaje zadatak održavanja štampača ili menja koliko često je potreban. Sati štampe potiču iz evidentiranih štampi.",
+      "fields": {
+        "printer": {
+          "name": "Štampač",
+          "description": "Naziv štampača ili id unosa. Ostavite prazno za prvi štampač."
+        },
+        "task": {
+          "name": "Zadatak",
+          "description": "Id postojećeg zadatka koji se menja. Ostavite prazno da dodate novi."
+        },
+        "kind": {
+          "name": "Vrsta",
+          "description": "plate (čišćenje radne ploče), lube (podmazivanje vođica), nozzle (provera mlaznice) ili custom."
+        },
+        "name": {
+          "name": "Naziv",
+          "description": "Naziv prilagođenog zadatka."
+        },
+        "every_h": {
+          "name": "Na svakih (sati)",
+          "description": "Sati štampe između dva puta kada je zadatak potreban. 0 isključuje podsetnik."
+        }
+      }
+    },
+    "maintenance_done": {
+      "name": "Održavanje obavljeno",
+      "description": "Označava zadatak održavanja kao obavljen sada i ponovo počinje da broji sate štampe.",
+      "fields": {
+        "printer": {
+          "name": "Štampač",
+          "description": "Naziv štampača ili id unosa. Ostavite prazno za prvi štampač."
+        },
+        "task": {
+          "name": "Zadatak",
+          "description": "Id zadatka."
+        }
+      }
+    },
+    "remove_maintenance": {
+      "name": "Ukloni zadatak održavanja",
+      "description": "Briše zadatak održavanja štampača.",
+      "fields": {
+        "printer": {
+          "name": "Štampač",
+          "description": "Naziv štampača ili id unosa. Ostavite prazno za prvi štampač."
+        },
+        "task": {
+          "name": "Zadatak",
+          "description": "Id zadatka."
+        }
+      }
+    },
+    "save_project": {
+      "name": "Sačuvaj projekat",
+      "description": "Dodaje projekat (grupu štampi sa prodajnom cenom) ili menja postojeći.",
+      "fields": {
+        "project": {
+          "name": "Projekat",
+          "description": "Id postojećeg projekta koji se menja. Ostavite prazno da dodate novi."
+        },
+        "name": {
+          "name": "Naziv",
+          "description": "Naziv projekta."
+        },
+        "customer": {
+          "name": "Kupac",
+          "description": "Za koga su štampe."
+        },
+        "pieces": {
+          "name": "Komada",
+          "description": "Koliko komada projekat proizvodi (za cenu po komadu)."
+        },
+        "extra": {
+          "name": "Ostali troškovi",
+          "description": "Ambalaža, rad i ostali troškovi koji se dodaju trošku štampi."
+        },
+        "margin": {
+          "name": "Marža (%)",
+          "description": "Marža koja se dodaje ukupnom trošku da bi se dobila prodajna cena."
+        },
+        "closed": {
+          "name": "Zatvoren",
+          "description": "Zatvoren projekat ne dobija nove štampe."
+        },
+        "note": {
+          "name": "Beleška",
+          "description": "Slobodan tekst."
+        },
+        "active": {
+          "name": "Nove štampe idu ovde",
+          "description": "Uključeno: završene štampe se stavljaju u ovaj projekat. Isključeno: to prestaje ako je ovaj projekat aktivan."
+        }
+      }
+    },
+    "remove_project": {
+      "name": "Ukloni projekat",
+      "description": "Briše projekat. Njegove štampe ostaju, bez projekta.",
+      "fields": {
+        "project": {
+          "name": "Projekat",
+          "description": "Id projekta."
+        }
+      }
+    },
+    "set_print_project": {
+      "name": "Postavi projekat štampe",
+      "description": "Stavlja evidentiranu štampu u projekat ili je uklanja iz projekta.",
+      "fields": {
+        "print_id": {
+          "name": "Štampa",
+          "description": "Id štampe iz istorije štampi."
+        },
+        "project": {
+          "name": "Projekat",
+          "description": "Id projekta. Ostavite prazno da uklonite štampu iz njenog projekta."
+        }
+      }
+    },
+    "report": {
+      "name": "Mesečni izveštaj",
+      "description": "Vraća štampe za mesec sa troškovima i zbirovima, za knjigovodstvo.",
+      "fields": {
+        "month": {
+          "name": "Mesec",
+          "description": "Mesec kao YYYY-MM."
+        }
+      }
+    }
+  }
+}

@@ -18,7 +18,13 @@ const el = document.createElement("bambu-filament-organiser-card");
 el.setConfig(SCHEME ? {scheme: SCHEME} : {});
 // ?status=pause|failed|… shows another print state
 if (q.get("status")) window.STATES["sensor.a1_print_status"] = {state: q.get("status")};
-el.hass = {language: LANG, states: window.STATES, localize, loadBackendTranslation: async () => {}, connection: {subscribeMessage: async cb => { setTimeout(() => cb(window.DATA), 30); return () => {}; }}, callService: async () => ({response: {}})};
+el.hass = {language: LANG, states: window.STATES, localize, loadBackendTranslation: async () => {}, connection: {subscribeMessage: async cb => { setTimeout(() => cb(window.DATA), 30); return () => {}; }}, callService: async (dom, svc, data) => ({response: svc === "report" ? window.demoReport(data.month) : {}})};
 document.body.appendChild(el);
+// ?dialog=stats|print (and &mode=week|month|year|all, &dim=brand|col|printer) opens a dialog after the first render
+if (q.get("dialog")) setTimeout(() => {
+  const r = el.shadowRoot, $ = s => r.querySelector(s);
+  if (q.get("dialog") === "stats") { $("[data-stats]").click(); const d = r.getElementById("dlg"); for (const k of ["mode", "dim"]) if (q.get(k)) d.querySelector(`[data-${k}="${q.get(k)}"]`).click(); }
+  else if (q.get("dialog") === "print") $(`[data-pedit="${q.get("id") || "p2"}"]`).click();
+}, 300);
 window.card = () => el.shadowRoot;
 </script></body></html>

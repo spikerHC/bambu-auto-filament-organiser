@@ -143,7 +143,10 @@ def test_chinese_japanese_russian_colour_codes() -> None:
         assert keys(json.loads((folder / f"{lang}.json").read_text(encoding="utf-8"))) == keys(en)
 
 
-LANGS = ["en", "de", "fr", "sk", "cs", "pl", "ru", "es", "zh-Hans", "ja", "it", "ro", "pt", "pt-BR", "nl", "sv", "da", "nb", "nn", "fi", "is"]
+LANGS = [
+    "en", "de", "fr", "sk", "cs", "pl", "ru", "es", "zh-Hans", "ja", "it", "ro", "pt", "pt-BR", "nl", "sv", "da", "nb", "nn", "fi", "is",
+    "uk", "hu", "ko", "zh-Hant", "tr", "hr", "sl", "sr", "sr-Latn", "bg", "el", "lt", "lv", "et", "ca", "vi", "id", "th",
+]
 
 
 def test_every_language_is_complete() -> None:
@@ -178,7 +181,8 @@ def test_every_language_is_complete() -> None:
             assert sorted(ph.findall(table[k])) == sorted(ph.findall(v)), (lang, k)
     # the card has a text table for every language (zh-Hans uses zh, nn uses nb)
     card = (folder.parent / "frontend" / "card.js").read_text(encoding="utf-8")
-    for key in ["en", "de", "fr", "sk", "cs", "pl", "ru", "es", "zh", "ja", "it", "ro", "pt", '"pt-BR"', "nl", "sv", "da", "nb", "fi", "is"]:
+    for key in ["en", "de", "fr", "sk", "cs", "pl", "ru", "es", "zh", "ja", "it", "ro", "pt", '"pt-BR"', "nl", "sv", "da", "nb", "fi", "is",
+                "uk", "hu", "ko", '"zh-Hant"', "tr", "hr", "sl", "sr", '"sr-Latn"', "bg", "el", "lt", "lv", "et", "ca", "vi", "id", "th"]:
         assert f"\n  {key}: {{title:" in card, key
 
 
@@ -198,6 +202,27 @@ def test_new_languages_pick_the_right_table() -> None:
     assert logic.guess_color_name("#8080ff", "fi") == "Vaaleansininen"
     assert logic.guess_color_name("#606060", "pt-BR") == "Cinza"
     assert logic.guess_color_name("#606060", "pt") == "Cinzento"
+
+
+def test_languages_of_1_5() -> None:
+    from custom_components.bambu_filament_organiser import messages
+
+    assert messages.text("zh-Hant", "ext") == "外掛料盤"
+    assert messages.text("zh-Hans", "ext") == "外挂料盘"
+    assert messages.text("zh-TW", "ext") == messages.text("zh-Hant", "ext")
+    assert messages.text("sr-Latn", "slot", n=1) == "Slot 1"
+    assert logic.guess_color_name("#ff8080", "hu") == "Világospiros"
+    assert logic.guess_color_name("#8080ff", "hr") == "Svijetloplava"
+    assert logic.guess_color_name("#ff8080", "ca") == "Vermell clar"
+    assert logic.guess_color_name("#ff8080", "th") == "แดงอ่อน"
+    assert logic.guess_color_name("#ff8080", "zh-Hant") == "淺紅色"
+    assert logic.guess_color_name("#ff8080", "el") == "Ανοιχτό κόκκινο"
+    # names without Latin letters still get a readable code
+    assert logic.color_abbr("แดงอ่อน") == logic.color_abbr("Light red")
+    assert logic.color_abbr("Светлочервен") == logic.color_abbr("Light red")
+    assert logic.color_abbr("파란색") == logic.color_abbr("Blue")
+    assert logic.color_abbr("Κόκκινο") == logic.color_abbr("Red")
+    assert logic.truthy("igen") and logic.truthy("ναι") and logic.truthy("так")
     assert logic.guess_color_name("#ff8080", "en") == "Light red"
     assert logic.truthy("sì") and logic.truthy("kyllä") and logic.truthy("já")
 
@@ -393,3 +418,188 @@ def test_backup_checks_and_printer_mapping():
     assert map_backup_printers(saved, [("b", "x"), ("a", "y")]) == {"b": 1, "a": 0}
     assert map_backup_printers(saved, [("n1", "p1s"), ("n2", "X1C")]) == {"n1": 1, "n2": 0}
     assert map_backup_printers(saved[:1], [("new", "Other")]) == {"new": 0}
+
+
+def test_maint_status():
+    tasks = {
+        "plate": {"id": "plate", "kind": "plate", "every_h": 25, "last_h": 0},
+        "lube": {"id": "lube", "kind": "lube", "every_h": 200, "last_h": 10},
+        "off": {"id": "off", "kind": "custom", "name": "x", "every_h": 0, "last_h": 0},
+    }
+    rows = logic.maint_status(tasks, 30.0)
+    assert [r["id"] for r in rows] == ["plate", "lube", "off"]
+    plate = rows[0]
+    assert plate["used_h"] == 30 and plate["left_h"] == -5 and plate["due"] and plate["pct"] == 120
+    assert rows[1]["used_h"] == 20 and not rows[1]["due"] and rows[1]["pct"] == 10
+    assert not rows[2]["due"]
+    assert logic.maint_status(tasks, 5)[1]["used_h"] == 0  # never negative
+
+
+def test_project_totals():
+    proj = {"id": "p1", "pieces": 4, "extra": 2.0, "margin": 50}
+    recs = [
+        {"project": "p1", "total_g": 10, "started": 1000, "ended": 4600, "cost": {"material": 1.0, "energy": 0.5, "total": 1.5}},
+        {"project": "p1", "total_g": 5, "started": 1000, "ended": 2800, "cost": {"total": 1.0, "material": 0.8, "energy": 0.2}},
+        {"project": "p1", "total_g": 99, "reverted": True, "cost": {"total": 50}},
+        {"project": "other", "total_g": 99, "cost": {"total": 50}},
+        {"total_g": 99},
+    ]
+    t = logic.project_totals(proj, recs)
+    assert t["prints"] == 2 and t["grams"] == 15 and t["hours"] == 1.5
+    assert t["material"] == 1.8 and t["energy"] == 0.7 and t["cost"] == 2.5
+    assert t["total_cost"] == 4.5 and t["price"] == 6.75 and t["price_piece"] == 1.69 and t["profit"] == 2.25
+    empty = logic.project_totals({"id": "z"}, [])
+    assert empty["prints"] == 0 and empty["price"] == 0 and empty["price_piece"] == 0
+
+
+def test_price_per_kg():
+    spools = [
+        {"brand": "A", "material": "PLA", "net_g": 1000, "price": 20},
+        {"brand": "A", "material": "PLA", "product": "PLA Matte", "net_g": 500, "price": 15, "empty": True},
+        {"brand": "B", "material": "PETG", "net_g": 1000, "price": 15},
+        {"brand": "B", "material": "PETG", "net_g": 1000, "price": None},
+        {"brand": "", "material": "ABS", "net_g": 0, "price": 10},
+    ]
+    res = logic.price_per_kg(spools)
+    assert [r["name"] for r in res["brand"]] == ["B", "A"]
+    a = res["brand"][1]
+    assert a["spools"] == 2 and a["avg"] == 23.33 and a["min"] == 20 and a["max"] == 30
+    assert [r["name"] for r in res["type"]] == ["B PETG", "A PLA", "A PLA Matte"]
+
+
+def test_stale_spools():
+    from datetime import date
+
+    today = date(2026, 6, 1)
+    spools = [
+        {"id": "1", "code": "A", "weighed": "2026-05-30"},
+        {"id": "2", "code": "B", "weighed": "2026-01-01"},
+        {"id": "3", "code": "C"},
+        {"id": "4", "code": "D", "weighed": "junk"},
+        {"id": "5", "code": "E", "weighed": "2025-01-01", "empty": True},
+        {"id": "6", "code": "F", "weighed": "2025-01-01", "archived": True},
+        {"id": "7", "code": "G", "weighed": "2026-04-02"},
+    ]
+    out = logic.stale_spools(spools, today, 60)
+    assert [(r["code"], r["days"]) for r in out] == [("C", None), ("D", None), ("B", 151)]
+    assert logic.stale_spools(spools, today, 0) == []
+
+
+def test_notice_kinds_maint_and_stock():
+    assert logic.notice_kind("maint_plate") == "maint" and logic.notice_kind("stock_check") == "stock_check"
+
+
+def test_report():
+    import datetime as dt
+
+    def month_of(ts):
+        return dt.datetime.fromtimestamp(ts, dt.timezone.utc).strftime("%Y-%m")
+
+    jan = dt.datetime(2026, 1, 10, 12, tzinfo=dt.timezone.utc).timestamp()
+    feb = dt.datetime(2026, 2, 10, 12, tzinfo=dt.timezone.utc).timestamp()
+    rec = lambda **k: {"name": "x", "state": "finish", "ended": jan, "started": jan - 3600, "total_g": 10, "cost": {"material": 1, "energy": 0.5, "total": 1.5, "kwh": 0.2}, "parts": [{"grams": 10, "cost": 1, "material": "PLA", "brand": "A"}], **k}  # noqa: E731
+    printers = [("P1", [rec(), rec(project="p", total_g=30, parts=[{"grams": 30, "cost": 3, "material": "PETG", "brand": "B"}]), rec(ended=feb), rec(reverted=True)])]
+    res = logic.report("2026-01", printers, {"p": {"name": "Lamp"}}, month_of)
+    assert len(res["prints"]) == 2 and res["prints"][0]["printer"] == "P1" and res["prints"][1]["project"] == "Lamp"
+    assert res["totals"]["prints"] == 2 and res["totals"]["grams"] == 40 and res["totals"]["hours"] == 2 and res["totals"]["total"] == 3 and res["totals"]["kwh"] == 0.4
+    assert res["by_material"] == [["PETG", 30, 3], ["PLA", 10, 1]]
+    assert [r[0] for r in res["by_brand"]] == ["B", "A"]
+    assert res["by_project"] == [["Lamp", 1, 30, 1.5]]
+    assert logic.report("2026-03", printers, {}, month_of)["prints"] == []
+
+
+# ---- 1.5 statistics: outcomes, waste, days, top prints ----
+
+
+def _rec(pid="p1", state="finish", grams=10.0, cost=2.0, energy=0.5, color="#FF0000", cname="Red", material="PLA", brand="Bambu"):
+    return {
+        "id": pid,
+        "name": f"job {pid}",
+        "ended": 1000.0,
+        "state": state,
+        "total_g": grams,
+        "cost": {"total": cost, "material": cost - energy, "energy": energy, "kwh": 0.1},
+        "parts": [{"grams": grams, "cost": cost - energy, "material": material, "brand": brand, "color": color, "color_name": cname}],
+    }
+
+
+def test_add_to_month_outcomes_and_waste():
+    months: dict = {}
+    logic.add_to_month(months, "2026-05", _rec("a"))
+    logic.add_to_month(months, "2026-05", _rec("b", "failed", grams=4.0, cost=1.0))
+    logic.add_to_month(months, "2026-05", _rec("c", "cancelled", grams=0.0, cost=0.3, energy=0.3))
+    m = months["2026-05"]
+    assert (m["prints"], m["ok"], m["failed"], m["cancelled"]) == (3, 1, 1, 1)
+    assert m["waste_g"] == 4.0 and m["waste_cost"] == 1.3
+    assert m["mat"]["PLA"][0] == 14.0 and m["mat"]["PLA"][2] == 4.0
+    assert m["col"]["#ff0000|Red"][0] == 14.0 and m["col"]["#ff0000|Red"][2] == 4.0
+    logic.add_to_month(months, "2026-05", _rec("b", "failed", grams=4.0, cost=1.0), -1)
+    assert (m["prints"], m["failed"], m["waste_g"], m["waste_cost"]) == (2, 0, 0.0, 0.3)
+    assert m["col"]["#ff0000|Red"][2] == 0.0
+
+
+def test_add_to_month_top_list():
+    months: dict = {}
+    for i in range(7):
+        logic.add_to_month(months, "2026-05", _rec(f"p{i}", cost=1.0 + i))
+    top = months["2026-05"]["top"]
+    assert [t["id"] for t in top] == ["p6", "p5", "p4", "p3", "p2"]
+    assert top[0] == {"id": "p6", "name": "job p6", "cost": 7.0, "grams": 10.0, "ended": 1000.0, "state": "finish"}
+    logic.add_to_month(months, "2026-05", _rec("p6", cost=7.0), -1)
+    assert [t["id"] for t in months["2026-05"]["top"]] == ["p5", "p4", "p3", "p2"]
+
+
+def test_color_key_unknown():
+    assert logic.color_key({}) == "?"
+    assert logic.color_key({"color": "#00FF00"}) == "#00ff00|"
+
+
+def test_old_month_without_ok_keeps_counts():
+    months = {"2026-04": {"grams": 20.0, "prints": 3, "cost": 3.0, "material": 2.0, "energy": 1.0, "kwh": 0.3, "mat": {"PLA": [20.0, 2.0]}, "brand": {}}}
+    assert logic.ok_prints(months["2026-04"]) == 3
+    logic.add_to_month(months, "2026-04", _rec("x", "failed", grams=5.0))
+    m = months["2026-04"]
+    assert (m["prints"], m["ok"], m["failed"]) == (4, 3, 1)
+    assert m["mat"]["PLA"][2] == 5.0  # the old two-element row grew a waste column
+
+
+def test_add_to_day_prune_and_sum():
+    days: dict = {}
+    logic.add_to_day(days, "2026-05-04", _rec("a"))
+    logic.add_to_day(days, "2026-05-05", _rec("b", "failed"))
+    logic.add_to_day(days, "2026-05-12", _rec("c"))
+    t = logic.sum_days(days, "2026-05-04", "2026-05-10")
+    assert (t["prints"], t["ok"], t["failed"], t["grams"], t["waste_g"]) == (2, 1, 1, 20.0, 10.0)
+    assert t["cost"] == 4.0
+    logic.add_to_day(days, "2026-05-12", _rec("c"), -1)
+    assert "2026-05-12" not in days
+    for i in range(1, 30):
+        days[f"2025-01-{i:02d}"] = {"grams": 1.0, "prints": 1}
+    logic.prune_days(days, keep=5)
+    assert len(days) == 5 and "2026-05-05" in days and "2025-01-01" not in days
+    # old entries without ok count prints - failed - cancelled
+    assert logic.sum_days({"2025-01-29": {"grams": 1.0, "prints": 3, "failed": 1}}, "2025-01-01", "2025-01-31")["ok"] == 2
+
+
+def test_backfill_outcomes():
+    month_of = lambda ts: "2026-05"  # noqa: E731
+    day_of = lambda ts: "2026-05-04"  # noqa: E731
+    months = {"2026-05": {"grams": 30.0, "prints": 4, "cost": 6.0, "material": 5.0, "energy": 1.0, "kwh": 0.2, "mat": {"PLA": [30.0, 5.0]}, "brand": {"Bambu": [30.0, 5.0]}}}
+    prints = [
+        {**_rec("a"), "parts": [{"spool_id": "s1", "grams": 10.0, "cost": 1.5, "material": "PLA", "brand": "Bambu"}]},
+        _rec("b", "failed", grams=6.0, cost=1.0),
+        {**_rec("c"), "reverted": True},
+    ]
+    spools = {"s1": {"color": "#0000ff", "color_name": "Blue"}}
+    days: dict = {}
+    logic.backfill_outcomes(months, days, prints, spools, month_of, day_of)
+    m = months["2026-05"]
+    assert (m["prints"], m["ok"], m["failed"], m["cancelled"]) == (4, 3, 1, 0)
+    assert m["waste_g"] == 6.0 and m["waste_cost"] == 1.0
+    assert "#0000ff|Blue" in m["col"] and [t["id"] for t in m["top"]] == ["a", "b"]
+    assert m["mat"]["PLA"][2] == 6.0
+    assert days["2026-05-04"]["prints"] == 2 and days["2026-05-04"]["failed"] == 1
+    # running again changes nothing
+    before = {k: v for k, v in m.items()}
+    logic.backfill_outcomes(months, days, prints, spools, month_of, day_of)
+    assert months["2026-05"] == before and days["2026-05-04"]["prints"] == 2

@@ -1,0 +1,915 @@
+{
+  "config": {
+    "step": {
+      "no_printer": {
+        "title": "Nem található Bambu Lab nyomtató",
+        "description": "A Bambu Lab integráció (ha-bambulab) nem található, vagy még nincs benne nyomtató. Először telepítse a HACS-ból, vagy folytassa, és válassza ki kézzel a nyomtató entitásait."
+      },
+      "pick": {
+        "title": "Válassza ki a nyomtatót",
+        "description": "Több Bambu Lab nyomtató található. Válassza ki azt, amelynek a filamentjét számolni kell.",
+        "data": {
+          "printer": "Nyomtató"
+        }
+      },
+      "confirm": {
+        "title": "Nyomtató megtalálva",
+        "description": "**{printer}** automatikusan megtalálva.\n\nNyomtatás állapota: `{status}`\nNyomtatás tömege: `{weight}`\nAMS-helyek ({count}):\n{trays}\n\nMinden nyomtatás grammjai annak a helynek az orsójából vonódnak le, amely nyomtatta.",
+        "data": {
+          "use_found": "A talált entitások használata"
+        },
+        "data_description": {
+          "use_found": "Kapcsolja ki, ha kézzel választaná ki az entitásokat."
+        }
+      },
+      "manual": {
+        "title": "Válassza ki a nyomtató entitásait",
+        "description": "Válassza ki a Bambu Lab integráció érzékelőit. A nyomtatás állapota és tömege kötelező, valamint legalább egy AMS-hely.",
+        "data": {
+          "printer_name": "Nyomtató neve",
+          "print_status": "Nyomtatás állapota",
+          "print_weight": "Nyomtatás tömege",
+          "print_progress": "Nyomtatás haladása",
+          "subtask_name": "Feladat neve",
+          "active_tray": "Aktív tálca",
+          "tray_1": "AMS-hely 1",
+          "tray_2": "AMS-hely 2",
+          "tray_3": "AMS-hely 3",
+          "tray_4": "AMS-hely 4",
+          "tray_ext": "Külső orsó"
+        }
+      }
+    },
+    "error": {
+      "no_trays": "Válasszon legalább egy AMS-helyet vagy a külső orsót."
+    },
+    "abort": {
+      "already_configured": "Minden talált nyomtató már be van állítva. Minden nyomtató egyszer kerül hozzáadásra; mindegyik egy közös orsókészletet használ.",
+      "single_instance_allowed": "Jelenleg csak egy nyomtató támogatott."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Filament Organiser beállításai",
+        "data": {
+          "low_threshold": "Figyelmeztetés, ha egy szín ennyire csökken (g)",
+          "notify_targets": "Mobil értesítések",
+          "persistent_notification": "Értesítések a Home Assistantben",
+          "notify_kinds": "Küldendő értesítések",
+          "auto_assign": "Orsók automatikus hozzárendelése",
+          "count_failed": "Sikertelen és megszakított nyomtatások számolása",
+          "check_before_print": "Filament ellenőrzése nyomtatás előtt",
+          "energy_price": "Villamos energia ára kWh-nként",
+          "energy_price_entity": "Áramár entitás (nem kötelező)",
+          "printer_power": "A nyomtató átlagos teljesítménye (W)",
+          "energy_sensor": "A nyomtató aljzatának energiamérője (nem kötelező)",
+          "power_sensor": "A nyomtató aljzatának teljesítményérzékelője (nem kötelező)",
+          "fm_daily": "A Bambu Filament Manager napi ellenőrzése",
+          "dry_days": "Szárítási emlékeztető ennyi nap után",
+          "humidity_sensor": "Páratartalom-érzékelő (nem kötelező)",
+          "humidity_max": "Legmagasabb páratartalom (%)",
+          "stock_check_days": "Készletellenőrzési emlékeztető (nap)"
+        },
+        "data_description": {
+          "low_threshold": "Egy szín összes grammja (azonos anyagú, színű és felületű orsók együtt), amelynél figyelmeztetést kap.",
+          "notify_targets": "A telefonján lévő Home Assistant alkalmazás értesítési szolgáltatásai, pl. mobile_app_iphone.",
+          "persistent_notification": "Figyelmeztetések megjelenítése a Home Assistant értesítési listájában.",
+          "notify_kinds": "Válassza ki a kívánt értesítéseket. A Nyomtatás kész ki van kapcsolva, amíg be nem kapcsolja.",
+          "auto_assign": "Ha az AMS olyan filamentet jelez, amely egyértelműen egy raktári orsónak felel meg, az az orsó magától a helyre kerül.",
+          "count_failed": "A nyomtatás leállása előtt kinyomtatott filamentrész levonása a haladás alapján. A grammok becslések; pontos értékért mérje le az orsót.",
+          "check_before_print": "Ha nyomtatás indul, és egy orsón kevesebb filament van, mint amennyi kell, azonnal értesítést kap.",
+          "energy_price": "A nyomtatási költség energiarészéhez, a Home Assistant pénznemében.",
+          "energy_price_entity": "Érzékelő vagy szám az aktuális kWh-árral, időszakos vagy dinamikus tarifákhoz (Tempo, csúcs/völgy, Tibber, Nord Pool …). A nyomtatás energiája percről percre adódik össze az adott perc árán. Működnek a kWh, MWh, Wh szerinti és centben megadott egységek. Ha nincs szám, a fenti fix ár érvényes.",
+          "printer_power": "Akkor használatos, ha nincs energiamérő. Egy Bambu Lab A1 vagy P1 PLA-val átlagosan kb. 100 W-ot fogyaszt.",
+          "energy_sensor": "Annak az okosaljzatnak az energiaérzékelője (kWh), amelyre a nyomtató csatlakozik. Ha be van állítva, minden nyomtatás valós energiafogyasztása mérésre kerül.",
+          "power_sensor": "Okosaljzat teljesítményérzékelője (W). Értékei minden nyomtatásnál kWh-vá adódnak össze — energiamérő nélküli vagy ritkán frissülő mérővel rendelkező aljzatokhoz. Ha energiamérő is be van állítva, a mérő érvényes.",
+          "fm_daily": "Naponta egyszer (10:00-kor) a Filament Manager új orsókat keres. Értesítést kap egy gombbal a hozzáadásukhoz; semmi nem adódik hozzá magától.",
+          "dry_days": "Ennyi nappal az orsószerkesztőben megadott szárítási dátum után emlékeztet egy AMS-ben lévő orsó szárítására. A 0 kikapcsolja.",
+          "humidity_sensor": "Páratartalom a filament mellett, pl. az AMS páratartalma vagy egy szárítódobozban lévő érzékelő. A kártyán látszik, és értesítést küld, ha túl magas.",
+          "humidity_max": "E páratartalom felett értesítést kap.",
+          "stock_check_days": "Hetente egyszer emlékeztet azokra az orsókra, amelyeket ennyi napja nem mértek meg. A 0 kikapcsolja."
+        },
+        "sections": {
+          "notify_by_kind": {
+            "name": "Értesítési célok típusonként",
+            "description": "Hagyja üresen a típust, ha a fenti mobil értesítésekre kell mennie. Válasszon más értesítési szolgáltatást, ha a típust máshová küldené.",
+            "data": {
+              "low": "Fogy a filament",
+              "not_enough": "Nincs elég filament a nyomtatáshoz",
+              "print_done": "Nyomtatás kész",
+              "empty": "Az orsó üres",
+              "unassigned": "Hozzá nem rendelt filamentfogyasztás",
+              "slot": "Orsó az AMS-ben (ismeretlen vagy automatikusan hozzárendelt)",
+              "dry": "Ideje szárítani a filamentet",
+              "humidity": "Magas a páratartalom",
+              "fm_new": "Új orsók a Filament Managerben",
+              "month_summary": "Havi nyomtatási összesítő",
+              "maint": "Nyomtatókarbantartás esedékes",
+              "stock_check": "Ideje megmérni az orsókat"
+            }
+          }
+        }
+      }
+    }
+  },
+  "selector": {
+    "printer": {
+      "options": {
+        "manual": "Entitások kézi kiválasztása"
+      }
+    },
+    "finish": {
+      "options": {
+        "matte": "Matt",
+        "silk": "Selyem",
+        "wood": "Fa",
+        "marble": "Márvány",
+        "galaxy": "Galaxis",
+        "rainbow": "Szivárvány",
+        "neon": "Neon",
+        "clear": "Átlátszó",
+        "stone": "Kő",
+        "dual": "Kétszínű",
+        "tri": "Háromszínű",
+        "gradient": "Színátmenetes"
+      }
+    },
+    "notify_kind": {
+      "options": {
+        "low": "Fogy a filament",
+        "not_enough": "Nincs elég filament a nyomtatáshoz",
+        "print_done": "Nyomtatás kész",
+        "empty": "Az orsó üres",
+        "unassigned": "Hozzá nem rendelt filamentfogyasztás",
+        "slot": "Orsó az AMS-ben (ismeretlen vagy automatikusan hozzárendelt)",
+        "dry": "Ideje szárítani a filamentet",
+        "humidity": "Magas a páratartalom",
+        "fm_new": "Új orsók a Filament Managerben",
+        "month_summary": "Havi nyomtatási összesítő",
+        "maint": "Nyomtatókarbantartás esedékes",
+        "stock_check": "Ideje megmérni az orsókat"
+      }
+    },
+    "print_state": {
+      "options": {
+        "finish": "Befejezve",
+        "failed": "Sikertelen",
+        "cancelled": "Megszakítva"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "slot": {
+        "name": "{slot}. hely"
+      },
+      "slot_ext": {
+        "name": "Külső orsó{n}"
+      },
+      "stock": {
+        "name": "Raktári filament"
+      },
+      "low": {
+        "name": "Fogyó színek"
+      },
+      "last_print": {
+        "name": "Utolsó nyomtatás"
+      },
+      "print_count": {
+        "name": "Rögzített nyomtatások"
+      },
+      "unassigned": {
+        "name": "Filament hely nélkül"
+      },
+      "print_cost": {
+        "name": "Nyomtatási költség"
+      },
+      "month_usage": {
+        "name": "Filament ebben a hónapban"
+      },
+      "month_cost": {
+        "name": "Nyomtatási költségek ebben a hónapban"
+      },
+      "week_cost": {
+        "name": "Nyomtatási költségek ezen a héten"
+      },
+      "year_cost": {
+        "name": "Nyomtatási költségek ebben az évben"
+      },
+      "month_waste": {
+        "name": "Elpazarolt filament ebben a hónapban"
+      },
+      "month_success_rate": {
+        "name": "Nyomtatások sikerességi aránya ebben a hónapban"
+      },
+      "print_hours": {
+        "name": "Nyomtatási órák"
+      }
+    },
+    "select": {
+      "spool": {
+        "name": "Orsó a(z) {slot}. helyen"
+      },
+      "spool_ext": {
+        "name": "Orsó a külső tartón{n}"
+      }
+    },
+    "binary_sensor": {
+      "mismatch": {
+        "name": "{slot}. hely ellenőrzése"
+      },
+      "mismatch_ext": {
+        "name": "Külső orsó {n} ellenőrzése"
+      },
+      "maintenance": {
+        "name": "Karbantartás esedékes"
+      }
+    }
+  },
+  "exceptions": {
+    "not_loaded": {
+      "message": "A Bambu Auto Filament Organiser nincs beállítva."
+    },
+    "spool_not_found": {
+      "message": "A(z) {spool} orsó nem található a raktárban."
+    },
+    "bad_number": {
+      "message": "{field} csak 0 vagy nagyobb szám lehet."
+    },
+    "brand_required": {
+      "message": "Adja meg a márkát."
+    },
+    "slot_empty": {
+      "message": "A(z) {slot}. hely üres, vagy az AMS nem jelzi a filamentjét."
+    },
+    "unknown_slot": {
+      "message": "Ismeretlen hely: {slot}. Elérhető: {slots}."
+    },
+    "print_not_found": {
+      "message": "Nem található visszavonható nyomtatás."
+    },
+    "bad_abbr": {
+      "message": "A(z) {abbr} rövidítés érvénytelen. Használjon 1–4 betűt vagy számjegyet, legalább egy betűvel."
+    },
+    "abbr_taken": {
+      "message": "A(z) {abbr} rövidítést már a(z) {brand} használja."
+    },
+    "material_required": {
+      "message": "Adja meg az anyagot."
+    },
+    "material_builtin": {
+      "message": "{material} már szerepel az anyagok listájában."
+    },
+    "fm_not_found": {
+      "message": "A Bambu Filament Manager nem található. Adja hozzá a Filament Inventory bejegyzést a Bambu Lab integrációban (3.0 vagy újabb verzió)."
+    },
+    "fm_nothing_to_undo": {
+      "message": "Nincs visszavonható importálás."
+    },
+    "printer_not_found": {
+      "message": "A(z) {printer} nyomtató nem található. Nyomtatók: {printers}."
+    },
+    "template_not_found": {
+      "message": "A(z) {template} sablon nem található."
+    },
+    "template_fields": {
+      "message": "Adjon meg egy orsót, vagy legalább egy márkát vagy anyagot a sablonhoz."
+    },
+    "template_exists": {
+      "message": "Már létezik {template} nevű sablon."
+    },
+    "bad_backup": {
+      "message": "Ez nem a Bambu Auto Filament Organiser biztonsági mentése."
+    },
+    "task_not_found": {
+      "message": "A karbantartási feladat nem található."
+    },
+    "bad_task_kind": {
+      "message": "A feladat típusa plate, lube, nozzle vagy custom lehet."
+    },
+    "task_name": {
+      "message": "Az egyéni karbantartási feladatnak nevet kell adni."
+    },
+    "project_not_found": {
+      "message": "A projekt nem található."
+    },
+    "project_name": {
+      "message": "A projektnek nevet kell adni."
+    }
+  },
+  "services": {
+    "add_spool": {
+      "name": "Orsó hozzáadása",
+      "description": "Orsót ad a filamentraktárhoz. Ha a kód üres, automatikusan létrejön.",
+      "fields": {
+        "printer": {
+          "name": "Nyomtató",
+          "description": "Csak több nyomtatónál: a nyomtató neve, sorozatszáma vagy bejegyzés-azonosítója. Nélküle az első nyomtató érvényes."
+        },
+        "code": {
+          "name": "Kód",
+          "description": "Rövid orsókód, pl. A-CIE-BL. Ha üres, automatikusan létrejön. Az automatikus kód követi a márka változását (A-CIE-ből A-CIE-BL lesz); a régi kóddal is megtalálható az orsó."
+        },
+        "brand": {
+          "name": "Márka",
+          "description": "Gyártó, pl. Bambu Lab, Sunlu, Prusament."
+        },
+        "material": {
+          "name": "Anyag",
+          "description": "PLA, PETG, ASA…"
+        },
+        "product": {
+          "name": "Filament típusa",
+          "description": "Pontos termékvonal, pl. PLA Basic, PLA Matte, PLA+ 2.0. Üresen az anyag látszik."
+        },
+        "color_name": {
+          "name": "Szín neve",
+          "description": "A szín neve, pl. Fekete."
+        },
+        "color": {
+          "name": "Szín",
+          "description": "A filament színe."
+        },
+        "finish": {
+          "name": "Felület",
+          "description": "A filament felülete."
+        },
+        "colors": {
+          "name": "További színek",
+          "description": "Két-, háromszínű vagy színátmenetes filament második és harmadik színe hex értékként, vesszővel elválasztva, pl. #D4A640,#C8CCD2."
+        },
+        "dried": {
+          "name": "Szárítva",
+          "description": "Az orsó utolsó szárításának dátuma (ÉÉÉÉ-HH-NN)."
+        },
+        "net_g": {
+          "name": "Nettó tömeg",
+          "description": "Egy teli orsó filamenttömege."
+        },
+        "remaining_g": {
+          "name": "Maradék",
+          "description": "Az orsón maradt filament."
+        },
+        "gross_g": {
+          "name": "Tömeg a mérlegen",
+          "description": "Orsó filamenttel a mérlegen. Az üres orsó tömege levonásra kerül."
+        },
+        "tare_g": {
+          "name": "Üres orsó tömege",
+          "description": "Az üres orsó tömege. Üresen: a márka ismert értéke vagy 200 g."
+        },
+        "price": {
+          "name": "Ár",
+          "description": "Az orsó ára."
+        },
+        "location": {
+          "name": "Hely",
+          "description": "Ahol az orsót tárolja."
+        },
+        "low_g": {
+          "name": "Saját figyelmeztetési határ",
+          "description": "Figyelmeztetési határ ehhez a színhez az általános helyett."
+        },
+        "note": {
+          "name": "Megjegyzés",
+          "description": "Bármilyen megjegyzés."
+        },
+        "template": {
+          "name": "Sablon",
+          "description": "Sablon (név vagy azonosító), amely mindent kitölt a szín kivételével: márka, anyag, felület, nettó tömeg, ár és üres orsó tömege. Az itt megadott mezők elsőbbséget élveznek."
+        },
+        "slot": {
+          "name": "Hely",
+          "description": "AMS-hely: 1–4, 2-1 az AMS 2-höz, ext a külső orsóhoz. Az üres érték törli."
+        }
+      }
+    },
+    "update_spool": {
+      "name": "Orsó módosítása",
+      "description": "Módosítja egy raktári orsó adatait.",
+      "fields": {
+        "printer": {
+          "name": "Nyomtató",
+          "description": "Csak több nyomtatónál: a nyomtató neve, sorozatszáma vagy bejegyzés-azonosítója. Nélküle az első nyomtató érvényes."
+        },
+        "spool": {
+          "name": "Orsó",
+          "description": "Orsókód (pl. A-CIE-BL) vagy azonosító."
+        },
+        "code": {
+          "name": "Kód",
+          "description": "Rövid orsókód, pl. A-CIE-BL. Ha üres, automatikusan létrejön. Az automatikus kód követi a márka változását (A-CIE-ből A-CIE-BL lesz); a régi kóddal is megtalálható az orsó."
+        },
+        "brand": {
+          "name": "Márka",
+          "description": "Gyártó, pl. Bambu Lab, Sunlu, Prusament."
+        },
+        "material": {
+          "name": "Anyag",
+          "description": "PLA, PETG, ASA…"
+        },
+        "product": {
+          "name": "Filament típusa",
+          "description": "Pontos termékvonal, pl. PLA Basic, PLA Matte, PLA+ 2.0. Üresen az anyag látszik."
+        },
+        "color_name": {
+          "name": "Szín neve",
+          "description": "A szín neve, pl. Fekete."
+        },
+        "color": {
+          "name": "Szín",
+          "description": "A filament színe."
+        },
+        "finish": {
+          "name": "Felület",
+          "description": "A filament felülete."
+        },
+        "colors": {
+          "name": "További színek",
+          "description": "Két-, háromszínű vagy színátmenetes filament második és harmadik színe hex értékként, vesszővel elválasztva, pl. #D4A640,#C8CCD2."
+        },
+        "dried": {
+          "name": "Szárítva",
+          "description": "Az orsó utolsó szárításának dátuma (ÉÉÉÉ-HH-NN)."
+        },
+        "net_g": {
+          "name": "Nettó tömeg",
+          "description": "Egy teli orsó filamenttömege."
+        },
+        "remaining_g": {
+          "name": "Maradék",
+          "description": "Az orsón maradt filament."
+        },
+        "gross_g": {
+          "name": "Tömeg a mérlegen",
+          "description": "Orsó filamenttel a mérlegen. Az üres orsó tömege levonásra kerül."
+        },
+        "tare_g": {
+          "name": "Üres orsó tömege",
+          "description": "Az üres orsó tömege. Üresen: a márka ismert értéke vagy 200 g."
+        },
+        "price": {
+          "name": "Ár",
+          "description": "Az orsó ára."
+        },
+        "location": {
+          "name": "Hely",
+          "description": "Ahol az orsót tárolja."
+        },
+        "low_g": {
+          "name": "Saját figyelmeztetési határ",
+          "description": "Figyelmeztetési határ ehhez a színhez az általános helyett."
+        },
+        "note": {
+          "name": "Megjegyzés",
+          "description": "Bármilyen megjegyzés."
+        },
+        "slot": {
+          "name": "Hely",
+          "description": "AMS-hely: 1–4, 2-1 az AMS 2-höz, ext a külső orsóhoz. Az üres érték törli."
+        },
+        "empty": {
+          "name": "Üres",
+          "description": "Az orsó elfogyott."
+        },
+        "archived": {
+          "name": "Archivált",
+          "description": "Az orsó elrejtése a raktárból."
+        },
+        "weighed": {
+          "name": "Megmérve",
+          "description": "Az orsó utolsó mérésének dátuma (ÉÉÉÉ-HH-NN, azaz YYYY-MM-DD). Automatikusan beáll, ha megméri az orsót vagy módosítja a hátralévő tömeget."
+        }
+      }
+    },
+    "remove_spool": {
+      "name": "Orsó eltávolítása",
+      "description": "Archivál egy orsót (vagy véglegesen törli).",
+      "fields": {
+        "spool": {
+          "name": "Orsó",
+          "description": "Orsókód (pl. A-CIE-BL) vagy azonosító."
+        },
+        "delete": {
+          "name": "Végleges törlés",
+          "description": "Törlés archiválás helyett."
+        }
+      }
+    },
+    "assign_slot": {
+      "name": "Orsó hozzárendelése helyhez",
+      "description": "Megadja, melyik raktári orsó van egy AMS-helyen. Hagyja üresen az orsót a hely törléséhez.",
+      "fields": {
+        "printer": {
+          "name": "Nyomtató",
+          "description": "Csak több nyomtatónál: a nyomtató neve, sorozatszáma vagy bejegyzés-azonosítója. Nélküle az első nyomtató érvényes."
+        },
+        "slot": {
+          "name": "Hely",
+          "description": "AMS-hely: 1–4, 2-1 az AMS 2-höz, ext a külső orsóhoz. Az üres érték törli."
+        },
+        "spool": {
+          "name": "Orsó",
+          "description": "Orsókód (pl. A-CIE-BL) vagy azonosító."
+        }
+      }
+    },
+    "weigh_spool": {
+      "name": "Orsó lemérése",
+      "description": "A maradék filamentet az orsó mérlegen mért tömegéből számolja, az üres orsót levonva.",
+      "fields": {
+        "spool": {
+          "name": "Orsó",
+          "description": "Orsókód (pl. A-CIE-BL) vagy azonosító."
+        },
+        "gross_g": {
+          "name": "Tömeg a mérlegen",
+          "description": "Orsó filamenttel a mérlegen. Az üres orsó tömege levonásra kerül."
+        },
+        "tare_g": {
+          "name": "Üres orsó tömege",
+          "description": "Az üres orsó tömege. Üresen: a márka ismert értéke vagy 200 g."
+        },
+        "remember_tare": {
+          "name": "Megjegyzés a márkához",
+          "description": "Ez az üresorsó-tömeg a márka minden orsójára vonatkozik."
+        }
+      }
+    },
+    "set_empty_spool_weight": {
+      "name": "Üres orsó tömegének beállítása",
+      "description": "Megjegyzi, mennyit nyom egy márka üres orsója.",
+      "fields": {
+        "brand": {
+          "name": "Márka",
+          "description": "Gyártó, pl. Bambu Lab, Sunlu, Prusament."
+        },
+        "tare_g": {
+          "name": "Üres orsó tömege",
+          "description": "Az üres orsó tömege. Üresen: a márka ismert értéke vagy 200 g."
+        }
+      }
+    },
+    "import_spools": {
+      "name": "Orsók importálása",
+      "description": "Orsókat ad hozzá egy listából, pl. a műszerfal-kártya által beolvasott CSV-fájlból. A raktárban már meglévő kódú orsók frissülnek.",
+      "fields": {
+        "spools": {
+          "name": "Orsók",
+          "description": "Orsók listája az Orsó hozzáadása mezőivel."
+        },
+        "update_existing": {
+          "name": "Meglévők frissítése",
+          "description": "A raktárban már meglévő kódú orsók frissítése kihagyás helyett."
+        }
+      }
+    },
+    "filament_manager_preview": {
+      "name": "Filament Manager: importálás előnézete",
+      "description": "Megmutatja, mit adna hozzá egy importálás a Bambu Filament Managerből, mely orsók vannak már meg, és hol tér el a tömeg. Semmi nem változik."
+    },
+    "filament_manager_import": {
+      "name": "Filament Manager: importálás",
+      "description": "Orsókat ad hozzá a Bambu Filament Managerből (a Bambu Lab integráció Filament inventory érzékelője). A meglévő orsók soha nem íródnak felül, és megtartják tömegüket.",
+      "fields": {
+        "add": {
+          "name": "Hozzáadás",
+          "description": "A hozzáadandó orsók Filament Manager-azonosítói. Hagyja ki az összes új orsó hozzáadásához."
+        },
+        "link": {
+          "name": "Összekapcsolás",
+          "description": "Filament Manager-azonosító a saját orsóazonosítóhoz, ugyanannak az orsónak. A tömegük nem változik."
+        }
+      }
+    },
+    "filament_manager_undo": {
+      "name": "Filament Manager: importálás visszavonása",
+      "description": "Eltávolítja az utolsó importálással hozzáadott orsókat, hacsak közben nem használták őket nyomtatásban vagy nem kerültek helyre."
+    },
+    "set_brand": {
+      "name": "Márka beállítása",
+      "description": "Saját márkát ad hozzá, vagy módosítja a kódrövidítését és az üres orsó tömegét.",
+      "fields": {
+        "brand": {
+          "name": "Márka",
+          "description": "Gyártó, pl. Bambu Lab, Sunlu, Prusament."
+        },
+        "abbreviation": {
+          "name": "Rövidítés",
+          "description": "Az orsókód márkarésze, 1–4 betű vagy számjegy, pl. BL az A-CIE-BL-ben. Üresen: a névből készül."
+        },
+        "tare_g": {
+          "name": "Üres orsó tömege",
+          "description": "Az üres orsó tömege. Üresen: a márka ismert értéke vagy 200 g."
+        }
+      }
+    },
+    "save_template": {
+      "name": "Sablon mentése",
+      "description": "Egy orsó mindenét a színe kivételével (márka, anyag, felület, nettó tömeg, ár, üres orsó tömege) sablonként menti, így más színű orsók gyorsan hozzáadhatók.",
+      "fields": {
+        "spool": {
+          "name": "Orsó",
+          "description": "Az orsó, amelyből a sablon készül: kód (pl. B-YEL-GEM) vagy azonosító."
+        },
+        "template": {
+          "name": "Sablon",
+          "description": "Módosítandó vagy átnevezendő sablon (név vagy azonosító). Üresen: új sablon; az azonos nevű lecserélődik."
+        },
+        "name": {
+          "name": "Név",
+          "description": "A sablon neve, pl. Gembird ABS 1 kg. Üresen: márkából, anyagból és nettó tömegből készül."
+        },
+        "brand": {
+          "name": "Márka",
+          "description": "Gyártó, pl. Bambu Lab, Sunlu, Prusament."
+        },
+        "material": {
+          "name": "Anyag",
+          "description": "PLA, PETG, ASA…"
+        },
+        "product": {
+          "name": "Filament típusa",
+          "description": "Pontos termékvonal, pl. PLA Basic, PLA Matte, PLA+ 2.0. Üresen az anyag látszik."
+        },
+        "finish": {
+          "name": "Felület",
+          "description": "A filament felülete."
+        },
+        "net_g": {
+          "name": "Nettó tömeg",
+          "description": "Egy teli orsó filamenttömege."
+        },
+        "price": {
+          "name": "Ár",
+          "description": "Az orsó ára."
+        },
+        "tare_g": {
+          "name": "Üres orsó tömege",
+          "description": "Az üres orsó tömege. Üresen: a márka ismert értéke vagy 200 g."
+        }
+      }
+    },
+    "remove_template": {
+      "name": "Sablon eltávolítása",
+      "description": "Eltávolít egy orsósablont. A belőle hozzáadott orsók változatlanok maradnak.",
+      "fields": {
+        "template": {
+          "name": "Sablon",
+          "description": "A sablon neve vagy azonosítója."
+        }
+      }
+    },
+    "set_material": {
+      "name": "Anyag beállítása",
+      "description": "Saját anyagot ad hozzá az orsókódja elejével, módosítja a kód elejét, vagy eltávolítja az anyagot.",
+      "fields": {
+        "material": {
+          "name": "Anyag",
+          "description": "PLA, PETG, ASA…"
+        },
+        "code_prefix": {
+          "name": "Kód eleje",
+          "description": "Az orsókód első része ehhez az anyaghoz, 1–4 betű vagy számjegy, pl. PEB a PEB-BLA-BL-ben. Üresen: a névből készül."
+        },
+        "remove": {
+          "name": "Eltávolítás",
+          "description": "Ennek a saját anyagnak az eltávolítása a listából. Az orsók megtartják anyagukat és kódjukat."
+        }
+      }
+    },
+    "add_spool_from_slot": {
+      "name": "Orsó hozzáadása AMS-helyről",
+      "description": "Hozzáadja a raktárhoz az AMS által egy helyen jelzett orsót, és hozzárendeli.",
+      "fields": {
+        "printer": {
+          "name": "Nyomtató",
+          "description": "Csak több nyomtatónál: a nyomtató neve, sorozatszáma vagy bejegyzés-azonosítója. Nélküle az első nyomtató érvényes."
+        },
+        "slot": {
+          "name": "Hely",
+          "description": "AMS-hely: 1–4, 2-1 az AMS 2-höz, ext a külső orsóhoz. Az üres érték törli."
+        },
+        "remaining_g": {
+          "name": "Maradék",
+          "description": "Az orsón maradt filament."
+        },
+        "brand": {
+          "name": "Márka",
+          "description": "Gyártó, pl. Bambu Lab, Sunlu, Prusament."
+        }
+      }
+    },
+    "revert_print": {
+      "name": "Nyomtatás visszavonása",
+      "description": "Visszaadja a nyomtatás által levont filamentet (azonosító nélkül az utolsóét).",
+      "fields": {
+        "printer": {
+          "name": "Nyomtató",
+          "description": "Csak több nyomtatónál: a nyomtató neve, sorozatszáma vagy bejegyzés-azonosítója. Nélküle az első nyomtató érvényes."
+        },
+        "print_id": {
+          "name": "Nyomtatás azonosítója",
+          "description": "Azonosító az utolsó nyomtatás érzékelőjéből. Üresen: az utolsó nyomtatás."
+        }
+      }
+    },
+    "edit_print": {
+      "name": "Nyomtatás szerkesztése",
+      "description": "Javít egy rögzített nyomtatást: melyik orsó nyomtatta az egyes részeket és hány grammot. Az orsók visszakapják vagy elveszítik a grammokat.",
+      "fields": {
+        "printer": {
+          "name": "Nyomtató",
+          "description": "Csak több nyomtatónál: a nyomtató neve, sorozatszáma vagy bejegyzés-azonosítója. Nélküle az első nyomtató érvényes."
+        },
+        "print_id": {
+          "name": "Nyomtatás azonosítója",
+          "description": "Azonosító az utolsó nyomtatás érzékelőjéből vagy az előzményekből."
+        },
+        "parts": {
+          "name": "Részek",
+          "description": "Részek listája: hely, orsó (azonosító vagy kód, orsó nélküli filamentnél üres) és gramm."
+        },
+        "state": {
+          "name": "Eredmény",
+          "description": "Módosítja a nyomtatás kimenetelét: befejezve, sikertelen vagy megszakítva. Hagyja üresen, ha nem kell módosítani."
+        }
+      }
+    },
+    "get_inventory": {
+      "name": "Raktár lekérése",
+      "description": "Visszaadja az összes orsót, helyet és a legutóbbi nyomtatásokat.",
+      "fields": {
+        "printer": {
+          "name": "Nyomtató",
+          "description": "Csak több nyomtatónál: a nyomtató neve, sorozatszáma vagy bejegyzés-azonosítója. Nélküle az első nyomtató érvényes."
+        }
+      }
+    },
+    "mark_ordered": {
+      "name": "Megjelölés rendeltként",
+      "description": "Egy fogyó színt rendeltként jelöl meg. A kártya ezt mutatja, és az emlékeztető hallgat. A jelölés eltűnik, ha a színből ismét elég van.",
+      "fields": {
+        "key": {
+          "name": "Szín",
+          "description": "A színcsoport kulcsa a fogyó listából (anyag|szín|felület)."
+        },
+        "ordered": {
+          "name": "Megrendelve",
+          "description": "Kikapcsolva eltávolítja a jelölést."
+        }
+      }
+    },
+    "backup": {
+      "name": "Biztonsági mentés",
+      "description": "Visszaadja a teljes raktárat biztonsági mentésként (orsók, márkák, anyagok, sablonok, helyek, nyomtatások, havi statisztika), vagy fájlba menti.",
+      "fields": {
+        "save_file": {
+          "name": "Mentés fájlba",
+          "description": "Mentés a config/bambu_filament_organiser/backups mappába visszaadás helyett."
+        }
+      }
+    },
+    "restore": {
+      "name": "Visszaállítás",
+      "description": "Lecseréli a raktárat egy biztonsági mentésre. Az aktuális állapot előbb fájlba mentődik.",
+      "fields": {
+        "backup": {
+          "name": "Biztonsági mentés",
+          "description": "Egy biztonsági mentés fájl tartalma."
+        }
+      }
+    },
+    "save_maintenance": {
+      "name": "Karbantartási feladat mentése",
+      "description": "Karbantartási feladatot ad egy nyomtatóhoz, vagy módosítja az esedékesség gyakoriságát. A nyomtatási órák a rögzített nyomtatásokból származnak.",
+      "fields": {
+        "printer": {
+          "name": "Nyomtató",
+          "description": "A nyomtató neve vagy bejegyzésazonosítója. Üresen az első nyomtatót jelenti."
+        },
+        "task": {
+          "name": "Feladat",
+          "description": "A módosítandó feladat azonosítója. Üresen új feladat jön létre."
+        },
+        "kind": {
+          "name": "Típus",
+          "description": "plate (a nyomtatótálca tisztítása), lube (a rudak kenése), nozzle (a fúvóka ellenőrzése) vagy custom."
+        },
+        "name": {
+          "name": "Név",
+          "description": "Az egyéni feladat neve."
+        },
+        "every_h": {
+          "name": "Gyakoriság (óra)",
+          "description": "Hány nyomtatási óránként esedékes a feladat. A 0 kikapcsolja az emlékeztetőt."
+        }
+      }
+    },
+    "maintenance_done": {
+      "name": "Karbantartás kész",
+      "description": "A karbantartási feladatot most elvégzettnek jelöli, és újraindítja a nyomtatási órák számlálását.",
+      "fields": {
+        "printer": {
+          "name": "Nyomtató",
+          "description": "A nyomtató neve vagy bejegyzésazonosítója. Üresen az első nyomtatót jelenti."
+        },
+        "task": {
+          "name": "Feladat",
+          "description": "A feladat azonosítója."
+        }
+      }
+    },
+    "remove_maintenance": {
+      "name": "Karbantartási feladat törlése",
+      "description": "Töröl egy karbantartási feladatot a nyomtatóról.",
+      "fields": {
+        "printer": {
+          "name": "Nyomtató",
+          "description": "A nyomtató neve vagy bejegyzésazonosítója. Üresen az első nyomtatót jelenti."
+        },
+        "task": {
+          "name": "Feladat",
+          "description": "A feladat azonosítója."
+        }
+      }
+    },
+    "save_project": {
+      "name": "Projekt mentése",
+      "description": "Projektet (eladási árral rendelkező nyomtatáscsoportot) ad hozzá vagy módosít.",
+      "fields": {
+        "project": {
+          "name": "Projekt",
+          "description": "A módosítandó projekt azonosítója. Üresen új projekt jön létre."
+        },
+        "name": {
+          "name": "Név",
+          "description": "A projekt neve."
+        },
+        "customer": {
+          "name": "Ügyfél",
+          "description": "Kinek készülnek a nyomtatások."
+        },
+        "pieces": {
+          "name": "Darabszám",
+          "description": "Hány darabot készít a projekt (a darabonkénti árhoz)."
+        },
+        "extra": {
+          "name": "Egyéb költségek",
+          "description": "Csomagolás, munkaerő és egyéb költségek, amelyek a nyomtatások költségéhez adódnak."
+        },
+        "margin": {
+          "name": "Árrés (%)",
+          "description": "Az eladási ár megállapításához a teljes költséghez adott árrés."
+        },
+        "closed": {
+          "name": "Lezárva",
+          "description": "A lezárt projektbe nem kerülnek új nyomtatások."
+        },
+        "note": {
+          "name": "Megjegyzés",
+          "description": "Szabad szöveg."
+        },
+        "active": {
+          "name": "Az új nyomtatások ide kerülnek",
+          "description": "Be: a befejezett nyomtatások ebbe a projektbe kerülnek. Ki: ez leáll, ha ez az aktív projekt."
+        }
+      }
+    },
+    "remove_project": {
+      "name": "Projekt törlése",
+      "description": "Töröl egy projektet. A nyomtatások megmaradnak, projekt nélkül.",
+      "fields": {
+        "project": {
+          "name": "Projekt",
+          "description": "A projekt azonosítója."
+        }
+      }
+    },
+    "set_print_project": {
+      "name": "Nyomtatás projektjének beállítása",
+      "description": "Egy rögzített nyomtatást projektbe tesz, vagy kivesz egy projektből.",
+      "fields": {
+        "print_id": {
+          "name": "Nyomtatás",
+          "description": "A nyomtatás azonosítója a nyomtatási előzményekből."
+        },
+        "project": {
+          "name": "Projekt",
+          "description": "A projekt azonosítója. Üresen kiveszi a nyomtatást a projektjéből."
+        }
+      }
+    },
+    "report": {
+      "name": "Havi jelentés",
+      "description": "Egy hónap nyomtatásait adja vissza költségekkel és összesítéssel, könyveléshez.",
+      "fields": {
+        "month": {
+          "name": "Hónap",
+          "description": "A hónap ÉÉÉÉ-HH formában (YYYY-MM)."
+        }
+      }
+    }
+  }
+}

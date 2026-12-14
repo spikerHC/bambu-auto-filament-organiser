@@ -1,0 +1,915 @@
+{
+  "config": {
+    "step": {
+      "no_printer": {
+        "title": "Pisač Bambu Lab nije pronađen",
+        "description": "Integracija Bambu Lab (ha-bambulab) nije pronađena ili još nema pisač. Najprije je instalirajte iz HACS-a ili nastavite i ručno odaberite entitete pisača."
+      },
+      "pick": {
+        "title": "Odaberite pisač",
+        "description": "Pronađeno je nekoliko pisača Bambu Lab. Odaberite onaj čiji filament treba brojiti.",
+        "data": {
+          "printer": "Pisač"
+        }
+      },
+      "confirm": {
+        "title": "Pisač pronađen",
+        "description": "**{printer}** je pronađen automatski.\n\nStatus ispisa: `{status}`\nTežina ispisa: `{weight}`\nAMS utori ({count}):\n{trays}\n\nGrami svakog ispisa oduzimaju se od koluta u utoru koji ga je ispisao.",
+        "data": {
+          "use_found": "Koristi pronađene entitete"
+        },
+        "data_description": {
+          "use_found": "Isključite za ručni odabir entiteta."
+        }
+      },
+      "manual": {
+        "title": "Odaberite entitete pisača",
+        "description": "Odaberite senzore integracije Bambu Lab. Status ispisa i težina ispisa su obavezni, plus barem jedan AMS utor.",
+        "data": {
+          "printer_name": "Naziv pisača",
+          "print_status": "Status ispisa",
+          "print_weight": "Težina ispisa",
+          "print_progress": "Napredak ispisa",
+          "subtask_name": "Naziv zadatka",
+          "active_tray": "Aktivna ladica",
+          "tray_1": "AMS utor 1",
+          "tray_2": "AMS utor 2",
+          "tray_3": "AMS utor 3",
+          "tray_4": "AMS utor 4",
+          "tray_ext": "Vanjski kolut"
+        }
+      }
+    },
+    "error": {
+      "no_trays": "Odaberite barem jedan AMS utor ili vanjski kolut."
+    },
+    "abort": {
+      "already_configured": "Svi pronađeni pisači već su postavljeni. Svaki se pisač dodaje jednom; svi dijele jednu zalihu koluta.",
+      "single_instance_allowed": "Za sada je podržan samo jedan pisač."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Postavke Filament Organisera",
+        "data": {
+          "low_threshold": "Upozori kad boja padne na (g)",
+          "notify_targets": "Mobilne obavijesti",
+          "persistent_notification": "Obavijesti u Home Assistantu",
+          "notify_kinds": "Obavijesti za slanje",
+          "auto_assign": "Automatski dodijeli kolute",
+          "count_failed": "Broji neuspjele i otkazane ispise",
+          "check_before_print": "Provjeri filament prije ispisa",
+          "energy_price": "Cijena struje po kWh",
+          "energy_price_entity": "Entitet cijene struje (neobavezno)",
+          "printer_power": "Prosječna snaga pisača (W)",
+          "energy_sensor": "Brojilo energije utičnice pisača (neobavezno)",
+          "power_sensor": "Senzor snage utičnice pisača (neobavezno)",
+          "fm_daily": "Svaki dan provjeri Bambu Filament Manager",
+          "dry_days": "Podsjetnik za sušenje nakon (dana)",
+          "humidity_sensor": "Senzor vlage (neobavezno)",
+          "humidity_max": "Najveća vlaga (%)",
+          "stock_check_days": "Podsjetnik za provjeru zalihe nakon (dana)"
+        },
+        "data_description": {
+          "low_threshold": "Ukupni grami jedne boje (svi koluti istog materijala, boje i površine) pri kojima dobivate upozorenje.",
+          "notify_targets": "Usluge obavijesti aplikacije Home Assistant na vašem telefonu, npr. mobile_app_iphone.",
+          "persistent_notification": "Prikaži upozorenja na popisu obavijesti Home Assistanta.",
+          "notify_kinds": "Odaberite obavijesti koje želite. Ispis završen je isključen dok ga ne uključite.",
+          "auto_assign": "Kad AMS prijavi filament koji jasno odgovara jednom kolutu na zalihi, taj se kolut sam stavlja u utor.",
+          "count_failed": "Oduzmi dio filamenta ispisan prije zaustavljanja ispisa, prema napretku ispisa. Grami su procjena; za točnu vrijednost izvažite kolut.",
+          "check_before_print": "Kad ispis započne, a kolut ima manje filamenta nego što ispis treba, odmah dobivate obavijest.",
+          "energy_price": "Koristi se za energetski dio troška ispisa, u valuti Home Assistanta.",
+          "energy_price_entity": "Senzor ili broj s trenutačnom cijenom po kWh, za vremenske ili dinamičke tarife (Tempo, viša/niža tarifa, Tibber, Nord Pool …). Energija ispisa zbraja se minutu po minutu po cijeni te minute. Rade jedinice po kWh, MWh, Wh i u centima. Kad nema broja, koristi se fiksna cijena iznad.",
+          "printer_power": "Koristi se kad brojilo energije nije postavljeno. Bambu Lab A1 ili P1 s PLA-om troši u prosjeku oko 100 W.",
+          "energy_sensor": "Senzor energije (kWh) pametne utičnice na kojoj je pisač. Kad je postavljen, mjeri se stvarna potrošnja svakog ispisa.",
+          "power_sensor": "Senzor snage (W) pametne utičnice. Njegova se očitanja za svaki ispis zbrajaju u kWh, za utičnice bez brojila energije ili s brojilom koje se rijetko ažurira. Ako je postavljeno i brojilo energije, koristi se brojilo.",
+          "fm_daily": "Jednom dnevno (u 10:00) Filament Manager se provjerava za nove kolute. Dobivate obavijest s gumbom za njihovo dodavanje; ništa se ne dodaje samo.",
+          "dry_days": "Podsjeća vas da osušite kolut u AMS-u ovoliko dana nakon datuma sušenja postavljenog u uređivaču koluta. 0 isključuje.",
+          "humidity_sensor": "Vlaga kod vašeg filamenta, npr. vlaga AMS-a ili senzor u kutiji za sušenje. Prikazuje se na kartici, s obaviješću kad je previsoka.",
+          "humidity_max": "Iznad ove vlage dobivate obavijest.",
+          "stock_check_days": "Jednom tjedno podsjeća da izvažete kolute koji nisu vagani toliko dana. 0 isključuje."
+        },
+        "sections": {
+          "notify_by_kind": {
+            "name": "Odredišta obavijesti po vrsti",
+            "description": "Ostavite vrstu praznom da se šalje na mobilne obavijesti iznad. Odaberite druge usluge obavijesti da tu vrstu pošaljete negdje drugdje.",
+            "data": {
+              "low": "Filament ponestaje",
+              "not_enough": "Nedovoljno filamenta za ispis",
+              "print_done": "Ispis završen",
+              "empty": "Kolut je prazan",
+              "unassigned": "Potrošnja filamenta nije dodijeljena",
+              "slot": "Kolut u AMS-u (nepoznat ili automatski dodijeljen)",
+              "dry": "Vrijeme za sušenje filamenta",
+              "humidity": "Vlaga je visoka",
+              "fm_new": "Novi koluti u Filament Manageru",
+              "month_summary": "Mjesečni sažetak ispisa",
+              "maint": "Potrebno održavanje pisača",
+              "stock_check": "Vrijeme je za vaganje kolutova"
+            }
+          }
+        }
+      }
+    }
+  },
+  "selector": {
+    "printer": {
+      "options": {
+        "manual": "Ručno odaberi entitete"
+      }
+    },
+    "finish": {
+      "options": {
+        "matte": "Mat",
+        "silk": "Svila",
+        "wood": "Drvo",
+        "marble": "Mramor",
+        "galaxy": "Galaksija",
+        "rainbow": "Duga",
+        "neon": "Neon",
+        "clear": "Prozirno",
+        "stone": "Kamen",
+        "dual": "Dvobojno",
+        "tri": "Trobojno",
+        "gradient": "Prijelaz"
+      }
+    },
+    "notify_kind": {
+      "options": {
+        "low": "Filament ponestaje",
+        "not_enough": "Nedovoljno filamenta za ispis",
+        "print_done": "Ispis završen",
+        "empty": "Kolut je prazan",
+        "unassigned": "Potrošnja filamenta nije dodijeljena",
+        "slot": "Kolut u AMS-u (nepoznat ili automatski dodijeljen)",
+        "dry": "Vrijeme za sušenje filamenta",
+        "humidity": "Vlaga je visoka",
+        "fm_new": "Novi koluti u Filament Manageru",
+        "month_summary": "Mjesečni sažetak ispisa",
+        "maint": "Potrebno održavanje pisača",
+        "stock_check": "Vrijeme je za vaganje kolutova"
+      }
+    },
+    "print_state": {
+      "options": {
+        "finish": "Završen",
+        "failed": "Neuspješan",
+        "cancelled": "Otkazan"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "slot": {
+        "name": "Utor {slot}"
+      },
+      "slot_ext": {
+        "name": "Vanjski kolut{n}"
+      },
+      "stock": {
+        "name": "Filament na zalihi"
+      },
+      "low": {
+        "name": "Boje koje ponestaju"
+      },
+      "last_print": {
+        "name": "Zadnji ispis"
+      },
+      "print_count": {
+        "name": "Zabilježeni ispisi"
+      },
+      "unassigned": {
+        "name": "Filament bez utora"
+      },
+      "print_cost": {
+        "name": "Trošak ispisa"
+      },
+      "month_usage": {
+        "name": "Filament ovaj mjesec"
+      },
+      "month_cost": {
+        "name": "Troškovi ispisa ovaj mjesec"
+      },
+      "week_cost": {
+        "name": "Troškovi ispisa ovaj tjedan"
+      },
+      "year_cost": {
+        "name": "Troškovi ispisa ove godine"
+      },
+      "month_waste": {
+        "name": "Potrošen filament uzalud ovaj mjesec"
+      },
+      "month_success_rate": {
+        "name": "Uspješnost ispisa ovaj mjesec"
+      },
+      "print_hours": {
+        "name": "Sati ispisa"
+      }
+    },
+    "select": {
+      "spool": {
+        "name": "Kolut u utoru {slot}"
+      },
+      "spool_ext": {
+        "name": "Kolut na vanjskom držaču{n}"
+      }
+    },
+    "binary_sensor": {
+      "mismatch": {
+        "name": "Provjera utora {slot}"
+      },
+      "mismatch_ext": {
+        "name": "Provjera vanjskog koluta {n}"
+      },
+      "maintenance": {
+        "name": "Potrebno održavanje"
+      }
+    }
+  },
+  "exceptions": {
+    "not_loaded": {
+      "message": "Bambu Auto Filament Organiser nije postavljen."
+    },
+    "spool_not_found": {
+      "message": "Kolut {spool} nije pronađen na zalihi."
+    },
+    "bad_number": {
+      "message": "{field} mora biti broj 0 ili veći."
+    },
+    "brand_required": {
+      "message": "Unesite marku."
+    },
+    "slot_empty": {
+      "message": "Utor {slot} je prazan ili AMS ne prijavljuje njegov filament."
+    },
+    "unknown_slot": {
+      "message": "Nepoznat utor {slot}. Dostupni: {slots}."
+    },
+    "print_not_found": {
+      "message": "Nije pronađen ispis za poništavanje."
+    },
+    "bad_abbr": {
+      "message": "Kratica {abbr} nije valjana. Koristite 1 do 4 slova ili znamenke s barem jednim slovom."
+    },
+    "abbr_taken": {
+      "message": "Kraticu {abbr} već koristi {brand}."
+    },
+    "material_required": {
+      "message": "Unesite materijal."
+    },
+    "material_builtin": {
+      "message": "{material} je već na popisu materijala."
+    },
+    "fm_not_found": {
+      "message": "Bambu Filament Manager nije pronađen. Dodajte unos Filament Inventory u integraciji Bambu Lab (verzija 3.0 ili novija)."
+    },
+    "fm_nothing_to_undo": {
+      "message": "Nema uvoza za poništavanje."
+    },
+    "printer_not_found": {
+      "message": "Pisač {printer} nije pronađen. Pisači: {printers}."
+    },
+    "template_not_found": {
+      "message": "Predložak {template} nije pronađen."
+    },
+    "template_fields": {
+      "message": "Za predložak navedite kolut ili barem marku ili materijal."
+    },
+    "template_exists": {
+      "message": "Predložak s nazivom {template} već postoji."
+    },
+    "bad_backup": {
+      "message": "Ovo nije sigurnosna kopija Bambu Auto Filament Organisera."
+    },
+    "task_not_found": {
+      "message": "Zadatak održavanja nije pronađen."
+    },
+    "bad_task_kind": {
+      "message": "Vrsta zadatka mora biti plate, lube, nozzle ili custom."
+    },
+    "task_name": {
+      "message": "Vlastiti zadatak održavanja treba naziv."
+    },
+    "project_not_found": {
+      "message": "Projekt nije pronađen."
+    },
+    "project_name": {
+      "message": "Projekt treba naziv."
+    }
+  },
+  "services": {
+    "add_spool": {
+      "name": "Dodaj kolut",
+      "description": "Dodaje kolut u zalihu filamenta. Kod se stvara automatski ako je prazan.",
+      "fields": {
+        "printer": {
+          "name": "Pisač",
+          "description": "Samo s više pisača: naziv pisača, serijski broj ili id unosa. Bez njega koristi se prvi pisač."
+        },
+        "code": {
+          "name": "Kod",
+          "description": "Kratki kod koluta poput A-CIE-BL. Stvara se automatski ako je prazan. Automatski kod prati promjenu marke (A-CIE postaje A-CIE-BL); stari kod i dalje pronalazi kolut."
+        },
+        "brand": {
+          "name": "Marka",
+          "description": "Proizvođač, npr. Bambu Lab, Sunlu, Prusament."
+        },
+        "material": {
+          "name": "Materijal",
+          "description": "PLA, PETG, ASA…"
+        },
+        "product": {
+          "name": "Vrsta filamenta",
+          "description": "Točna linija proizvoda, npr. PLA Basic, PLA Matte, PLA+ 2.0. Prazno prikazuje materijal."
+        },
+        "color_name": {
+          "name": "Naziv boje",
+          "description": "Naziv boje, npr. Crna."
+        },
+        "color": {
+          "name": "Boja",
+          "description": "Boja filamenta."
+        },
+        "finish": {
+          "name": "Površina",
+          "description": "Površina filamenta."
+        },
+        "colors": {
+          "name": "Još boja",
+          "description": "Druga i treća boja dvobojnog, trobojnog ili prijelaznog filamenta, kao hex vrijednosti odvojene zarezima, npr. #D4A640,#C8CCD2."
+        },
+        "dried": {
+          "name": "Osušeno",
+          "description": "Datum zadnjeg sušenja koluta (GGGG-MM-DD)."
+        },
+        "net_g": {
+          "name": "Neto težina",
+          "description": "Težina filamenta punog koluta."
+        },
+        "remaining_g": {
+          "name": "Preostalo",
+          "description": "Filament preostao na kolutu."
+        },
+        "gross_g": {
+          "name": "Težina na vagi",
+          "description": "Kolut s filamentom na vagi. Težina praznog koluta se oduzima."
+        },
+        "tare_g": {
+          "name": "Težina praznog koluta",
+          "description": "Težina praznog koluta. Prazno: poznata vrijednost za marku ili 200 g."
+        },
+        "price": {
+          "name": "Cijena",
+          "description": "Cijena koluta."
+        },
+        "location": {
+          "name": "Lokacija",
+          "description": "Gdje se kolut čuva."
+        },
+        "low_g": {
+          "name": "Vlastita granica upozorenja",
+          "description": "Granica upozorenja za ovu boju umjesto opće."
+        },
+        "note": {
+          "name": "Bilješka",
+          "description": "Bilo kakva bilješka."
+        },
+        "template": {
+          "name": "Predložak",
+          "description": "Predložak (naziv ili id) koji popunjava sve osim boje: marku, materijal, površinu, neto težinu, cijenu i težinu praznog koluta. Ovdje navedena polja imaju prednost."
+        },
+        "slot": {
+          "name": "Utor",
+          "description": "AMS utor: 1–4, 2-1 za AMS 2, ext za vanjski kolut. Prazno ga briše."
+        }
+      }
+    },
+    "update_spool": {
+      "name": "Ažuriraj kolut",
+      "description": "Mijenja podatke koluta na zalihi.",
+      "fields": {
+        "printer": {
+          "name": "Pisač",
+          "description": "Samo s više pisača: naziv pisača, serijski broj ili id unosa. Bez njega koristi se prvi pisač."
+        },
+        "spool": {
+          "name": "Kolut",
+          "description": "Kod koluta (npr. A-CIE-BL) ili id."
+        },
+        "code": {
+          "name": "Kod",
+          "description": "Kratki kod koluta poput A-CIE-BL. Stvara se automatski ako je prazan. Automatski kod prati promjenu marke (A-CIE postaje A-CIE-BL); stari kod i dalje pronalazi kolut."
+        },
+        "brand": {
+          "name": "Marka",
+          "description": "Proizvođač, npr. Bambu Lab, Sunlu, Prusament."
+        },
+        "material": {
+          "name": "Materijal",
+          "description": "PLA, PETG, ASA…"
+        },
+        "product": {
+          "name": "Vrsta filamenta",
+          "description": "Točna linija proizvoda, npr. PLA Basic, PLA Matte, PLA+ 2.0. Prazno prikazuje materijal."
+        },
+        "color_name": {
+          "name": "Naziv boje",
+          "description": "Naziv boje, npr. Crna."
+        },
+        "color": {
+          "name": "Boja",
+          "description": "Boja filamenta."
+        },
+        "finish": {
+          "name": "Površina",
+          "description": "Površina filamenta."
+        },
+        "colors": {
+          "name": "Još boja",
+          "description": "Druga i treća boja dvobojnog, trobojnog ili prijelaznog filamenta, kao hex vrijednosti odvojene zarezima, npr. #D4A640,#C8CCD2."
+        },
+        "dried": {
+          "name": "Osušeno",
+          "description": "Datum zadnjeg sušenja koluta (GGGG-MM-DD)."
+        },
+        "net_g": {
+          "name": "Neto težina",
+          "description": "Težina filamenta punog koluta."
+        },
+        "remaining_g": {
+          "name": "Preostalo",
+          "description": "Filament preostao na kolutu."
+        },
+        "gross_g": {
+          "name": "Težina na vagi",
+          "description": "Kolut s filamentom na vagi. Težina praznog koluta se oduzima."
+        },
+        "tare_g": {
+          "name": "Težina praznog koluta",
+          "description": "Težina praznog koluta. Prazno: poznata vrijednost za marku ili 200 g."
+        },
+        "price": {
+          "name": "Cijena",
+          "description": "Cijena koluta."
+        },
+        "location": {
+          "name": "Lokacija",
+          "description": "Gdje se kolut čuva."
+        },
+        "low_g": {
+          "name": "Vlastita granica upozorenja",
+          "description": "Granica upozorenja za ovu boju umjesto opće."
+        },
+        "note": {
+          "name": "Bilješka",
+          "description": "Bilo kakva bilješka."
+        },
+        "slot": {
+          "name": "Utor",
+          "description": "AMS utor: 1–4, 2-1 za AMS 2, ext za vanjski kolut. Prazno ga briše."
+        },
+        "empty": {
+          "name": "Prazan",
+          "description": "Kolut je potrošen."
+        },
+        "archived": {
+          "name": "Arhiviran",
+          "description": "Sakrij kolut iz zalihe."
+        },
+        "weighed": {
+          "name": "Vagano",
+          "description": "Datum zadnjeg vaganja koluta (YYYY-MM-DD). Postavlja se automatski kad izvažete kolut ili promijenite preostalu težinu."
+        }
+      }
+    },
+    "remove_spool": {
+      "name": "Ukloni kolut",
+      "description": "Arhivira kolut (ili ga trajno briše).",
+      "fields": {
+        "spool": {
+          "name": "Kolut",
+          "description": "Kod koluta (npr. A-CIE-BL) ili id."
+        },
+        "delete": {
+          "name": "Trajno izbriši",
+          "description": "Izbriši umjesto arhiviranja."
+        }
+      }
+    },
+    "assign_slot": {
+      "name": "Dodijeli kolut utoru",
+      "description": "Navodi koji je kolut iz zalihe u AMS utoru. Ostavite kolut praznim da se utor očisti.",
+      "fields": {
+        "printer": {
+          "name": "Pisač",
+          "description": "Samo s više pisača: naziv pisača, serijski broj ili id unosa. Bez njega koristi se prvi pisač."
+        },
+        "slot": {
+          "name": "Utor",
+          "description": "AMS utor: 1–4, 2-1 za AMS 2, ext za vanjski kolut. Prazno ga briše."
+        },
+        "spool": {
+          "name": "Kolut",
+          "description": "Kod koluta (npr. A-CIE-BL) ili id."
+        }
+      }
+    },
+    "weigh_spool": {
+      "name": "Izvaži kolut",
+      "description": "Postavlja preostali filament iz težine koluta na vagi, umanjeno za prazan kolut.",
+      "fields": {
+        "spool": {
+          "name": "Kolut",
+          "description": "Kod koluta (npr. A-CIE-BL) ili id."
+        },
+        "gross_g": {
+          "name": "Težina na vagi",
+          "description": "Kolut s filamentom na vagi. Težina praznog koluta se oduzima."
+        },
+        "tare_g": {
+          "name": "Težina praznog koluta",
+          "description": "Težina praznog koluta. Prazno: poznata vrijednost za marku ili 200 g."
+        },
+        "remember_tare": {
+          "name": "Zapamti za marku",
+          "description": "Koristi ovu težinu praznog koluta za svaki kolut marke."
+        }
+      }
+    },
+    "set_empty_spool_weight": {
+      "name": "Postavi težinu praznog koluta",
+      "description": "Pamti koliko teži prazan kolut neke marke.",
+      "fields": {
+        "brand": {
+          "name": "Marka",
+          "description": "Proizvođač, npr. Bambu Lab, Sunlu, Prusament."
+        },
+        "tare_g": {
+          "name": "Težina praznog koluta",
+          "description": "Težina praznog koluta. Prazno: poznata vrijednost za marku ili 200 g."
+        }
+      }
+    },
+    "import_spools": {
+      "name": "Uvezi kolute",
+      "description": "Dodaje kolute s popisa, npr. iz CSV datoteke koju je pročitala kartica nadzorne ploče. Koluti čiji je kod već na zalihi se ažuriraju.",
+      "fields": {
+        "spools": {
+          "name": "Koluti",
+          "description": "Popis koluta s istim poljima kao Dodaj kolut."
+        },
+        "update_existing": {
+          "name": "Ažuriraj postojeće",
+          "description": "Ažuriraj kolute čiji je kod već na zalihi umjesto da ih preskočiš."
+        }
+      }
+    },
+    "filament_manager_preview": {
+      "name": "Filament Manager: pregled uvoza",
+      "description": "Pokazuje što bi uvoz iz Bambu Filament Managera dodao, koje kolute već imate i gdje se težine razlikuju. Ništa se ne mijenja."
+    },
+    "filament_manager_import": {
+      "name": "Filament Manager: uvoz",
+      "description": "Dodaje kolute iz Bambu Filament Managera (senzor Filament inventory integracije Bambu Lab). Koluti koje već imate nikad se ne prepisuju i zadržavaju svoju težinu.",
+      "fields": {
+        "add": {
+          "name": "Dodaj",
+          "description": "Id-ovi koluta u Filament Manageru koje treba dodati. Izostavite da se dodaju svi novi koluti."
+        },
+        "link": {
+          "name": "Poveži",
+          "description": "Id iz Filament Managera na id našeg koluta, za kolute koji su isti kolut. Njihova se težina ne mijenja."
+        }
+      }
+    },
+    "filament_manager_undo": {
+      "name": "Filament Manager: poništi uvoz",
+      "description": "Uklanja kolute dodane zadnjim uvozom, osim ako su u međuvremenu korišteni u ispisu ili stavljeni u utor."
+    },
+    "set_brand": {
+      "name": "Postavi marku",
+      "description": "Dodaje vlastitu marku ili mijenja njezinu kraticu koda i težinu praznog koluta.",
+      "fields": {
+        "brand": {
+          "name": "Marka",
+          "description": "Proizvođač, npr. Bambu Lab, Sunlu, Prusament."
+        },
+        "abbreviation": {
+          "name": "Kratica",
+          "description": "Dio koda koluta za marku, 1–4 slova ili znamenke, npr. BL u A-CIE-BL. Prazno: izvodi se iz naziva."
+        },
+        "tare_g": {
+          "name": "Težina praznog koluta",
+          "description": "Težina praznog koluta. Prazno: poznata vrijednost za marku ili 200 g."
+        }
+      }
+    },
+    "save_template": {
+      "name": "Spremi predložak",
+      "description": "Sprema sve o kolutu osim boje (marku, materijal, površinu, neto težinu, cijenu, težinu praznog koluta) kao predložak, da se koluti drugih boja brzo dodaju.",
+      "fields": {
+        "spool": {
+          "name": "Kolut",
+          "description": "Kolut iz kojeg se uzima predložak: kod (npr. B-YEL-GEM) ili id."
+        },
+        "template": {
+          "name": "Predložak",
+          "description": "Predložak (naziv ili id) za promjenu ili preimenovanje. Prazno: novi predložak; onaj s istim nazivom se zamjenjuje."
+        },
+        "name": {
+          "name": "Naziv",
+          "description": "Naziv predloška, npr. Gembird ABS 1 kg. Prazno: izvodi se iz marke, materijala i neto težine."
+        },
+        "brand": {
+          "name": "Marka",
+          "description": "Proizvođač, npr. Bambu Lab, Sunlu, Prusament."
+        },
+        "material": {
+          "name": "Materijal",
+          "description": "PLA, PETG, ASA…"
+        },
+        "product": {
+          "name": "Vrsta filamenta",
+          "description": "Točna linija proizvoda, npr. PLA Basic, PLA Matte, PLA+ 2.0. Prazno prikazuje materijal."
+        },
+        "finish": {
+          "name": "Površina",
+          "description": "Površina filamenta."
+        },
+        "net_g": {
+          "name": "Neto težina",
+          "description": "Težina filamenta punog koluta."
+        },
+        "price": {
+          "name": "Cijena",
+          "description": "Cijena koluta."
+        },
+        "tare_g": {
+          "name": "Težina praznog koluta",
+          "description": "Težina praznog koluta. Prazno: poznata vrijednost za marku ili 200 g."
+        }
+      }
+    },
+    "remove_template": {
+      "name": "Ukloni predložak",
+      "description": "Uklanja predložak koluta. Koluti dodani iz njega ostaju kakvi jesu.",
+      "fields": {
+        "template": {
+          "name": "Predložak",
+          "description": "Naziv ili id predloška."
+        }
+      }
+    },
+    "set_material": {
+      "name": "Postavi materijal",
+      "description": "Dodaje vlastiti materijal s početkom koda koluta, mijenja taj početak koda ili uklanja materijal.",
+      "fields": {
+        "material": {
+          "name": "Materijal",
+          "description": "PLA, PETG, ASA…"
+        },
+        "code_prefix": {
+          "name": "Početak koda",
+          "description": "Prvi dio koda koluta za ovaj materijal, 1–4 slova ili znamenke, npr. PEB u PEB-BLA-BL. Prazno: izvodi se iz naziva."
+        },
+        "remove": {
+          "name": "Ukloni",
+          "description": "Ukloni ovaj vlastiti materijal s popisa. Koluti zadržavaju materijal i kod."
+        }
+      }
+    },
+    "add_spool_from_slot": {
+      "name": "Dodaj kolut iz AMS utora",
+      "description": "Dodaje u zalihu kolut koji AMS prijavljuje u utoru i dodjeljuje ga.",
+      "fields": {
+        "printer": {
+          "name": "Pisač",
+          "description": "Samo s više pisača: naziv pisača, serijski broj ili id unosa. Bez njega koristi se prvi pisač."
+        },
+        "slot": {
+          "name": "Utor",
+          "description": "AMS utor: 1–4, 2-1 za AMS 2, ext za vanjski kolut. Prazno ga briše."
+        },
+        "remaining_g": {
+          "name": "Preostalo",
+          "description": "Filament preostao na kolutu."
+        },
+        "brand": {
+          "name": "Marka",
+          "description": "Proizvođač, npr. Bambu Lab, Sunlu, Prusament."
+        }
+      }
+    },
+    "revert_print": {
+      "name": "Poništi ispis",
+      "description": "Vraća filament oduzet ispisom (zadnjim ako id nije naveden).",
+      "fields": {
+        "printer": {
+          "name": "Pisač",
+          "description": "Samo s više pisača: naziv pisača, serijski broj ili id unosa. Bez njega koristi se prvi pisač."
+        },
+        "print_id": {
+          "name": "Id ispisa",
+          "description": "Id iz senzora zadnjeg ispisa. Prazno: zadnji ispis."
+        }
+      }
+    },
+    "edit_print": {
+      "name": "Uredi ispis",
+      "description": "Ispravlja zabilježeni ispis: koji je kolut ispisao koji dio i koliko grama. Koluti dobivaju grame natrag ili ih gube.",
+      "fields": {
+        "printer": {
+          "name": "Pisač",
+          "description": "Samo s više pisača: naziv pisača, serijski broj ili id unosa. Bez njega koristi se prvi pisač."
+        },
+        "print_id": {
+          "name": "Id ispisa",
+          "description": "Id iz senzora zadnjeg ispisa ili iz povijesti."
+        },
+        "parts": {
+          "name": "Dijelovi",
+          "description": "Popis dijelova: utor, kolut (id ili kod, prazno za filament bez koluta) i grami."
+        },
+        "state": {
+          "name": "Rezultat",
+          "description": "Mijenja kako je ispis završio: završen, neuspješan ili otkazan. Ostavite prazno da ostane isto."
+        }
+      }
+    },
+    "get_inventory": {
+      "name": "Dohvati zalihu",
+      "description": "Vraća sve kolute, utore i nedavne ispise.",
+      "fields": {
+        "printer": {
+          "name": "Pisač",
+          "description": "Samo s više pisača: naziv pisača, serijski broj ili id unosa. Bez njega koristi se prvi pisač."
+        }
+      }
+    },
+    "mark_ordered": {
+      "name": "Označi kao naručeno",
+      "description": "Označava boju koja ponestaje kao naručenu. Kartica to prikazuje, a podsjetnik šuti. Oznaka nestaje čim boje opet ima dovoljno.",
+      "fields": {
+        "key": {
+          "name": "Boja",
+          "description": "Ključ grupe boja s popisa onih koje ponestaju (materijal|boja|površina)."
+        },
+        "ordered": {
+          "name": "Naručeno",
+          "description": "Isključeno uklanja oznaku."
+        }
+      }
+    },
+    "backup": {
+      "name": "Sigurnosna kopija",
+      "description": "Vraća cijelu zalihu kao sigurnosnu kopiju (koluti, marke, materijali, predlošci, utori, ispisi, mjesečna statistika) ili je sprema u datoteku.",
+      "fields": {
+        "save_file": {
+          "name": "Spremi u datoteku",
+          "description": "Spremi u config/bambu_filament_organiser/backups umjesto vraćanja."
+        }
+      }
+    },
+    "restore": {
+      "name": "Vrati",
+      "description": "Zamjenjuje zalihu sigurnosnom kopijom. Trenutačno stanje najprije se sprema u datoteku.",
+      "fields": {
+        "backup": {
+          "name": "Sigurnosna kopija",
+          "description": "Sadržaj datoteke sigurnosne kopije."
+        }
+      }
+    },
+    "save_maintenance": {
+      "name": "Spremi zadatak održavanja",
+      "description": "Dodaje zadatak održavanja pisača ili mijenja koliko često je potreban. Sati ispisa dolaze iz zabilježenih ispisa.",
+      "fields": {
+        "printer": {
+          "name": "Pisač",
+          "description": "Naziv pisača ili ID unosa. Ostavite prazno za prvi pisač."
+        },
+        "task": {
+          "name": "Zadatak",
+          "description": "ID postojećeg zadatka za izmjenu. Ostavite prazno za novi."
+        },
+        "kind": {
+          "name": "Vrsta",
+          "description": "plate (očistiti podlogu), lube (podmazati vodilice), nozzle (provjeriti mlaznicu) ili custom."
+        },
+        "name": {
+          "name": "Naziv",
+          "description": "Naziv vlastitog zadatka."
+        },
+        "every_h": {
+          "name": "Svakih (sati)",
+          "description": "Sati ispisa između dva podsjetnika za zadatak. 0 isključuje podsjetnik."
+        }
+      }
+    },
+    "maintenance_done": {
+      "name": "Održavanje obavljeno",
+      "description": "Označava zadatak održavanja kao obavljen sada i ponovno počinje brojati sate ispisa.",
+      "fields": {
+        "printer": {
+          "name": "Pisač",
+          "description": "Naziv pisača ili ID unosa. Ostavite prazno za prvi pisač."
+        },
+        "task": {
+          "name": "Zadatak",
+          "description": "ID zadatka."
+        }
+      }
+    },
+    "remove_maintenance": {
+      "name": "Ukloni zadatak održavanja",
+      "description": "Briše zadatak održavanja pisača.",
+      "fields": {
+        "printer": {
+          "name": "Pisač",
+          "description": "Naziv pisača ili ID unosa. Ostavite prazno za prvi pisač."
+        },
+        "task": {
+          "name": "Zadatak",
+          "description": "ID zadatka."
+        }
+      }
+    },
+    "save_project": {
+      "name": "Spremi projekt",
+      "description": "Dodaje projekt (skupinu ispisa s prodajnom cijenom) ili mijenja postojeći.",
+      "fields": {
+        "project": {
+          "name": "Projekt",
+          "description": "ID postojećeg projekta za izmjenu. Ostavite prazno za novi."
+        },
+        "name": {
+          "name": "Naziv",
+          "description": "Naziv projekta."
+        },
+        "customer": {
+          "name": "Kupac",
+          "description": "Za koga su ispisi."
+        },
+        "pieces": {
+          "name": "Komadi",
+          "description": "Koliko komada projekt daje (za cijenu po komadu)."
+        },
+        "extra": {
+          "name": "Ostali troškovi",
+          "description": "Pakiranje, rad i drugi troškovi dodani trošku ispisa."
+        },
+        "margin": {
+          "name": "Marža (%)",
+          "description": "Marža dodana ukupnom trošku za dobivanje prodajne cijene."
+        },
+        "closed": {
+          "name": "Zatvoreno",
+          "description": "Zatvoreni projekt ne prima nove ispise."
+        },
+        "note": {
+          "name": "Bilješka",
+          "description": "Slobodan tekst."
+        },
+        "active": {
+          "name": "Novi ispisi idu ovdje",
+          "description": "Uključeno: završeni ispisi stavljaju se u ovaj projekt. Isključeno: prestaje to, ako je ovaj projekt aktivan."
+        }
+      }
+    },
+    "remove_project": {
+      "name": "Ukloni projekt",
+      "description": "Briše projekt. Njegovi ispisi ostaju, bez projekta.",
+      "fields": {
+        "project": {
+          "name": "Projekt",
+          "description": "ID projekta."
+        }
+      }
+    },
+    "set_print_project": {
+      "name": "Postavi projekt ispisa",
+      "description": "Stavlja zabilježeni ispis u projekt ili ga izbacuje iz projekta.",
+      "fields": {
+        "print_id": {
+          "name": "Ispis",
+          "description": "ID ispisa iz povijesti ispisa."
+        },
+        "project": {
+          "name": "Projekt",
+          "description": "ID projekta. Ostavite prazno za izbacivanje ispisa iz projekta."
+        }
+      }
+    },
+    "report": {
+      "name": "Mjesečno izvješće",
+      "description": "Vraća ispise u mjesecu s troškovima i zbrojevima, za knjigovodstvo.",
+      "fields": {
+        "month": {
+          "name": "Mjesec",
+          "description": "Mjesec u obliku YYYY-MM."
+        }
+      }
+    }
+  }
+}

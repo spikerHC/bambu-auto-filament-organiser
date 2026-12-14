@@ -1,0 +1,915 @@
+{
+  "config": {
+    "step": {
+      "no_printer": {
+        "title": "Printer Bambu Lab tidak ditemukan",
+        "description": "Integrasi Bambu Lab (ha-bambulab) tidak ditemukan atau belum memiliki printer. Pasang dulu dari HACS, atau lanjutkan dan pilih entitas printer secara manual."
+      },
+      "pick": {
+        "title": "Pilih printer",
+        "description": "Ditemukan beberapa printer Bambu Lab. Pilih printer yang filamennya akan dihitung.",
+        "data": {
+          "printer": "Printer"
+        }
+      },
+      "confirm": {
+        "title": "Printer ditemukan",
+        "description": "**{printer}** ditemukan secara otomatis.\n\nStatus cetak: `{status}`\nBerat cetak: `{weight}`\nSlot AMS ({count}):\n{trays}\n\nGram dari setiap cetakan akan dikurangkan dari spool di slot yang mencetaknya.",
+        "data": {
+          "use_found": "Gunakan entitas yang ditemukan"
+        },
+        "data_description": {
+          "use_found": "Matikan untuk memilih entitas secara manual."
+        }
+      },
+      "manual": {
+        "title": "Pilih entitas printer",
+        "description": "Pilih sensor integrasi Bambu Lab. Status cetak dan berat cetak wajib diisi, ditambah minimal satu slot AMS.",
+        "data": {
+          "printer_name": "Nama printer",
+          "print_status": "Status cetak",
+          "print_weight": "Berat cetak",
+          "print_progress": "Progres cetak",
+          "subtask_name": "Nama tugas",
+          "active_tray": "Baki aktif",
+          "tray_1": "Slot AMS 1",
+          "tray_2": "Slot AMS 2",
+          "tray_3": "Slot AMS 3",
+          "tray_4": "Slot AMS 4",
+          "tray_ext": "Spool eksternal"
+        }
+      }
+    },
+    "error": {
+      "no_trays": "Pilih minimal satu slot AMS atau spool eksternal."
+    },
+    "abort": {
+      "already_configured": "Semua printer yang ditemukan sudah disiapkan. Setiap printer ditambahkan sekali; semuanya berbagi satu stok spool.",
+      "single_instance_allowed": "Saat ini hanya satu printer yang didukung."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Pengaturan Filament Organiser",
+        "data": {
+          "low_threshold": "Peringatkan saat sebuah warna turun ke (g)",
+          "notify_targets": "Notifikasi seluler",
+          "persistent_notification": "Notifikasi di Home Assistant",
+          "notify_kinds": "Notifikasi yang dikirim",
+          "auto_assign": "Tetapkan spool secara otomatis",
+          "count_failed": "Hitung cetakan gagal dan dibatalkan",
+          "check_before_print": "Periksa filamen sebelum mencetak",
+          "energy_price": "Harga listrik per kWh",
+          "energy_price_entity": "Entitas harga listrik (opsional)",
+          "printer_power": "Daya rata-rata printer (W)",
+          "energy_sensor": "Meteran energi stopkontak printer (opsional)",
+          "power_sensor": "Sensor daya stopkontak printer (opsional)",
+          "fm_daily": "Periksa Bambu Filament Manager setiap hari",
+          "dry_days": "Pengingat pengeringan setelah (hari)",
+          "humidity_sensor": "Sensor kelembapan (opsional)",
+          "humidity_max": "Kelembapan tertinggi (%)",
+          "stock_check_days": "Pengingat cek stok setelah (hari)"
+        },
+        "data_description": {
+          "low_threshold": "Total gram satu warna (semua spool dengan bahan, warna, dan permukaan yang sama) saat Anda mendapat peringatan.",
+          "notify_targets": "Layanan notifikasi aplikasi Home Assistant di ponsel Anda, mis. mobile_app_iphone.",
+          "persistent_notification": "Tampilkan peringatan di daftar notifikasi Home Assistant.",
+          "notify_kinds": "Pilih notifikasi yang Anda inginkan. Cetak selesai nonaktif sampai Anda menyalakannya.",
+          "auto_assign": "Saat AMS melaporkan filamen yang jelas cocok dengan satu spool di stok, spool itu otomatis dimasukkan ke slot.",
+          "count_failed": "Kurangkan bagian filamen yang tercetak sebelum cetakan berhenti, berdasarkan progres. Gramnya perkiraan; timbang spool untuk nilai pasti.",
+          "check_before_print": "Saat cetakan dimulai dan sebuah spool memiliki filamen lebih sedikit dari yang dibutuhkan, Anda langsung mendapat notifikasi.",
+          "energy_price": "Digunakan untuk bagian energi dari biaya cetak, dalam mata uang Home Assistant Anda.",
+          "energy_price_entity": "Sensor atau angka dengan harga saat ini per kWh, untuk tarif berdasarkan waktu atau dinamis (Tempo, puncak/luar puncak, Tibber, Nord Pool …). Energi sebuah cetakan dijumlahkan menit demi menit dengan harga menit itu. Satuan per kWh, MWh, Wh, dan dalam sen dapat digunakan. Jika tidak ada angka, harga tetap di atas yang dipakai.",
+          "printer_power": "Digunakan jika meteran energi tidak diatur. Bambu Lab A1 atau P1 rata-rata memakai sekitar 100 W dengan PLA.",
+          "energy_sensor": "Sensor energi (kWh) dari stopkontak pintar tempat printer terpasang. Jika diatur, pemakaian energi nyata setiap cetakan diukur.",
+          "power_sensor": "Sensor daya (W) dari stopkontak pintar. Pembacaannya dijumlahkan menjadi kWh untuk setiap cetakan, untuk stopkontak tanpa meteran energi atau yang jarang diperbarui. Jika meteran energi juga diatur, meteran yang dipakai.",
+          "fm_daily": "Sekali sehari (10:00) Filament Manager diperiksa untuk spool baru. Anda mendapat notifikasi dengan tombol untuk menambahkannya; tidak ada yang ditambahkan sendiri.",
+          "dry_days": "Mengingatkan Anda mengeringkan spool di AMS sekian hari setelah tanggal pengeringan yang diatur di editor spool. 0 menonaktifkannya.",
+          "humidity_sensor": "Kelembapan di dekat filamen Anda, mis. kelembapan AMS atau sensor di kotak pengering. Ditampilkan di kartu, dengan notifikasi saat terlalu tinggi.",
+          "humidity_max": "Di atas kelembapan ini Anda mendapat notifikasi.",
+          "stock_check_days": "Mengingatkan seminggu sekali untuk menimbang spool yang belum ditimbang selama sekian hari. 0 untuk mematikan."
+        },
+        "sections": {
+          "notify_by_kind": {
+            "name": "Tujuan notifikasi per jenis",
+            "description": "Biarkan jenis kosong agar dikirim ke notifikasi seluler di atas. Pilih layanan notifikasi lain untuk mengirim jenis itu ke tempat lain.",
+            "data": {
+              "low": "Filamen hampir habis",
+              "not_enough": "Filamen tidak cukup untuk cetakan",
+              "print_done": "Cetak selesai",
+              "empty": "Spool kosong",
+              "unassigned": "Pemakaian filamen belum ditetapkan",
+              "slot": "Spool di AMS (tidak dikenal atau ditetapkan otomatis)",
+              "dry": "Saatnya mengeringkan filamen",
+              "humidity": "Kelembapan tinggi",
+              "fm_new": "Spool baru di Filament Manager",
+              "month_summary": "Ringkasan cetak bulanan",
+              "maint": "Perawatan printer jatuh tempo",
+              "stock_check": "Saatnya menimbang spool"
+            }
+          }
+        }
+      }
+    }
+  },
+  "selector": {
+    "printer": {
+      "options": {
+        "manual": "Pilih entitas secara manual"
+      }
+    },
+    "finish": {
+      "options": {
+        "matte": "Doff",
+        "silk": "Sutra",
+        "wood": "Kayu",
+        "marble": "Marmer",
+        "galaxy": "Galaksi",
+        "rainbow": "Pelangi",
+        "neon": "Neon",
+        "clear": "Bening",
+        "stone": "Batu",
+        "dual": "Dua warna",
+        "tri": "Tiga warna",
+        "gradient": "Gradasi"
+      }
+    },
+    "notify_kind": {
+      "options": {
+        "low": "Filamen hampir habis",
+        "not_enough": "Filamen tidak cukup untuk cetakan",
+        "print_done": "Cetak selesai",
+        "empty": "Spool kosong",
+        "unassigned": "Pemakaian filamen belum ditetapkan",
+        "slot": "Spool di AMS (tidak dikenal atau ditetapkan otomatis)",
+        "dry": "Saatnya mengeringkan filamen",
+        "humidity": "Kelembapan tinggi",
+        "fm_new": "Spool baru di Filament Manager",
+        "month_summary": "Ringkasan cetak bulanan",
+        "maint": "Perawatan printer jatuh tempo",
+        "stock_check": "Saatnya menimbang spool"
+      }
+    },
+    "print_state": {
+      "options": {
+        "finish": "Selesai",
+        "failed": "Gagal",
+        "cancelled": "Dibatalkan"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "slot": {
+        "name": "Slot {slot}"
+      },
+      "slot_ext": {
+        "name": "Spool eksternal{n}"
+      },
+      "stock": {
+        "name": "Filamen di stok"
+      },
+      "low": {
+        "name": "Warna yang hampir habis"
+      },
+      "last_print": {
+        "name": "Cetakan terakhir"
+      },
+      "print_count": {
+        "name": "Cetakan tercatat"
+      },
+      "unassigned": {
+        "name": "Filamen tanpa slot"
+      },
+      "print_cost": {
+        "name": "Biaya cetak"
+      },
+      "month_usage": {
+        "name": "Filamen bulan ini"
+      },
+      "month_cost": {
+        "name": "Biaya cetak bulan ini"
+      },
+      "week_cost": {
+        "name": "Biaya cetak minggu ini"
+      },
+      "year_cost": {
+        "name": "Biaya cetak tahun ini"
+      },
+      "month_waste": {
+        "name": "Filamen terbuang bulan ini"
+      },
+      "month_success_rate": {
+        "name": "Tingkat keberhasilan cetak bulan ini"
+      },
+      "print_hours": {
+        "name": "Jam cetak"
+      }
+    },
+    "select": {
+      "spool": {
+        "name": "Spool di slot {slot}"
+      },
+      "spool_ext": {
+        "name": "Spool di dudukan eksternal{n}"
+      }
+    },
+    "binary_sensor": {
+      "mismatch": {
+        "name": "Pemeriksaan slot {slot}"
+      },
+      "mismatch_ext": {
+        "name": "Pemeriksaan spool eksternal {n}"
+      },
+      "maintenance": {
+        "name": "Perawatan jatuh tempo"
+      }
+    }
+  },
+  "exceptions": {
+    "not_loaded": {
+      "message": "Bambu Auto Filament Organiser belum disiapkan."
+    },
+    "spool_not_found": {
+      "message": "Spool {spool} tidak ditemukan di stok."
+    },
+    "bad_number": {
+      "message": "{field} harus berupa angka 0 atau lebih."
+    },
+    "brand_required": {
+      "message": "Masukkan merek."
+    },
+    "slot_empty": {
+      "message": "Slot {slot} kosong atau AMS tidak melaporkan filamennya."
+    },
+    "unknown_slot": {
+      "message": "Slot tidak dikenal {slot}. Tersedia: {slots}."
+    },
+    "print_not_found": {
+      "message": "Tidak ada cetakan yang dapat dibatalkan."
+    },
+    "bad_abbr": {
+      "message": "Singkatan {abbr} tidak valid. Gunakan 1 sampai 4 huruf atau angka dengan minimal satu huruf."
+    },
+    "abbr_taken": {
+      "message": "Singkatan {abbr} sudah dipakai oleh {brand}."
+    },
+    "material_required": {
+      "message": "Masukkan bahan."
+    },
+    "material_builtin": {
+      "message": "{material} sudah ada di daftar bahan."
+    },
+    "fm_not_found": {
+      "message": "Bambu Filament Manager tidak ditemukan. Tambahkan entri Filament Inventory di integrasi Bambu Lab (versi 3.0 atau lebih baru)."
+    },
+    "fm_nothing_to_undo": {
+      "message": "Tidak ada impor yang dapat dibatalkan."
+    },
+    "printer_not_found": {
+      "message": "Printer {printer} tidak ditemukan. Printer: {printers}."
+    },
+    "template_not_found": {
+      "message": "Templat {template} tidak ditemukan."
+    },
+    "template_fields": {
+      "message": "Berikan spool, atau setidaknya merek atau bahan, untuk templat."
+    },
+    "template_exists": {
+      "message": "Templat bernama {template} sudah ada."
+    },
+    "bad_backup": {
+      "message": "Ini bukan cadangan Bambu Auto Filament Organiser."
+    },
+    "task_not_found": {
+      "message": "Tugas perawatan tidak ditemukan."
+    },
+    "bad_task_kind": {
+      "message": "Jenis tugas harus plate, lube, nozzle, atau custom."
+    },
+    "task_name": {
+      "message": "Tugas perawatan kustom membutuhkan nama."
+    },
+    "project_not_found": {
+      "message": "Proyek tidak ditemukan."
+    },
+    "project_name": {
+      "message": "Proyek membutuhkan nama."
+    }
+  },
+  "services": {
+    "add_spool": {
+      "name": "Tambah spool",
+      "description": "Menambahkan spool ke stok filamen. Kode dibuat otomatis jika dibiarkan kosong.",
+      "fields": {
+        "printer": {
+          "name": "Printer",
+          "description": "Hanya jika ada beberapa printer: nama printer, nomor seri, atau id entri. Tanpa itu, printer pertama yang dipakai."
+        },
+        "code": {
+          "name": "Kode",
+          "description": "Kode spool singkat seperti A-CIE-BL. Dibuat otomatis jika kosong. Kode otomatis mengikuti perubahan merek (A-CIE menjadi A-CIE-BL); kode lama tetap menemukan spool."
+        },
+        "brand": {
+          "name": "Merek",
+          "description": "Produsen, mis. Bambu Lab, Sunlu, Prusament."
+        },
+        "material": {
+          "name": "Bahan",
+          "description": "PLA, PETG, ASA…"
+        },
+        "product": {
+          "name": "Jenis filamen",
+          "description": "Lini produk yang tepat, mis. PLA Basic, PLA Matte, PLA+ 2.0. Kosong menampilkan bahan."
+        },
+        "color_name": {
+          "name": "Nama warna",
+          "description": "Nama warna, mis. Hitam."
+        },
+        "color": {
+          "name": "Warna",
+          "description": "Warna filamen."
+        },
+        "finish": {
+          "name": "Permukaan",
+          "description": "Permukaan filamen."
+        },
+        "colors": {
+          "name": "Warna lain",
+          "description": "Warna kedua dan ketiga dari filamen dua warna, tiga warna, atau gradasi, sebagai nilai hex dipisahkan koma, mis. #D4A640,#C8CCD2."
+        },
+        "dried": {
+          "name": "Dikeringkan",
+          "description": "Tanggal terakhir spool dikeringkan (YYYY-MM-DD)."
+        },
+        "net_g": {
+          "name": "Berat bersih",
+          "description": "Berat filamen dari spool penuh."
+        },
+        "remaining_g": {
+          "name": "Sisa",
+          "description": "Filamen yang tersisa di spool."
+        },
+        "gross_g": {
+          "name": "Berat di timbangan",
+          "description": "Spool berisi filamen di timbangan. Berat spool kosong dikurangkan."
+        },
+        "tare_g": {
+          "name": "Berat spool kosong",
+          "description": "Berat spool kosong. Jika kosong: nilai yang diketahui untuk merek, atau 200 g."
+        },
+        "price": {
+          "name": "Harga",
+          "description": "Harga spool."
+        },
+        "location": {
+          "name": "Lokasi",
+          "description": "Tempat spool disimpan."
+        },
+        "low_g": {
+          "name": "Batas peringatan sendiri",
+          "description": "Batas peringatan untuk warna ini, menggantikan batas umum."
+        },
+        "note": {
+          "name": "Catatan",
+          "description": "Catatan apa saja."
+        },
+        "template": {
+          "name": "Templat",
+          "description": "Templat (nama atau id) yang mengisi semuanya kecuali warna: merek, bahan, permukaan, berat bersih, harga, dan berat spool kosong. Bidang yang diisi di sini diutamakan."
+        },
+        "slot": {
+          "name": "Slot",
+          "description": "Slot AMS: 1–4, 2-1 untuk AMS 2, ext untuk spool eksternal. Kosong mengosongkannya."
+        }
+      }
+    },
+    "update_spool": {
+      "name": "Perbarui spool",
+      "description": "Mengubah detail spool di stok.",
+      "fields": {
+        "printer": {
+          "name": "Printer",
+          "description": "Hanya jika ada beberapa printer: nama printer, nomor seri, atau id entri. Tanpa itu, printer pertama yang dipakai."
+        },
+        "spool": {
+          "name": "Spool",
+          "description": "Kode spool (mis. A-CIE-BL) atau id."
+        },
+        "code": {
+          "name": "Kode",
+          "description": "Kode spool singkat seperti A-CIE-BL. Dibuat otomatis jika kosong. Kode otomatis mengikuti perubahan merek (A-CIE menjadi A-CIE-BL); kode lama tetap menemukan spool."
+        },
+        "brand": {
+          "name": "Merek",
+          "description": "Produsen, mis. Bambu Lab, Sunlu, Prusament."
+        },
+        "material": {
+          "name": "Bahan",
+          "description": "PLA, PETG, ASA…"
+        },
+        "product": {
+          "name": "Jenis filamen",
+          "description": "Lini produk yang tepat, mis. PLA Basic, PLA Matte, PLA+ 2.0. Kosong menampilkan bahan."
+        },
+        "color_name": {
+          "name": "Nama warna",
+          "description": "Nama warna, mis. Hitam."
+        },
+        "color": {
+          "name": "Warna",
+          "description": "Warna filamen."
+        },
+        "finish": {
+          "name": "Permukaan",
+          "description": "Permukaan filamen."
+        },
+        "colors": {
+          "name": "Warna lain",
+          "description": "Warna kedua dan ketiga dari filamen dua warna, tiga warna, atau gradasi, sebagai nilai hex dipisahkan koma, mis. #D4A640,#C8CCD2."
+        },
+        "dried": {
+          "name": "Dikeringkan",
+          "description": "Tanggal terakhir spool dikeringkan (YYYY-MM-DD)."
+        },
+        "net_g": {
+          "name": "Berat bersih",
+          "description": "Berat filamen dari spool penuh."
+        },
+        "remaining_g": {
+          "name": "Sisa",
+          "description": "Filamen yang tersisa di spool."
+        },
+        "gross_g": {
+          "name": "Berat di timbangan",
+          "description": "Spool berisi filamen di timbangan. Berat spool kosong dikurangkan."
+        },
+        "tare_g": {
+          "name": "Berat spool kosong",
+          "description": "Berat spool kosong. Jika kosong: nilai yang diketahui untuk merek, atau 200 g."
+        },
+        "price": {
+          "name": "Harga",
+          "description": "Harga spool."
+        },
+        "location": {
+          "name": "Lokasi",
+          "description": "Tempat spool disimpan."
+        },
+        "low_g": {
+          "name": "Batas peringatan sendiri",
+          "description": "Batas peringatan untuk warna ini, menggantikan batas umum."
+        },
+        "note": {
+          "name": "Catatan",
+          "description": "Catatan apa saja."
+        },
+        "slot": {
+          "name": "Slot",
+          "description": "Slot AMS: 1–4, 2-1 untuk AMS 2, ext untuk spool eksternal. Kosong mengosongkannya."
+        },
+        "empty": {
+          "name": "Kosong",
+          "description": "Spool sudah habis."
+        },
+        "archived": {
+          "name": "Diarsipkan",
+          "description": "Sembunyikan spool dari stok."
+        },
+        "weighed": {
+          "name": "Ditimbang",
+          "description": "Tanggal terakhir spool ditimbang (YYYY-MM-DD). Diatur otomatis saat Anda menimbang spool atau mengubah berat tersisa."
+        }
+      }
+    },
+    "remove_spool": {
+      "name": "Hapus spool",
+      "description": "Mengarsipkan spool (atau menghapusnya permanen).",
+      "fields": {
+        "spool": {
+          "name": "Spool",
+          "description": "Kode spool (mis. A-CIE-BL) atau id."
+        },
+        "delete": {
+          "name": "Hapus permanen",
+          "description": "Hapus alih-alih mengarsipkan."
+        }
+      }
+    },
+    "assign_slot": {
+      "name": "Tetapkan spool ke slot",
+      "description": "Menyatakan spool mana dari stok yang ada di slot AMS. Biarkan spool kosong untuk mengosongkan slot.",
+      "fields": {
+        "printer": {
+          "name": "Printer",
+          "description": "Hanya jika ada beberapa printer: nama printer, nomor seri, atau id entri. Tanpa itu, printer pertama yang dipakai."
+        },
+        "slot": {
+          "name": "Slot",
+          "description": "Slot AMS: 1–4, 2-1 untuk AMS 2, ext untuk spool eksternal. Kosong mengosongkannya."
+        },
+        "spool": {
+          "name": "Spool",
+          "description": "Kode spool (mis. A-CIE-BL) atau id."
+        }
+      }
+    },
+    "weigh_spool": {
+      "name": "Timbang spool",
+      "description": "Mengatur sisa filamen dari berat spool di timbangan, dikurangi spool kosong.",
+      "fields": {
+        "spool": {
+          "name": "Spool",
+          "description": "Kode spool (mis. A-CIE-BL) atau id."
+        },
+        "gross_g": {
+          "name": "Berat di timbangan",
+          "description": "Spool berisi filamen di timbangan. Berat spool kosong dikurangkan."
+        },
+        "tare_g": {
+          "name": "Berat spool kosong",
+          "description": "Berat spool kosong. Jika kosong: nilai yang diketahui untuk merek, atau 200 g."
+        },
+        "remember_tare": {
+          "name": "Ingat untuk merek",
+          "description": "Gunakan berat spool kosong ini untuk setiap spool dari merek tersebut."
+        }
+      }
+    },
+    "set_empty_spool_weight": {
+      "name": "Atur berat spool kosong",
+      "description": "Mengingat berapa berat spool kosong dari sebuah merek.",
+      "fields": {
+        "brand": {
+          "name": "Merek",
+          "description": "Produsen, mis. Bambu Lab, Sunlu, Prusament."
+        },
+        "tare_g": {
+          "name": "Berat spool kosong",
+          "description": "Berat spool kosong. Jika kosong: nilai yang diketahui untuk merek, atau 200 g."
+        }
+      }
+    },
+    "import_spools": {
+      "name": "Impor spool",
+      "description": "Menambahkan spool dari daftar, mis. file CSV yang dibaca kartu dasbor. Spool yang kodenya sudah ada di stok akan diperbarui.",
+      "fields": {
+        "spools": {
+          "name": "Spool",
+          "description": "Daftar spool dengan bidang yang sama seperti Tambah spool."
+        },
+        "update_existing": {
+          "name": "Perbarui yang ada",
+          "description": "Perbarui spool yang kodenya sudah ada di stok alih-alih melewatinya."
+        }
+      }
+    },
+    "filament_manager_preview": {
+      "name": "Filament Manager: pratinjau impor",
+      "description": "Menampilkan apa yang akan ditambahkan oleh impor dari Bambu Filament Manager, spool mana yang sudah Anda miliki, dan di mana beratnya berbeda. Tidak ada yang diubah."
+    },
+    "filament_manager_import": {
+      "name": "Filament Manager: impor",
+      "description": "Menambahkan spool dari Bambu Filament Manager (sensor Filament inventory dari integrasi Bambu Lab). Spool yang sudah Anda miliki tidak pernah ditimpa dan tetap mempertahankan beratnya.",
+      "fields": {
+        "add": {
+          "name": "Tambah",
+          "description": "Id Filament Manager dari spool yang akan ditambahkan. Kosongkan untuk menambahkan semua spool baru."
+        },
+        "link": {
+          "name": "Tautkan",
+          "description": "Id Filament Manager ke id spool kami, untuk spool yang merupakan spool yang sama. Beratnya tidak diubah."
+        }
+      }
+    },
+    "filament_manager_undo": {
+      "name": "Filament Manager: batalkan impor",
+      "description": "Menghapus spool yang ditambahkan oleh impor terakhir, kecuali sudah dipakai mencetak atau dimasukkan ke slot sementara itu."
+    },
+    "set_brand": {
+      "name": "Atur merek",
+      "description": "Menambahkan merek sendiri atau mengubah singkatan kode dan berat spool kosongnya.",
+      "fields": {
+        "brand": {
+          "name": "Merek",
+          "description": "Produsen, mis. Bambu Lab, Sunlu, Prusament."
+        },
+        "abbreviation": {
+          "name": "Singkatan",
+          "description": "Bagian merek dari kode spool, 1–4 huruf atau angka, mis. BL di A-CIE-BL. Kosong: dibuat dari nama."
+        },
+        "tare_g": {
+          "name": "Berat spool kosong",
+          "description": "Berat spool kosong. Jika kosong: nilai yang diketahui untuk merek, atau 200 g."
+        }
+      }
+    },
+    "save_template": {
+      "name": "Simpan templat",
+      "description": "Menyimpan semua dari sebuah spool kecuali warnanya (merek, bahan, permukaan, berat bersih, harga, berat spool kosong) sebagai templat, agar spool warna lain cepat ditambahkan.",
+      "fields": {
+        "spool": {
+          "name": "Spool",
+          "description": "Spool yang dijadikan templat: kode (mis. B-YEL-GEM) atau id."
+        },
+        "template": {
+          "name": "Templat",
+          "description": "Templat (nama atau id) yang akan diubah atau diganti namanya. Kosong: templat baru; templat dengan nama sama akan diganti."
+        },
+        "name": {
+          "name": "Nama",
+          "description": "Nama templat, mis. Gembird ABS 1 kg. Kosong: dibuat dari merek, bahan, dan berat bersih."
+        },
+        "brand": {
+          "name": "Merek",
+          "description": "Produsen, mis. Bambu Lab, Sunlu, Prusament."
+        },
+        "material": {
+          "name": "Bahan",
+          "description": "PLA, PETG, ASA…"
+        },
+        "product": {
+          "name": "Jenis filamen",
+          "description": "Lini produk yang tepat, mis. PLA Basic, PLA Matte, PLA+ 2.0. Kosong menampilkan bahan."
+        },
+        "finish": {
+          "name": "Permukaan",
+          "description": "Permukaan filamen."
+        },
+        "net_g": {
+          "name": "Berat bersih",
+          "description": "Berat filamen dari spool penuh."
+        },
+        "price": {
+          "name": "Harga",
+          "description": "Harga spool."
+        },
+        "tare_g": {
+          "name": "Berat spool kosong",
+          "description": "Berat spool kosong. Jika kosong: nilai yang diketahui untuk merek, atau 200 g."
+        }
+      }
+    },
+    "remove_template": {
+      "name": "Hapus templat",
+      "description": "Menghapus templat spool. Spool yang ditambahkan darinya tetap seperti semula.",
+      "fields": {
+        "template": {
+          "name": "Templat",
+          "description": "Nama atau id templat."
+        }
+      }
+    },
+    "set_material": {
+      "name": "Atur bahan",
+      "description": "Menambahkan bahan sendiri beserta awal kode spool-nya, mengubah awal kode itu, atau menghapus bahan.",
+      "fields": {
+        "material": {
+          "name": "Bahan",
+          "description": "PLA, PETG, ASA…"
+        },
+        "code_prefix": {
+          "name": "Awal kode",
+          "description": "Bagian pertama kode spool untuk bahan ini, 1–4 huruf atau angka, mis. PEB di PEB-BLA-BL. Kosong: dibuat dari nama."
+        },
+        "remove": {
+          "name": "Hapus",
+          "description": "Hapus bahan sendiri ini dari daftar. Spool tetap mempertahankan bahan dan kodenya."
+        }
+      }
+    },
+    "add_spool_from_slot": {
+      "name": "Tambah spool dari slot AMS",
+      "description": "Menambahkan spool yang dilaporkan AMS di sebuah slot ke stok dan menetapkannya.",
+      "fields": {
+        "printer": {
+          "name": "Printer",
+          "description": "Hanya jika ada beberapa printer: nama printer, nomor seri, atau id entri. Tanpa itu, printer pertama yang dipakai."
+        },
+        "slot": {
+          "name": "Slot",
+          "description": "Slot AMS: 1–4, 2-1 untuk AMS 2, ext untuk spool eksternal. Kosong mengosongkannya."
+        },
+        "remaining_g": {
+          "name": "Sisa",
+          "description": "Filamen yang tersisa di spool."
+        },
+        "brand": {
+          "name": "Merek",
+          "description": "Produsen, mis. Bambu Lab, Sunlu, Prusament."
+        }
+      }
+    },
+    "revert_print": {
+      "name": "Batalkan cetakan",
+      "description": "Mengembalikan filamen yang dikurangkan oleh cetakan (yang terakhir jika id tidak diberikan).",
+      "fields": {
+        "printer": {
+          "name": "Printer",
+          "description": "Hanya jika ada beberapa printer: nama printer, nomor seri, atau id entri. Tanpa itu, printer pertama yang dipakai."
+        },
+        "print_id": {
+          "name": "Id cetakan",
+          "description": "Id dari sensor cetakan terakhir. Kosong: cetakan terakhir."
+        }
+      }
+    },
+    "edit_print": {
+      "name": "Edit cetakan",
+      "description": "Mengoreksi cetakan yang tercatat: spool mana yang mencetak tiap bagian dan berapa gram. Spool mendapatkan kembali atau kehilangan gramnya.",
+      "fields": {
+        "printer": {
+          "name": "Printer",
+          "description": "Hanya jika ada beberapa printer: nama printer, nomor seri, atau id entri. Tanpa itu, printer pertama yang dipakai."
+        },
+        "print_id": {
+          "name": "Id cetakan",
+          "description": "Id dari sensor cetakan terakhir atau dari riwayat."
+        },
+        "parts": {
+          "name": "Bagian",
+          "description": "Daftar bagian: slot, spool (id atau kode, kosong untuk filamen tanpa spool), dan gram."
+        },
+        "state": {
+          "name": "Hasil",
+          "description": "Mengubah cara cetakan berakhir: selesai, gagal, atau dibatalkan. Kosongkan untuk tetap seperti semula."
+        }
+      }
+    },
+    "get_inventory": {
+      "name": "Ambil stok",
+      "description": "Mengembalikan semua spool, slot, dan cetakan terbaru.",
+      "fields": {
+        "printer": {
+          "name": "Printer",
+          "description": "Hanya jika ada beberapa printer: nama printer, nomor seri, atau id entri. Tanpa itu, printer pertama yang dipakai."
+        }
+      }
+    },
+    "mark_ordered": {
+      "name": "Tandai sudah dipesan",
+      "description": "Menandai warna yang hampir habis sebagai sudah dipesan. Kartu menampilkannya dan pengingat diam. Tanda hilang setelah warnanya cukup lagi.",
+      "fields": {
+        "key": {
+          "name": "Warna",
+          "description": "Kunci grup warna dari daftar hampir habis (bahan|warna|permukaan)."
+        },
+        "ordered": {
+          "name": "Sudah dipesan",
+          "description": "Nonaktif menghapus tanda."
+        }
+      }
+    },
+    "backup": {
+      "name": "Cadangan",
+      "description": "Mengembalikan seluruh stok sebagai cadangan (spool, merek, bahan, templat, slot, cetakan, statistik bulanan), atau menyimpannya sebagai file.",
+      "fields": {
+        "save_file": {
+          "name": "Simpan sebagai file",
+          "description": "Simpan ke config/bambu_filament_organiser/backups alih-alih mengembalikannya."
+        }
+      }
+    },
+    "restore": {
+      "name": "Pulihkan",
+      "description": "Mengganti stok dengan cadangan. Keadaan saat ini disimpan dulu sebagai file.",
+      "fields": {
+        "backup": {
+          "name": "Cadangan",
+          "description": "Isi file cadangan."
+        }
+      }
+    },
+    "save_maintenance": {
+      "name": "Simpan tugas perawatan",
+      "description": "Menambah tugas perawatan printer atau mengubah seberapa sering jatuh tempo. Jam cetak berasal dari cetakan yang tercatat.",
+      "fields": {
+        "printer": {
+          "name": "Printer",
+          "description": "Nama printer atau ID entri. Kosongkan untuk printer pertama."
+        },
+        "task": {
+          "name": "Tugas",
+          "description": "ID tugas yang sudah ada untuk diubah. Kosongkan untuk menambah yang baru."
+        },
+        "kind": {
+          "name": "Jenis",
+          "description": "plate (bersihkan plat cetak), lube (lumasi batang), nozzle (periksa nozel), atau custom."
+        },
+        "name": {
+          "name": "Nama",
+          "description": "Nama tugas kustom."
+        },
+        "every_h": {
+          "name": "Setiap (jam)",
+          "description": "Jam cetak di antara dua jatuh tempo tugas. 0 untuk mematikan pengingat."
+        }
+      }
+    },
+    "maintenance_done": {
+      "name": "Perawatan selesai",
+      "description": "Menandai tugas perawatan selesai sekarang dan mulai menghitung jam cetak lagi.",
+      "fields": {
+        "printer": {
+          "name": "Printer",
+          "description": "Nama printer atau ID entri. Kosongkan untuk printer pertama."
+        },
+        "task": {
+          "name": "Tugas",
+          "description": "ID tugas."
+        }
+      }
+    },
+    "remove_maintenance": {
+      "name": "Hapus tugas perawatan",
+      "description": "Menghapus tugas perawatan printer.",
+      "fields": {
+        "printer": {
+          "name": "Printer",
+          "description": "Nama printer atau ID entri. Kosongkan untuk printer pertama."
+        },
+        "task": {
+          "name": "Tugas",
+          "description": "ID tugas."
+        }
+      }
+    },
+    "save_project": {
+      "name": "Simpan proyek",
+      "description": "Menambah proyek (sekelompok cetakan dengan harga jual) atau mengubah yang sudah ada.",
+      "fields": {
+        "project": {
+          "name": "Proyek",
+          "description": "ID proyek yang sudah ada untuk diubah. Kosongkan untuk menambah yang baru."
+        },
+        "name": {
+          "name": "Nama",
+          "description": "Nama proyek."
+        },
+        "customer": {
+          "name": "Pelanggan",
+          "description": "Untuk siapa cetakan ini."
+        },
+        "pieces": {
+          "name": "Jumlah",
+          "description": "Berapa buah yang dihasilkan proyek (untuk harga per buah)."
+        },
+        "extra": {
+          "name": "Biaya lain",
+          "description": "Kemasan, tenaga kerja, dan biaya lain yang ditambahkan ke biaya cetakan."
+        },
+        "margin": {
+          "name": "Margin (%)",
+          "description": "Margin yang ditambahkan ke total biaya untuk mendapatkan harga jual."
+        },
+        "closed": {
+          "name": "Ditutup",
+          "description": "Proyek yang ditutup tidak menerima cetakan baru."
+        },
+        "note": {
+          "name": "Catatan",
+          "description": "Teks bebas."
+        },
+        "active": {
+          "name": "Cetakan baru masuk ke sini",
+          "description": "Aktif: cetakan yang selesai dimasukkan ke proyek ini. Nonaktif: menghentikannya jika proyek ini yang aktif."
+        }
+      }
+    },
+    "remove_project": {
+      "name": "Hapus proyek",
+      "description": "Menghapus proyek. Cetakannya tetap ada, tanpa proyek.",
+      "fields": {
+        "project": {
+          "name": "Proyek",
+          "description": "ID proyek."
+        }
+      }
+    },
+    "set_print_project": {
+      "name": "Atur proyek cetakan",
+      "description": "Memasukkan cetakan yang tercatat ke proyek atau mengeluarkannya dari proyek.",
+      "fields": {
+        "print_id": {
+          "name": "Cetakan",
+          "description": "ID cetakan dari riwayat cetak."
+        },
+        "project": {
+          "name": "Proyek",
+          "description": "ID proyek. Kosongkan untuk mengeluarkan cetakan dari proyeknya."
+        }
+      }
+    },
+    "report": {
+      "name": "Laporan bulanan",
+      "description": "Mengembalikan cetakan sebulan beserta biaya dan totalnya, untuk pembukuan.",
+      "fields": {
+        "month": {
+          "name": "Bulan",
+          "description": "Bulan dalam format YYYY-MM."
+        }
+      }
+    }
+  }
+}

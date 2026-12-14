@@ -1,5 +1,7 @@
 # Bambu Auto Filament Organiser
 
+[![Support me on Ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/spikerhc)
+
 [![hacs_badge](https://img.shields.io/badge/HACS-Default-41BDF5.svg)](https://github.com/hacs/integration)
 [![Validate](https://github.com/spikerHC/bambu-auto-filament-organiser/actions/workflows/validate.yml/badge.svg)](https://github.com/spikerHC/bambu-auto-filament-organiser/actions/workflows/validate.yml)
 [![Release](https://img.shields.io/github/v/release/spikerHC/bambu-auto-filament-organiser)](https://github.com/spikerHC/bambu-auto-filament-organiser/releases/latest)
@@ -9,25 +11,18 @@ A filament inventory for Home Assistant that **counts down the grams after every
 
 No helpers, no automations, no YAML: install it from HACS, pick your printer, add your spools.
 
-**20 languages:** English · Deutsch · Français · Español · Italiano · Português · Português (Brasil) · Română · Nederlands · Svenska · Dansk · Norsk · Suomi · Íslenska · Polski · Čeština · Slovenčina · Русский · 简体中文 · 日本語. The integration, the dashboard card, the side panel and the notifications follow the language of your Home Assistant profile. Norwegian Nynorsk shows the Bokmål texts.
+**38 languages:** English · Deutsch · Français · Español · Italiano · Português · Português (Brasil) · Română · Nederlands · Svenska · Dansk · Norsk · Suomi · Íslenska · Polski · Čeština · Slovenčina · Slovenščina · Hrvatski · Srpski (ćirilica i latinica) · Magyar · Українська · Русский · Български · Ελληνικά · Türkçe · Lietuvių · Latviešu · Eesti · Català · Tiếng Việt · Bahasa Indonesia · ไทย · 한국어 · 简体中文 · 繁體中文 · 日本語. The integration, the dashboard card, the side panel and the notifications follow the language of your Home Assistant profile. Norwegian Nynorsk shows the Bokmål texts.
 
 ![A print runs to the end: the grams come off the spools in the AMS, the colours running low and the print history update](https://raw.githubusercontent.com/spikerHC/bambu-auto-filament-organiser/main/docs/images/live-print.gif)
 
-## New in 1.3.0
+## New in 1.5.0
 
-- **Buttons on phone notifications**: *Ordered* and *Remind me tomorrow* on Running low, *It's A-RED-BL* or *Add to stock* on an unknown spool in the AMS (one tap puts it into the slot), *Yes, A-RED-BL* when a spool goes into a slot that recently printed without a spool (the grams of those prints move to it), *Open* for the Filament panel.
-- **Backup and restore** of the whole inventory (spools, brands, materials, templates, slots, prints, statistics) as one JSON file, plus an automatic backup file every night.
-- **Colour of the print progress** in the card: one colour or thresholds (red → orange → green), optionally smooth.
-- **Frame of the printing spool** in the filament colour or a colour of your own.
-
-## New in 1.2.0
-
-- **Exact filament type** from the Bambu Filament Manager (PLA Basic, PLA Tough+, SUNLU PLA+ 2.0 …), kept next to the base material that pairs with the AMS. Spools imported before get it filled in.
-- **Shelf grouped by brand + type**, like the Filament Manager in Bambu Studio.
-- **Filament colour from the phone camera**, with white balance from a sheet of white paper.
-- **Notifications your way:** each type on or off, its own notify targets, and an optional *Print finished* summary with grams, spools and cost.
-- **Power sensor (W)** of a smart plug for the energy cost, no Integral helper needed.
-- **Link a Filament Manager entry to a spool you already have** instead of adding it again.
+- **Print statistics:** costs per week, month and year in a bar chart (filament and electricity apart), success rate, failed and cancelled prints with the filament and money they wasted, the most expensive prints and the most used colours. New sensors for the costs of this week and year, the waste and the success rate of this month, and an optional monthly summary notification.
+- **Projects for people who print for sale:** group prints into a project and see its filament, electricity and other costs, the selling price with your margin, the price per piece and the profit.
+- **Monthly report** as CSV or PDF for your bookkeeping, and **price per kg** by brand and filament type.
+- **Printer maintenance:** print hours per printer and reminders to clean the build plate, lubricate the rods, check the nozzle or do your own tasks.
+- **Stock check:** spools you have not weighed for a long time are listed for a quick weigh-in.
+- **18 new languages**, 38 in total.
 
 ## Installation
 
@@ -87,7 +82,12 @@ Copy `custom_components/bambu_filament_organiser` from the [latest release](http
 - **Print cost.** Every print gets its cost: the filament it used (spool price divided by its net weight) plus the energy (printer power × print time, or the real use measured by the energy sensor of a smart plug). A plug that has only a power sensor (W) works too: pick it as *Power sensor of the printer plug* and its readings are added up to kWh during every print, so no *Integral* helper is needed. If your plug updates its kWh counter only once an hour, short prints get no energy: make an *Integral* helper (Settings → Devices & services → Helpers → Create helper → Integral sensor, method *Left*, unit prefix *k*, time unit hours) from the plug's power sensor (W) and pick that helper as the energy sensor.
 - **Time-of-use and dynamic tariffs.** Instead of one fixed price, pick an entity with the current electricity price (Tempo, peak/off-peak, Tibber, Octopus Agile, Nord Pool, ENTSO-E, a template sensor or an `input_number`). The energy of a print is added up minute by minute at the price of that minute, so a print that runs through a tariff change is counted right. Prices per kWh, MWh, Wh and in cents work. When the entity has no number, the fixed price is used. The print record shows the average price (`energy_price_avg`) and where it came from (`energy_price_source`: `entity` or `fixed`).
 - **Drying reminder and humidity.** Set the date a spool was dried in the spool editor (*Today* button). With *Drying reminder after (days)* in the options, a spool in the AMS dried longer ago gets a *Dry it* mark on the card and one notification. Pick a humidity sensor (the AMS humidity or a sensor in your dry box) to see it on the card and get a notification above your limit.
-- **Statistics.** Filament used and print costs of the current month as sensors, ready for statistics graphs; the last 12 months are in the attributes. On the card, **Statistics** splits the grams and the cost by material, brand or printer, for a month, a year or all time.
+- **Statistics.** On the card, **Statistics** shows a week, a month, a year or all time: the cost with filament and electricity apart in a bar chart (tap a bar to open that period), grams, prints, the success rate, failed and cancelled prints and the filament and money they wasted, split by material, brand, colour or printer, plus the most expensive prints. In *Edit* on a print you can set its result (finished, failed, cancelled). Sensors give the grams and costs of this month, the costs of this week and this year, the waste and the success rate of this month, ready for statistics graphs and automations.
+- **Projects.** Group prints into a project, for example an order for a customer: it shows the filament and electricity costs, your other costs (packaging, labour …), the selling price with your margin, the price per piece and the profit. Choose *New prints go to* and every new print lands in that project; older prints can be moved in *Edit*.
+- **Monthly report.** Prints, grams, hours and costs of a month per material, brand and project, as CSV (Excel, Numbers) or PDF.
+- **Price per kg.** *€/kg* on the spool shelf compares brands and filament types by the price and net weight of your spools.
+- **Printer maintenance.** Print hours are counted per printer. The 🔧 dialog next to the printer has reminders to clean the build plate (every 25 h), lubricate the rods (200 h) and check the nozzle (500 h), with your own intervals and tasks. A due task sends a notification with a *Done* button and turns on a problem sensor.
+- **Stock check.** Spools not weighed for a long time (60 days by default, set in the options) are listed in *Stock check* on the spool shelf: type the weight from the scale or confirm *Still right*. A notification reminds you once a week.
 - **Filament type.** Besides the material, every spool can have its exact product line (*Filament type*: PLA Basic, PLA Tough+, PLA+ 2.0 …). The material stays the base one, so AMS pairing, codes and statistics do not depend on it. See [Filament type and brand + type](#filament-type-and-brand--type).
 - **Colour from the camera.** In the spool editor, *From camera* reads the filament colour with the phone camera and suggests a colour name. See [Colour from the camera](#colour-from-the-camera).
 - **Low filament warnings** when the total of one colour (all spools of the same material, colour and finish) drops to 200 g (configurable), as a Home Assistant notification and on your phone through the Home Assistant app.
@@ -227,7 +227,7 @@ On the shelf, **Group by → Brand + type** puts the spools into groups like *Ba
 
 Notifications go to the Home Assistant notification list (*Notifications in Home Assistant*) and to the notify services under *Mobile notifications*. In the options you choose:
 
-- **Notifications to send**: each type on or off. Running low, Not enough filament for a print, Spool is empty, Filament use not assigned, Spool in the AMS (unknown or assigned automatically), Time to dry filament, Humidity is high, New spools in the Filament Manager, and **Print finished**, which is off until you turn it on.
+- **Notifications to send**: each type on or off. Running low, Not enough filament for a print, Spool is empty, Filament use not assigned, Spool in the AMS (unknown or assigned automatically), Time to dry filament, Humidity is high, New spools in the Filament Manager, Maintenance is due, Stock check, and **Print finished** and **Monthly summary**, which are off until you turn them on.
 - **Notification targets per type** (a folded section): pick notify services for a type to send it somewhere else, for example low stock to the whole family or *Print finished* to Telegram. A type left empty uses *Mobile notifications*.
 
 What they tell you:
@@ -235,6 +235,7 @@ What they tell you:
 - **Not enough filament**: the print, every short slot with its spool, the grams on the spool, the grams the print needs and how much is missing, and the expected cost of the print. It is taken back when it no longer holds.
 - **Print finished** (or *Print stopped*): the print, its grams and time, how much each spool used and has left, and the cost (filament and energy).
 - **Running low**: the colour, its code, the grams left in stock and your limit.
+- **Monthly summary** (on the 1st at 9:00): last month's prints, grams, costs (filament and energy), success rate, failed and cancelled prints and the waste.
 
 The phone that scans a spool label always gets its question, whatever the settings.
 
@@ -310,11 +311,15 @@ The code is created when you leave the code field empty. Brands of your own get 
 | `sensor.filament_last_print` | grams of the last print, split per spool |
 | `sensor.filament_print_count`, `sensor.filament_unassigned` | recorded prints, grams that could not be matched to a slot |
 | `sensor.filament_print_cost` | expected cost of the running print, otherwise the cost of the last one (filament, energy, average electricity price and its source in the attributes) |
-| `sensor.filament_month_usage`, `sensor.filament_month_cost` | grams and cost of the prints this month (reset on the 1st, last 12 months in the attributes) |
+| `sensor.filament_month_usage`, `sensor.filament_month_cost` | grams and cost of the prints this month (reset on the 1st, last 12 months in the attributes; the cost sensor also has failed/cancelled counts and waste) |
+| `sensor.filament_week_cost`, `sensor.filament_year_cost` | cost of the prints this week (from Monday) and this year, filament and energy in the attributes |
+| `sensor.filament_month_waste`, `sensor.filament_month_success_rate` | grams wasted by failed and cancelled prints this month (cost in the attributes), share of finished prints this month in % |
+| `sensor.filament_print_hours` | print hours of the printer, for maintenance |
+| `binary_sensor.filament_maintenance` | on when a maintenance task is due |
 
 ## Actions
 
-`add_spool`, `update_spool`, `remove_spool`, `assign_slot`, `weigh_spool`, `set_empty_spool_weight`, `set_brand`, `set_material`, `save_template`, `remove_template`, `import_spools`, `add_spool_from_slot`, `filament_manager_preview`, `filament_manager_import`, `filament_manager_undo`, `revert_print`, `edit_print`, `get_inventory`, `mark_ordered`, `backup`, `restore` (all under `bambu_filament_organiser.`). Spool actions take `product` for the filament type. `add_spool` takes an optional `template` (its name or id): everything except the colour comes from the template, and fields given in the action win. `save_template` makes a template from a `spool` and/or the fields you give; with `template` it changes or renames that one. With several printers, the slot actions take an optional `printer` (its name or serial number); without it the first printer is used. They are described in **Developer tools → Actions**.
+`add_spool`, `update_spool`, `remove_spool`, `assign_slot`, `weigh_spool`, `set_empty_spool_weight`, `set_brand`, `set_material`, `save_template`, `remove_template`, `import_spools`, `add_spool_from_slot`, `filament_manager_preview`, `filament_manager_import`, `filament_manager_undo`, `revert_print`, `edit_print`, `get_inventory`, `mark_ordered`, `backup`, `restore`, `save_maintenance`, `maintenance_done`, `remove_maintenance`, `save_project`, `remove_project`, `set_print_project`, `report` (all under `bambu_filament_organiser.`). Spool actions take `product` for the filament type. `edit_print` takes an optional `state` (finish, failed, cancelled). `add_spool` takes an optional `template` (its name or id): everything except the colour comes from the template, and fields given in the action win. `save_template` makes a template from a `spool` and/or the fields you give; with `template` it changes or renames that one. With several printers, the slot actions take an optional `printer` (its name or serial number); without it the first printer is used. They are described in **Developer tools → Actions**.
 
 ## Events
 

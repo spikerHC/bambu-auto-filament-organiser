@@ -68,7 +68,8 @@
           "fm_daily": "De Bambu Filament Manager elke dag controleren",
           "dry_days": "Droogherinnering na (dagen)",
           "humidity_sensor": "Vochtigheidssensor (optioneel)",
-          "humidity_max": "Hoogste luchtvochtigheid (%)"
+          "humidity_max": "Hoogste luchtvochtigheid (%)",
+          "stock_check_days": "Herinnering voorraadcontrole na (dagen)"
         },
         "data_description": {
           "low_threshold": "Totaal aantal grammen van één kleur (alle spoelen met hetzelfde materiaal, dezelfde kleur en afwerking) waarbij je een waarschuwing krijgt.",
@@ -86,7 +87,8 @@
           "fm_daily": "Eén keer per dag (om 10:00) wordt de Filament Manager op nieuwe spoelen gecontroleerd. Je krijgt een melding met een knop om ze toe te voegen; er wordt niets vanzelf toegevoegd.",
           "dry_days": "Herinnert je eraan een spoel in de AMS te drogen, zoveel dagen na de droogdatum die in de spoeleditor is ingesteld. 0 zet het uit.",
           "humidity_sensor": "Luchtvochtigheid bij je filament, bijv. de AMS-vochtigheid of een sensor in je droogbox. Getoond op de kaart, met een melding als die te hoog is.",
-          "humidity_max": "Boven deze luchtvochtigheid krijg je een melding."
+          "humidity_max": "Boven deze luchtvochtigheid krijg je een melding.",
+          "stock_check_days": "Herinnert je een keer per week aan het wegen van spoelen die al zo veel dagen niet zijn gewogen. 0 zet het uit."
         },
         "sections": {
           "notify_by_kind": {
@@ -101,7 +103,10 @@
               "slot": "Spoel in de AMS (onbekend of automatisch toegewezen)",
               "dry": "Tijd om filament te drogen",
               "humidity": "Luchtvochtigheid is hoog",
-              "fm_new": "Nieuwe spoelen in de Filament Manager"
+              "fm_new": "Nieuwe spoelen in de Filament Manager",
+              "month_summary": "Maandelijks printoverzicht",
+              "maint": "Printeronderhoud nodig",
+              "stock_check": "Tijd om spoelen te wegen"
             }
           }
         }
@@ -140,7 +145,17 @@
         "slot": "Spoel in de AMS (onbekend of automatisch toegewezen)",
         "dry": "Tijd om filament te drogen",
         "humidity": "Luchtvochtigheid is hoog",
-        "fm_new": "Nieuwe spoelen in de Filament Manager"
+        "fm_new": "Nieuwe spoelen in de Filament Manager",
+        "month_summary": "Maandelijks printoverzicht",
+        "maint": "Printeronderhoud nodig",
+        "stock_check": "Tijd om spoelen te wegen"
+      }
+    },
+    "print_state": {
+      "options": {
+        "finish": "Voltooid",
+        "failed": "Mislukt",
+        "cancelled": "Geannuleerd"
       }
     }
   },
@@ -175,6 +190,21 @@
       },
       "month_cost": {
         "name": "Printkosten deze maand"
+      },
+      "week_cost": {
+        "name": "Printkosten deze week"
+      },
+      "year_cost": {
+        "name": "Printkosten dit jaar"
+      },
+      "month_waste": {
+        "name": "Verspild filament deze maand"
+      },
+      "month_success_rate": {
+        "name": "Slagingspercentage van prints deze maand"
+      },
+      "print_hours": {
+        "name": "Printuren"
       }
     },
     "select": {
@@ -191,6 +221,9 @@
       },
       "mismatch_ext": {
         "name": "Controle externe spoel {n}"
+      },
+      "maintenance": {
+        "name": "Onderhoud nodig"
       }
     }
   },
@@ -248,6 +281,21 @@
     },
     "bad_backup": {
       "message": "Dit is geen back-up van Bambu Auto Filament Organiser."
+    },
+    "task_not_found": {
+      "message": "De onderhoudstaak is niet gevonden."
+    },
+    "bad_task_kind": {
+      "message": "Het taaktype moet plate, lube, nozzle of custom zijn."
+    },
+    "task_name": {
+      "message": "Een eigen onderhoudstaak heeft een naam nodig."
+    },
+    "project_not_found": {
+      "message": "Het project is niet gevonden."
+    },
+    "project_name": {
+      "message": "Een project heeft een naam nodig."
     }
   },
   "services": {
@@ -428,6 +476,10 @@
         "archived": {
           "name": "Gearchiveerd",
           "description": "Verbergt de spoel in de voorraad."
+        },
+        "weighed": {
+          "name": "Gewogen",
+          "description": "Datum waarop de spoel voor het laatst is gewogen (YYYY-MM-DD). Wordt automatisch ingesteld als je de spoel weegt of het resterende gewicht wijzigt."
         }
       }
     },
@@ -678,6 +730,10 @@
         "parts": {
           "name": "Delen",
           "description": "Lijst van delen: slot, spoel (id of code, leeg voor filament zonder spoel) en gram."
+        },
+        "state": {
+          "name": "Resultaat",
+          "description": "Wijzigt hoe de print eindigde: voltooid, mislukt of geannuleerd. Laat leeg om het te behouden."
         }
       }
     },
@@ -722,6 +778,136 @@
         "backup": {
           "name": "Back-up",
           "description": "De inhoud van een back-upbestand."
+        }
+      }
+    },
+    "save_maintenance": {
+      "name": "Onderhoudstaak opslaan",
+      "description": "Voegt een onderhoudstaak van een printer toe of wijzigt hoe vaak die aan de beurt is. De printuren komen uit de vastgelegde prints.",
+      "fields": {
+        "printer": {
+          "name": "Printer",
+          "description": "Printernaam of entry-id. Laat leeg voor de eerste printer."
+        },
+        "task": {
+          "name": "Taak",
+          "description": "Id van een bestaande taak om te wijzigen. Laat leeg om een nieuwe toe te voegen."
+        },
+        "kind": {
+          "name": "Type",
+          "description": "plate (bouwplaat reinigen), lube (stangen smeren), nozzle (nozzle controleren) of custom."
+        },
+        "name": {
+          "name": "Naam",
+          "description": "Naam van een eigen taak."
+        },
+        "every_h": {
+          "name": "Elke (uren)",
+          "description": "Printuren tussen twee keer dat de taak aan de beurt is. 0 zet de herinnering uit."
+        }
+      }
+    },
+    "maintenance_done": {
+      "name": "Onderhoud gedaan",
+      "description": "Markeert een onderhoudstaak als nu gedaan en begint de printuren opnieuw te tellen.",
+      "fields": {
+        "printer": {
+          "name": "Printer",
+          "description": "Printernaam of entry-id. Laat leeg voor de eerste printer."
+        },
+        "task": {
+          "name": "Taak",
+          "description": "Id van de taak."
+        }
+      }
+    },
+    "remove_maintenance": {
+      "name": "Onderhoudstaak verwijderen",
+      "description": "Verwijdert een onderhoudstaak van een printer.",
+      "fields": {
+        "printer": {
+          "name": "Printer",
+          "description": "Printernaam of entry-id. Laat leeg voor de eerste printer."
+        },
+        "task": {
+          "name": "Taak",
+          "description": "Id van de taak."
+        }
+      }
+    },
+    "save_project": {
+      "name": "Project opslaan",
+      "description": "Voegt een project (een groep prints met een verkoopprijs) toe of wijzigt er een.",
+      "fields": {
+        "project": {
+          "name": "Project",
+          "description": "Id van een bestaand project om te wijzigen. Laat leeg om een nieuw project toe te voegen."
+        },
+        "name": {
+          "name": "Naam",
+          "description": "Naam van het project."
+        },
+        "customer": {
+          "name": "Klant",
+          "description": "Voor wie de prints zijn."
+        },
+        "pieces": {
+          "name": "Stuks",
+          "description": "Hoeveel stuks het project oplevert (voor de prijs per stuk)."
+        },
+        "extra": {
+          "name": "Overige kosten",
+          "description": "Verpakking, arbeid en andere kosten die bij de kosten van de prints worden opgeteld."
+        },
+        "margin": {
+          "name": "Marge (%)",
+          "description": "Marge die bij de totale kosten wordt opgeteld om de verkoopprijs te krijgen."
+        },
+        "closed": {
+          "name": "Afgesloten",
+          "description": "Een afgesloten project krijgt geen nieuwe prints meer."
+        },
+        "note": {
+          "name": "Notitie",
+          "description": "Vrije tekst."
+        },
+        "active": {
+          "name": "Nieuwe prints komen hier",
+          "description": "Aan: afgeronde prints komen in dit project. Uit: stopt dat als dit project het actieve is."
+        }
+      }
+    },
+    "remove_project": {
+      "name": "Project verwijderen",
+      "description": "Verwijdert een project. De prints blijven bestaan, zonder project.",
+      "fields": {
+        "project": {
+          "name": "Project",
+          "description": "Id van het project."
+        }
+      }
+    },
+    "set_print_project": {
+      "name": "Project van een print instellen",
+      "description": "Zet een vastgelegde print in een project of haalt hem uit een project.",
+      "fields": {
+        "print_id": {
+          "name": "Print",
+          "description": "Id van de print uit de printgeschiedenis."
+        },
+        "project": {
+          "name": "Project",
+          "description": "Id van het project. Laat leeg om de print uit zijn project te halen."
+        }
+      }
+    },
+    "report": {
+      "name": "Maandrapport",
+      "description": "Geeft de prints van een maand met kosten en totalen, voor de boekhouding.",
+      "fields": {
+        "month": {
+          "name": "Maand",
+          "description": "Maand als YYYY-MM."
         }
       }
     }

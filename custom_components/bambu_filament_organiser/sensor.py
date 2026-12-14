@@ -2,18 +2,18 @@
 
 from __future__ import annotations
 
-from datetime import datetime
+from datetime import datetime, timedelta
 from typing import Any
 
 from homeassistant.components.sensor import SensorDeviceClass, SensorEntity, SensorStateClass
-from homeassistant.const import UnitOfMass
+from homeassistant.const import PERCENTAGE, UnitOfMass, UnitOfTime
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from homeassistant.util import dt as dt_util
 
 from . import FilamentConfigEntry
 from .entity import FilamentEntity, slot_key
-from .logic import num
+from .logic import num, ok_prints
 
 
 async def async_setup_entry(
@@ -25,7 +25,8 @@ async def async_setup_entry(
         # the inventory is shared by all printers, its sensors exist once
         entities += [StockSensor(mgr), LowSensor(mgr)]
     entities += [LastPrintSensor(mgr), PrintCountSensor(mgr), UnassignedSensor(mgr)]
-    entities += [PrintCostSensor(mgr), MonthUsageSensor(mgr), MonthCostSensor(mgr)]
+    entities += [PrintCostSensor(mgr), MonthUsageSensor(mgr), MonthCostSensor(mgr), PrintHoursSensor(mgr)]
+    entities += [PeriodCostSensor(mgr, "week"), PeriodCostSensor(mgr, "year"), MonthWasteSensor(mgr), MonthSuccessSensor(mgr)]
     async_add_entities(entities)
 
 
@@ -327,4 +328,131 @@ class MonthCostSensor(FilamentEntity, SensorEntity):
     @property
     def extra_state_attributes(self) -> dict[str, Any]:
         m = self.manager.month_stats(1)[0]
-        return {"material": m["material"], "energy": m["energy"], "energy_kwh": m["kwh"], "prints": m["prints"]}
+        return {
+            "material": m["material"],
+            "energy": m["energy"],
+            "energy_kwh": m["kwh"],
+            "prints": m["prints"],
+            "ok": ok_prints(m),
+            "failed": m.get("failed", 0),
+            "cancelled": m.get("cancelled", 0),
+            "waste_g": m.get("waste_g", 0.0),
+            "waste_cost": m.get("waste_cost", 0.0),
+        }
+
+
+class PrintHoursSensor(FilamentEntity, SensorEntity):
+    """Hours this printer has printed in total (from the recorded prints); the attributes hold the maintenance tasks."""
+
+    _attr_translation_key = "print_hours"
+    _attr_native_unit_of_measurement = UnitOfTime.HOURS
+    _attr_device_class = SensorDeviceClass.DURATION
+    _attr_state_class = SensorStateClass.TOTAL_INCREASING
+    _attr_suggested_display_precision = 1
+    _attr_icon = "mdi:timer-outline"
+
+    def __init__(self, manager) -> None:
+        super().__init__(manager, "print_hours", "filament_print_hours")
+        self.entity_id = self.eid("sensor.filament_print_hours")
+
+    @property
+    def native_value(self) -> float:
+        return self.manager.print_hours
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any]:
+        return {
+            "tasks": [
+                {"id": t["id"], "kind": t["kind"], "name": t.get("name") or None, "every_h": t["every_h"], "left_h": t["left_h"], "due": t["due"]}
+                for t in self.manager.maint()
+            ]
+        }
+
+
+def _week_start() -> datetime:
+    now = dt_util.now()
+    return dt_util.start_of_local_day(now - timedelta(days=now.weekday()))
+
+
+class PeriodCostSensor(FilamentEntity, SensorEntity):
+    """Cost of the prints this week (from Monday) or this year: filament plus energy."""
+
+    _attr_device_class = SensorDeviceClass.MONETARY
+    _attr_state_class = SensorStateClass.TOTAL
+    _attr_suggested_display_precision = 2
+    _attr_icon = "mdi:cash-multiple"
+
+    def __init__(self, manager, period: str) -> None:
+        super().__init__(manager, f"{period}_cost", f"filament_{period}_cost")
+        self.period = period
+        self._attr_translation_key = f"{period}_cost"
+        self.entity_id = self.eid(f"sensor.filament_{period}_cost")
+
+    @property
+    def native_unit_of_measurement(self) -> str:
+        return self.manager.currency
+
+    @property
+    def last_reset(self) -> datetime:
+        return _week_start() if self.period == "week" else dt_util.start_of_local_day(dt_util.now().replace(month=1, day=1))
+
+    @property
+    def native_value(self) -> float:
+        return round(self.manager.period_stats(self.period)["cost"], 2)
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any]:
+        t = self.manager.period_stats(self.period)
+        return {"material": t["material"], "energy": t["energy"], "grams": t["grams"], "prints": t["prints"]}
+
+
+class MonthWasteSensor(FilamentEntity, SensorEntity):
+    """Grams of filament used by failed and cancelled prints this month."""
+
+    _attr_translation_key = "month_waste"
+    _attr_native_unit_of_measurement = UnitOfMass.GRAMS
+    _attr_device_class = SensorDeviceClass.WEIGHT
+    _attr_state_class = SensorStateClass.TOTAL
+    _attr_suggested_display_precision = 0
+    _attr_icon = "mdi:delete-alert-outline"
+
+    def __init__(self, manager) -> None:
+        super().__init__(manager, "month_waste", "filament_month_waste")
+        self.entity_id = self.eid("sensor.filament_month_waste")
+
+    @property
+    def last_reset(self) -> datetime:
+        return _month_start()
+
+    @property
+    def native_value(self) -> float:
+        return round(self.manager.period_stats("month")["waste_g"], 1)
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any]:
+        t = self.manager.period_stats("month")
+        return {"waste_cost": t["waste_cost"], "failed": t["failed"], "cancelled": t["cancelled"]}
+
+
+class MonthSuccessSensor(FilamentEntity, SensorEntity):
+    """Share of this month's prints that finished (unknown while there are no prints)."""
+
+    _attr_translation_key = "month_success_rate"
+    _attr_native_unit_of_measurement = PERCENTAGE
+    _attr_state_class = SensorStateClass.MEASUREMENT
+    _attr_suggested_display_precision = 0
+    _attr_icon = "mdi:check-circle-outline"
+
+    def __init__(self, manager) -> None:
+        super().__init__(manager, "month_success_rate", "filament_month_success_rate")
+        self.entity_id = self.eid("sensor.filament_month_success_rate")
+
+    @property
+    def native_value(self) -> float | None:
+        t = self.manager.period_stats("month")
+        return round(100 * t["ok"] / t["prints"], 1) if t["prints"] else None
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any]:
+        t = self.manager.period_stats("month")
+        return {"ok": t["ok"], "failed": t["failed"], "cancelled": t["cancelled"], "prints": t["prints"]}

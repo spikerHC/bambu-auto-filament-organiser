@@ -1,0 +1,915 @@
+{
+  "config": {
+    "step": {
+      "no_printer": {
+        "title": "找不到 Bambu Lab 印表機",
+        "description": "找不到 Bambu Lab 整合（ha-bambulab），或其中尚無印表機。請先從 HACS 安裝，或繼續並手動選擇印表機實體。"
+      },
+      "pick": {
+        "title": "選擇印表機",
+        "description": "找到多台 Bambu Lab 印表機。請選擇要統計線材的那一台。",
+        "data": {
+          "printer": "印表機"
+        }
+      },
+      "confirm": {
+        "title": "已找到印表機",
+        "description": "已自動找到 **{printer}**。\n\n列印狀態：`{status}`\n列印重量：`{weight}`\nAMS 槽位（{count}）：\n{trays}\n\n每次列印的克數會從列印該部分的槽位中的料盤扣除。",
+        "data": {
+          "use_found": "使用找到的實體"
+        },
+        "data_description": {
+          "use_found": "關閉以手動選擇實體。"
+        }
+      },
+      "manual": {
+        "title": "選擇印表機實體",
+        "description": "選擇 Bambu Lab 整合的感測器。列印狀態和列印重量為必填，另需至少一個 AMS 槽位。",
+        "data": {
+          "printer_name": "印表機名稱",
+          "print_status": "列印狀態",
+          "print_weight": "列印重量",
+          "print_progress": "列印進度",
+          "subtask_name": "任務名稱",
+          "active_tray": "使用中的料槽",
+          "tray_1": "AMS 槽位 1",
+          "tray_2": "AMS 槽位 2",
+          "tray_3": "AMS 槽位 3",
+          "tray_4": "AMS 槽位 4",
+          "tray_ext": "外掛料盤"
+        }
+      }
+    },
+    "error": {
+      "no_trays": "請至少選擇一個 AMS 槽位或外掛料盤。"
+    },
+    "abort": {
+      "already_configured": "找到的所有印表機都已設定。每台印表機只新增一次；所有印表機共用一個料盤庫存。",
+      "single_instance_allowed": "目前僅支援一台印表機。"
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Filament Organiser 設定",
+        "data": {
+          "low_threshold": "顏色降至此量時提醒（g）",
+          "notify_targets": "行動裝置通知",
+          "persistent_notification": "Home Assistant 中的通知",
+          "notify_kinds": "要傳送的通知",
+          "auto_assign": "自動分配料盤",
+          "count_failed": "統計失敗與取消的列印",
+          "check_before_print": "列印前檢查線材",
+          "energy_price": "每 kWh 電價",
+          "energy_price_entity": "電價實體（選填）",
+          "printer_power": "印表機平均功率（W）",
+          "energy_sensor": "印表機插座的電能表（選填）",
+          "power_sensor": "印表機插座的功率感測器（選填）",
+          "fm_daily": "每天檢查 Bambu Filament Manager",
+          "dry_days": "烘乾提醒間隔（天）",
+          "humidity_sensor": "濕度感測器（選填）",
+          "humidity_max": "最高濕度（%）",
+          "stock_check_days": "庫存檢查提醒（天數）"
+        },
+        "data_description": {
+          "low_threshold": "某一顏色（相同材料、顏色與表面的所有料盤）的總克數低於此值時發出提醒。",
+          "notify_targets": "手機上 Home Assistant App 的通知服務，例如 mobile_app_iphone。",
+          "persistent_notification": "在 Home Assistant 通知清單中顯示警告。",
+          "notify_kinds": "選擇需要的通知。「列印完成」預設關閉，需手動開啟。",
+          "auto_assign": "當 AMS 回報的線材明確符合庫存中的某一個料盤時，自動將該料盤放入槽位。",
+          "count_failed": "依列印進度扣除列印停止前已列印的線材。克數為估計值，若需準確值請秤重料盤。",
+          "check_before_print": "列印開始時，若料盤上的線材少於列印所需，會立即收到通知。",
+          "energy_price": "用於列印成本中的電費部分，以 Home Assistant 的貨幣計。",
+          "energy_price_entity": "提供目前每 kWh 電價的感測器或數值，適用於分時或動態電價（Tempo、尖峰/離峰、Tibber、Nord Pool …）。列印耗電會逐分鐘依當分鐘的電價累加。支援每 kWh、MWh、Wh 以及以分為單位的價格。沒有數值時使用上方的固定電價。",
+          "printer_power": "未設定電能表時使用。Bambu Lab A1 或 P1 列印 PLA 時平均約 100 W。",
+          "energy_sensor": "印表機所接智慧插座的電能感測器（kWh）。設定後會量測每次列印的實際耗電。",
+          "power_sensor": "智慧插座的功率感測器（W）。其讀數會在每次列印時累加為 kWh，適用於沒有電能表或電能表更新很慢的插座。若同時設定了電能表，則使用電能表。",
+          "fm_daily": "每天一次（10:00）檢查 Filament Manager 是否有新料盤。你會收到附有新增按鈕的通知；不會自動新增任何內容。",
+          "dry_days": "在料盤編輯器中設定的烘乾日期過了這麼多天後，提醒你烘乾 AMS 中的料盤。設為 0 則關閉。",
+          "humidity_sensor": "線材所在處的濕度，例如 AMS 濕度或乾燥箱中的感測器。顯示在卡片上，過高時會發送通知。",
+          "humidity_max": "濕度超過此值時會收到通知。",
+          "stock_check_days": "每週提醒一次，稱重超過這麼多天未稱重的料盤。0 表示關閉。"
+        },
+        "sections": {
+          "notify_by_kind": {
+            "name": "各類型的通知目標",
+            "description": "類型留空則傳送到上方的行動裝置通知。選擇其他通知服務可將該類型傳送到別處。",
+            "data": {
+              "low": "線材即將用完",
+              "not_enough": "線材不足以完成列印",
+              "print_done": "列印完成",
+              "empty": "料盤已空",
+              "unassigned": "未分配的線材用量",
+              "slot": "AMS 中的料盤（未知或已自動分配）",
+              "dry": "該烘乾線材了",
+              "humidity": "濕度過高",
+              "fm_new": "Filament Manager 中的新料盤",
+              "month_summary": "每月列印彙總",
+              "maint": "印表機需要保養",
+              "stock_check": "該稱重料盤了"
+            }
+          }
+        }
+      }
+    }
+  },
+  "selector": {
+    "printer": {
+      "options": {
+        "manual": "手動選擇實體"
+      }
+    },
+    "finish": {
+      "options": {
+        "matte": "霧面",
+        "silk": "絲綢",
+        "wood": "木質",
+        "marble": "大理石",
+        "galaxy": "星空",
+        "rainbow": "彩虹",
+        "neon": "螢光",
+        "clear": "透明",
+        "stone": "石紋",
+        "dual": "雙色",
+        "tri": "三色",
+        "gradient": "漸層"
+      }
+    },
+    "notify_kind": {
+      "options": {
+        "low": "線材即將用完",
+        "not_enough": "線材不足以完成列印",
+        "print_done": "列印完成",
+        "empty": "料盤已空",
+        "unassigned": "未分配的線材用量",
+        "slot": "AMS 中的料盤（未知或已自動分配）",
+        "dry": "該烘乾線材了",
+        "humidity": "濕度過高",
+        "fm_new": "Filament Manager 中的新料盤",
+        "month_summary": "每月列印彙總",
+        "maint": "印表機需要保養",
+        "stock_check": "該稱重料盤了"
+      }
+    },
+    "print_state": {
+      "options": {
+        "finish": "已完成",
+        "failed": "失敗",
+        "cancelled": "已取消"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "slot": {
+        "name": "槽位 {slot}"
+      },
+      "slot_ext": {
+        "name": "外掛料盤{n}"
+      },
+      "stock": {
+        "name": "庫存線材"
+      },
+      "low": {
+        "name": "即將用完的顏色"
+      },
+      "last_print": {
+        "name": "上次列印"
+      },
+      "print_count": {
+        "name": "已記錄的列印"
+      },
+      "unassigned": {
+        "name": "未分配槽位的線材"
+      },
+      "print_cost": {
+        "name": "列印成本"
+      },
+      "month_usage": {
+        "name": "本月線材用量"
+      },
+      "month_cost": {
+        "name": "本月列印成本"
+      },
+      "week_cost": {
+        "name": "本週列印成本"
+      },
+      "year_cost": {
+        "name": "今年列印成本"
+      },
+      "month_waste": {
+        "name": "本月浪費的耗材"
+      },
+      "month_success_rate": {
+        "name": "本月列印成功率"
+      },
+      "print_hours": {
+        "name": "列印時數"
+      }
+    },
+    "select": {
+      "spool": {
+        "name": "槽位 {slot} 的料盤"
+      },
+      "spool_ext": {
+        "name": "外掛料架上的料盤{n}"
+      }
+    },
+    "binary_sensor": {
+      "mismatch": {
+        "name": "槽位 {slot} 檢查"
+      },
+      "mismatch_ext": {
+        "name": "外掛料盤 {n} 檢查"
+      },
+      "maintenance": {
+        "name": "需要保養"
+      }
+    }
+  },
+  "exceptions": {
+    "not_loaded": {
+      "message": "Bambu Auto Filament Organiser 尚未設定。"
+    },
+    "spool_not_found": {
+      "message": "在庫存中找不到料盤 {spool}。"
+    },
+    "bad_number": {
+      "message": "{field} 必須是 0 或更大的數字。"
+    },
+    "brand_required": {
+      "message": "請輸入品牌。"
+    },
+    "slot_empty": {
+      "message": "槽位 {slot} 是空的，或 AMS 未回報其線材。"
+    },
+    "unknown_slot": {
+      "message": "未知的槽位 {slot}。可用：{slots}。"
+    },
+    "print_not_found": {
+      "message": "找不到可撤銷的列印。"
+    },
+    "bad_abbr": {
+      "message": "縮寫 {abbr} 無效。請使用 1 到 4 個字母或數字，且至少包含一個字母。"
+    },
+    "abbr_taken": {
+      "message": "縮寫 {abbr} 已被 {brand} 使用。"
+    },
+    "material_required": {
+      "message": "請輸入材料。"
+    },
+    "material_builtin": {
+      "message": "{material} 已在材料清單中。"
+    },
+    "fm_not_found": {
+      "message": "找不到 Bambu Filament Manager。請在 Bambu Lab 整合（3.0 或更新版本）中新增 Filament Inventory 項目。"
+    },
+    "fm_nothing_to_undo": {
+      "message": "沒有可撤銷的匯入。"
+    },
+    "printer_not_found": {
+      "message": "找不到印表機 {printer}。印表機：{printers}。"
+    },
+    "template_not_found": {
+      "message": "找不到範本 {template}。"
+    },
+    "template_fields": {
+      "message": "請為範本指定料盤，或至少指定品牌或材料。"
+    },
+    "template_exists": {
+      "message": "名為 {template} 的範本已存在。"
+    },
+    "bad_backup": {
+      "message": "這不是 Bambu Auto Filament Organiser 的備份。"
+    },
+    "task_not_found": {
+      "message": "找不到保養任務。"
+    },
+    "bad_task_kind": {
+      "message": "任務類型必須是 plate、lube、nozzle 或 custom。"
+    },
+    "task_name": {
+      "message": "自訂保養任務需要名稱。"
+    },
+    "project_not_found": {
+      "message": "找不到專案。"
+    },
+    "project_name": {
+      "message": "專案需要名稱。"
+    }
+  },
+  "services": {
+    "add_spool": {
+      "name": "新增料盤",
+      "description": "將料盤新增到線材庫存。代碼留空時會自動產生。",
+      "fields": {
+        "printer": {
+          "name": "印表機",
+          "description": "僅在有多台印表機時：印表機名稱、序號或項目 ID。未填則使用第一台印表機。"
+        },
+        "code": {
+          "name": "代碼",
+          "description": "簡短的料盤代碼，例如 A-CIE-BL。留空時自動產生。自動代碼會隨品牌變更（A-CIE 變為 A-CIE-BL）；舊代碼仍可找到該料盤。"
+        },
+        "brand": {
+          "name": "品牌",
+          "description": "製造商，例如 Bambu Lab、Sunlu、Prusament。"
+        },
+        "material": {
+          "name": "材料",
+          "description": "PLA、PETG、ASA…"
+        },
+        "product": {
+          "name": "線材類型",
+          "description": "確切的產品系列，例如 PLA Basic、PLA Matte、PLA+ 2.0。留空時顯示材料。"
+        },
+        "color_name": {
+          "name": "顏色名稱",
+          "description": "顏色的名稱，例如 黑色。"
+        },
+        "color": {
+          "name": "顏色",
+          "description": "線材的顏色。"
+        },
+        "finish": {
+          "name": "表面",
+          "description": "線材的表面效果。"
+        },
+        "colors": {
+          "name": "更多顏色",
+          "description": "雙色、三色或漸層線材的第二和第三種顏色，以逗號分隔的 hex 值，例如 #D4A640,#C8CCD2。"
+        },
+        "dried": {
+          "name": "烘乾日期",
+          "description": "料盤上次烘乾的日期（YYYY-MM-DD）。"
+        },
+        "net_g": {
+          "name": "淨重",
+          "description": "滿料盤的線材重量。"
+        },
+        "remaining_g": {
+          "name": "剩餘",
+          "description": "料盤上剩餘的線材。"
+        },
+        "gross_g": {
+          "name": "秤上重量",
+          "description": "帶線材的料盤放在秤上的重量。會扣除空盤重量。"
+        },
+        "tare_g": {
+          "name": "空盤重量",
+          "description": "空料盤的重量。留空：使用該品牌的已知值，或 200 g。"
+        },
+        "price": {
+          "name": "價格",
+          "description": "料盤的價格。"
+        },
+        "location": {
+          "name": "存放位置",
+          "description": "料盤存放的位置。"
+        },
+        "low_g": {
+          "name": "自訂提醒門檻",
+          "description": "此顏色的提醒門檻，取代通用門檻。"
+        },
+        "note": {
+          "name": "備註",
+          "description": "任意備註。"
+        },
+        "template": {
+          "name": "範本",
+          "description": "範本（名稱或 ID），填入顏色以外的所有內容：品牌、材料、表面、淨重、價格和空盤重量。此處填寫的欄位優先。"
+        },
+        "slot": {
+          "name": "槽位",
+          "description": "AMS 槽位：1–4，AMS 2 用 2-1，外掛料盤用 ext。留空則清除。"
+        }
+      }
+    },
+    "update_spool": {
+      "name": "更新料盤",
+      "description": "變更庫存中料盤的資料。",
+      "fields": {
+        "printer": {
+          "name": "印表機",
+          "description": "僅在有多台印表機時：印表機名稱、序號或項目 ID。未填則使用第一台印表機。"
+        },
+        "spool": {
+          "name": "料盤",
+          "description": "料盤代碼（例如 A-CIE-BL）或 ID。"
+        },
+        "code": {
+          "name": "代碼",
+          "description": "簡短的料盤代碼，例如 A-CIE-BL。留空時自動產生。自動代碼會隨品牌變更（A-CIE 變為 A-CIE-BL）；舊代碼仍可找到該料盤。"
+        },
+        "brand": {
+          "name": "品牌",
+          "description": "製造商，例如 Bambu Lab、Sunlu、Prusament。"
+        },
+        "material": {
+          "name": "材料",
+          "description": "PLA、PETG、ASA…"
+        },
+        "product": {
+          "name": "線材類型",
+          "description": "確切的產品系列，例如 PLA Basic、PLA Matte、PLA+ 2.0。留空時顯示材料。"
+        },
+        "color_name": {
+          "name": "顏色名稱",
+          "description": "顏色的名稱，例如 黑色。"
+        },
+        "color": {
+          "name": "顏色",
+          "description": "線材的顏色。"
+        },
+        "finish": {
+          "name": "表面",
+          "description": "線材的表面效果。"
+        },
+        "colors": {
+          "name": "更多顏色",
+          "description": "雙色、三色或漸層線材的第二和第三種顏色，以逗號分隔的 hex 值，例如 #D4A640,#C8CCD2。"
+        },
+        "dried": {
+          "name": "烘乾日期",
+          "description": "料盤上次烘乾的日期（YYYY-MM-DD）。"
+        },
+        "net_g": {
+          "name": "淨重",
+          "description": "滿料盤的線材重量。"
+        },
+        "remaining_g": {
+          "name": "剩餘",
+          "description": "料盤上剩餘的線材。"
+        },
+        "gross_g": {
+          "name": "秤上重量",
+          "description": "帶線材的料盤放在秤上的重量。會扣除空盤重量。"
+        },
+        "tare_g": {
+          "name": "空盤重量",
+          "description": "空料盤的重量。留空：使用該品牌的已知值，或 200 g。"
+        },
+        "price": {
+          "name": "價格",
+          "description": "料盤的價格。"
+        },
+        "location": {
+          "name": "存放位置",
+          "description": "料盤存放的位置。"
+        },
+        "low_g": {
+          "name": "自訂提醒門檻",
+          "description": "此顏色的提醒門檻，取代通用門檻。"
+        },
+        "note": {
+          "name": "備註",
+          "description": "任意備註。"
+        },
+        "slot": {
+          "name": "槽位",
+          "description": "AMS 槽位：1–4，AMS 2 用 2-1，外掛料盤用 ext。留空則清除。"
+        },
+        "empty": {
+          "name": "已空",
+          "description": "料盤已用完。"
+        },
+        "archived": {
+          "name": "已封存",
+          "description": "從庫存中隱藏料盤。"
+        },
+        "weighed": {
+          "name": "稱重日期",
+          "description": "料盤上次稱重的日期（YYYY-MM-DD）。稱重料盤或變更剩餘重量時會自動設定。"
+        }
+      }
+    },
+    "remove_spool": {
+      "name": "移除料盤",
+      "description": "封存料盤（或永久刪除）。",
+      "fields": {
+        "spool": {
+          "name": "料盤",
+          "description": "料盤代碼（例如 A-CIE-BL）或 ID。"
+        },
+        "delete": {
+          "name": "永久刪除",
+          "description": "刪除而非封存。"
+        }
+      }
+    },
+    "assign_slot": {
+      "name": "將料盤分配到槽位",
+      "description": "指定 AMS 槽位中是庫存裡的哪個料盤。料盤留空可清除槽位。",
+      "fields": {
+        "printer": {
+          "name": "印表機",
+          "description": "僅在有多台印表機時：印表機名稱、序號或項目 ID。未填則使用第一台印表機。"
+        },
+        "slot": {
+          "name": "槽位",
+          "description": "AMS 槽位：1–4，AMS 2 用 2-1，外掛料盤用 ext。留空則清除。"
+        },
+        "spool": {
+          "name": "料盤",
+          "description": "料盤代碼（例如 A-CIE-BL）或 ID。"
+        }
+      }
+    },
+    "weigh_spool": {
+      "name": "秤重料盤",
+      "description": "根據秤上料盤重量減去空盤重量，設定剩餘線材。",
+      "fields": {
+        "spool": {
+          "name": "料盤",
+          "description": "料盤代碼（例如 A-CIE-BL）或 ID。"
+        },
+        "gross_g": {
+          "name": "秤上重量",
+          "description": "帶線材的料盤放在秤上的重量。會扣除空盤重量。"
+        },
+        "tare_g": {
+          "name": "空盤重量",
+          "description": "空料盤的重量。留空：使用該品牌的已知值，或 200 g。"
+        },
+        "remember_tare": {
+          "name": "記住此品牌",
+          "description": "將此空盤重量用於該品牌的所有料盤。"
+        }
+      }
+    },
+    "set_empty_spool_weight": {
+      "name": "設定空盤重量",
+      "description": "記住某品牌空料盤的重量。",
+      "fields": {
+        "brand": {
+          "name": "品牌",
+          "description": "製造商，例如 Bambu Lab、Sunlu、Prusament。"
+        },
+        "tare_g": {
+          "name": "空盤重量",
+          "description": "空料盤的重量。留空：使用該品牌的已知值，或 200 g。"
+        }
+      }
+    },
+    "import_spools": {
+      "name": "匯入料盤",
+      "description": "從清單新增料盤，例如儀表板卡片讀取的 CSV 檔案。代碼已在庫存中的料盤會被更新。",
+      "fields": {
+        "spools": {
+          "name": "料盤",
+          "description": "料盤清單，欄位與「新增料盤」相同。"
+        },
+        "update_existing": {
+          "name": "更新現有項目",
+          "description": "更新代碼已在庫存中的料盤，而不是略過。"
+        }
+      }
+    },
+    "filament_manager_preview": {
+      "name": "Filament Manager：預覽匯入",
+      "description": "顯示從 Bambu Filament Manager 匯入會新增哪些料盤、哪些已存在以及哪些重量不同。不會變更任何內容。"
+    },
+    "filament_manager_import": {
+      "name": "Filament Manager：匯入",
+      "description": "從 Bambu Filament Manager（Bambu Lab 整合的 Filament inventory 感測器）新增料盤。已有的料盤絕不會被覆寫，並保留其重量。",
+      "fields": {
+        "add": {
+          "name": "新增",
+          "description": "要新增的料盤的 Filament Manager ID。省略則新增所有新料盤。"
+        },
+        "link": {
+          "name": "連結",
+          "description": "將 Filament Manager ID 對應到我們的料盤 ID，用於同一個料盤。重量不變。"
+        }
+      }
+    },
+    "filament_manager_undo": {
+      "name": "Filament Manager：撤銷匯入",
+      "description": "移除上次匯入新增的料盤，除非期間已用於列印或放入槽位。"
+    },
+    "set_brand": {
+      "name": "設定品牌",
+      "description": "新增自訂品牌，或變更其代碼縮寫和空盤重量。",
+      "fields": {
+        "brand": {
+          "name": "品牌",
+          "description": "製造商，例如 Bambu Lab、Sunlu、Prusament。"
+        },
+        "abbreviation": {
+          "name": "縮寫",
+          "description": "料盤代碼中的品牌部分，1–4 個字母或數字，例如 A-CIE-BL 中的 BL。留空：由名稱產生。"
+        },
+        "tare_g": {
+          "name": "空盤重量",
+          "description": "空料盤的重量。留空：使用該品牌的已知值，或 200 g。"
+        }
+      }
+    },
+    "save_template": {
+      "name": "儲存範本",
+      "description": "將料盤除顏色外的所有內容（品牌、材料、表面、淨重、價格、空盤重量）儲存為範本，以便快速新增其他顏色的料盤。",
+      "fields": {
+        "spool": {
+          "name": "料盤",
+          "description": "作為範本來源的料盤：代碼（例如 B-YEL-GEM）或 ID。"
+        },
+        "template": {
+          "name": "範本",
+          "description": "要變更或重新命名的範本（名稱或 ID）。留空：新範本；同名範本會被取代。"
+        },
+        "name": {
+          "name": "名稱",
+          "description": "範本名稱，例如 Gembird ABS 1 kg。留空：由品牌、材料和淨重產生。"
+        },
+        "brand": {
+          "name": "品牌",
+          "description": "製造商，例如 Bambu Lab、Sunlu、Prusament。"
+        },
+        "material": {
+          "name": "材料",
+          "description": "PLA、PETG、ASA…"
+        },
+        "product": {
+          "name": "線材類型",
+          "description": "確切的產品系列，例如 PLA Basic、PLA Matte、PLA+ 2.0。留空時顯示材料。"
+        },
+        "finish": {
+          "name": "表面",
+          "description": "線材的表面效果。"
+        },
+        "net_g": {
+          "name": "淨重",
+          "description": "滿料盤的線材重量。"
+        },
+        "price": {
+          "name": "價格",
+          "description": "料盤的價格。"
+        },
+        "tare_g": {
+          "name": "空盤重量",
+          "description": "空料盤的重量。留空：使用該品牌的已知值，或 200 g。"
+        }
+      }
+    },
+    "remove_template": {
+      "name": "移除範本",
+      "description": "移除料盤範本。由其新增的料盤保持不變。",
+      "fields": {
+        "template": {
+          "name": "範本",
+          "description": "範本的名稱或 ID。"
+        }
+      }
+    },
+    "set_material": {
+      "name": "設定材料",
+      "description": "新增自訂材料及其料盤代碼開頭、變更代碼開頭，或移除材料。",
+      "fields": {
+        "material": {
+          "name": "材料",
+          "description": "PLA、PETG、ASA…"
+        },
+        "code_prefix": {
+          "name": "代碼開頭",
+          "description": "此材料料盤代碼的第一部分，1–4 個字母或數字，例如 PEB-BLA-BL 中的 PEB。留空：由名稱產生。"
+        },
+        "remove": {
+          "name": "移除",
+          "description": "從清單中移除此自訂材料。料盤保留其材料和代碼。"
+        }
+      }
+    },
+    "add_spool_from_slot": {
+      "name": "從 AMS 槽位新增料盤",
+      "description": "將 AMS 在槽位中回報的料盤新增到庫存並分配。",
+      "fields": {
+        "printer": {
+          "name": "印表機",
+          "description": "僅在有多台印表機時：印表機名稱、序號或項目 ID。未填則使用第一台印表機。"
+        },
+        "slot": {
+          "name": "槽位",
+          "description": "AMS 槽位：1–4，AMS 2 用 2-1，外掛料盤用 ext。留空則清除。"
+        },
+        "remaining_g": {
+          "name": "剩餘",
+          "description": "料盤上剩餘的線材。"
+        },
+        "brand": {
+          "name": "品牌",
+          "description": "製造商，例如 Bambu Lab、Sunlu、Prusament。"
+        }
+      }
+    },
+    "revert_print": {
+      "name": "撤銷列印",
+      "description": "退回列印扣除的線材（未指定 ID 時為上次列印）。",
+      "fields": {
+        "printer": {
+          "name": "印表機",
+          "description": "僅在有多台印表機時：印表機名稱、序號或項目 ID。未填則使用第一台印表機。"
+        },
+        "print_id": {
+          "name": "列印 ID",
+          "description": "上次列印感測器中的 ID。留空：上次列印。"
+        }
+      }
+    },
+    "edit_print": {
+      "name": "編輯列印",
+      "description": "修正已記錄的列印：每個部分由哪個料盤列印以及多少克。料盤會退回或扣除相應克數。",
+      "fields": {
+        "printer": {
+          "name": "印表機",
+          "description": "僅在有多台印表機時：印表機名稱、序號或項目 ID。未填則使用第一台印表機。"
+        },
+        "print_id": {
+          "name": "列印 ID",
+          "description": "上次列印感測器或紀錄中的 ID。"
+        },
+        "parts": {
+          "name": "部分",
+          "description": "部分清單：槽位、料盤（ID 或代碼，無料盤的線材留空）和克數。"
+        },
+        "state": {
+          "name": "結果",
+          "description": "變更列印的結束方式：完成、失敗或已取消。留空則維持不變。"
+        }
+      }
+    },
+    "get_inventory": {
+      "name": "取得庫存",
+      "description": "傳回所有料盤、槽位和最近的列印。",
+      "fields": {
+        "printer": {
+          "name": "印表機",
+          "description": "僅在有多台印表機時：印表機名稱、序號或項目 ID。未填則使用第一台印表機。"
+        }
+      }
+    },
+    "mark_ordered": {
+      "name": "標記為已訂購",
+      "description": "將即將用完的顏色標記為已訂購。卡片會顯示此狀態，提醒也會暫停。顏色再次充足時標記會消失。",
+      "fields": {
+        "key": {
+          "name": "顏色",
+          "description": "即將用完清單中顏色群組的鍵（材料|顏色|表面）。"
+        },
+        "ordered": {
+          "name": "已訂購",
+          "description": "關閉則移除標記。"
+        }
+      }
+    },
+    "backup": {
+      "name": "備份",
+      "description": "以備份形式傳回整個庫存（料盤、品牌、材料、範本、槽位、列印、每月統計），或儲存為檔案。",
+      "fields": {
+        "save_file": {
+          "name": "儲存為檔案",
+          "description": "儲存到 config/bambu_filament_organiser/backups，而不是傳回。"
+        }
+      }
+    },
+    "restore": {
+      "name": "還原",
+      "description": "以備份取代庫存。目前狀態會先儲存為檔案。",
+      "fields": {
+        "backup": {
+          "name": "備份",
+          "description": "備份檔案的內容。"
+        }
+      }
+    },
+    "save_maintenance": {
+      "name": "儲存保養任務",
+      "description": "為印表機新增保養任務，或變更其到期間隔。列印時數來自已記錄的列印。",
+      "fields": {
+        "printer": {
+          "name": "印表機",
+          "description": "印表機名稱或項目 ID。留空則使用第一台印表機。"
+        },
+        "task": {
+          "name": "任務",
+          "description": "要變更的現有任務 ID。留空則新增任務。"
+        },
+        "kind": {
+          "name": "類型",
+          "description": "plate（清潔列印板）、lube（潤滑導桿）、nozzle（檢查噴嘴）或 custom。"
+        },
+        "name": {
+          "name": "名稱",
+          "description": "自訂任務的名稱。"
+        },
+        "every_h": {
+          "name": "每隔（小時）",
+          "description": "兩次到期之間的列印時數。0 表示關閉提醒。"
+        }
+      }
+    },
+    "maintenance_done": {
+      "name": "保養已完成",
+      "description": "將保養任務標記為現在完成，並重新開始累計列印時數。",
+      "fields": {
+        "printer": {
+          "name": "印表機",
+          "description": "印表機名稱或項目 ID。留空則使用第一台印表機。"
+        },
+        "task": {
+          "name": "任務",
+          "description": "任務 ID。"
+        }
+      }
+    },
+    "remove_maintenance": {
+      "name": "移除保養任務",
+      "description": "刪除印表機的一項保養任務。",
+      "fields": {
+        "printer": {
+          "name": "印表機",
+          "description": "印表機名稱或項目 ID。留空則使用第一台印表機。"
+        },
+        "task": {
+          "name": "任務",
+          "description": "任務 ID。"
+        }
+      }
+    },
+    "save_project": {
+      "name": "儲存專案",
+      "description": "新增專案（附有售價的一組列印）或變更現有專案。",
+      "fields": {
+        "project": {
+          "name": "專案",
+          "description": "要變更的現有專案 ID。留空則新增專案。"
+        },
+        "name": {
+          "name": "名稱",
+          "description": "專案名稱。"
+        },
+        "customer": {
+          "name": "客戶",
+          "description": "列印成品的客戶。"
+        },
+        "pieces": {
+          "name": "件數",
+          "description": "專案製作的件數（用於計算單件價格）。"
+        },
+        "extra": {
+          "name": "其他成本",
+          "description": "包裝、人工等其他費用，將加到列印成本中。"
+        },
+        "margin": {
+          "name": "利潤率（%）",
+          "description": "加到總成本上以得出售價的利潤率。"
+        },
+        "closed": {
+          "name": "已結案",
+          "description": "已結案的專案不再接收新的列印。"
+        },
+        "note": {
+          "name": "備註",
+          "description": "自由文字。"
+        },
+        "active": {
+          "name": "新列印放入此處",
+          "description": "開啟：完成的列印會放入此專案。關閉：若此專案為目前專案，則停止放入。"
+        }
+      }
+    },
+    "remove_project": {
+      "name": "移除專案",
+      "description": "刪除專案。其列印紀錄會保留，但不再屬於任何專案。",
+      "fields": {
+        "project": {
+          "name": "專案",
+          "description": "專案 ID。"
+        }
+      }
+    },
+    "set_print_project": {
+      "name": "設定列印所屬專案",
+      "description": "將已記錄的列印放入某個專案，或從專案中移出。",
+      "fields": {
+        "print_id": {
+          "name": "列印",
+          "description": "列印紀錄中的列印 ID。"
+        },
+        "project": {
+          "name": "專案",
+          "description": "專案 ID。留空則將列印移出其專案。"
+        }
+      }
+    },
+    "report": {
+      "name": "月報表",
+      "description": "傳回某個月的列印紀錄及成本與合計，用於記帳。",
+      "fields": {
+        "month": {
+          "name": "月份",
+          "description": "月份，格式為 YYYY-MM。"
+        }
+      }
+    }
+  }
+}

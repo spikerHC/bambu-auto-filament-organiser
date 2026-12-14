@@ -68,7 +68,8 @@
           "fm_daily": "Controlla il Bambu Filament Manager ogni giorno",
           "dry_days": "Promemoria di essiccazione dopo (giorni)",
           "humidity_sensor": "Sensore di umidità (facoltativo)",
-          "humidity_max": "Umidità massima (%)"
+          "humidity_max": "Umidità massima (%)",
+          "stock_check_days": "Promemoria controllo scorte dopo (giorni)"
         },
         "data_description": {
           "low_threshold": "Grammi totali di un colore (tutte le bobine con lo stesso materiale, colore e finitura) sotto cui ricevi un avviso.",
@@ -86,7 +87,8 @@
           "fm_daily": "Una volta al giorno (alle 10:00) il Filament Manager viene controllato per nuove bobine. Ricevi una notifica con un pulsante per aggiungerle; nulla viene aggiunto da solo.",
           "dry_days": "Ti ricorda di essiccare una bobina nell'AMS dopo questo numero di giorni dalla data di essiccazione impostata nell'editor della bobina. 0 lo disattiva.",
           "humidity_sensor": "Umidità vicino al filamento, ad es. l'umidità dell'AMS o un sensore nel tuo dry box. Mostrata sulla scheda, con una notifica quando è troppo alta.",
-          "humidity_max": "Oltre questa umidità ricevi una notifica."
+          "humidity_max": "Oltre questa umidità ricevi una notifica.",
+          "stock_check_days": "Ti ricorda una volta a settimana di pesare le bobine non pesate da questo numero di giorni. 0 lo disattiva."
         },
         "sections": {
           "notify_by_kind": {
@@ -101,7 +103,10 @@
               "slot": "Bobina nell'AMS (sconosciuta o assegnata automaticamente)",
               "dry": "È ora di essiccare il filamento",
               "humidity": "Umidità alta",
-              "fm_new": "Nuove bobine nel Filament Manager"
+              "fm_new": "Nuove bobine nel Filament Manager",
+              "month_summary": "Riepilogo mensile delle stampe",
+              "maint": "Manutenzione della stampante in scadenza",
+              "stock_check": "È ora di pesare le bobine"
             }
           }
         }
@@ -140,7 +145,17 @@
         "slot": "Bobina nell'AMS (sconosciuta o assegnata automaticamente)",
         "dry": "È ora di essiccare il filamento",
         "humidity": "Umidità alta",
-        "fm_new": "Nuove bobine nel Filament Manager"
+        "fm_new": "Nuove bobine nel Filament Manager",
+        "month_summary": "Riepilogo mensile delle stampe",
+        "maint": "Manutenzione della stampante in scadenza",
+        "stock_check": "È ora di pesare le bobine"
+      }
+    },
+    "print_state": {
+      "options": {
+        "finish": "Completata",
+        "failed": "Fallita",
+        "cancelled": "Annullata"
       }
     }
   },
@@ -175,6 +190,21 @@
       },
       "month_cost": {
         "name": "Costi di stampa questo mese"
+      },
+      "week_cost": {
+        "name": "Costi di stampa questa settimana"
+      },
+      "year_cost": {
+        "name": "Costi di stampa quest'anno"
+      },
+      "month_waste": {
+        "name": "Filamento sprecato questo mese"
+      },
+      "month_success_rate": {
+        "name": "Tasso di successo delle stampe questo mese"
+      },
+      "print_hours": {
+        "name": "Ore di stampa"
       }
     },
     "select": {
@@ -191,6 +221,9 @@
       },
       "mismatch_ext": {
         "name": "Controllo bobina esterna {n}"
+      },
+      "maintenance": {
+        "name": "Manutenzione in scadenza"
       }
     }
   },
@@ -248,6 +281,21 @@
     },
     "bad_backup": {
       "message": "Questo non è un backup di Bambu Auto Filament Organiser."
+    },
+    "task_not_found": {
+      "message": "Attività di manutenzione non trovata."
+    },
+    "bad_task_kind": {
+      "message": "Il tipo di attività deve essere plate, lube, nozzle o custom."
+    },
+    "task_name": {
+      "message": "Un'attività di manutenzione personalizzata richiede un nome."
+    },
+    "project_not_found": {
+      "message": "Progetto non trovato."
+    },
+    "project_name": {
+      "message": "Un progetto richiede un nome."
     }
   },
   "services": {
@@ -428,6 +476,10 @@
         "archived": {
           "name": "Archiviata",
           "description": "Nasconde la bobina dal magazzino."
+        },
+        "weighed": {
+          "name": "Pesata",
+          "description": "Data dell'ultima pesata della bobina (YYYY-MM-DD). Viene impostata automaticamente quando pesi la bobina o cambi il peso residuo."
         }
       }
     },
@@ -678,6 +730,10 @@
         "parts": {
           "name": "Parti",
           "description": "Elenco delle parti: slot, bobina (id o codice, vuoto per filamento senza bobina) e grammi."
+        },
+        "state": {
+          "name": "Risultato",
+          "description": "Cambia come è finita la stampa: completata, fallita o annullata. Lascia vuoto per mantenerlo."
         }
       }
     },
@@ -722,6 +778,136 @@
         "backup": {
           "name": "Backup",
           "description": "Il contenuto di un file di backup."
+        }
+      }
+    },
+    "save_maintenance": {
+      "name": "Salva attività di manutenzione",
+      "description": "Aggiunge un'attività di manutenzione di una stampante o cambia ogni quanto scade. Le ore di stampa derivano dalle stampe registrate.",
+      "fields": {
+        "printer": {
+          "name": "Stampante",
+          "description": "Nome della stampante o ID della voce. Lascia vuoto per la prima stampante."
+        },
+        "task": {
+          "name": "Attività",
+          "description": "ID di un'attività esistente da modificare. Lascia vuoto per aggiungerne una nuova."
+        },
+        "kind": {
+          "name": "Tipo",
+          "description": "plate (pulire il piatto), lube (lubrificare le aste), nozzle (controllare l'ugello) o custom."
+        },
+        "name": {
+          "name": "Nome",
+          "description": "Nome di un'attività personalizzata."
+        },
+        "every_h": {
+          "name": "Ogni (ore)",
+          "description": "Ore di stampa tra due scadenze dell'attività. 0 disattiva il promemoria."
+        }
+      }
+    },
+    "maintenance_done": {
+      "name": "Manutenzione eseguita",
+      "description": "Segna un'attività di manutenzione come eseguita ora e riprende a contare le ore di stampa.",
+      "fields": {
+        "printer": {
+          "name": "Stampante",
+          "description": "Nome della stampante o ID della voce. Lascia vuoto per la prima stampante."
+        },
+        "task": {
+          "name": "Attività",
+          "description": "ID dell'attività."
+        }
+      }
+    },
+    "remove_maintenance": {
+      "name": "Rimuovi attività di manutenzione",
+      "description": "Elimina un'attività di manutenzione di una stampante.",
+      "fields": {
+        "printer": {
+          "name": "Stampante",
+          "description": "Nome della stampante o ID della voce. Lascia vuoto per la prima stampante."
+        },
+        "task": {
+          "name": "Attività",
+          "description": "ID dell'attività."
+        }
+      }
+    },
+    "save_project": {
+      "name": "Salva progetto",
+      "description": "Aggiunge un progetto (un gruppo di stampe con un prezzo di vendita) o ne modifica uno.",
+      "fields": {
+        "project": {
+          "name": "Progetto",
+          "description": "ID di un progetto esistente da modificare. Lascia vuoto per aggiungerne uno nuovo."
+        },
+        "name": {
+          "name": "Nome",
+          "description": "Nome del progetto."
+        },
+        "customer": {
+          "name": "Cliente",
+          "description": "Per chi sono le stampe."
+        },
+        "pieces": {
+          "name": "Pezzi",
+          "description": "Quanti pezzi produce il progetto (per il prezzo per pezzo)."
+        },
+        "extra": {
+          "name": "Altri costi",
+          "description": "Imballaggio, manodopera e altri costi aggiunti al costo delle stampe."
+        },
+        "margin": {
+          "name": "Margine (%)",
+          "description": "Margine aggiunto al costo totale per ottenere il prezzo di vendita."
+        },
+        "closed": {
+          "name": "Chiuso",
+          "description": "Un progetto chiuso non riceve nuove stampe."
+        },
+        "note": {
+          "name": "Nota",
+          "description": "Testo libero."
+        },
+        "active": {
+          "name": "Le nuove stampe vanno qui",
+          "description": "Attivo: le stampe terminate vengono inserite in questo progetto. Disattivo: smette di farlo se questo progetto è quello attivo."
+        }
+      }
+    },
+    "remove_project": {
+      "name": "Rimuovi progetto",
+      "description": "Elimina un progetto. Le sue stampe restano, senza progetto.",
+      "fields": {
+        "project": {
+          "name": "Progetto",
+          "description": "ID del progetto."
+        }
+      }
+    },
+    "set_print_project": {
+      "name": "Imposta il progetto di una stampa",
+      "description": "Inserisce una stampa registrata in un progetto o la toglie da uno.",
+      "fields": {
+        "print_id": {
+          "name": "Stampa",
+          "description": "ID della stampa dalla cronologia delle stampe."
+        },
+        "project": {
+          "name": "Progetto",
+          "description": "ID del progetto. Lascia vuoto per togliere la stampa dal suo progetto."
+        }
+      }
+    },
+    "report": {
+      "name": "Report mensile",
+      "description": "Restituisce le stampe di un mese con costi e totali, per la contabilità.",
+      "fields": {
+        "month": {
+          "name": "Mese",
+          "description": "Mese come YYYY-MM."
         }
       }
     }

@@ -1,0 +1,915 @@
+{
+  "config": {
+    "step": {
+      "no_printer": {
+        "title": "Bambu Lab yazıcı bulunamadı",
+        "description": "Bambu Lab entegrasyonu (ha-bambulab) bulunamadı veya henüz yazıcısı yok. Önce HACS üzerinden kurun ya da devam edip yazıcı varlıklarını elle seçin."
+      },
+      "pick": {
+        "title": "Yazıcıyı seçin",
+        "description": "Birden fazla Bambu Lab yazıcı bulundu. Filamenti sayılacak olanı seçin.",
+        "data": {
+          "printer": "Yazıcı"
+        }
+      },
+      "confirm": {
+        "title": "Yazıcı bulundu",
+        "description": "**{printer}** otomatik olarak bulundu.\n\nBaskı durumu: `{status}`\nBaskı ağırlığı: `{weight}`\nAMS yuvaları ({count}):\n{trays}\n\nHer baskının gramı, onu basan yuvadaki makaradan düşülür.",
+        "data": {
+          "use_found": "Bulunan varlıkları kullan"
+        },
+        "data_description": {
+          "use_found": "Varlıkları elle seçmek için kapatın."
+        }
+      },
+      "manual": {
+        "title": "Yazıcı varlıklarını seçin",
+        "description": "Bambu Lab entegrasyonunun sensörlerini seçin. Baskı durumu ve baskı ağırlığı zorunludur, ayrıca en az bir AMS yuvası gerekir.",
+        "data": {
+          "printer_name": "Yazıcı adı",
+          "print_status": "Baskı durumu",
+          "print_weight": "Baskı ağırlığı",
+          "print_progress": "Baskı ilerlemesi",
+          "subtask_name": "Görev adı",
+          "active_tray": "Etkin tepsi",
+          "tray_1": "AMS yuvası 1",
+          "tray_2": "AMS yuvası 2",
+          "tray_3": "AMS yuvası 3",
+          "tray_4": "AMS yuvası 4",
+          "tray_ext": "Harici makara"
+        }
+      }
+    },
+    "error": {
+      "no_trays": "En az bir AMS yuvası veya harici makarayı seçin."
+    },
+    "abort": {
+      "already_configured": "Bulunan tüm yazıcılar zaten kurulu. Her yazıcı bir kez eklenir; hepsi tek bir makara stokunu paylaşır.",
+      "single_instance_allowed": "Şimdilik yalnızca bir yazıcı desteklenir."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Filament Organiser ayarları",
+        "data": {
+          "low_threshold": "Bir renk şu miktara düşünce uyar (g)",
+          "notify_targets": "Mobil bildirimler",
+          "persistent_notification": "Home Assistant bildirimleri",
+          "notify_kinds": "Gönderilecek bildirimler",
+          "auto_assign": "Makaraları otomatik ata",
+          "count_failed": "Başarısız ve iptal edilen baskıları say",
+          "check_before_print": "Baskıdan önce filamenti kontrol et",
+          "energy_price": "kWh başına elektrik fiyatı",
+          "energy_price_entity": "Elektrik fiyatı varlığı (isteğe bağlı)",
+          "printer_power": "Ortalama yazıcı gücü (W)",
+          "energy_sensor": "Yazıcı prizinin enerji sayacı (isteğe bağlı)",
+          "power_sensor": "Yazıcı prizinin güç sensörü (isteğe bağlı)",
+          "fm_daily": "Bambu Filament Manager'ı her gün kontrol et",
+          "dry_days": "Kurutma hatırlatıcısı (gün sonra)",
+          "humidity_sensor": "Nem sensörü (isteğe bağlı)",
+          "humidity_max": "En yüksek nem (%)",
+          "stock_check_days": "Stok kontrolü hatırlatması (gün)"
+        },
+        "data_description": {
+          "low_threshold": "Bir rengin (aynı malzeme, renk ve yüzeydeki tüm makaralar) uyarı aldığınız toplam gram miktarı.",
+          "notify_targets": "Telefonunuzdaki Home Assistant uygulamasının bildirim servisleri, ör. mobile_app_iphone.",
+          "persistent_notification": "Uyarıları Home Assistant bildirim listesinde göster.",
+          "notify_kinds": "İstediğiniz bildirimleri seçin. Baskı bitti siz açana kadar kapalıdır.",
+          "auto_assign": "AMS, stoktaki bir makarayla açıkça eşleşen bir filament bildirdiğinde o makarayı kendiliğinden yuvaya koy.",
+          "count_failed": "Baskı durmadan önce basılan filament kısmını baskı ilerlemesine göre düş. Gramlar tahminidir; kesin değer için makarayı tartın.",
+          "check_before_print": "Bir baskı başladığında bir makarada baskının gerektirdiğinden az filament varsa hemen bildirim alırsınız.",
+          "energy_price": "Baskı maliyetinin enerji kısmı için, Home Assistant para biriminizde kullanılır.",
+          "energy_price_entity": "Zamana bağlı veya dinamik tarifeler (Tempo, puant/puant dışı, Tibber, Nord Pool …) için kWh başına güncel fiyatı veren sensör veya sayı. Bir baskının enerjisi dakika dakika o dakikanın fiyatıyla toplanır. kWh, MWh, Wh başına ve kuruş cinsinden birimler çalışır. Sayı yoksa yukarıdaki sabit fiyat kullanılır.",
+          "printer_power": "Enerji sayacı ayarlanmadığında kullanılır. Bir Bambu Lab A1 veya P1, PLA ile ortalama yaklaşık 100 W kullanır.",
+          "energy_sensor": "Yazıcının bağlı olduğu akıllı prizin enerji sensörü (kWh). Ayarlandığında her baskının gerçek enerji tüketimi ölçülür.",
+          "power_sensor": "Akıllı prizin güç sensörü (W). Okumaları her baskı için kWh olarak toplanır; enerji sayacı olmayan veya nadiren güncellenen sayaçlı prizler içindir. Enerji sayacı da ayarlıysa sayaç kullanılır.",
+          "fm_daily": "Günde bir kez (10:00) Filament Manager yeni makaralar için kontrol edilir. Onları eklemek için düğmeli bir bildirim alırsınız; hiçbir şey kendiliğinden eklenmez.",
+          "dry_days": "Makara düzenleyicide ayarlanan kurutma tarihinden bu kadar gün sonra AMS'deki bir makarayı kurutmanızı hatırlatır. 0 kapatır.",
+          "humidity_sensor": "Filamentinizin bulunduğu yerdeki nem, ör. AMS nemi veya kurutma kutunuzdaki bir sensör. Kartta gösterilir, çok yüksek olduğunda bildirim gönderilir.",
+          "humidity_max": "Bu nemin üzerinde bildirim alırsınız.",
+          "stock_check_days": "Bu kadar gündür tartılmamış makaralar için haftada bir hatırlatır. 0 kapatır."
+        },
+        "sections": {
+          "notify_by_kind": {
+            "name": "Türe göre bildirim hedefleri",
+            "description": "Bir türü yukarıdaki mobil bildirimlere göndermek için boş bırakın. O türü başka yere göndermek için başka bildirim servisleri seçin.",
+            "data": {
+              "low": "Filament azalıyor",
+              "not_enough": "Baskı için yeterli filament yok",
+              "print_done": "Baskı bitti",
+              "empty": "Makara boş",
+              "unassigned": "Atanmamış filament kullanımı",
+              "slot": "AMS'deki makara (bilinmeyen veya otomatik atanan)",
+              "dry": "Filamenti kurutma zamanı",
+              "humidity": "Nem yüksek",
+              "fm_new": "Filament Manager'da yeni makaralar",
+              "month_summary": "Aylık baskı özeti",
+              "maint": "Yazıcı bakımı gerekiyor",
+              "stock_check": "Makaraları tartma zamanı"
+            }
+          }
+        }
+      }
+    }
+  },
+  "selector": {
+    "printer": {
+      "options": {
+        "manual": "Varlıkları elle seç"
+      }
+    },
+    "finish": {
+      "options": {
+        "matte": "Mat",
+        "silk": "İpek",
+        "wood": "Ahşap",
+        "marble": "Mermer",
+        "galaxy": "Galaksi",
+        "rainbow": "Gökkuşağı",
+        "neon": "Neon",
+        "clear": "Şeffaf",
+        "stone": "Taş",
+        "dual": "Çift renk",
+        "tri": "Üç renk",
+        "gradient": "Gradyan"
+      }
+    },
+    "notify_kind": {
+      "options": {
+        "low": "Filament azalıyor",
+        "not_enough": "Baskı için yeterli filament yok",
+        "print_done": "Baskı bitti",
+        "empty": "Makara boş",
+        "unassigned": "Atanmamış filament kullanımı",
+        "slot": "AMS'deki makara (bilinmeyen veya otomatik atanan)",
+        "dry": "Filamenti kurutma zamanı",
+        "humidity": "Nem yüksek",
+        "fm_new": "Filament Manager'da yeni makaralar",
+        "month_summary": "Aylık baskı özeti",
+        "maint": "Yazıcı bakımı gerekiyor",
+        "stock_check": "Makaraları tartma zamanı"
+      }
+    },
+    "print_state": {
+      "options": {
+        "finish": "Tamamlandı",
+        "failed": "Başarısız",
+        "cancelled": "İptal edildi"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "slot": {
+        "name": "Yuva {slot}"
+      },
+      "slot_ext": {
+        "name": "Harici makara{n}"
+      },
+      "stock": {
+        "name": "Stoktaki filament"
+      },
+      "low": {
+        "name": "Azalan renkler"
+      },
+      "last_print": {
+        "name": "Son baskı"
+      },
+      "print_count": {
+        "name": "Kayıtlı baskılar"
+      },
+      "unassigned": {
+        "name": "Yuvasız filament"
+      },
+      "print_cost": {
+        "name": "Baskı maliyeti"
+      },
+      "month_usage": {
+        "name": "Bu ayki filament"
+      },
+      "month_cost": {
+        "name": "Bu ayki baskı maliyetleri"
+      },
+      "week_cost": {
+        "name": "Bu haftaki baskı maliyetleri"
+      },
+      "year_cost": {
+        "name": "Bu yılki baskı maliyetleri"
+      },
+      "month_waste": {
+        "name": "Bu ay boşa giden filament"
+      },
+      "month_success_rate": {
+        "name": "Bu ayki baskı başarı oranı"
+      },
+      "print_hours": {
+        "name": "Baskı saatleri"
+      }
+    },
+    "select": {
+      "spool": {
+        "name": "Yuva {slot} makarası"
+      },
+      "spool_ext": {
+        "name": "Harici tutucudaki makara{n}"
+      }
+    },
+    "binary_sensor": {
+      "mismatch": {
+        "name": "Yuva {slot} kontrolü"
+      },
+      "mismatch_ext": {
+        "name": "Harici makara {n} kontrolü"
+      },
+      "maintenance": {
+        "name": "Bakım gerekiyor"
+      }
+    }
+  },
+  "exceptions": {
+    "not_loaded": {
+      "message": "Bambu Auto Filament Organiser kurulmamış."
+    },
+    "spool_not_found": {
+      "message": "{spool} makarası stokta bulunamadı."
+    },
+    "bad_number": {
+      "message": "{field} 0 veya daha büyük bir sayı olmalıdır."
+    },
+    "brand_required": {
+      "message": "Markayı girin."
+    },
+    "slot_empty": {
+      "message": "Yuva {slot} boş veya AMS filamentini bildirmiyor."
+    },
+    "unknown_slot": {
+      "message": "Bilinmeyen yuva {slot}. Mevcut: {slots}."
+    },
+    "print_not_found": {
+      "message": "Geri alınacak baskı bulunamadı."
+    },
+    "bad_abbr": {
+      "message": "{abbr} kısaltması geçersiz. En az bir harf içeren 1 ila 4 harf veya rakam kullanın."
+    },
+    "abbr_taken": {
+      "message": "{abbr} kısaltması zaten {brand} tarafından kullanılıyor."
+    },
+    "material_required": {
+      "message": "Malzemeyi girin."
+    },
+    "material_builtin": {
+      "message": "{material} zaten malzeme listesinde."
+    },
+    "fm_not_found": {
+      "message": "Bambu Filament Manager bulunamadı. Bambu Lab entegrasyonuna (sürüm 3.0 veya üstü) Filament Inventory girdisini ekleyin."
+    },
+    "fm_nothing_to_undo": {
+      "message": "Geri alınacak içe aktarma yok."
+    },
+    "printer_not_found": {
+      "message": "{printer} yazıcısı bulunamadı. Yazıcılar: {printers}."
+    },
+    "template_not_found": {
+      "message": "{template} şablonu bulunamadı."
+    },
+    "template_fields": {
+      "message": "Şablon için bir makara veya en azından bir marka ya da malzeme verin."
+    },
+    "template_exists": {
+      "message": "{template} adlı bir şablon zaten var."
+    },
+    "bad_backup": {
+      "message": "Bu bir Bambu Auto Filament Organiser yedeği değil."
+    },
+    "task_not_found": {
+      "message": "Bakım görevi bulunamadı."
+    },
+    "bad_task_kind": {
+      "message": "Görev türü plate, lube, nozzle veya custom olmalıdır."
+    },
+    "task_name": {
+      "message": "Özel bir bakım görevinin adı olmalıdır."
+    },
+    "project_not_found": {
+      "message": "Proje bulunamadı."
+    },
+    "project_name": {
+      "message": "Bir projenin adı olmalıdır."
+    }
+  },
+  "services": {
+    "add_spool": {
+      "name": "Makara ekle",
+      "description": "Filament stokuna bir makara ekler. Kod boş bırakılırsa otomatik oluşturulur.",
+      "fields": {
+        "printer": {
+          "name": "Yazıcı",
+          "description": "Yalnızca birden fazla yazıcıda: yazıcının adı, seri numarası veya girdi kimliği. Belirtilmezse ilk yazıcı kullanılır."
+        },
+        "code": {
+          "name": "Kod",
+          "description": "A-CIE-BL gibi kısa makara kodu. Boşsa otomatik oluşturulur. Otomatik kod marka değişikliğini izler (A-CIE, A-CIE-BL olur); eski kod da makarayı bulmaya devam eder."
+        },
+        "brand": {
+          "name": "Marka",
+          "description": "Üretici, ör. Bambu Lab, Sunlu, Prusament."
+        },
+        "material": {
+          "name": "Malzeme",
+          "description": "PLA, PETG, ASA…"
+        },
+        "product": {
+          "name": "Filament türü",
+          "description": "Tam ürün serisi, ör. PLA Basic, PLA Matte, PLA+ 2.0. Boşsa malzeme gösterilir."
+        },
+        "color_name": {
+          "name": "Renk adı",
+          "description": "Rengin adı, ör. Siyah."
+        },
+        "color": {
+          "name": "Renk",
+          "description": "Filamentin rengi."
+        },
+        "finish": {
+          "name": "Yüzey",
+          "description": "Filamentin yüzeyi."
+        },
+        "colors": {
+          "name": "Diğer renkler",
+          "description": "Çift renkli, üç renkli veya gradyan filamentin ikinci ve üçüncü rengi, virgülle ayrılmış hex değerleri olarak, ör. #D4A640,#C8CCD2."
+        },
+        "dried": {
+          "name": "Kurutuldu",
+          "description": "Makaranın son kurutulduğu tarih (YYYY-AA-GG)."
+        },
+        "net_g": {
+          "name": "Net ağırlık",
+          "description": "Dolu bir makaranın filament ağırlığı."
+        },
+        "remaining_g": {
+          "name": "Kalan",
+          "description": "Makarada kalan filament."
+        },
+        "gross_g": {
+          "name": "Terazideki ağırlık",
+          "description": "Filamentli makara terazide. Boş makara ağırlığı düşülür."
+        },
+        "tare_g": {
+          "name": "Boş makara ağırlığı",
+          "description": "Boş makaranın ağırlığı. Boş bırakılırsa: markanın bilinen değeri veya 200 g."
+        },
+        "price": {
+          "name": "Fiyat",
+          "description": "Makaranın fiyatı."
+        },
+        "location": {
+          "name": "Konum",
+          "description": "Makaranın saklandığı yer."
+        },
+        "low_g": {
+          "name": "Özel uyarı sınırı",
+          "description": "Genel sınır yerine bu renk için uyarı sınırı."
+        },
+        "note": {
+          "name": "Not",
+          "description": "Herhangi bir not."
+        },
+        "template": {
+          "name": "Şablon",
+          "description": "Renk dışındaki her şeyi dolduran şablon (ad veya kimlik): marka, malzeme, yüzey, net ağırlık, fiyat ve boş makara ağırlığı. Burada verilen alanlar önceliklidir."
+        },
+        "slot": {
+          "name": "Yuva",
+          "description": "AMS yuvası: 1–4, AMS 2 için 2-1, harici makara için ext. Boş bırakmak temizler."
+        }
+      }
+    },
+    "update_spool": {
+      "name": "Makarayı güncelle",
+      "description": "Stoktaki bir makaranın bilgilerini değiştirir.",
+      "fields": {
+        "printer": {
+          "name": "Yazıcı",
+          "description": "Yalnızca birden fazla yazıcıda: yazıcının adı, seri numarası veya girdi kimliği. Belirtilmezse ilk yazıcı kullanılır."
+        },
+        "spool": {
+          "name": "Makara",
+          "description": "Makara kodu (ör. A-CIE-BL) veya kimlik."
+        },
+        "code": {
+          "name": "Kod",
+          "description": "A-CIE-BL gibi kısa makara kodu. Boşsa otomatik oluşturulur. Otomatik kod marka değişikliğini izler (A-CIE, A-CIE-BL olur); eski kod da makarayı bulmaya devam eder."
+        },
+        "brand": {
+          "name": "Marka",
+          "description": "Üretici, ör. Bambu Lab, Sunlu, Prusament."
+        },
+        "material": {
+          "name": "Malzeme",
+          "description": "PLA, PETG, ASA…"
+        },
+        "product": {
+          "name": "Filament türü",
+          "description": "Tam ürün serisi, ör. PLA Basic, PLA Matte, PLA+ 2.0. Boşsa malzeme gösterilir."
+        },
+        "color_name": {
+          "name": "Renk adı",
+          "description": "Rengin adı, ör. Siyah."
+        },
+        "color": {
+          "name": "Renk",
+          "description": "Filamentin rengi."
+        },
+        "finish": {
+          "name": "Yüzey",
+          "description": "Filamentin yüzeyi."
+        },
+        "colors": {
+          "name": "Diğer renkler",
+          "description": "Çift renkli, üç renkli veya gradyan filamentin ikinci ve üçüncü rengi, virgülle ayrılmış hex değerleri olarak, ör. #D4A640,#C8CCD2."
+        },
+        "dried": {
+          "name": "Kurutuldu",
+          "description": "Makaranın son kurutulduğu tarih (YYYY-AA-GG)."
+        },
+        "net_g": {
+          "name": "Net ağırlık",
+          "description": "Dolu bir makaranın filament ağırlığı."
+        },
+        "remaining_g": {
+          "name": "Kalan",
+          "description": "Makarada kalan filament."
+        },
+        "gross_g": {
+          "name": "Terazideki ağırlık",
+          "description": "Filamentli makara terazide. Boş makara ağırlığı düşülür."
+        },
+        "tare_g": {
+          "name": "Boş makara ağırlığı",
+          "description": "Boş makaranın ağırlığı. Boş bırakılırsa: markanın bilinen değeri veya 200 g."
+        },
+        "price": {
+          "name": "Fiyat",
+          "description": "Makaranın fiyatı."
+        },
+        "location": {
+          "name": "Konum",
+          "description": "Makaranın saklandığı yer."
+        },
+        "low_g": {
+          "name": "Özel uyarı sınırı",
+          "description": "Genel sınır yerine bu renk için uyarı sınırı."
+        },
+        "note": {
+          "name": "Not",
+          "description": "Herhangi bir not."
+        },
+        "slot": {
+          "name": "Yuva",
+          "description": "AMS yuvası: 1–4, AMS 2 için 2-1, harici makara için ext. Boş bırakmak temizler."
+        },
+        "empty": {
+          "name": "Boş",
+          "description": "Makara tükendi."
+        },
+        "archived": {
+          "name": "Arşivlendi",
+          "description": "Makarayı stoktan gizle."
+        },
+        "weighed": {
+          "name": "Tartıldı",
+          "description": "Makaranın en son tartıldığı tarih (YYYY-MM-DD). Makarayı tarttığınızda veya kalan ağırlığı değiştirdiğinizde otomatik ayarlanır."
+        }
+      }
+    },
+    "remove_spool": {
+      "name": "Makarayı kaldır",
+      "description": "Bir makarayı arşivler (veya kalıcı olarak siler).",
+      "fields": {
+        "spool": {
+          "name": "Makara",
+          "description": "Makara kodu (ör. A-CIE-BL) veya kimlik."
+        },
+        "delete": {
+          "name": "Kalıcı olarak sil",
+          "description": "Arşivlemek yerine sil."
+        }
+      }
+    },
+    "assign_slot": {
+      "name": "Makarayı yuvaya ata",
+      "description": "Bir AMS yuvasında stoktaki hangi makaranın olduğunu belirtir. Yuvayı temizlemek için makarayı boş bırakın.",
+      "fields": {
+        "printer": {
+          "name": "Yazıcı",
+          "description": "Yalnızca birden fazla yazıcıda: yazıcının adı, seri numarası veya girdi kimliği. Belirtilmezse ilk yazıcı kullanılır."
+        },
+        "slot": {
+          "name": "Yuva",
+          "description": "AMS yuvası: 1–4, AMS 2 için 2-1, harici makara için ext. Boş bırakmak temizler."
+        },
+        "spool": {
+          "name": "Makara",
+          "description": "Makara kodu (ör. A-CIE-BL) veya kimlik."
+        }
+      }
+    },
+    "weigh_spool": {
+      "name": "Makarayı tart",
+      "description": "Kalan filamenti, terazideki makara ağırlığından boş makarayı düşerek ayarlar.",
+      "fields": {
+        "spool": {
+          "name": "Makara",
+          "description": "Makara kodu (ör. A-CIE-BL) veya kimlik."
+        },
+        "gross_g": {
+          "name": "Terazideki ağırlık",
+          "description": "Filamentli makara terazide. Boş makara ağırlığı düşülür."
+        },
+        "tare_g": {
+          "name": "Boş makara ağırlığı",
+          "description": "Boş makaranın ağırlığı. Boş bırakılırsa: markanın bilinen değeri veya 200 g."
+        },
+        "remember_tare": {
+          "name": "Marka için hatırla",
+          "description": "Bu boş makara ağırlığını markanın tüm makaraları için kullan."
+        }
+      }
+    },
+    "set_empty_spool_weight": {
+      "name": "Boş makara ağırlığını ayarla",
+      "description": "Bir markanın boş makarasının ne kadar geldiğini hatırlar.",
+      "fields": {
+        "brand": {
+          "name": "Marka",
+          "description": "Üretici, ör. Bambu Lab, Sunlu, Prusament."
+        },
+        "tare_g": {
+          "name": "Boş makara ağırlığı",
+          "description": "Boş makaranın ağırlığı. Boş bırakılırsa: markanın bilinen değeri veya 200 g."
+        }
+      }
+    },
+    "import_spools": {
+      "name": "Makaraları içe aktar",
+      "description": "Bir listeden makara ekler, ör. pano kartının okuduğu bir CSV dosyası. Kodu zaten stokta olan makaralar güncellenir.",
+      "fields": {
+        "spools": {
+          "name": "Makaralar",
+          "description": "Makara ekle ile aynı alanlara sahip makara listesi."
+        },
+        "update_existing": {
+          "name": "Mevcutları güncelle",
+          "description": "Kodu zaten stokta olan makaraları atlamak yerine güncelle."
+        }
+      }
+    },
+    "filament_manager_preview": {
+      "name": "Filament Manager: içe aktarma önizlemesi",
+      "description": "Bambu Filament Manager'dan içe aktarmanın neler ekleyeceğini, hangi makaraların zaten sizde olduğunu ve ağırlıkların nerede farklı olduğunu gösterir. Hiçbir şey değişmez."
+    },
+    "filament_manager_import": {
+      "name": "Filament Manager: içe aktar",
+      "description": "Bambu Filament Manager'dan (Bambu Lab entegrasyonunun Filament inventory sensörü) makara ekler. Mevcut makaralarınızın üzerine asla yazılmaz ve ağırlıklarını korurlar.",
+      "fields": {
+        "add": {
+          "name": "Ekle",
+          "description": "Eklenecek makaraların Filament Manager kimlikleri. Tüm yeni makaraları eklemek için boş bırakın."
+        },
+        "link": {
+          "name": "Bağla",
+          "description": "Aynı makara olanlar için Filament Manager kimliğinden bizim makara kimliğimize eşleme. Ağırlıkları değişmez."
+        }
+      }
+    },
+    "filament_manager_undo": {
+      "name": "Filament Manager: içe aktarmayı geri al",
+      "description": "Son içe aktarmayla eklenen makaraları kaldırır; bu arada bir baskıda kullanılmadılarsa veya bir yuvaya konmadılarsa."
+    },
+    "set_brand": {
+      "name": "Marka ayarla",
+      "description": "Kendi markanızı ekler veya kod kısaltmasını ve boş makara ağırlığını değiştirir.",
+      "fields": {
+        "brand": {
+          "name": "Marka",
+          "description": "Üretici, ör. Bambu Lab, Sunlu, Prusament."
+        },
+        "abbreviation": {
+          "name": "Kısaltma",
+          "description": "Makara kodunun marka kısmı, 1–4 harf veya rakam, ör. A-CIE-BL içindeki BL. Boş: addan oluşturulur."
+        },
+        "tare_g": {
+          "name": "Boş makara ağırlığı",
+          "description": "Boş makaranın ağırlığı. Boş bırakılırsa: markanın bilinen değeri veya 200 g."
+        }
+      }
+    },
+    "save_template": {
+      "name": "Şablonu kaydet",
+      "description": "Bir makaranın rengi dışındaki her şeyini (marka, malzeme, yüzey, net ağırlık, fiyat, boş makara ağırlığı) şablon olarak kaydeder; böylece başka renkteki makaralar hızla eklenir.",
+      "fields": {
+        "spool": {
+          "name": "Makara",
+          "description": "Şablonun alınacağı makara: kod (ör. B-YEL-GEM) veya kimlik."
+        },
+        "template": {
+          "name": "Şablon",
+          "description": "Değiştirilecek veya yeniden adlandırılacak şablon (ad veya kimlik). Boş: yeni şablon; aynı adlı olan değiştirilir."
+        },
+        "name": {
+          "name": "Ad",
+          "description": "Şablonun adı, ör. Gembird ABS 1 kg. Boş: marka, malzeme ve net ağırlıktan oluşturulur."
+        },
+        "brand": {
+          "name": "Marka",
+          "description": "Üretici, ör. Bambu Lab, Sunlu, Prusament."
+        },
+        "material": {
+          "name": "Malzeme",
+          "description": "PLA, PETG, ASA…"
+        },
+        "product": {
+          "name": "Filament türü",
+          "description": "Tam ürün serisi, ör. PLA Basic, PLA Matte, PLA+ 2.0. Boşsa malzeme gösterilir."
+        },
+        "finish": {
+          "name": "Yüzey",
+          "description": "Filamentin yüzeyi."
+        },
+        "net_g": {
+          "name": "Net ağırlık",
+          "description": "Dolu bir makaranın filament ağırlığı."
+        },
+        "price": {
+          "name": "Fiyat",
+          "description": "Makaranın fiyatı."
+        },
+        "tare_g": {
+          "name": "Boş makara ağırlığı",
+          "description": "Boş makaranın ağırlığı. Boş bırakılırsa: markanın bilinen değeri veya 200 g."
+        }
+      }
+    },
+    "remove_template": {
+      "name": "Şablonu kaldır",
+      "description": "Bir makara şablonunu kaldırır. Ondan eklenen makaralar olduğu gibi kalır.",
+      "fields": {
+        "template": {
+          "name": "Şablon",
+          "description": "Şablonun adı veya kimliği."
+        }
+      }
+    },
+    "set_material": {
+      "name": "Malzeme ayarla",
+      "description": "Makara kodunun başlangıcıyla birlikte kendi malzemenizi ekler, bu kod başlangıcını değiştirir veya malzemeyi kaldırır.",
+      "fields": {
+        "material": {
+          "name": "Malzeme",
+          "description": "PLA, PETG, ASA…"
+        },
+        "code_prefix": {
+          "name": "Kod başlangıcı",
+          "description": "Bu malzeme için makara kodunun ilk kısmı, 1–4 harf veya rakam, ör. PEB-BLA-BL içindeki PEB. Boş: addan oluşturulur."
+        },
+        "remove": {
+          "name": "Kaldır",
+          "description": "Kendi malzemenizi listeden kaldırın. Makaralar malzemelerini ve kodlarını korur."
+        }
+      }
+    },
+    "add_spool_from_slot": {
+      "name": "AMS yuvasından makara ekle",
+      "description": "AMS'nin bir yuvada bildirdiği makarayı stoka ekler ve atar.",
+      "fields": {
+        "printer": {
+          "name": "Yazıcı",
+          "description": "Yalnızca birden fazla yazıcıda: yazıcının adı, seri numarası veya girdi kimliği. Belirtilmezse ilk yazıcı kullanılır."
+        },
+        "slot": {
+          "name": "Yuva",
+          "description": "AMS yuvası: 1–4, AMS 2 için 2-1, harici makara için ext. Boş bırakmak temizler."
+        },
+        "remaining_g": {
+          "name": "Kalan",
+          "description": "Makarada kalan filament."
+        },
+        "brand": {
+          "name": "Marka",
+          "description": "Üretici, ör. Bambu Lab, Sunlu, Prusament."
+        }
+      }
+    },
+    "revert_print": {
+      "name": "Baskıyı geri al",
+      "description": "Bir baskının düştüğü filamenti geri verir (kimlik verilmezse sonuncusu).",
+      "fields": {
+        "printer": {
+          "name": "Yazıcı",
+          "description": "Yalnızca birden fazla yazıcıda: yazıcının adı, seri numarası veya girdi kimliği. Belirtilmezse ilk yazıcı kullanılır."
+        },
+        "print_id": {
+          "name": "Baskı kimliği",
+          "description": "Son baskı sensöründen kimlik. Boş: son baskı."
+        }
+      }
+    },
+    "edit_print": {
+      "name": "Baskıyı düzenle",
+      "description": "Kayıtlı bir baskıyı düzeltir: her parçayı hangi makaranın bastığı ve kaç gram. Makaralar gramlarını geri alır veya kaybeder.",
+      "fields": {
+        "printer": {
+          "name": "Yazıcı",
+          "description": "Yalnızca birden fazla yazıcıda: yazıcının adı, seri numarası veya girdi kimliği. Belirtilmezse ilk yazıcı kullanılır."
+        },
+        "print_id": {
+          "name": "Baskı kimliği",
+          "description": "Son baskı sensöründen veya geçmişten kimlik."
+        },
+        "parts": {
+          "name": "Parçalar",
+          "description": "Parça listesi: yuva, makara (kimlik veya kod, makarasız filament için boş) ve gram."
+        },
+        "state": {
+          "name": "Sonuç",
+          "description": "Baskının nasıl bittiğini değiştirir: tamamlandı, başarısız veya iptal edildi. Korumak için boş bırakın."
+        }
+      }
+    },
+    "get_inventory": {
+      "name": "Stoku getir",
+      "description": "Tüm makaraları, yuvaları ve son baskıları döndürür.",
+      "fields": {
+        "printer": {
+          "name": "Yazıcı",
+          "description": "Yalnızca birden fazla yazıcıda: yazıcının adı, seri numarası veya girdi kimliği. Belirtilmezse ilk yazıcı kullanılır."
+        }
+      }
+    },
+    "mark_ordered": {
+      "name": "Sipariş edildi olarak işaretle",
+      "description": "Azalan bir rengi sipariş edildi olarak işaretler. Kart bunu gösterir ve hatırlatma sessiz kalır. Renk yeniden yeterli olduğunda işaret kalkar.",
+      "fields": {
+        "key": {
+          "name": "Renk",
+          "description": "Azalanlar listesindeki renk grubunun anahtarı (malzeme|renk|yüzey)."
+        },
+        "ordered": {
+          "name": "Sipariş edildi",
+          "description": "Kapalı işareti kaldırır."
+        }
+      }
+    },
+    "backup": {
+      "name": "Yedek",
+      "description": "Tüm stoku yedek olarak döndürür (makaralar, markalar, malzemeler, şablonlar, yuvalar, baskılar, aylık istatistikler) veya dosya olarak kaydeder.",
+      "fields": {
+        "save_file": {
+          "name": "Dosya olarak kaydet",
+          "description": "Döndürmek yerine config/bambu_filament_organiser/backups içine kaydet."
+        }
+      }
+    },
+    "restore": {
+      "name": "Geri yükle",
+      "description": "Stoku bir yedekle değiştirir. Mevcut durum önce dosya olarak kaydedilir.",
+      "fields": {
+        "backup": {
+          "name": "Yedek",
+          "description": "Bir yedek dosyasının içeriği."
+        }
+      }
+    },
+    "save_maintenance": {
+      "name": "Bakım görevini kaydet",
+      "description": "Bir yazıcıya bakım görevi ekler veya ne sıklıkla gerektiğini değiştirir. Baskı saatleri kaydedilen baskılardan gelir.",
+      "fields": {
+        "printer": {
+          "name": "Yazıcı",
+          "description": "Yazıcı adı veya kayıt kimliği. Boş bırakılırsa ilk yazıcı kullanılır."
+        },
+        "task": {
+          "name": "Görev",
+          "description": "Değiştirilecek mevcut görevin kimliği. Yeni eklemek için boş bırakın."
+        },
+        "kind": {
+          "name": "Tür",
+          "description": "plate (baskı plakasını temizle), lube (milleri yağla), nozzle (nozulu kontrol et) veya custom."
+        },
+        "name": {
+          "name": "Ad",
+          "description": "Özel görevin adı."
+        },
+        "every_h": {
+          "name": "Her (saat)",
+          "description": "Görevin gerektiği iki zaman arasındaki baskı saati. 0 hatırlatmayı kapatır."
+        }
+      }
+    },
+    "maintenance_done": {
+      "name": "Bakım yapıldı",
+      "description": "Bir bakım görevini şimdi yapıldı olarak işaretler ve baskı saatlerini yeniden saymaya başlar.",
+      "fields": {
+        "printer": {
+          "name": "Yazıcı",
+          "description": "Yazıcı adı veya kayıt kimliği. Boş bırakılırsa ilk yazıcı kullanılır."
+        },
+        "task": {
+          "name": "Görev",
+          "description": "Görevin kimliği."
+        }
+      }
+    },
+    "remove_maintenance": {
+      "name": "Bakım görevini kaldır",
+      "description": "Bir yazıcının bakım görevini siler.",
+      "fields": {
+        "printer": {
+          "name": "Yazıcı",
+          "description": "Yazıcı adı veya kayıt kimliği. Boş bırakılırsa ilk yazıcı kullanılır."
+        },
+        "task": {
+          "name": "Görev",
+          "description": "Görevin kimliği."
+        }
+      }
+    },
+    "save_project": {
+      "name": "Projeyi kaydet",
+      "description": "Bir proje (satış fiyatı olan baskı grubu) ekler veya değiştirir.",
+      "fields": {
+        "project": {
+          "name": "Proje",
+          "description": "Değiştirilecek mevcut projenin kimliği. Yeni eklemek için boş bırakın."
+        },
+        "name": {
+          "name": "Ad",
+          "description": "Projenin adı."
+        },
+        "customer": {
+          "name": "Müşteri",
+          "description": "Baskıların kimin için olduğu."
+        },
+        "pieces": {
+          "name": "Adet",
+          "description": "Projenin kaç adet ürettiği (adet başına fiyat için)."
+        },
+        "extra": {
+          "name": "Diğer maliyetler",
+          "description": "Baskıların maliyetine eklenen ambalaj, işçilik ve diğer maliyetler."
+        },
+        "margin": {
+          "name": "Kâr marjı (%)",
+          "description": "Satış fiyatını bulmak için toplam maliyete eklenen marj."
+        },
+        "closed": {
+          "name": "Kapalı",
+          "description": "Kapalı bir projeye yeni baskı eklenmez."
+        },
+        "note": {
+          "name": "Not",
+          "description": "Serbest metin."
+        },
+        "active": {
+          "name": "Yeni baskılar buraya gider",
+          "description": "Açık: biten baskılar bu projeye konur. Kapalı: bu proje etkin olan ise bunu durdurur."
+        }
+      }
+    },
+    "remove_project": {
+      "name": "Projeyi kaldır",
+      "description": "Bir projeyi siler. Baskıları projesiz olarak kalır.",
+      "fields": {
+        "project": {
+          "name": "Proje",
+          "description": "Projenin kimliği."
+        }
+      }
+    },
+    "set_print_project": {
+      "name": "Baskının projesini ayarla",
+      "description": "Kaydedilmiş bir baskıyı projeye koyar veya projeden çıkarır.",
+      "fields": {
+        "print_id": {
+          "name": "Baskı",
+          "description": "Baskı geçmişindeki baskının kimliği."
+        },
+        "project": {
+          "name": "Proje",
+          "description": "Projenin kimliği. Baskıyı projesinden çıkarmak için boş bırakın."
+        }
+      }
+    },
+    "report": {
+      "name": "Aylık rapor",
+      "description": "Bir ayın baskılarını maliyetler ve toplamlarla birlikte döndürür, muhasebe için.",
+      "fields": {
+        "month": {
+          "name": "Ay",
+          "description": "YYYY-MM biçiminde ay."
+        }
+      }
+    }
+  }
+}

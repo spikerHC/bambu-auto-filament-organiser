@@ -770,7 +770,7 @@ async def test_price_entity_running_cost_and_stats(hass: HomeAssistant, bambu) -
     attrs = hass.states.get("sensor.filament_print_cost").attributes
     assert attrs["energy_price_source"] == "entity"
     month = mgr.data["months"][mgr._month()]
-    assert month["mat"] == {"PLA": [50.0, 1.0]} and month["brand"] == {"Sunlu": [50.0, 1.0]}
+    assert month["mat"] == {"PLA": [50.0, 1.0, 0.0]} and month["brand"] == {"Sunlu": [50.0, 1.0, 0.0]}
     # without a number the fixed price is used
     hass.states.async_set("sensor.tempo_price", "unavailable")
     assert mgr.price_now() == (0.25, "fixed")
@@ -1262,3 +1262,195 @@ async def test_unknown_spool_added_from_the_phone(hass: HomeAssistant, bambu) ->
     m = entry.runtime_data
     spool = m.data["spools"][m.data["slots"]["3"]]
     assert spool["material"] == "PETG" and spool["color"].upper() == "#FE0101"
+
+
+async def _print(hass, grams=10.0, hours=0.0, name="Benchy"):
+    hass.states.async_set(P + "stav_tlace", "prepare")
+    await hass.async_block_till_done()
+    hass.states.async_set(P + "nazov_ulohy", name, {"ams_mapping": [{"ams": 0, "tray": 0}]})
+    hass.states.async_set(P + "stav_tlace", "running")
+    hass.states.async_set(P + "vaha_tlace", str(grams), {"AMS 1 Tray 1": grams, "unit_of_measurement": "g"})
+    hass.states.async_set(P + "priebeh_tlace", "50")
+    await hass.async_block_till_done()
+    return hass.data  # job started now
+
+
+async def _finish(hass):
+    hass.states.async_set(P + "vaha_tlace", "0", {"unit_of_measurement": "g"})
+    hass.states.async_set(P + "priebeh_tlace", "100")
+    hass.states.async_set(P + "stav_tlace", "finish")
+    await hass.async_block_till_done()
+
+
+async def test_print_hours_and_maintenance(hass: HomeAssistant, bambu) -> None:
+    entry = await setup(hass, bambu)
+    mgr = entry.runtime_data
+    assert hass.states.get("sensor.filament_print_hours").state == "0.0"
+    assert hass.states.get("binary_sensor.filament_maintenance").state == "off"
+    assert set(mgr.data["maint"]) == {"plate", "lube", "nozzle"} and mgr.data["maint"]["plate"]["every_h"] == 25
+    await svc(hass, "add_spool", {"brand": "Bambu Lab", "material": "PLA", "color_name": "Čierna", "color": [0, 0, 0], "remaining_g": 800, "slot": "1"})
+    mgr.data["print_s"] = 24 * 3600.0  # 24 h so far
+    await _print(hass)
+    mgr.data["job"]["started"] -= 2 * 3600  # this print took 2 h
+    await _finish(hass)
+    assert float(hass.states.get("sensor.filament_print_hours").state) == 26.0
+    status = {t["id"]: t for t in mgr.maint()}
+    assert status["plate"]["due"] and status["plate"]["left_h"] == -1.0 and not status["lube"]["due"]
+    assert hass.states.get("binary_sensor.filament_maintenance").state == "on"
+    assert hass.states.get("binary_sensor.filament_maintenance").attributes["due"] == ["Clean the build plate"]
+    assert "maint_plate" in mgr.data["notices"]
+    assert "bambu_filament_organiser_maint_plate" in notes(hass)
+    snap = (await svc(hass, "get_inventory", {}, True))
+    assert snap["print_hours"] == 26.0 and snap["maint"][0]["id"] == "plate" and snap["maint"][0]["due"]
+    # done resets and takes the notification back
+    await svc(hass, "maintenance_done", {"task": "plate"})
+    assert not mgr.maint()[0]["due"] or mgr.maint()[0]["id"] != "plate"
+    assert mgr.data["maint"]["plate"]["last_h"] == 26.0 and mgr.data["maint"]["plate"]["last_at"]
+    assert "maint_plate" not in mgr.data["notices"]
+    assert "bambu_filament_organiser_maint_plate" not in notes(hass)
+    assert hass.states.get("binary_sensor.filament_maintenance").state == "off"
+    # custom task, interval change, removal
+    out = await svc(hass, "save_maintenance", {"kind": "custom", "name": "Belt", "every_h": 10}, True)
+    tid = out["task"]["id"]
+    await svc(hass, "save_maintenance", {"task": tid, "kind": "custom", "every_h": 5})
+    assert mgr.data["maint"][tid]["every_h"] == 5.0 and mgr.data["maint"][tid]["name"] == "Belt"
+    await svc(hass, "remove_maintenance", {"task": tid})
+    assert tid not in mgr.data["maint"]
+    # a store without print hours gets them from the recorded prints
+    assert mgr.data["print_s"] >= 26 * 3600
+
+
+async def test_projects_report_and_weighed(hass: HomeAssistant, bambu) -> None:
+    from datetime import date
+
+    entry = await setup(hass, bambu)
+    mgr = entry.runtime_data
+    sp = (await svc(hass, "add_spool", {"brand": "Bambu Lab", "material": "PLA", "color_name": "Čierna", "color": [0, 0, 0], "remaining_g": 800, "price": 20, "slot": "1"}, True))["spool"]
+    today = date.today().isoformat()
+    assert sp["weighed"] == today
+    proj = (await svc(hass, "save_project", {"name": "Lamp", "customer": "Anna", "pieces": 2, "extra": 1.5, "margin": 50, "active": True}, True))["project"]
+    assert proj["id"] and mgr.data["active_project"] == proj["id"]
+    await _print(hass, 30.0)
+    await _finish(hass)
+    rec = mgr.data["prints"][0]
+    assert rec["project"] == proj["id"]
+    snap = await svc(hass, "get_inventory", {}, True)
+    p = snap["projects"][0]
+    assert p["prints"] == 1 and p["grams"] == 30 and p["extra"] == 1.5 and p["active"]
+    assert p["total_cost"] == round(rec["cost"]["total"] + 1.5, 2) and p["price"] == round(p["total_cost"] * 1.5, 2)
+    assert snap["active_project"] == proj["id"] and snap["stock_days"] == 60
+    assert snap["price_kg"]["brand"][0]["name"] == "Bambu Lab" and snap["price_kg"]["brand"][0]["avg"] == 20.0
+    # take the print out and put it back
+    await svc(hass, "set_print_project", {"print_id": rec["id"], "project": None})
+    assert "project" not in mgr.data["prints"][0]
+    await svc(hass, "set_print_project", {"print_id": rec["id"], "project": proj["id"]})
+    assert mgr.data["prints"][0]["project"] == proj["id"]
+    # report of this month
+    month = mgr._month()
+    rep = await svc(hass, "report", {"month": month}, True)
+    assert rep["month"] == month and rep["currency"] and len(rep["prints"]) == 1
+    assert rep["prints"][0]["project"] == "Lamp" and rep["totals"]["grams"] == 30
+    assert rep["by_project"][0][0] == "Lamp" and rep["by_material"][0][0] == "PLA"
+    # closing the project stops new prints going to it; removing clears the print
+    await svc(hass, "save_project", {"project": proj["id"], "closed": True})
+    assert mgr.data["active_project"] == ""
+    await svc(hass, "remove_project", {"project": proj["id"]})
+    assert not mgr.data["projects"] and "project" not in mgr.data["prints"][0]
+    # weighed: set by weighing and by a changed remaining weight, "still correct" sets it explicitly
+    await svc(hass, "update_spool", {"spool": sp["id"], "weighed": "2020-01-01"})
+    assert mgr.data["spools"][sp["id"]]["weighed"] == "2020-01-01"
+    assert len(mgr.inv.stale()) == 1
+    await svc(hass, "update_spool", {"spool": sp["id"], "note": "x"})
+    assert mgr.data["spools"][sp["id"]]["weighed"] == "2020-01-01"
+    await svc(hass, "weigh_spool", {"spool": sp["id"], "gross_g": 900})
+    assert mgr.data["spools"][sp["id"]]["weighed"] == today and not mgr.inv.stale()
+    await svc(hass, "update_spool", {"spool": sp["id"], "weighed": "2020-01-01"})
+    await svc(hass, "update_spool", {"spool": sp["id"], "remaining_g": 123})
+    assert mgr.data["spools"][sp["id"]]["weighed"] == today
+
+
+async def test_stock_check_and_old_store(hass: HomeAssistant, bambu, hass_storage) -> None:
+    from datetime import date
+
+    entry = await setup(hass, bambu)
+    mgr = entry.runtime_data
+    sp = (await svc(hass, "add_spool", {"brand": "Bambu Lab", "material": "PLA", "color_name": "Biela", "color": "#FFFFFF"}, True))["spool"]
+    await svc(hass, "update_spool", {"spool": sp["id"], "weighed": "2020-01-01"})
+    await mgr.inv._fm_daily()
+    await hass.async_block_till_done()
+    assert mgr.data["stock_notified"] == date.today().isoformat()
+    assert "bambu_filament_organiser_stock_check" in notes(hass)
+    # a store from before 1.5 loads: spools get today as weighed once, projects and hours default
+    from custom_components.bambu_filament_organiser.manager import Inventory
+
+    data = {"spools": {"a": {"id": "a", "code": "X", "material": "PLA", "remaining_g": 5}}}
+    Inventory._fill_defaults(data)
+    assert data["spools"]["a"]["weighed"] == date.today().isoformat() and data["projects"] == {} and data["weighed_v"] == 1
+    data["spools"]["a"]["weighed"] = ""
+    Inventory._fill_defaults(data)  # only once
+    assert data["spools"]["a"]["weighed"] == ""
+
+
+async def test_failed_and_cancelled_counted_edit_state_and_month_summary(hass: HomeAssistant, bambu) -> None:
+    """1.5.0: every attempt counts in months and days; a print's result can be edited; monthly summary notification."""
+    from datetime import datetime
+    from unittest.mock import patch
+
+    from homeassistant.util import dt as dt_util
+
+    entry = await setup(hass, bambu, {"count_failed": True, "notify_kinds": ["month_summary"]})
+    mgr = entry.runtime_data
+    await svc(hass, "add_spool", {"material": "PLA", "color_name": "Biela", "color": "#FFFFFF", "remaining_g": 500, "price": 20, "slot": "1"})
+
+    async def run(end_state, progress):
+        hass.states.async_set(P + "stav_tlace", "running")
+        hass.states.async_set(P + "vaha_tlace", "40", {"AMS 1 Tray 1": 40.0, "unit_of_measurement": "g"})
+        hass.states.async_set(P + "priebeh_tlace", str(progress))
+        await hass.async_block_till_done()
+        hass.states.async_set(P + "stav_tlace", end_state)
+        await hass.async_block_till_done()
+
+    await run("finish", 100)
+    await run("failed", 50)
+    await run("idle", 25)  # running -> idle without finish/failed: cancelled
+    m = mgr.period_stats("month")
+    d = mgr.period_stats("week")
+    assert (m["prints"], m["ok"], m["failed"], m["cancelled"]) == (3, 1, 1, 1)
+    assert m["waste_g"] == 30.0 and m["grams"] == 40.0 + 20.0 + 10.0
+    assert d["prints"] == 3 and mgr.period_stats("year")["failed"] == 1
+    today = mgr._day()
+    assert mgr.data["days"][today]["cancelled"] == 1
+    assert hass.states.get("sensor.filament_month_success_rate").state == "33.3"
+    assert hass.states.get("sensor.filament_month_waste").state == "30.0"
+    assert hass.states.get("sensor.filament_week_cost") is not None and hass.states.get("sensor.filament_year_cost") is not None
+    assert mgr.data["months"][mgr._month()]["col"]["#ffffff|Biela"][0] == 70.0
+
+    # the cancelled print was really a failed one -> edit its result
+    cancelled = next(p for p in mgr.data["prints"] if p["state"] == "cancelled")
+    spool_id = next(iter(mgr.data["spools"]))
+    await svc(hass, "edit_print", {"print_id": cancelled["id"], "state": "failed", "parts": [{"slot": "1", "spool": spool_id, "grams": 10}]}, True)
+    m = mgr.period_stats("month")
+    assert (m["ok"], m["failed"], m["cancelled"]) == (1, 2, 0) and m["waste_g"] == 30.0
+    assert mgr.period_stats("week")["failed"] == 2
+    await svc(hass, "edit_print", {"print_id": cancelled["id"], "state": "cancelled", "parts": [{"slot": "1", "spool": spool_id, "grams": 10}]}, True)
+    assert mgr.period_stats("month")["cancelled"] == 1
+    await svc(hass, "revert_print", {"print_id": cancelled["id"]})
+    assert mgr.period_stats("week")["prints"] == 2 and mgr.period_stats("week")["cancelled"] == 0
+
+    # month summary: sent once after the 1st 09:00 for the month before, remembered
+    mgr.data["months"]["2026-04"] = {"grams": 100.0, "prints": 4, "cost": 8.0, "material": 6.0, "energy": 2.0, "kwh": 1.0, "ok": 3, "failed": 1, "cancelled": 0, "waste_g": 10.0, "waste_cost": 1.5}
+    mgr.data["summary_sent"] = ""
+    tz = dt_util.get_default_time_zone()
+    with patch.object(dt_util, "now", return_value=datetime(2026, 5, 1, 8, 0, tzinfo=tz)):
+        mgr._check_summary()
+    assert f"{D}_month_summary" not in notes(hass) and mgr.data["summary_sent"] == ""
+    with patch.object(dt_util, "now", return_value=datetime(2026, 5, 1, 9, 0, tzinfo=tz)):
+        mgr._check_summary()
+        await hass.async_block_till_done()
+        body = notes(hass)[f"{D}_month_summary"]["message"]
+        assert "4 prints" in body and "75 %" in body and "1 failed" in body and "10 g" in body
+        assert mgr.data["summary_sent"] == "2026-04"
+        # not again in the same month, also when the type is off (turning it on later sends no old month)
+        notes(hass).pop(f"{D}_month_summary")
+        mgr._check_summary()
+        assert f"{D}_month_summary" not in notes(hass)

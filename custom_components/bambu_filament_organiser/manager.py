@@ -40,6 +40,9 @@ from .const import (
     CONF_ENERGY_PRICE_ENTITY,
     CONF_FM_DAILY,
     CONF_DRY_DAYS,
+    CONF_STOCK_DAYS,
+    DEFAULT_STOCK_DAYS,
+    MAINT_DEFAULTS,
     CONF_HUMIDITY_SENSOR,
     CONF_HUMIDITY_MAX,
     DEFAULT_FM_DAILY,
@@ -125,6 +128,7 @@ SPOOL_FIELDS = {
     "estimate": bool,
     "empty": bool,
     "archived": bool,
+    "weighed": str,  # date of the last weighing (stock check)
 }
 # a template keeps everything of a spool except its colour (shared by all printers)
 TEMPLATE_FIELDS = ("brand", "material", "product", "finish", "net_g", "price", "tare_g")
@@ -146,12 +150,16 @@ def _empty_data() -> dict[str, Any]:
         "templates": {},
         "codes_v": CODES_VERSION,
         "months": {},
+        "days": {},
+        "summary_sent": "",
         "last_job": {},
+        "print_s": 0.0,  # seconds of printing in total (print hours)
+        "maint": {},  # maintenance tasks, see logic.maint_status
     }
 
 
 # kept once for all printers; everything else (slots, job, prints, months …) belongs to one printer
-SHARED_KEYS = ("spools", "tares", "low_notified", "brands", "materials", "templates", "codes_v", "fm_last", "fm_seen", "fm_offer", "ordered", "low_snooze")
+SHARED_KEYS = ("spools", "tares", "low_notified", "brands", "materials", "templates", "codes_v", "fm_last", "fm_seen", "fm_offer", "ordered", "low_snooze", "projects", "active_project", "stock_notified", "weighed_v")
 
 
 class PrinterData(dict):
@@ -221,7 +229,22 @@ class Inventory:
                     data["codes_v"] = 1
                 rest = {k: v for k, v in stored.items() if k not in SHARED_KEYS}
                 self.legacy = rest or None
+            self._fill_defaults(data)
             self.data = data
+
+    @staticmethod
+    def _fill_defaults(data: dict[str, Any]) -> None:
+        """Fields added after 1.0: old stores and backups keep loading."""
+        data.setdefault("projects", {})
+        data.setdefault("active_project", "")
+        data.setdefault("stock_notified", "")
+        if not data.get("weighed_v"):
+            # baseline: spools count as weighed today, so nothing is flagged right after the update
+            today = dt_util.now().date().isoformat()
+            for sp in (data.get("spools") or {}).values():
+                if not sp.get("weighed"):
+                    sp["weighed"] = today
+            data["weighed_v"] = 1
 
     def save(self) -> None:
         self.store.async_delay_save(lambda: self.data, 1)
@@ -359,11 +382,40 @@ class Inventory:
         if self.data is not None and self.printers():
             self.printers()[0].fm_fill_products()
 
+    def stale(self) -> list[dict[str, Any]]:
+        """Spools not weighed for more than the set number of days (option of the first printer)."""
+        printers = self.printers()
+        if self.data is None or not printers:
+            return []
+        days = int(printers[0].options.get(CONF_STOCK_DAYS, DEFAULT_STOCK_DAYS) or 0)
+        return logic.stale_spools(list(self.data["spools"].values()), dt_util.now().date(), days)
+
+    def _stock_check(self) -> None:
+        """At most once a week: remind to weigh the spools that were not weighed for a long time."""
+        m = self.printers()[0]
+        days = int(m.options.get(CONF_STOCK_DAYS, DEFAULT_STOCK_DAYS) or 0)
+        stale = self.stale()
+        if not stale:
+            return
+        today = dt_util.now().date()
+        last = logic.days_since(self.data.get("stock_notified"), today) if self.data.get("stock_notified") else None
+        if last is not None and last < 7:
+            return
+        self.data["stock_notified"] = today.isoformat()
+        self.save()
+        names = ", ".join(
+            f"{r['code']} {_spool_name(self.data['spools'].get(r['id'])).split(' ', 1)[-1]}".strip() for r in stale[:5]
+        )
+        if len(stale) > 5:
+            names += " …"
+        m._notify("stock_check", text(m.language, "stock_title"), text(m.language, "stock_body", n=str(len(stale)), days=str(days), list=names))
+
     async def _fm_daily(self, _now: Any = None) -> None:
         printers = self.printers()
         if not printers or self.data is None:
             return
         printers[0].fm_fill_products()
+        self._stock_check()
         if not printers[0].options.get(CONF_FM_DAILY, DEFAULT_FM_DAILY):
             return
         m = printers[0]
@@ -456,6 +508,12 @@ class Inventory:
             if m is None or spool_id not in self.data["spools"]:
                 return
             await m.async_assign_past(slot, spool_id)
+        elif kind == "maint":
+            entry_id, task_id = (rest.split("|") + ["", ""])[:2]
+            m = self.managers.get(entry_id)
+            if m is None or task_id not in m.data["maint"]:
+                return
+            await m.async_maint_done(task_id)
         elif kind == "ordered":
             self.set_ordered(rest, True)
         elif kind == "snooze":
@@ -537,6 +595,7 @@ class Inventory:
         inv.update({k: deepcopy(v) for k, v in backup["inventory"].items() if k in SHARED_KEYS})
         if "codes_v" not in backup["inventory"]:
             inv["codes_v"] = CODES_VERSION
+        self._fill_defaults(inv)
         # in place: every printer's PrinterData points to this dict
         self.data.clear()
         self.data.update(inv)
@@ -550,6 +609,7 @@ class Inventory:
                 fresh.update({k: deepcopy(v) for k, v in (saved[mapping[m.entry.entry_id]].get("data") or {}).items() if k not in SHARED_KEYS})
                 # a print running now stays as it is
                 fresh["job"] = own.get("job")
+                m._fill_own(fresh, "print_s" in (saved[mapping[m.entry.entry_id]].get("data") or {}))
                 fresh["slots"] = {k: v for k, v in (fresh.get("slots") or {}).items() if k in m.slots}
                 own = fresh
                 restored += 1
@@ -681,6 +741,7 @@ class FilamentManager:
         if snooze and min(snooze.values()) <= time.time():
             self._check_low()
             self.inv.save()
+        self._check_summary()
         if self.data["job"] is None:
             return
         self._energy_tick()
@@ -804,6 +865,7 @@ class FilamentManager:
         data = _empty_data()
         if isinstance(stored, dict):
             data.update({k: v for k, v in stored.items() if k not in SHARED_KEYS})
+        self._fill_own(data, isinstance(stored, dict) and "print_s" in stored)
         self.data = PrinterData(self.inv.data, data)
         self.inv.add(self)
         if self.data["codes_v"] < CODES_VERSION:
@@ -814,15 +876,92 @@ class FilamentManager:
             for record in self.data["prints"]:
                 if not record.get("reverted") and record.get("ended"):
                     logic.add_to_month(self.data["months"], self._month(record["ended"]), record)
+            self.data["stats_v"] = 1
+
+    def _fill_own(self, data: dict[str, Any], had_hours: bool) -> None:
+        """Print hours (summed from the recorded prints when this printer's store has none yet) and the default maintenance tasks."""
+        if not had_hours:
+            data["print_s"] = round(
+                sum(
+                    max(0.0, (r.get("ended") or 0) - (r.get("started") or r.get("ended") or 0))
+                    for r in data.get("prints") or []
+                    if not r.get("reverted") and r.get("started") and r.get("ended")
+                ),
+                1,
+            )
+        if not data.get("maint"):
+            hours = round((data.get("print_s") or 0.0) / 3600, 1)
+            data["maint"] = {
+                kind: {"id": kind, "kind": kind, "name": "", "every_h": float(every), "last_h": hours, "last_at": ""}
+                for kind, every in MAINT_DEFAULTS.items()
+            }
 
     @staticmethod
     def _month(ts: float | None = None) -> str:
         when = dt_util.utc_from_timestamp(ts) if ts else dt_util.utcnow()
         return dt_util.as_local(when).strftime("%Y-%m")
 
+    @staticmethod
+    def _day(ts: float | None = None) -> str:
+        when = dt_util.utc_from_timestamp(ts) if ts else dt_util.utcnow()
+        return dt_util.as_local(when).strftime("%Y-%m-%d")
+
+    def _stat_add(self, rec: dict, sign: int = 1) -> None:
+        """One print in (sign 1) or out of (-1) the monthly and daily totals."""
+        if rec.get("ended"):
+            logic.add_to_month(self.data["months"], self._month(rec["ended"]), rec, sign)
+            logic.add_to_day(self.data["days"], self._day(rec["ended"]), rec, sign)
+
     def stats(self) -> list[dict[str, Any]]:
-        """Monthly totals of every printer, for the statistics (per material, brand, printer, month and year)."""
-        return [{"printer": m.printer_name, "entry_id": m.entry.entry_id, "months": m.data["months"]} for m in self.inv.printers()]
+        """Monthly and daily totals of every printer, for the statistics (per material, brand, colour, printer, week, month, year)."""
+        return [{"printer": m.printer_name, "entry_id": m.entry.entry_id, "months": m.data["months"], "days": m.data["days"]} for m in self.inv.printers()]
+
+    def period_stats(self, period: str) -> dict[str, Any]:
+        """Totals of this week (from Monday), month or year in local time, for the sensors."""
+        today = dt_util.now().date()
+        if period == "week":
+            first = today - timedelta(days=today.weekday())
+            return logic.sum_days(self.data["days"], first.isoformat(), today.isoformat())
+        if period == "year":
+            return logic.sum_days(self.data["months"], f"{today.year}-01", f"{today.year}-12")
+        key = today.strftime("%Y-%m")
+        return logic.sum_days(self.data["months"], key, key)
+
+    def _check_summary(self) -> None:
+        """Once a month, from the 1st at 09:00: notify about the month before. Remembered even when the type is off."""
+        now = dt_util.now()
+        if now.day == 1 and now.hour < 9:
+            return
+        prev = (now.replace(day=1) - timedelta(days=1)).strftime("%Y-%m")
+        if (self.data.get("summary_sent") or "") >= prev:
+            return
+        self.data["summary_sent"] = prev
+        self._save_own()
+        m = self.data["months"].get(prev)
+        if not m or not m.get("prints") or not self.notify_on("month_summary"):
+            return
+        t = logic.sum_days({prev: m}, prev, prev)
+        money = lambda v: f"{t[v]:.2f} {self.currency}"  # noqa: E731
+        lang = self.language
+        self._notify(
+            "month_summary",
+            text(lang, "month_summary_title", month=prev),
+            text(
+                lang,
+                "month_summary_body",
+                month=prev,
+                prints=t["prints"],
+                grams=_g(t["grams"]),
+                cost=money("cost"),
+                material=money("material"),
+                energy=money("energy"),
+                rate=round(100 * t["ok"] / t["prints"]),
+                failed=t["failed"],
+                cancelled=t["cancelled"],
+                waste_g=_g(t["waste_g"]),
+                waste_cost=money("waste_cost"),
+            ),
+        )
 
     def month_stats(self, count: int = 12) -> list[dict[str, Any]]:
         """Monthly filament use and cost, newest first, the current month always included."""
@@ -865,6 +1004,10 @@ class FilamentManager:
         if not self.data.get("stats_v"):
             logic.backfill_breakdown(self.data["months"], self.data["prints"], self.data["spools"], self._month)
             self.data["stats_v"] = 1
+            self._save_own()
+        if (self.data.get("stats_v") or 0) < 2:  # 1.5: outcomes, waste, colours, top prints and days
+            logic.backfill_outcomes(self.data["months"], self.data["days"], self.data["prints"], self.data["spools"], self._month, self._day)
+            self.data["stats_v"] = 2
             self._save_own()
         # catch up with what happened while Home Assistant was off
         status = self.hass.states.get(self.entities.get(ROLE_STATUS, ""))
@@ -982,7 +1125,7 @@ class FilamentManager:
             await self._finish_job(state)
         elif state == "idle" and self.data["job"] is not None and _usable(old) and old.state.lower() in RUNNING_STATES:
             # stopped without passing through finish/failed: count what was printed
-            await self._finish_job("failed")
+            await self._finish_job("cancelled")
 
     def _start_job(self) -> None:
         # until the print really starts, the printer still shows the progress and the grams of the
@@ -1186,6 +1329,8 @@ class FilamentManager:
         split = logic.split_print(job.get("total"), job.get("weights") or {}, job.get("mapping"), job.get("active"), factor, self.trays, self.rack, job.get("seg"))
         record = self._apply_usage(split, job.get("swaps") or [])
         ended = time.time()
+        if job.get("started") and ended > job["started"]:
+            self.data["print_s"] = round((logic.num(self.data.get("print_s")) or 0.0) + ended - job["started"], 1)
         pairs = [(self.data["spools"].get(p["spool_id"]) if p["spool_id"] else None, p["grams"]) for p in record["parts"]]
         if split.get(UNASSIGNED):
             pairs.append((None, split[UNASSIGNED]))
@@ -1199,6 +1344,7 @@ class FilamentManager:
         for part in record["parts"]:
             sp = self.data["spools"].get(part.get("spool_id") or "") or {}
             part["material"], part["brand"] = sp.get("material") or "", sp.get("brand") or ""
+            part["color"], part["color_name"] = sp.get("color") or "", sp.get("color_name") or ""
         record.update(
             {
                 "id": uuid.uuid4().hex[:10],
@@ -1210,8 +1356,13 @@ class FilamentManager:
                 "total_g": round(sum(split.values()), 2),
             }
         )
+        project = (self.data.get("projects") or {}).get(self.data.get("active_project") or "")
+        if project and not project.get("closed"):
+            record["project"] = project["id"]
+        # every attempt counts in the statistics; only prints with grams go into the history
+        self._stat_add(record)
+        logic.prune_days(self.data["days"])
         if record["total_g"] > 0:
-            logic.add_to_month(self.data["months"], self._month(record["ended"]), record)
             self.data["prints"].insert(0, record)
             del self.data["prints"][MAX_PRINTS:]
             self.data["print_count"] += 1
@@ -1224,6 +1375,7 @@ class FilamentManager:
                 )
             self._notify_done(record)
             self._check_low()
+        self._check_maint()
         self._save()
         self._update()
 
@@ -1549,6 +1701,9 @@ class FilamentManager:
         if out.get("dried"):
             day = out["dried"][:10]
             out["dried"] = day if logic.days_since(day, dt_util.now().date()) is not None else ""
+        if out.get("weighed"):
+            day = out["weighed"][:10]
+            out["weighed"] = day if logic.days_since(day, dt_util.now().date()) is not None else ""
         return out
 
     async def async_add_spool(self, fields: dict[str, Any]) -> dict:
@@ -1575,9 +1730,12 @@ class FilamentManager:
             "estimate": False,
             "empty": False,
             "archived": False,
+            "weighed": dt_util.now().date().isoformat(),
             "added_at": time.time(),
         }
         spool.update({k: v for k, v in clean.items() if v is not None or k in ("tare_g", "price", "low_g")})
+        if not spool.get("weighed"):
+            spool["weighed"] = dt_util.now().date().isoformat()
         if spool.get("remaining_g") is None:
             spool["remaining_g"] = spool["net_g"] or 1000.0
         if fields.get("gross_g") not in (None, ""):
@@ -1605,6 +1763,10 @@ class FilamentManager:
             spool["estimate"] = False
             if spool["remaining_g"] > 0:
                 spool["empty"] = False
+        if not clean.get("weighed") and (fields.get("gross_g") not in (None, "") or spool.get("remaining_g") != before.get("remaining_g")):
+            spool["weighed"] = dt_util.now().date().isoformat()  # weighed, or the weight was set by hand
+        elif "weighed" in clean and not clean["weighed"]:
+            spool["weighed"] = before.get("weighed") or ""
         brands, mats = self.data["brands"], self.data["materials"]
         old_code = before.get("code") or ""
         old_abbr = logic.brand_abbr(before.get("brand"), brands)
@@ -1866,6 +2028,199 @@ class FilamentManager:
         self._update()
         return {"removed": tpl["name"]}
 
+    # ------------------------------------------------------------ maintenance
+
+    @property
+    def print_hours(self) -> float:
+        return round((logic.num(self.data.get("print_s")) or 0.0) / 3600, 1)
+
+    def maint(self) -> list[dict[str, Any]]:
+        return logic.maint_status(self.data["maint"], self.print_hours)
+
+    def _task_name(self, task: dict) -> str:
+        if task.get("kind") == "custom":
+            return task.get("name") or "?"
+        return text(self.language, f"maint_{task.get('kind')}")
+
+    def _check_maint(self) -> None:
+        """One notification per due task, until it is done (or no longer due)."""
+        notices = self.data["notices"]
+        for t in self.maint():
+            key = f"maint_{t['id']}"
+            if not t["due"]:
+                if notices.pop(key, None) is not None:
+                    self._dismiss(key)
+                continue
+            if key in notices:
+                continue
+            notices[key] = "due"
+            lang = self.language
+            self._notify(
+                key,
+                text(lang, "maint_title"),
+                text(lang, "maint_body", task=self._task_name(t), printer=self.printer_name, hours=f"{t['used_h']:.0f}"),
+                actions=[{"action": f"{ACT}|maint|{self.entry.entry_id}|{t['id']}", "title": text(lang, "act_done")}],
+            )
+
+    def _maint_changed(self) -> None:
+        self._check_maint()
+        self._save()
+        self._update()
+
+    def _task(self, task_id: Any) -> dict:
+        task = self.data["maint"].get(str(task_id or ""))
+        if task is None:
+            raise ServiceValidationError(translation_domain=DOMAIN, translation_key="task_not_found")
+        return task
+
+    async def async_save_maint(self, task_id: str | None, kind: str, name: str | None, every_h: Any) -> dict:
+        """Add a maintenance task, or change the interval (and name of a custom task) of one."""
+        every = logic.num(every_h)
+        if every is None or every < 0:
+            raise ServiceValidationError(translation_domain=DOMAIN, translation_key="bad_number", translation_placeholders={"field": "every_h"})
+        if task_id:
+            task = self._task(task_id)
+            if task["kind"] == "custom" and str(name or "").strip():
+                task["name"] = str(name).strip()
+        else:
+            if kind not in ("plate", "lube", "nozzle", "custom"):
+                raise ServiceValidationError(translation_domain=DOMAIN, translation_key="bad_task_kind")
+            name = str(name or "").strip()
+            if kind == "custom" and not name:
+                raise ServiceValidationError(translation_domain=DOMAIN, translation_key="task_name")
+            tid = kind if kind != "custom" and kind not in self.data["maint"] else uuid.uuid4().hex[:6]
+            task = {"id": tid, "kind": kind, "name": name if kind == "custom" else "", "every_h": 0.0, "last_h": self.print_hours, "last_at": ""}
+            self.data["maint"][tid] = task
+        task["every_h"] = round(every, 1)
+        self._maint_changed()
+        return {"task": dict(task)}
+
+    async def async_maint_done(self, task_id: str) -> dict:
+        task = self._task(task_id)
+        task["last_h"], task["last_at"] = self.print_hours, dt_util.now().date().isoformat()
+        self._dismiss(f"maint_{task['id']}")
+        self.data["notices"].pop(f"maint_{task['id']}", None)
+        self._maint_changed()
+        return {"task": dict(task)}
+
+    async def async_remove_maint(self, task_id: str) -> dict:
+        task = self._task(task_id)
+        self.data["maint"].pop(task["id"], None)
+        if self.data["notices"].pop(f"maint_{task['id']}", None) is not None:
+            self._dismiss(f"maint_{task['id']}")
+        self._maint_changed()
+        return {"removed": task["id"]}
+
+    # ------------------------------------------------------------ projects and report
+
+    def _all_prints(self) -> list[dict]:
+        return [r for m in self.inv.printers() for r in m.data["prints"]]
+
+    def projects(self) -> list[dict[str, Any]]:
+        """Projects with their costs and selling price over the prints of all printers; open ones first, newest first."""
+        records = self._all_prints()
+        active = self.data.get("active_project") or ""
+        out = [
+            {**p, **logic.project_totals(p, records), "active": p["id"] == active}
+            for p in (self.data.get("projects") or {}).values()
+        ]
+        out.sort(key=lambda p: str(p.get("created") or ""), reverse=True)
+        out.sort(key=lambda p: bool(p.get("closed")))
+        return out
+
+    def _projects_changed(self) -> None:
+        self._save()
+        for m in self.inv.printers():
+            if m is not self:
+                m._save_own()
+        for m in self.inv.printers():
+            m._update()
+
+    def _project(self, ident: Any) -> dict:
+        project = (self.data.get("projects") or {}).get(str(ident or ""))
+        if project is None:
+            raise ServiceValidationError(translation_domain=DOMAIN, translation_key="project_not_found")
+        return project
+
+    async def async_save_project(self, fields: dict[str, Any]) -> dict:
+        """Add a project or change one (`project` = its id). `active` sets or clears where new prints go."""
+        projects = self.data["projects"]
+        if fields.get("project"):
+            project = self._project(fields["project"])
+        else:
+            name = str(fields.get("name") or "").strip()
+            if not name:
+                raise ServiceValidationError(translation_domain=DOMAIN, translation_key="project_name")
+            project = {
+                "id": uuid.uuid4().hex[:8],
+                "name": name,
+                "customer": "",
+                "pieces": 1,
+                "extra": 0.0,
+                "margin": 30.0,
+                "closed": False,
+                "note": "",
+                "created": dt_util.now().date().isoformat(),
+            }
+            projects[project["id"]] = project
+        for key in ("name", "customer", "note"):
+            if fields.get(key) is not None and (key != "name" or str(fields[key]).strip()):
+                project[key] = str(fields[key]).strip()
+        for key in ("extra", "margin"):
+            if fields.get(key) is not None:
+                v = logic.num(fields[key])
+                if v is None or v < 0:
+                    raise ServiceValidationError(translation_domain=DOMAIN, translation_key="bad_number", translation_placeholders={"field": key})
+                project[key] = round(v, 2)
+        if fields.get("pieces") is not None:
+            v = logic.num(fields["pieces"])
+            if v is None or v < 1:
+                raise ServiceValidationError(translation_domain=DOMAIN, translation_key="bad_number", translation_placeholders={"field": "pieces"})
+            project["pieces"] = int(v)
+        if fields.get("closed") is not None:
+            project["closed"] = bool(fields["closed"])
+        if fields.get("active") is True and not project["closed"]:
+            self.data["active_project"] = project["id"]
+        elif fields.get("active") is False and self.data.get("active_project") == project["id"]:
+            self.data["active_project"] = ""
+        if project["closed"] and self.data.get("active_project") == project["id"]:
+            self.data["active_project"] = ""
+        self._projects_changed()
+        return {"project": {**project, **logic.project_totals(project, self._all_prints())}}
+
+    async def async_remove_project(self, ident: Any) -> dict:
+        project = self._project(ident)
+        self.data["projects"].pop(project["id"], None)
+        if self.data.get("active_project") == project["id"]:
+            self.data["active_project"] = ""
+        for m in self.inv.printers():
+            for r in m.data["prints"]:
+                if r.get("project") == project["id"]:
+                    r.pop("project", None)
+        self._projects_changed()
+        return {"removed": project["name"]}
+
+    async def async_set_print_project(self, print_id: str, project: Any) -> dict:
+        """Put a recorded print (of any printer) into a project, or take it out with an empty project."""
+        if project:
+            project = self._project(project)["id"]
+        for m in self.inv.printers():
+            rec = next((r for r in m.data["prints"] if r.get("id") == print_id), None)
+            if rec is not None:
+                if project:
+                    rec["project"] = project
+                else:
+                    rec.pop("project", None)
+                self._projects_changed()
+                return {"print": rec}
+        raise ServiceValidationError(translation_domain=DOMAIN, translation_key="print_not_found")
+
+    def report(self, month: str) -> dict[str, Any]:
+        """The month's prints of all printers with totals, for bookkeeping (CSV / PDF in the card)."""
+        printers = self.inv.printers()
+        res = logic.report(month, [(m.printer_name, m.data["prints"]) for m in printers], self.data.get("projects") or {}, self._month)
+        return {**res, "currency": self.currency, "printers": [m.printer_name for m in printers]}
+
     def materials(self) -> list[dict[str, Any]]:
         """Built-in materials by group and materials of your own, with the start of their codes."""
         out = [
@@ -2065,12 +2420,11 @@ class FilamentManager:
                 spool["remaining_g"] = round((logic.num(spool.get("remaining_g")) or 0) + part["grams"], 1)
         self.data["unassigned_g"] = round(max(0.0, self.data["unassigned_g"] - (rec.get("unassigned_g") or 0)), 2)
         rec["reverted"] = True
-        if rec.get("ended"):
-            logic.add_to_month(self.data["months"], self._month(rec["ended"]), rec, -1)
+        self._stat_add(rec, -1)
         self._after_inventory_change()
         return rec
 
-    async def async_edit_print(self, print_id: str, parts: list[dict[str, Any]]) -> dict:
+    async def async_edit_print(self, print_id: str, parts: list[dict[str, Any]], state: str | None = None) -> dict:
         """Correct a recorded print: which spool printed each part and how many grams.
 
         The old spools get their grams back, the new ones lose them; costs and the month
@@ -2097,9 +2451,7 @@ class FilamentManager:
                 spool_id, code = spool["id"], spool.get("code")
             if grams > 0:
                 new_parts.append({"slot": str(item.get("slot") or ""), "spool_id": spool_id, "code": code, "grams": round(grams, 2)})
-        month = self._month(rec["ended"]) if rec.get("ended") else None
-        if month:
-            logic.add_to_month(self.data["months"], month, rec, -1)
+        self._stat_add(rec, -1)
         for part in rec.get("parts", []):
             spool = self.data["spools"].get(part.get("spool_id") or "")
             if spool is not None:
@@ -2117,6 +2469,7 @@ class FilamentManager:
         for part, cost in zip(new_parts, each):
             sp = self.data["spools"].get(part["spool_id"] or "") or {}
             part["cost"], part["material"], part["brand"] = cost, sp.get("material") or "", sp.get("brand") or ""
+            part["color"], part["color_name"] = sp.get("color") or "", sp.get("color_name") or ""
         cost = dict(rec.get("cost") or {})
         if cost:
             cost["material"] = round(material, 2)
@@ -2130,10 +2483,10 @@ class FilamentManager:
                 "total_g": round(sum(p["grams"] for p in new_parts), 2),
                 "cost": cost or rec.get("cost"),
                 "edited": True,
+                **({"state": state} if state else {}),
             }
         )
-        if month:
-            logic.add_to_month(self.data["months"], month, rec)
+        self._stat_add(rec)
         self._after_inventory_change()
         return rec
 
@@ -2238,6 +2591,12 @@ class FilamentManager:
             "months": self.month_stats(),
             "stats": self.stats(),
             "dry_days": int(self.options.get(CONF_DRY_DAYS, DEFAULT_DRY_DAYS) or 0),
+            "stock_days": int(self.options.get(CONF_STOCK_DAYS, DEFAULT_STOCK_DAYS) or 0),
+            "print_hours": self.print_hours,
+            "maint": self.maint(),
+            "projects": self.projects(),
+            "active_project": self.data.get("active_project") or "",
+            "price_kg": logic.price_per_kg(list(self.data["spools"].values())),
             "humidity": self.humidity(),
             "currency": self.currency,
             "summary": self.summary(),

@@ -68,7 +68,8 @@
           "fm_daily": "Vérifier le Bambu Filament Manager chaque jour",
           "dry_days": "Rappel de séchage après (jours)",
           "humidity_sensor": "Capteur d'humidité (facultatif)",
-          "humidity_max": "Humidité maximale (%)"
+          "humidity_max": "Humidité maximale (%)",
+          "stock_check_days": "Rappel de contrôle du stock après (jours)"
         },
         "data_description": {
           "low_threshold": "Total en grammes d'une couleur (toutes les bobines de même matériau, couleur et finition) à partir duquel vous êtes averti.",
@@ -86,7 +87,8 @@
           "fm_daily": "Une fois par jour (10:00), le Filament Manager est vérifié pour trouver de nouvelles bobines. Vous recevez une notification avec un bouton pour les ajouter ; rien n'est ajouté tout seul.",
           "dry_days": "Rappelle de sécher une bobine dans l'AMS ce nombre de jours après la date de séchage indiquée dans l'éditeur de bobine. 0 le désactive.",
           "humidity_sensor": "Humidité près du filament, p. ex. l'humidité de l'AMS ou un capteur dans votre boîte sèche. Affichée sur la carte, avec une notification si elle est trop élevée.",
-          "humidity_max": "Au-dessus de cette humidité, vous recevez une notification."
+          "humidity_max": "Au-dessus de cette humidité, vous recevez une notification.",
+          "stock_check_days": "Vous rappelle une fois par semaine de peser les bobines non pesées depuis ce nombre de jours. 0 désactive le rappel."
         },
         "sections": {
           "notify_by_kind": {
@@ -101,7 +103,10 @@
               "slot": "Bobine dans l'AMS (inconnue ou attribuée automatiquement)",
               "dry": "Il est temps de sécher le filament",
               "humidity": "Humidité élevée",
-              "fm_new": "Nouvelles bobines dans le Filament Manager"
+              "fm_new": "Nouvelles bobines dans le Filament Manager",
+              "month_summary": "Récapitulatif mensuel des impressions",
+              "maint": "Entretien de l'imprimante à faire",
+              "stock_check": "Il est temps de peser les bobines"
             }
           }
         }
@@ -140,7 +145,17 @@
         "slot": "Bobine dans l'AMS (inconnue ou attribuée automatiquement)",
         "dry": "Il est temps de sécher le filament",
         "humidity": "Humidité élevée",
-        "fm_new": "Nouvelles bobines dans le Filament Manager"
+        "fm_new": "Nouvelles bobines dans le Filament Manager",
+        "month_summary": "Récapitulatif mensuel des impressions",
+        "maint": "Entretien de l'imprimante à faire",
+        "stock_check": "Il est temps de peser les bobines"
+      }
+    },
+    "print_state": {
+      "options": {
+        "finish": "Terminée",
+        "failed": "Échouée",
+        "cancelled": "Annulée"
       }
     }
   },
@@ -175,6 +190,21 @@
       },
       "month_cost": {
         "name": "Coût des impressions ce mois-ci"
+      },
+      "week_cost": {
+        "name": "Coût des impressions cette semaine"
+      },
+      "year_cost": {
+        "name": "Coût des impressions cette année"
+      },
+      "month_waste": {
+        "name": "Filament gaspillé ce mois-ci"
+      },
+      "month_success_rate": {
+        "name": "Taux de réussite des impressions ce mois-ci"
+      },
+      "print_hours": {
+        "name": "Heures d'impression"
       }
     },
     "select": {
@@ -191,6 +221,9 @@
       },
       "mismatch_ext": {
         "name": "Contrôle bobine externe{n}"
+      },
+      "maintenance": {
+        "name": "Entretien à faire"
       }
     }
   },
@@ -248,6 +281,21 @@
     },
     "bad_backup": {
       "message": "Ce n'est pas une sauvegarde de Bambu Auto Filament Organiser."
+    },
+    "task_not_found": {
+      "message": "La tâche d'entretien est introuvable."
+    },
+    "bad_task_kind": {
+      "message": "Le type de tâche doit être plate, lube, nozzle ou custom."
+    },
+    "task_name": {
+      "message": "Une tâche d'entretien personnalisée a besoin d'un nom."
+    },
+    "project_not_found": {
+      "message": "Le projet est introuvable."
+    },
+    "project_name": {
+      "message": "Un projet a besoin d'un nom."
     }
   },
   "services": {
@@ -428,6 +476,10 @@
         "archived": {
           "name": "Archivée",
           "description": "Masquer la bobine du stock."
+        },
+        "weighed": {
+          "name": "Pesée",
+          "description": "Date de la dernière pesée de la bobine (YYYY-MM-DD). Renseignée automatiquement quand vous pesez la bobine ou modifiez le poids restant."
         }
       }
     },
@@ -678,6 +730,10 @@
         "parts": {
           "name": "Parties",
           "description": "Liste des parties : emplacement, bobine (id ou code, vide pour du filament sans bobine) et grammes."
+        },
+        "state": {
+          "name": "Résultat",
+          "description": "Modifie l'issue de l'impression : terminée, échouée ou annulée. Laissez vide pour la conserver."
         }
       }
     },
@@ -722,6 +778,136 @@
         "backup": {
           "name": "Sauvegarde",
           "description": "Le contenu d'un fichier de sauvegarde."
+        }
+      }
+    },
+    "save_maintenance": {
+      "name": "Enregistrer une tâche d'entretien",
+      "description": "Ajoute une tâche d'entretien d'une imprimante ou modifie sa fréquence. Les heures d'impression proviennent des impressions enregistrées.",
+      "fields": {
+        "printer": {
+          "name": "Imprimante",
+          "description": "Nom de l'imprimante ou identifiant de l'entrée. Laissez vide pour la première imprimante."
+        },
+        "task": {
+          "name": "Tâche",
+          "description": "Identifiant d'une tâche existante à modifier. Laissez vide pour en ajouter une nouvelle."
+        },
+        "kind": {
+          "name": "Type",
+          "description": "plate (nettoyer le plateau), lube (lubrifier les tiges), nozzle (vérifier la buse) ou custom."
+        },
+        "name": {
+          "name": "Nom",
+          "description": "Nom d'une tâche personnalisée."
+        },
+        "every_h": {
+          "name": "Toutes les (heures)",
+          "description": "Heures d'impression entre deux échéances de la tâche. 0 désactive le rappel."
+        }
+      }
+    },
+    "maintenance_done": {
+      "name": "Entretien effectué",
+      "description": "Marque une tâche d'entretien comme faite maintenant et recommence à compter les heures d'impression.",
+      "fields": {
+        "printer": {
+          "name": "Imprimante",
+          "description": "Nom de l'imprimante ou identifiant de l'entrée. Laissez vide pour la première imprimante."
+        },
+        "task": {
+          "name": "Tâche",
+          "description": "Identifiant de la tâche."
+        }
+      }
+    },
+    "remove_maintenance": {
+      "name": "Supprimer une tâche d'entretien",
+      "description": "Supprime une tâche d'entretien d'une imprimante.",
+      "fields": {
+        "printer": {
+          "name": "Imprimante",
+          "description": "Nom de l'imprimante ou identifiant de l'entrée. Laissez vide pour la première imprimante."
+        },
+        "task": {
+          "name": "Tâche",
+          "description": "Identifiant de la tâche."
+        }
+      }
+    },
+    "save_project": {
+      "name": "Enregistrer un projet",
+      "description": "Ajoute un projet (un groupe d'impressions avec un prix de vente) ou en modifie un.",
+      "fields": {
+        "project": {
+          "name": "Projet",
+          "description": "Identifiant d'un projet existant à modifier. Laissez vide pour en ajouter un nouveau."
+        },
+        "name": {
+          "name": "Nom",
+          "description": "Nom du projet."
+        },
+        "customer": {
+          "name": "Client",
+          "description": "Pour qui sont les impressions."
+        },
+        "pieces": {
+          "name": "Pièces",
+          "description": "Nombre de pièces produites par le projet (pour le prix par pièce)."
+        },
+        "extra": {
+          "name": "Autres coûts",
+          "description": "Emballage, main-d'œuvre et autres coûts ajoutés au coût des impressions."
+        },
+        "margin": {
+          "name": "Marge (%)",
+          "description": "Marge ajoutée au coût total pour obtenir le prix de vente."
+        },
+        "closed": {
+          "name": "Clos",
+          "description": "Un projet clos ne reçoit plus de nouvelles impressions."
+        },
+        "note": {
+          "name": "Note",
+          "description": "Texte libre."
+        },
+        "active": {
+          "name": "Les nouvelles impressions vont ici",
+          "description": "Activé : les impressions terminées sont placées dans ce projet. Désactivé : arrête cela si ce projet est le projet actif."
+        }
+      }
+    },
+    "remove_project": {
+      "name": "Supprimer un projet",
+      "description": "Supprime un projet. Ses impressions sont conservées, sans projet.",
+      "fields": {
+        "project": {
+          "name": "Projet",
+          "description": "Identifiant du projet."
+        }
+      }
+    },
+    "set_print_project": {
+      "name": "Définir le projet d'une impression",
+      "description": "Place une impression enregistrée dans un projet ou la retire d'un projet.",
+      "fields": {
+        "print_id": {
+          "name": "Impression",
+          "description": "Identifiant de l'impression dans l'historique des impressions."
+        },
+        "project": {
+          "name": "Projet",
+          "description": "Identifiant du projet. Laissez vide pour retirer l'impression de son projet."
+        }
+      }
+    },
+    "report": {
+      "name": "Rapport mensuel",
+      "description": "Renvoie les impressions d'un mois avec les coûts et les totaux, pour la comptabilité.",
+      "fields": {
+        "month": {
+          "name": "Mois",
+          "description": "Mois au format YYYY-MM."
         }
       }
     }

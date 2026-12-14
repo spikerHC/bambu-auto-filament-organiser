@@ -68,7 +68,8 @@
           "fm_daily": "Každý den zkontrolovat Bambu Filament Manager",
           "dry_days": "Připomenout sušení po (dnech)",
           "humidity_sensor": "Senzor vlhkosti (nepovinné)",
-          "humidity_max": "Nejvyšší vlhkost (%)"
+          "humidity_max": "Nejvyšší vlhkost (%)",
+          "stock_check_days": "Připomenutí kontroly skladu po (dnech)"
         },
         "data_description": {
           "low_threshold": "Součet gramů jedné barvy (všechny cívky stejného materiálu, barvy a povrchu), při kterém přijde upozornění.",
@@ -86,7 +87,8 @@
           "fm_daily": "Jednou denně (v 10:00) se ve Filament Manageru hledají nové cívky. Přijde upozornění s tlačítkem na přidání, samo se nic nepřidá.",
           "dry_days": "Připomene vysušit cívku v AMS po tolika dnech od data sušení zadaného v úpravě cívky. 0 vypne připomínky.",
           "humidity_sensor": "Vlhkost u filamentu, např. vlhkost AMS nebo senzor v suchém boxu. Zobrazí se v kartě a při vysoké vlhkosti přijde upozornění.",
-          "humidity_max": "Nad touto vlhkostí přijde upozornění."
+          "humidity_max": "Nad touto vlhkostí přijde upozornění.",
+          "stock_check_days": "Jednou týdně připomene zvážit cívky, které nebyly zvážené tolik dní. 0 připomínku vypne."
         },
         "sections": {
           "notify_by_kind": {
@@ -101,7 +103,10 @@
               "slot": "Cívka v AMS (neznámá nebo přiřazená automaticky)",
               "dry": "Čas vysušit filament",
               "humidity": "Vysoká vlhkost",
-              "fm_new": "Nové cívky ve Filament Manageru"
+              "fm_new": "Nové cívky ve Filament Manageru",
+              "month_summary": "Měsíční souhrn tisku",
+              "maint": "Údržba tiskárny je na řadě",
+              "stock_check": "Čas zvážit cívky"
             }
           }
         }
@@ -140,7 +145,17 @@
         "slot": "Cívka v AMS (neznámá nebo přiřazená automaticky)",
         "dry": "Čas vysušit filament",
         "humidity": "Vysoká vlhkost",
-        "fm_new": "Nové cívky ve Filament Manageru"
+        "fm_new": "Nové cívky ve Filament Manageru",
+        "month_summary": "Měsíční souhrn tisku",
+        "maint": "Údržba tiskárny je na řadě",
+        "stock_check": "Čas zvážit cívky"
+      }
+    },
+    "print_state": {
+      "options": {
+        "finish": "Dokončen",
+        "failed": "Selhal",
+        "cancelled": "Zrušen"
       }
     }
   },
@@ -175,6 +190,21 @@
       },
       "month_cost": {
         "name": "Náklady na tisk tento měsíc"
+      },
+      "week_cost": {
+        "name": "Náklady na tisk tento týden"
+      },
+      "year_cost": {
+        "name": "Náklady na tisk tento rok"
+      },
+      "month_waste": {
+        "name": "Odpad filamentu tento měsíc"
+      },
+      "month_success_rate": {
+        "name": "Úspěšnost tisku tento měsíc"
+      },
+      "print_hours": {
+        "name": "Hodiny tisku"
       }
     },
     "select": {
@@ -191,6 +221,9 @@
       },
       "mismatch_ext": {
         "name": "Kontrola externí cívky{n}"
+      },
+      "maintenance": {
+        "name": "Údržba je na řadě"
       }
     }
   },
@@ -248,6 +281,21 @@
     },
     "bad_backup": {
       "message": "Toto není záloha Bambu Auto Filament Organiser."
+    },
+    "task_not_found": {
+      "message": "Úkol údržby nebyl nalezen."
+    },
+    "bad_task_kind": {
+      "message": "Typ úkolu musí být plate, lube, nozzle nebo custom."
+    },
+    "task_name": {
+      "message": "Vlastní úkol údržby musí mít název."
+    },
+    "project_not_found": {
+      "message": "Projekt nebyl nalezen."
+    },
+    "project_name": {
+      "message": "Projekt musí mít název."
     }
   },
   "services": {
@@ -428,6 +476,10 @@
         "archived": {
           "name": "Archivovaná",
           "description": "Skrýt cívku ze skladu."
+        },
+        "weighed": {
+          "name": "Zváženo",
+          "description": "Datum, kdy byla cívka naposledy zvážena (YYYY-MM-DD). Nastaví se automaticky při vážení cívky nebo změně zbývající hmotnosti."
         }
       }
     },
@@ -678,6 +730,10 @@
         "parts": {
           "name": "Části",
           "description": "Seznam částí: slot, cívka (id nebo kód, prázdné pro filament bez cívky) a gramy."
+        },
+        "state": {
+          "name": "Výsledek",
+          "description": "Změní, jak tisk skončil: dokončen, selhal nebo zrušen. Nechte prázdné, aby se nezměnil."
         }
       }
     },
@@ -722,6 +778,136 @@
         "backup": {
           "name": "Záloha",
           "description": "Obsah souboru zálohy."
+        }
+      }
+    },
+    "save_maintenance": {
+      "name": "Uložit úkol údržby",
+      "description": "Přidá úkol údržby tiskárny nebo změní, jak často je na řadě. Hodiny tisku se berou ze zaznamenaných tisků.",
+      "fields": {
+        "printer": {
+          "name": "Tiskárna",
+          "description": "Název tiskárny nebo ID záznamu. Nechte prázdné pro první tiskárnu."
+        },
+        "task": {
+          "name": "Úkol",
+          "description": "ID existujícího úkolu ke změně. Nechte prázdné pro přidání nového."
+        },
+        "kind": {
+          "name": "Typ",
+          "description": "plate (vyčistit tiskovou podložku), lube (namazat tyče), nozzle (zkontrolovat trysku) nebo custom."
+        },
+        "name": {
+          "name": "Název",
+          "description": "Název vlastního úkolu."
+        },
+        "every_h": {
+          "name": "Každých (hodin)",
+          "description": "Hodiny tisku mezi dvěma termíny úkolu. 0 připomínku vypne."
+        }
+      }
+    },
+    "maintenance_done": {
+      "name": "Údržba hotová",
+      "description": "Označí úkol údržby jako právě provedený a začne znovu počítat hodiny tisku.",
+      "fields": {
+        "printer": {
+          "name": "Tiskárna",
+          "description": "Název tiskárny nebo ID záznamu. Nechte prázdné pro první tiskárnu."
+        },
+        "task": {
+          "name": "Úkol",
+          "description": "ID úkolu."
+        }
+      }
+    },
+    "remove_maintenance": {
+      "name": "Odebrat úkol údržby",
+      "description": "Smaže úkol údržby tiskárny.",
+      "fields": {
+        "printer": {
+          "name": "Tiskárna",
+          "description": "Název tiskárny nebo ID záznamu. Nechte prázdné pro první tiskárnu."
+        },
+        "task": {
+          "name": "Úkol",
+          "description": "ID úkolu."
+        }
+      }
+    },
+    "save_project": {
+      "name": "Uložit projekt",
+      "description": "Přidá projekt (skupinu tisků s prodejní cenou) nebo změní existující.",
+      "fields": {
+        "project": {
+          "name": "Projekt",
+          "description": "ID existujícího projektu ke změně. Nechte prázdné pro přidání nového."
+        },
+        "name": {
+          "name": "Název",
+          "description": "Název projektu."
+        },
+        "customer": {
+          "name": "Zákazník",
+          "description": "Pro koho jsou tisky."
+        },
+        "pieces": {
+          "name": "Kusy",
+          "description": "Kolik kusů projekt vyrobí (pro cenu za kus)."
+        },
+        "extra": {
+          "name": "Ostatní náklady",
+          "description": "Balení, práce a další náklady přičtené k nákladům na tisky."
+        },
+        "margin": {
+          "name": "Marže (%)",
+          "description": "Marže přičtená k celkovým nákladům pro získání prodejní ceny."
+        },
+        "closed": {
+          "name": "Uzavřeno",
+          "description": "Uzavřený projekt už nedostává nové tisky."
+        },
+        "note": {
+          "name": "Poznámka",
+          "description": "Volný text."
+        },
+        "active": {
+          "name": "Nové tisky patří sem",
+          "description": "Zapnuto: dokončené tisky se ukládají do tohoto projektu. Vypnuto: ukládání zastaví, pokud je tento projekt aktivní."
+        }
+      }
+    },
+    "remove_project": {
+      "name": "Odebrat projekt",
+      "description": "Smaže projekt. Jeho tisky zůstanou, ale bez projektu.",
+      "fields": {
+        "project": {
+          "name": "Projekt",
+          "description": "ID projektu."
+        }
+      }
+    },
+    "set_print_project": {
+      "name": "Nastavit projekt tisku",
+      "description": "Zařadí zaznamenaný tisk do projektu nebo ho z projektu vyjme.",
+      "fields": {
+        "print_id": {
+          "name": "Tisk",
+          "description": "ID tisku z historie tisků."
+        },
+        "project": {
+          "name": "Projekt",
+          "description": "ID projektu. Nechte prázdné pro vyjmutí tisku z jeho projektu."
+        }
+      }
+    },
+    "report": {
+      "name": "Měsíční report",
+      "description": "Vrátí tisky za měsíc s náklady a součty pro účetnictví.",
+      "fields": {
+        "month": {
+          "name": "Měsíc",
+          "description": "Měsíc ve formátu YYYY-MM."
         }
       }
     }

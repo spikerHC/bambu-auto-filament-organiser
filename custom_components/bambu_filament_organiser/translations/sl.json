@@ -1,0 +1,915 @@
+{
+  "config": {
+    "step": {
+      "no_printer": {
+        "title": "Tiskalnika Bambu Lab ni mogoče najti",
+        "description": "Integracije Bambu Lab (ha-bambulab) ni mogoče najti ali še nima tiskalnika. Najprej jo namestite iz HACS ali nadaljujte in ročno izberite entitete tiskalnika."
+      },
+      "pick": {
+        "title": "Izberite tiskalnik",
+        "description": "Najdenih je več tiskalnikov Bambu Lab. Izberite tistega, katerega filament naj se šteje.",
+        "data": {
+          "printer": "Tiskalnik"
+        }
+      },
+      "confirm": {
+        "title": "Tiskalnik najden",
+        "description": "**{printer}** je bil najden samodejno.\n\nStanje tiskanja: `{status}`\nTeža tiskanja: `{weight}`\nReže AMS ({count}):\n{trays}\n\nGrami vsakega tiska se odštejejo od tuljave v reži, ki ga je natisnila.",
+        "data": {
+          "use_found": "Uporabi najdene entitete"
+        },
+        "data_description": {
+          "use_found": "Izklopite za ročno izbiro entitet."
+        }
+      },
+      "manual": {
+        "title": "Izberite entitete tiskalnika",
+        "description": "Izberite senzorje integracije Bambu Lab. Stanje tiskanja in teža tiskanja sta obvezna, poleg tega vsaj ena reža AMS.",
+        "data": {
+          "printer_name": "Ime tiskalnika",
+          "print_status": "Stanje tiskanja",
+          "print_weight": "Teža tiskanja",
+          "print_progress": "Napredek tiskanja",
+          "subtask_name": "Ime naloge",
+          "active_tray": "Aktivni pladenj",
+          "tray_1": "Reža AMS 1",
+          "tray_2": "Reža AMS 2",
+          "tray_3": "Reža AMS 3",
+          "tray_4": "Reža AMS 4",
+          "tray_ext": "Zunanja tuljava"
+        }
+      }
+    },
+    "error": {
+      "no_trays": "Izberite vsaj eno režo AMS ali zunanjo tuljavo."
+    },
+    "abort": {
+      "already_configured": "Vsi najdeni tiskalniki so že nastavljeni. Vsak tiskalnik se doda enkrat; vsi si delijo eno zalogo tuljav.",
+      "single_instance_allowed": "Zaenkrat je podprt samo en tiskalnik."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Nastavitve Filament Organiser",
+        "data": {
+          "low_threshold": "Opozori, ko barva pade na (g)",
+          "notify_targets": "Mobilna obvestila",
+          "persistent_notification": "Obvestila v Home Assistantu",
+          "notify_kinds": "Obvestila za pošiljanje",
+          "auto_assign": "Samodejno dodeli tuljave",
+          "count_failed": "Štej neuspele in preklicane tiske",
+          "check_before_print": "Preveri filament pred tiskanjem",
+          "energy_price": "Cena elektrike na kWh",
+          "energy_price_entity": "Entiteta cene elektrike (neobvezno)",
+          "printer_power": "Povprečna moč tiskalnika (W)",
+          "energy_sensor": "Števec energije vtičnice tiskalnika (neobvezno)",
+          "power_sensor": "Senzor moči vtičnice tiskalnika (neobvezno)",
+          "fm_daily": "Vsak dan preveri Bambu Filament Manager",
+          "dry_days": "Opomnik za sušenje po (dneh)",
+          "humidity_sensor": "Senzor vlage (neobvezno)",
+          "humidity_max": "Najvišja vlaga (%)",
+          "stock_check_days": "Opomnik za pregled zaloge po (dneh)"
+        },
+        "data_description": {
+          "low_threshold": "Skupni grami ene barve (vse tuljave istega materiala, barve in površine), pri katerih prejmete opozorilo.",
+          "notify_targets": "Storitve obveščanja aplikacije Home Assistant na vašem telefonu, npr. mobile_app_iphone.",
+          "persistent_notification": "Prikaži opozorila na seznamu obvestil Home Assistanta.",
+          "notify_kinds": "Izberite želena obvestila. Tiskanje končano je izklopljeno, dokler ga ne vklopite.",
+          "auto_assign": "Ko AMS sporoči filament, ki se jasno ujema z eno tuljavo na zalogi, se ta tuljava sama postavi v režo.",
+          "count_failed": "Odštej del filamenta, natisnjen pred ustavitvijo tiskanja, glede na napredek. Grami so ocena; za natančno vrednost stehtajte tuljavo.",
+          "check_before_print": "Ko se tiskanje začne in ima tuljava manj filamenta, kot ga tisk potrebuje, takoj prejmete obvestilo.",
+          "energy_price": "Uporablja se za energijski del stroška tiskanja, v valuti Home Assistanta.",
+          "energy_price_entity": "Senzor ali število s trenutno ceno na kWh, za časovne ali dinamične tarife (Tempo, višja/nižja tarifa, Tibber, Nord Pool …). Energija tiska se sešteva minuto za minuto po ceni te minute. Delujejo enote na kWh, MWh, Wh in v centih. Ko ni števila, se uporabi fiksna cena zgoraj.",
+          "printer_power": "Uporablja se, ko števec energije ni nastavljen. Bambu Lab A1 ali P1 s PLA porabi povprečno okoli 100 W.",
+          "energy_sensor": "Senzor energije (kWh) pametne vtičnice, na kateri je tiskalnik. Ko je nastavljen, se meri dejanska poraba vsakega tiska.",
+          "power_sensor": "Senzor moči (W) pametne vtičnice. Njegove meritve se za vsak tisk seštevajo v kWh, za vtičnice brez števca energije ali s števcem, ki se redko posodablja. Če je nastavljen tudi števec energije, se uporabi števec.",
+          "fm_daily": "Enkrat na dan (ob 10:00) se v Filament Managerju preveri, ali so nove tuljave. Prejmete obvestilo z gumbom za dodajanje; nič se ne doda samo.",
+          "dry_days": "Opomni vas, da posušite tuljavo v AMS toliko dni po datumu sušenja, nastavljenem v urejevalniku tuljave. 0 izklopi.",
+          "humidity_sensor": "Vlaga pri vašem filamentu, npr. vlaga AMS ali senzor v škatli za sušenje. Prikazana je na kartici, z obvestilom, ko je previsoka.",
+          "humidity_max": "Nad to vlago prejmete obvestilo.",
+          "stock_check_days": "Enkrat na teden vas opomni, naj stehtate tuljave, ki jih ni bilo tehtanih toliko dni. 0 izklopi."
+        },
+        "sections": {
+          "notify_by_kind": {
+            "name": "Cilji obvestil po vrsti",
+            "description": "Pustite vrsto prazno, da gre na mobilna obvestila zgoraj. Izberite druge storitve obveščanja, da to vrsto pošljete drugam.",
+            "data": {
+              "low": "Filamenta zmanjkuje",
+              "not_enough": "Premalo filamenta za tisk",
+              "print_done": "Tiskanje končano",
+              "empty": "Tuljava je prazna",
+              "unassigned": "Poraba filamenta ni dodeljena",
+              "slot": "Tuljava v AMS (neznana ali samodejno dodeljena)",
+              "dry": "Čas za sušenje filamenta",
+              "humidity": "Vlaga je visoka",
+              "fm_new": "Nove tuljave v Filament Managerju",
+              "month_summary": "Mesečni povzetek tiskanja",
+              "maint": "Potrebno vzdrževanje tiskalnika",
+              "stock_check": "Čas je za tehtanje tuljav"
+            }
+          }
+        }
+      }
+    }
+  },
+  "selector": {
+    "printer": {
+      "options": {
+        "manual": "Ročno izberi entitete"
+      }
+    },
+    "finish": {
+      "options": {
+        "matte": "Mat",
+        "silk": "Svila",
+        "wood": "Les",
+        "marble": "Marmor",
+        "galaxy": "Galaksija",
+        "rainbow": "Mavrica",
+        "neon": "Neon",
+        "clear": "Prozoren",
+        "stone": "Kamen",
+        "dual": "Dvobarven",
+        "tri": "Tribarven",
+        "gradient": "Preliv"
+      }
+    },
+    "notify_kind": {
+      "options": {
+        "low": "Filamenta zmanjkuje",
+        "not_enough": "Premalo filamenta za tisk",
+        "print_done": "Tiskanje končano",
+        "empty": "Tuljava je prazna",
+        "unassigned": "Poraba filamenta ni dodeljena",
+        "slot": "Tuljava v AMS (neznana ali samodejno dodeljena)",
+        "dry": "Čas za sušenje filamenta",
+        "humidity": "Vlaga je visoka",
+        "fm_new": "Nove tuljave v Filament Managerju",
+        "month_summary": "Mesečni povzetek tiskanja",
+        "maint": "Potrebno vzdrževanje tiskalnika",
+        "stock_check": "Čas je za tehtanje tuljav"
+      }
+    },
+    "print_state": {
+      "options": {
+        "finish": "Končano",
+        "failed": "Neuspešno",
+        "cancelled": "Preklicano"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "slot": {
+        "name": "Reža {slot}"
+      },
+      "slot_ext": {
+        "name": "Zunanja tuljava{n}"
+      },
+      "stock": {
+        "name": "Filament na zalogi"
+      },
+      "low": {
+        "name": "Barve, ki jih zmanjkuje"
+      },
+      "last_print": {
+        "name": "Zadnji tisk"
+      },
+      "print_count": {
+        "name": "Zabeleženi tiski"
+      },
+      "unassigned": {
+        "name": "Filament brez reže"
+      },
+      "print_cost": {
+        "name": "Strošek tiska"
+      },
+      "month_usage": {
+        "name": "Filament ta mesec"
+      },
+      "month_cost": {
+        "name": "Stroški tiskanja ta mesec"
+      },
+      "week_cost": {
+        "name": "Stroški tiskanja ta teden"
+      },
+      "year_cost": {
+        "name": "Stroški tiskanja to leto"
+      },
+      "month_waste": {
+        "name": "Zapravljen filament ta mesec"
+      },
+      "month_success_rate": {
+        "name": "Uspešnost tiskanja ta mesec"
+      },
+      "print_hours": {
+        "name": "Ure tiskanja"
+      }
+    },
+    "select": {
+      "spool": {
+        "name": "Tuljava v reži {slot}"
+      },
+      "spool_ext": {
+        "name": "Tuljava na zunanjem držalu{n}"
+      }
+    },
+    "binary_sensor": {
+      "mismatch": {
+        "name": "Preverjanje reže {slot}"
+      },
+      "mismatch_ext": {
+        "name": "Preverjanje zunanje tuljave {n}"
+      },
+      "maintenance": {
+        "name": "Potrebno vzdrževanje"
+      }
+    }
+  },
+  "exceptions": {
+    "not_loaded": {
+      "message": "Bambu Auto Filament Organiser ni nastavljen."
+    },
+    "spool_not_found": {
+      "message": "Tuljave {spool} ni mogoče najti v zalogi."
+    },
+    "bad_number": {
+      "message": "{field} mora biti število 0 ali več."
+    },
+    "brand_required": {
+      "message": "Vnesite znamko."
+    },
+    "slot_empty": {
+      "message": "Reža {slot} je prazna ali AMS ne sporoča njenega filamenta."
+    },
+    "unknown_slot": {
+      "message": "Neznana reža {slot}. Na voljo: {slots}."
+    },
+    "print_not_found": {
+      "message": "Ni tiska za razveljavitev."
+    },
+    "bad_abbr": {
+      "message": "Okrajšava {abbr} ni veljavna. Uporabite 1 do 4 črke ali števke z vsaj eno črko."
+    },
+    "abbr_taken": {
+      "message": "Okrajšavo {abbr} že uporablja {brand}."
+    },
+    "material_required": {
+      "message": "Vnesite material."
+    },
+    "material_builtin": {
+      "message": "{material} je že na seznamu materialov."
+    },
+    "fm_not_found": {
+      "message": "Bambu Filament Managerja ni mogoče najti. V integraciji Bambu Lab (različica 3.0 ali novejša) dodajte vnos Filament Inventory."
+    },
+    "fm_nothing_to_undo": {
+      "message": "Ni uvoza za razveljavitev."
+    },
+    "printer_not_found": {
+      "message": "Tiskalnika {printer} ni mogoče najti. Tiskalniki: {printers}."
+    },
+    "template_not_found": {
+      "message": "Predloge {template} ni mogoče najti."
+    },
+    "template_fields": {
+      "message": "Za predlogo navedite tuljavo ali vsaj znamko ali material."
+    },
+    "template_exists": {
+      "message": "Predloga z imenom {template} že obstaja."
+    },
+    "bad_backup": {
+      "message": "To ni varnostna kopija Bambu Auto Filament Organiser."
+    },
+    "task_not_found": {
+      "message": "Naloga vzdrževanja ni bila najdena."
+    },
+    "bad_task_kind": {
+      "message": "Vrsta naloge mora biti plate, lube, nozzle ali custom."
+    },
+    "task_name": {
+      "message": "Lastna naloga vzdrževanja potrebuje ime."
+    },
+    "project_not_found": {
+      "message": "Projekt ni bil najden."
+    },
+    "project_name": {
+      "message": "Projekt potrebuje ime."
+    }
+  },
+  "services": {
+    "add_spool": {
+      "name": "Dodaj tuljavo",
+      "description": "Doda tuljavo v zalogo filamenta. Koda se ustvari samodejno, če je prazna.",
+      "fields": {
+        "printer": {
+          "name": "Tiskalnik",
+          "description": "Samo pri več tiskalnikih: ime tiskalnika, serijska številka ali id vnosa. Brez tega se uporabi prvi tiskalnik."
+        },
+        "code": {
+          "name": "Koda",
+          "description": "Kratka koda tuljave, npr. A-CIE-BL. Če je prazna, se ustvari samodejno. Samodejna koda sledi spremembi znamke (A-CIE postane A-CIE-BL); stara koda še vedno najde tuljavo."
+        },
+        "brand": {
+          "name": "Znamka",
+          "description": "Proizvajalec, npr. Bambu Lab, Sunlu, Prusament."
+        },
+        "material": {
+          "name": "Material",
+          "description": "PLA, PETG, ASA…"
+        },
+        "product": {
+          "name": "Vrsta filamenta",
+          "description": "Natančna linija izdelka, npr. PLA Basic, PLA Matte, PLA+ 2.0. Prazno prikaže material."
+        },
+        "color_name": {
+          "name": "Ime barve",
+          "description": "Ime barve, npr. Črna."
+        },
+        "color": {
+          "name": "Barva",
+          "description": "Barva filamenta."
+        },
+        "finish": {
+          "name": "Površina",
+          "description": "Površina filamenta."
+        },
+        "colors": {
+          "name": "Več barv",
+          "description": "Druga in tretja barva dvobarvnega, tribarvnega ali prelivnega filamenta kot hex vrednosti, ločene z vejicami, npr. #D4A640,#C8CCD2."
+        },
+        "dried": {
+          "name": "Posušeno",
+          "description": "Datum, ko je bila tuljava nazadnje posušena (LLLL-MM-DD)."
+        },
+        "net_g": {
+          "name": "Neto teža",
+          "description": "Teža filamenta polne tuljave."
+        },
+        "remaining_g": {
+          "name": "Preostanek",
+          "description": "Filament, ki je ostal na tuljavi."
+        },
+        "gross_g": {
+          "name": "Teža na tehtnici",
+          "description": "Tuljava s filamentom na tehtnici. Teža prazne tuljave se odšteje."
+        },
+        "tare_g": {
+          "name": "Teža prazne tuljave",
+          "description": "Teža prazne tuljave. Prazno: znana vrednost za znamko ali 200 g."
+        },
+        "price": {
+          "name": "Cena",
+          "description": "Cena tuljave."
+        },
+        "location": {
+          "name": "Lokacija",
+          "description": "Kje je tuljava shranjena."
+        },
+        "low_g": {
+          "name": "Lastna meja opozorila",
+          "description": "Meja opozorila za to barvo namesto splošne."
+        },
+        "note": {
+          "name": "Opomba",
+          "description": "Poljubna opomba."
+        },
+        "template": {
+          "name": "Predloga",
+          "description": "Predloga (ime ali id), ki izpolni vse razen barve: znamko, material, površino, neto težo, ceno in težo prazne tuljave. Tukaj navedena polja imajo prednost."
+        },
+        "slot": {
+          "name": "Reža",
+          "description": "Reža AMS: 1–4, 2-1 za AMS 2, ext za zunanjo tuljavo. Prazno jo počisti."
+        }
+      }
+    },
+    "update_spool": {
+      "name": "Posodobi tuljavo",
+      "description": "Spremeni podatke tuljave v zalogi.",
+      "fields": {
+        "printer": {
+          "name": "Tiskalnik",
+          "description": "Samo pri več tiskalnikih: ime tiskalnika, serijska številka ali id vnosa. Brez tega se uporabi prvi tiskalnik."
+        },
+        "spool": {
+          "name": "Tuljava",
+          "description": "Koda tuljave (npr. A-CIE-BL) ali id."
+        },
+        "code": {
+          "name": "Koda",
+          "description": "Kratka koda tuljave, npr. A-CIE-BL. Če je prazna, se ustvari samodejno. Samodejna koda sledi spremembi znamke (A-CIE postane A-CIE-BL); stara koda še vedno najde tuljavo."
+        },
+        "brand": {
+          "name": "Znamka",
+          "description": "Proizvajalec, npr. Bambu Lab, Sunlu, Prusament."
+        },
+        "material": {
+          "name": "Material",
+          "description": "PLA, PETG, ASA…"
+        },
+        "product": {
+          "name": "Vrsta filamenta",
+          "description": "Natančna linija izdelka, npr. PLA Basic, PLA Matte, PLA+ 2.0. Prazno prikaže material."
+        },
+        "color_name": {
+          "name": "Ime barve",
+          "description": "Ime barve, npr. Črna."
+        },
+        "color": {
+          "name": "Barva",
+          "description": "Barva filamenta."
+        },
+        "finish": {
+          "name": "Površina",
+          "description": "Površina filamenta."
+        },
+        "colors": {
+          "name": "Več barv",
+          "description": "Druga in tretja barva dvobarvnega, tribarvnega ali prelivnega filamenta kot hex vrednosti, ločene z vejicami, npr. #D4A640,#C8CCD2."
+        },
+        "dried": {
+          "name": "Posušeno",
+          "description": "Datum, ko je bila tuljava nazadnje posušena (LLLL-MM-DD)."
+        },
+        "net_g": {
+          "name": "Neto teža",
+          "description": "Teža filamenta polne tuljave."
+        },
+        "remaining_g": {
+          "name": "Preostanek",
+          "description": "Filament, ki je ostal na tuljavi."
+        },
+        "gross_g": {
+          "name": "Teža na tehtnici",
+          "description": "Tuljava s filamentom na tehtnici. Teža prazne tuljave se odšteje."
+        },
+        "tare_g": {
+          "name": "Teža prazne tuljave",
+          "description": "Teža prazne tuljave. Prazno: znana vrednost za znamko ali 200 g."
+        },
+        "price": {
+          "name": "Cena",
+          "description": "Cena tuljave."
+        },
+        "location": {
+          "name": "Lokacija",
+          "description": "Kje je tuljava shranjena."
+        },
+        "low_g": {
+          "name": "Lastna meja opozorila",
+          "description": "Meja opozorila za to barvo namesto splošne."
+        },
+        "note": {
+          "name": "Opomba",
+          "description": "Poljubna opomba."
+        },
+        "slot": {
+          "name": "Reža",
+          "description": "Reža AMS: 1–4, 2-1 za AMS 2, ext za zunanjo tuljavo. Prazno jo počisti."
+        },
+        "empty": {
+          "name": "Prazna",
+          "description": "Tuljava je porabljena."
+        },
+        "archived": {
+          "name": "Arhivirana",
+          "description": "Skrij tuljavo iz zaloge."
+        },
+        "weighed": {
+          "name": "Stehtano",
+          "description": "Datum zadnjega tehtanja tuljave (YYYY-MM-DD). Nastavi se samodejno, ko stehtate tuljavo ali spremenite preostalo težo."
+        }
+      }
+    },
+    "remove_spool": {
+      "name": "Odstrani tuljavo",
+      "description": "Arhivira tuljavo (ali jo trajno izbriše).",
+      "fields": {
+        "spool": {
+          "name": "Tuljava",
+          "description": "Koda tuljave (npr. A-CIE-BL) ali id."
+        },
+        "delete": {
+          "name": "Trajno izbriši",
+          "description": "Izbriši namesto arhiviranja."
+        }
+      }
+    },
+    "assign_slot": {
+      "name": "Dodeli tuljavo reži",
+      "description": "Pove, katera tuljava iz zaloge je v reži AMS. Pustite tuljavo prazno, da počistite režo.",
+      "fields": {
+        "printer": {
+          "name": "Tiskalnik",
+          "description": "Samo pri več tiskalnikih: ime tiskalnika, serijska številka ali id vnosa. Brez tega se uporabi prvi tiskalnik."
+        },
+        "slot": {
+          "name": "Reža",
+          "description": "Reža AMS: 1–4, 2-1 za AMS 2, ext za zunanjo tuljavo. Prazno jo počisti."
+        },
+        "spool": {
+          "name": "Tuljava",
+          "description": "Koda tuljave (npr. A-CIE-BL) ali id."
+        }
+      }
+    },
+    "weigh_spool": {
+      "name": "Stehtaj tuljavo",
+      "description": "Nastavi preostali filament iz teže tuljave na tehtnici, zmanjšane za prazno tuljavo.",
+      "fields": {
+        "spool": {
+          "name": "Tuljava",
+          "description": "Koda tuljave (npr. A-CIE-BL) ali id."
+        },
+        "gross_g": {
+          "name": "Teža na tehtnici",
+          "description": "Tuljava s filamentom na tehtnici. Teža prazne tuljave se odšteje."
+        },
+        "tare_g": {
+          "name": "Teža prazne tuljave",
+          "description": "Teža prazne tuljave. Prazno: znana vrednost za znamko ali 200 g."
+        },
+        "remember_tare": {
+          "name": "Zapomni si za znamko",
+          "description": "To težo prazne tuljave uporabi za vse tuljave znamke."
+        }
+      }
+    },
+    "set_empty_spool_weight": {
+      "name": "Nastavi težo prazne tuljave",
+      "description": "Zapomni si, koliko tehta prazna tuljava znamke.",
+      "fields": {
+        "brand": {
+          "name": "Znamka",
+          "description": "Proizvajalec, npr. Bambu Lab, Sunlu, Prusament."
+        },
+        "tare_g": {
+          "name": "Teža prazne tuljave",
+          "description": "Teža prazne tuljave. Prazno: znana vrednost za znamko ali 200 g."
+        }
+      }
+    },
+    "import_spools": {
+      "name": "Uvozi tuljave",
+      "description": "Doda tuljave s seznama, npr. iz datoteke CSV, ki jo prebere kartica nadzorne plošče. Tuljave, katerih koda je že na zalogi, se posodobijo.",
+      "fields": {
+        "spools": {
+          "name": "Tuljave",
+          "description": "Seznam tuljav z enakimi polji kot Dodaj tuljavo."
+        },
+        "update_existing": {
+          "name": "Posodobi obstoječe",
+          "description": "Posodobi tuljave, katerih koda je že na zalogi, namesto da jih preskočiš."
+        }
+      }
+    },
+    "filament_manager_preview": {
+      "name": "Filament Manager: predogled uvoza",
+      "description": "Prikaže, kaj bi uvoz iz Bambu Filament Managerja dodal, katere tuljave že imate in kje se teže razlikujejo. Nič se ne spremeni."
+    },
+    "filament_manager_import": {
+      "name": "Filament Manager: uvoz",
+      "description": "Doda tuljave iz Bambu Filament Managerja (senzor Filament inventory integracije Bambu Lab). Tuljave, ki jih že imate, se nikoli ne prepišejo in obdržijo svojo težo.",
+      "fields": {
+        "add": {
+          "name": "Dodaj",
+          "description": "Id-ji tuljav v Filament Managerju, ki jih dodate. Izpustite, da dodate vse nove tuljave."
+        },
+        "link": {
+          "name": "Poveži",
+          "description": "Id iz Filament Managerja na id naše tuljave, za tuljave, ki so ista tuljava. Njihova teža se ne spremeni."
+        }
+      }
+    },
+    "filament_manager_undo": {
+      "name": "Filament Manager: razveljavi uvoz",
+      "description": "Odstrani tuljave, dodane z zadnjim uvozom, razen če so bile medtem uporabljene pri tisku ali postavljene v režo."
+    },
+    "set_brand": {
+      "name": "Nastavi znamko",
+      "description": "Doda lastno znamko ali spremeni njeno okrajšavo v kodi in težo prazne tuljave.",
+      "fields": {
+        "brand": {
+          "name": "Znamka",
+          "description": "Proizvajalec, npr. Bambu Lab, Sunlu, Prusament."
+        },
+        "abbreviation": {
+          "name": "Okrajšava",
+          "description": "Del kode tuljave za znamko, 1–4 črke ali števke, npr. BL v A-CIE-BL. Prazno: izpeljano iz imena."
+        },
+        "tare_g": {
+          "name": "Teža prazne tuljave",
+          "description": "Teža prazne tuljave. Prazno: znana vrednost za znamko ali 200 g."
+        }
+      }
+    },
+    "save_template": {
+      "name": "Shrani predlogo",
+      "description": "Shrani vse o tuljavi razen barve (znamko, material, površino, neto težo, ceno, težo prazne tuljave) kot predlogo, da hitro dodate tuljave drugih barv.",
+      "fields": {
+        "spool": {
+          "name": "Tuljava",
+          "description": "Tuljava, iz katere vzamete predlogo: koda (npr. B-YEL-GEM) ali id."
+        },
+        "template": {
+          "name": "Predloga",
+          "description": "Predloga (ime ali id) za spremembo ali preimenovanje. Prazno: nova predloga; tista z enakim imenom se zamenja."
+        },
+        "name": {
+          "name": "Ime",
+          "description": "Ime predloge, npr. Gembird ABS 1 kg. Prazno: izpeljano iz znamke, materiala in neto teže."
+        },
+        "brand": {
+          "name": "Znamka",
+          "description": "Proizvajalec, npr. Bambu Lab, Sunlu, Prusament."
+        },
+        "material": {
+          "name": "Material",
+          "description": "PLA, PETG, ASA…"
+        },
+        "product": {
+          "name": "Vrsta filamenta",
+          "description": "Natančna linija izdelka, npr. PLA Basic, PLA Matte, PLA+ 2.0. Prazno prikaže material."
+        },
+        "finish": {
+          "name": "Površina",
+          "description": "Površina filamenta."
+        },
+        "net_g": {
+          "name": "Neto teža",
+          "description": "Teža filamenta polne tuljave."
+        },
+        "price": {
+          "name": "Cena",
+          "description": "Cena tuljave."
+        },
+        "tare_g": {
+          "name": "Teža prazne tuljave",
+          "description": "Teža prazne tuljave. Prazno: znana vrednost za znamko ali 200 g."
+        }
+      }
+    },
+    "remove_template": {
+      "name": "Odstrani predlogo",
+      "description": "Odstrani predlogo tuljave. Tuljave, dodane iz nje, ostanejo nespremenjene.",
+      "fields": {
+        "template": {
+          "name": "Predloga",
+          "description": "Ime ali id predloge."
+        }
+      }
+    },
+    "set_material": {
+      "name": "Nastavi material",
+      "description": "Doda lasten material z začetkom kode tuljave, spremeni ta začetek kode ali odstrani material.",
+      "fields": {
+        "material": {
+          "name": "Material",
+          "description": "PLA, PETG, ASA…"
+        },
+        "code_prefix": {
+          "name": "Začetek kode",
+          "description": "Prvi del kode tuljave za ta material, 1–4 črke ali števke, npr. PEB v PEB-BLA-BL. Prazno: izpeljano iz imena."
+        },
+        "remove": {
+          "name": "Odstrani",
+          "description": "Odstrani ta lastni material s seznama. Tuljave obdržijo material in kodo."
+        }
+      }
+    },
+    "add_spool_from_slot": {
+      "name": "Dodaj tuljavo iz reže AMS",
+      "description": "Doda v zalogo tuljavo, ki jo AMS sporoča v reži, in jo dodeli.",
+      "fields": {
+        "printer": {
+          "name": "Tiskalnik",
+          "description": "Samo pri več tiskalnikih: ime tiskalnika, serijska številka ali id vnosa. Brez tega se uporabi prvi tiskalnik."
+        },
+        "slot": {
+          "name": "Reža",
+          "description": "Reža AMS: 1–4, 2-1 za AMS 2, ext za zunanjo tuljavo. Prazno jo počisti."
+        },
+        "remaining_g": {
+          "name": "Preostanek",
+          "description": "Filament, ki je ostal na tuljavi."
+        },
+        "brand": {
+          "name": "Znamka",
+          "description": "Proizvajalec, npr. Bambu Lab, Sunlu, Prusament."
+        }
+      }
+    },
+    "revert_print": {
+      "name": "Razveljavi tisk",
+      "description": "Vrne filament, ki ga je odštel tisk (zadnji, če id ni podan).",
+      "fields": {
+        "printer": {
+          "name": "Tiskalnik",
+          "description": "Samo pri več tiskalnikih: ime tiskalnika, serijska številka ali id vnosa. Brez tega se uporabi prvi tiskalnik."
+        },
+        "print_id": {
+          "name": "Id tiska",
+          "description": "Id iz senzorja zadnjega tiska. Prazno: zadnji tisk."
+        }
+      }
+    },
+    "edit_print": {
+      "name": "Uredi tisk",
+      "description": "Popravi zabeleženi tisk: katera tuljava je natisnila kateri del in koliko gramov. Tuljave dobijo grame nazaj ali jih izgubijo.",
+      "fields": {
+        "printer": {
+          "name": "Tiskalnik",
+          "description": "Samo pri več tiskalnikih: ime tiskalnika, serijska številka ali id vnosa. Brez tega se uporabi prvi tiskalnik."
+        },
+        "print_id": {
+          "name": "Id tiska",
+          "description": "Id iz senzorja zadnjega tiska ali iz zgodovine."
+        },
+        "parts": {
+          "name": "Deli",
+          "description": "Seznam delov: reža, tuljava (id ali koda, prazno za filament brez tuljave) in grami."
+        },
+        "state": {
+          "name": "Rezultat",
+          "description": "Spremeni, kako se je tiskanje končalo: končano, neuspešno ali preklicano. Pustite prazno, da ostane nespremenjeno."
+        }
+      }
+    },
+    "get_inventory": {
+      "name": "Pridobi zalogo",
+      "description": "Vrne vse tuljave, reže in nedavne tiske.",
+      "fields": {
+        "printer": {
+          "name": "Tiskalnik",
+          "description": "Samo pri več tiskalnikih: ime tiskalnika, serijska številka ali id vnosa. Brez tega se uporabi prvi tiskalnik."
+        }
+      }
+    },
+    "mark_ordered": {
+      "name": "Označi kot naročeno",
+      "description": "Barvo, ki je zmanjkuje, označi kot naročeno. Kartica to pokaže in opomnik molči. Oznaka izgine, ko je barve spet dovolj.",
+      "fields": {
+        "key": {
+          "name": "Barva",
+          "description": "Ključ skupine barv s seznama tistih, ki jih zmanjkuje (material|barva|površina)."
+        },
+        "ordered": {
+          "name": "Naročeno",
+          "description": "Izklop odstrani oznako."
+        }
+      }
+    },
+    "backup": {
+      "name": "Varnostna kopija",
+      "description": "Vrne celotno zalogo kot varnostno kopijo (tuljave, znamke, materiali, predloge, reže, tiski, mesečna statistika) ali jo shrani v datoteko.",
+      "fields": {
+        "save_file": {
+          "name": "Shrani v datoteko",
+          "description": "Shrani v config/bambu_filament_organiser/backups namesto vračanja."
+        }
+      }
+    },
+    "restore": {
+      "name": "Obnovi",
+      "description": "Zamenja zalogo z varnostno kopijo. Trenutno stanje se najprej shrani v datoteko.",
+      "fields": {
+        "backup": {
+          "name": "Varnostna kopija",
+          "description": "Vsebina datoteke varnostne kopije."
+        }
+      }
+    },
+    "save_maintenance": {
+      "name": "Shrani nalogo vzdrževanja",
+      "description": "Doda nalogo vzdrževanja tiskalnika ali spremeni, kako pogosto je potrebna. Ure tiskanja izhajajo iz zabeleženih tiskov.",
+      "fields": {
+        "printer": {
+          "name": "Tiskalnik",
+          "description": "Ime tiskalnika ali ID vnosa. Pustite prazno za prvi tiskalnik."
+        },
+        "task": {
+          "name": "Naloga",
+          "description": "ID obstoječe naloge za spremembo. Pustite prazno za novo."
+        },
+        "kind": {
+          "name": "Vrsta",
+          "description": "plate (očistiti ploščo), lube (podmazati vodila), nozzle (preveriti šobo) ali custom."
+        },
+        "name": {
+          "name": "Ime",
+          "description": "Ime lastne naloge."
+        },
+        "every_h": {
+          "name": "Vsakih (ur)",
+          "description": "Ure tiskanja med dvema opomnikoma za nalogo. 0 izklopi opomnik."
+        }
+      }
+    },
+    "maintenance_done": {
+      "name": "Vzdrževanje opravljeno",
+      "description": "Označi nalogo vzdrževanja kot opravljeno zdaj in znova začne šteti ure tiskanja.",
+      "fields": {
+        "printer": {
+          "name": "Tiskalnik",
+          "description": "Ime tiskalnika ali ID vnosa. Pustite prazno za prvi tiskalnik."
+        },
+        "task": {
+          "name": "Naloga",
+          "description": "ID naloge."
+        }
+      }
+    },
+    "remove_maintenance": {
+      "name": "Odstrani nalogo vzdrževanja",
+      "description": "Izbriše nalogo vzdrževanja tiskalnika.",
+      "fields": {
+        "printer": {
+          "name": "Tiskalnik",
+          "description": "Ime tiskalnika ali ID vnosa. Pustite prazno za prvi tiskalnik."
+        },
+        "task": {
+          "name": "Naloga",
+          "description": "ID naloge."
+        }
+      }
+    },
+    "save_project": {
+      "name": "Shrani projekt",
+      "description": "Doda projekt (skupino tiskov s prodajno ceno) ali spremeni obstoječega.",
+      "fields": {
+        "project": {
+          "name": "Projekt",
+          "description": "ID obstoječega projekta za spremembo. Pustite prazno za novega."
+        },
+        "name": {
+          "name": "Ime",
+          "description": "Ime projekta."
+        },
+        "customer": {
+          "name": "Stranka",
+          "description": "Za koga so tiski."
+        },
+        "pieces": {
+          "name": "Kosi",
+          "description": "Koliko kosov projekt izdela (za ceno na kos)."
+        },
+        "extra": {
+          "name": "Drugi stroški",
+          "description": "Embalaža, delo in drugi stroški, prišteti stroškom tiskov."
+        },
+        "margin": {
+          "name": "Marža (%)",
+          "description": "Marža, prišteta skupnim stroškom za prodajno ceno."
+        },
+        "closed": {
+          "name": "Zaprto",
+          "description": "Zaprt projekt ne prejema novih tiskov."
+        },
+        "note": {
+          "name": "Opomba",
+          "description": "Prosto besedilo."
+        },
+        "active": {
+          "name": "Novi tiski gredo sem",
+          "description": "Vklopljeno: končani tiski se dodajo v ta projekt. Izklopljeno: to preneha, če je ta projekt aktiven."
+        }
+      }
+    },
+    "remove_project": {
+      "name": "Odstrani projekt",
+      "description": "Izbriše projekt. Njegovi tiski ostanejo, brez projekta.",
+      "fields": {
+        "project": {
+          "name": "Projekt",
+          "description": "ID projekta."
+        }
+      }
+    },
+    "set_print_project": {
+      "name": "Nastavi projekt tiska",
+      "description": "Doda zabeleženi tisk v projekt ali ga odstrani iz projekta.",
+      "fields": {
+        "print_id": {
+          "name": "Tisk",
+          "description": "ID tiska iz zgodovine tiskov."
+        },
+        "project": {
+          "name": "Projekt",
+          "description": "ID projekta. Pustite prazno, da tisk odstranite iz projekta."
+        }
+      }
+    },
+    "report": {
+      "name": "Mesečno poročilo",
+      "description": "Vrne tiske meseca s stroški in vsotami, za knjigovodstvo.",
+      "fields": {
+        "month": {
+          "name": "Mesec",
+          "description": "Mesec v obliki YYYY-MM."
+        }
+      }
+    }
+  }
+}

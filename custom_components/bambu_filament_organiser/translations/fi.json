@@ -68,7 +68,8 @@
           "fm_daily": "Tarkista Bambu Filament Manager joka päivä",
           "dry_days": "Kuivausmuistutus (päivää)",
           "humidity_sensor": "Kosteusanturi (valinnainen)",
-          "humidity_max": "Suurin kosteus (%)"
+          "humidity_max": "Suurin kosteus (%)",
+          "stock_check_days": "Varastotarkistuksen muistutus (päivää)"
         },
         "data_description": {
           "low_threshold": "Yhden värin grammat yhteensä (kaikki kelat, joilla on sama materiaali, väri ja pinta), joiden kohdalla saat varoituksen.",
@@ -86,7 +87,8 @@
           "fm_daily": "Kerran päivässä (klo 10.00) Filament Managerista tarkistetaan uudet kelat. Saat ilmoituksen, jossa on painike niiden lisäämiseen; mitään ei lisätä itsestään.",
           "dry_days": "Muistuttaa kuivaamaan AMS:ssä olevan kelan näin monen päivän kuluttua kelaeditorissa asetetusta kuivauspäivästä. 0 poistaa käytöstä.",
           "humidity_sensor": "Kosteus filamentin luona, esim. AMS:n kosteus tai kuivauslaatikon anturi. Näytetään kortilla, ja saat ilmoituksen, kun se on liian korkea.",
-          "humidity_max": "Tätä kosteampana saat ilmoituksen."
+          "humidity_max": "Tätä kosteampana saat ilmoituksen.",
+          "stock_check_days": "Muistuttaa kerran viikossa punnitsemaan kelat, joita ei ole punnittu näin moneen päivään. 0 poistaa muistutuksen käytöstä."
         },
         "sections": {
           "notify_by_kind": {
@@ -101,7 +103,10 @@
               "slot": "Kela AMS:ssä (tuntematon tai määritetty automaattisesti)",
               "dry": "Aika kuivata filamentti",
               "humidity": "Kosteus on korkea",
-              "fm_new": "Uusia keloja Filament Managerissa"
+              "fm_new": "Uusia keloja Filament Managerissa",
+              "month_summary": "Kuukausittainen tulostusyhteenveto",
+              "maint": "Tulostimen huolto erääntyy",
+              "stock_check": "Aika punnita kelat"
             }
           }
         }
@@ -140,7 +145,17 @@
         "slot": "Kela AMS:ssä (tuntematon tai määritetty automaattisesti)",
         "dry": "Aika kuivata filamentti",
         "humidity": "Kosteus on korkea",
-        "fm_new": "Uusia keloja Filament Managerissa"
+        "fm_new": "Uusia keloja Filament Managerissa",
+        "month_summary": "Kuukausittainen tulostusyhteenveto",
+        "maint": "Tulostimen huolto erääntyy",
+        "stock_check": "Aika punnita kelat"
+      }
+    },
+    "print_state": {
+      "options": {
+        "finish": "Valmis",
+        "failed": "Epäonnistui",
+        "cancelled": "Peruttu"
       }
     }
   },
@@ -175,6 +190,21 @@
       },
       "month_cost": {
         "name": "Tulostuskulut tässä kuussa"
+      },
+      "week_cost": {
+        "name": "Tulostuskulut tällä viikolla"
+      },
+      "year_cost": {
+        "name": "Tulostuskulut tänä vuonna"
+      },
+      "month_waste": {
+        "name": "Hukkaan mennyt filamentti tässä kuussa"
+      },
+      "month_success_rate": {
+        "name": "Tulostusten onnistumisprosentti tässä kuussa"
+      },
+      "print_hours": {
+        "name": "Tulostustunnit"
       }
     },
     "select": {
@@ -191,6 +221,9 @@
       },
       "mismatch_ext": {
         "name": "Ulkoisen kelan {n} tarkistus"
+      },
+      "maintenance": {
+        "name": "Huolto erääntyy"
       }
     }
   },
@@ -248,6 +281,21 @@
     },
     "bad_backup": {
       "message": "Tämä ei ole Bambu Auto Filament Organiserin varmuuskopio."
+    },
+    "task_not_found": {
+      "message": "Huoltotehtävää ei löytynyt."
+    },
+    "bad_task_kind": {
+      "message": "Tehtävän tyypin on oltava plate, lube, nozzle tai custom."
+    },
+    "task_name": {
+      "message": "Mukautetulle huoltotehtävälle on annettava nimi."
+    },
+    "project_not_found": {
+      "message": "Projektia ei löytynyt."
+    },
+    "project_name": {
+      "message": "Projektille on annettava nimi."
     }
   },
   "services": {
@@ -428,6 +476,10 @@
         "archived": {
           "name": "Arkistoitu",
           "description": "Piilottaa kelan varastosta."
+        },
+        "weighed": {
+          "name": "Punnittu",
+          "description": "Päivä, jolloin kela punnittiin viimeksi (YYYY-MM-DD). Asetetaan automaattisesti, kun punnitset kelan tai muutat jäljellä olevaa painoa."
         }
       }
     },
@@ -678,6 +730,10 @@
         "parts": {
           "name": "Osat",
           "description": "Osien luettelo: paikka, kela (tunnus tai koodi, tyhjä, jos filamentilla ei ole kelaa) ja grammat."
+        },
+        "state": {
+          "name": "Tulos",
+          "description": "Muuttaa tulostuksen lopputulosta: valmis, epäonnistui tai peruttu. Jätä tyhjäksi, jos haluat säilyttää sen."
         }
       }
     },
@@ -722,6 +778,136 @@
         "backup": {
           "name": "Varmuuskopio",
           "description": "Varmuuskopiotiedoston sisältö."
+        }
+      }
+    },
+    "save_maintenance": {
+      "name": "Tallenna huoltotehtävä",
+      "description": "Lisää tulostimelle huoltotehtävän tai muuttaa, kuinka usein se erääntyy. Tulostustunnit lasketaan tallennetuista tulostuksista.",
+      "fields": {
+        "printer": {
+          "name": "Tulostin",
+          "description": "Tulostimen nimi tai entry-tunnus. Jätä tyhjäksi, niin käytetään ensimmäistä tulostinta."
+        },
+        "task": {
+          "name": "Tehtävä",
+          "description": "Muutettavan tehtävän tunnus. Jätä tyhjäksi, niin lisätään uusi."
+        },
+        "kind": {
+          "name": "Tyyppi",
+          "description": "plate (puhdista alusta), lube (voitele tangot), nozzle (tarkista suutin) tai custom."
+        },
+        "name": {
+          "name": "Nimi",
+          "description": "Mukautetun tehtävän nimi."
+        },
+        "every_h": {
+          "name": "Joka (tuntia)",
+          "description": "Tulostustunnit kahden erääntymisen välillä. 0 poistaa muistutuksen käytöstä."
+        }
+      }
+    },
+    "maintenance_done": {
+      "name": "Huolto tehty",
+      "description": "Merkitsee huoltotehtävän tehdyksi nyt ja aloittaa tulostustuntien laskennan alusta.",
+      "fields": {
+        "printer": {
+          "name": "Tulostin",
+          "description": "Tulostimen nimi tai entry-tunnus. Jätä tyhjäksi, niin käytetään ensimmäistä tulostinta."
+        },
+        "task": {
+          "name": "Tehtävä",
+          "description": "Tehtävän tunnus."
+        }
+      }
+    },
+    "remove_maintenance": {
+      "name": "Poista huoltotehtävä",
+      "description": "Poistaa tulostimen huoltotehtävän.",
+      "fields": {
+        "printer": {
+          "name": "Tulostin",
+          "description": "Tulostimen nimi tai entry-tunnus. Jätä tyhjäksi, niin käytetään ensimmäistä tulostinta."
+        },
+        "task": {
+          "name": "Tehtävä",
+          "description": "Tehtävän tunnus."
+        }
+      }
+    },
+    "save_project": {
+      "name": "Tallenna projekti",
+      "description": "Lisää projektin (joukko tulostuksia, joilla on myyntihinta) tai muuttaa olemassa olevaa.",
+      "fields": {
+        "project": {
+          "name": "Projekti",
+          "description": "Muutettavan projektin tunnus. Jätä tyhjäksi, niin lisätään uusi."
+        },
+        "name": {
+          "name": "Nimi",
+          "description": "Projektin nimi."
+        },
+        "customer": {
+          "name": "Asiakas",
+          "description": "Kenelle tulostukset tehdään."
+        },
+        "pieces": {
+          "name": "Kappaleet",
+          "description": "Montako kappaletta projektista tulee (kappalehintaa varten)."
+        },
+        "extra": {
+          "name": "Muut kulut",
+          "description": "Pakkaus, työ ja muut kulut, jotka lisätään tulostusten kustannuksiin."
+        },
+        "margin": {
+          "name": "Kate (%)",
+          "description": "Kate, joka lisätään kokonaiskustannuksiin myyntihinnan saamiseksi."
+        },
+        "closed": {
+          "name": "Suljettu",
+          "description": "Suljettuun projektiin ei tule uusia tulostuksia."
+        },
+        "note": {
+          "name": "Muistiinpano",
+          "description": "Vapaa teksti."
+        },
+        "active": {
+          "name": "Uudet tulostukset tähän",
+          "description": "Päällä: valmistuneet tulostukset lisätään tähän projektiin. Pois: lopettaa sen, jos tämä projekti on aktiivinen."
+        }
+      }
+    },
+    "remove_project": {
+      "name": "Poista projekti",
+      "description": "Poistaa projektin. Sen tulostukset säilyvät, mutta ilman projektia.",
+      "fields": {
+        "project": {
+          "name": "Projekti",
+          "description": "Projektin tunnus."
+        }
+      }
+    },
+    "set_print_project": {
+      "name": "Aseta tulostuksen projekti",
+      "description": "Lisää tallennetun tulostuksen projektiin tai poistaa sen projektista.",
+      "fields": {
+        "print_id": {
+          "name": "Tulostus",
+          "description": "Tulostuksen tunnus tulostushistoriasta."
+        },
+        "project": {
+          "name": "Projekti",
+          "description": "Projektin tunnus. Jätä tyhjäksi, niin tulostus poistetaan projektistaan."
+        }
+      }
+    },
+    "report": {
+      "name": "Kuukausiraportti",
+      "description": "Palauttaa kuukauden tulostukset kustannuksineen ja summineen kirjanpitoa varten.",
+      "fields": {
+        "month": {
+          "name": "Kuukausi",
+          "description": "Kuukausi muodossa YYYY-MM."
         }
       }
     }

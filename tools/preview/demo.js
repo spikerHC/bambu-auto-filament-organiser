@@ -25,3 +25,79 @@ window.DATA.templates = [
   const p = {d00: "PLA Basic", d04: "PLA Basic", d19: "PLA Basic", d05: "PLA Matte", d06: "PETG HF", d17: "TPU 95A HF", d01: "PLA Pro", d18: "PLA Pro", d08: "PLA Pro", d09: "PLA+ 2.0", d02: "PETG Basic"};
   for (const sp of window.DATA.spools) if (p[sp.id]) sp.product = p[sp.id];
 })();
+// 1.5.0: print hours and maintenance, projects, price per kg, stock check, monthly report
+(() => {
+  const D = window.DATA;
+  D.print_hours = 137.4;
+  const task = (id, kind, every, used, last_at, name) => ({id, kind, name: name || "", every_h: every, last_h: +(137.4 - used).toFixed(1), last_at, used_h: used, left_h: +(every - used).toFixed(1), due: used >= every, pct: Math.round(used / every * 100)});
+  D.maint = [task("m1", "plate", 25, 27.5, "2026-11-12"), task("m3", "custom", 100, 61, "2026-10-02", "Clean the AMS gears"), task("m2", "lube", 200, 137.4, ""), task("m4", "nozzle", 500, 137.4, "")]
+    .sort((a, b) => a.left_h - b.left_h);
+  D.stock_days = 60;
+  // weighed dates: 3 active spools are older than 60 days or never weighed
+  const wd = {d01: 70, d04: 5, d05: 20, d07: null, d09: 95};
+  const day = n => { const x = new Date(); x.setDate(x.getDate() - n); return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, "0")}-${String(x.getDate()).padStart(2, "0")}`; };
+  for (const sp of D.spools) { const n = sp.id in wd ? wd[sp.id] : 10; if (n != null) sp.weighed = day(n); }
+  D.projects = [
+    {id: "pj1", name: "Craft fair planters", customer: "Market stall", pieces: 12, extra: 8.5, margin: 40, closed: false, note: "Packaging and labels included", created: "2026-11-01", prints: 2, grams: 153.6, hours: 6.2, material: 2.83, energy: 0.24, cost: 3.07, total_cost: 11.57, price: 16.2, price_piece: 1.35, profit: 4.63},
+    {id: "pj2", name: "Office cable clips", customer: "ACME s.r.o.", pieces: 50, extra: 0, margin: 30, closed: true, note: "", created: "2026-10-05", prints: 1, grams: 35.2, hours: 1.4, material: 0.62, energy: 0.05, cost: 0.67, total_cost: 0.67, price: 0.87, price_piece: 0.02, profit: 0.2},
+  ];
+  D.active_project = "pj1";
+  D.prints[0].project = "pj2"; D.prints[1].project = "pj1"; D.prints[2].project = "pj1";
+  // price per kg from the spool prices (same rule as logic.price_per_kg)
+  const grp = f => { const m = {}; for (const s of D.spools) if (s.price > 0 && s.net_g > 0) (m[f(s)] ||= []).push(s);
+    return Object.entries(m).map(([name, l]) => { const k = l.map(s => s.price / (s.net_g / 1000)); return {name, spools: l.length, avg: +(l.reduce((a, s) => a + s.price, 0) / (l.reduce((a, s) => a + s.net_g, 0) / 1000)).toFixed(2), min: +Math.min(...k).toFixed(2), max: +Math.max(...k).toFixed(2)}; }).sort((a, b) => a.avg - b.avg); };
+  D.price_kg = {brand: grp(s => s.brand || ""), type: grp(s => `${s.brand || ""} ${s.product || s.material}`.trim())};
+  // answer of the report service
+  window.demoReport = month => {
+    const mo = ts => { const x = new Date(ts * 1000); return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, "0")}`; };
+    const ps = D.prints.filter(p => mo(p.ended) === month);
+    const pn = id => (D.projects.find(x => x.id === id) || {}).name || "";
+    const prints = ps.map(p => ({ended: p.ended, printer: D.printer.name, name: p.name, state: p.state, grams: p.total_g, hours: +(p.total_g / 25).toFixed(2), material: p.cost.material, energy: p.cost.energy, total: p.cost.total, project: pn(p.project)}));
+    const sum = k => +prints.reduce((a, p) => a + p[k], 0).toFixed(2), agg = f => { const m = {}; ps.forEach(p => p.parts.forEach(x => { const sp = D.spools.find(s => s.id === x.spool_id); if (!sp) return; const e = m[f(sp)] ||= [f(sp), 0, 0]; e[1] += x.grams; e[2] += x.grams * sp.price / sp.net_g; })); return Object.values(m).map(e => [e[0], +e[1].toFixed(1), +e[2].toFixed(2)]).sort((a, b) => b[1] - a[1]); };
+    const byp = {}; ps.forEach(p => { if (p.project) { const e = byp[p.project] ||= [pn(p.project), 0, 0, 0]; e[1]++; e[2] += p.total_g; e[3] += p.cost.total; } });
+    return {month, currency: D.currency, printers: [D.printer.name], prints, totals: {prints: prints.length, grams: sum("grams"), hours: sum("hours"), material: sum("material"), energy: sum("energy"), total: sum("total"), kwh: +ps.reduce((a, p) => a + p.cost.kwh, 0).toFixed(2)},
+      by_material: agg(s => s.material), by_brand: agg(s => s.brand), by_project: Object.values(byp)};
+  };
+})();
+
+// statistics 1.5.0: failed and cancelled prints, several months, a days map of the last 10 weeks, top lists (dates relative to today)
+(() => {
+  const D = window.DATA, now = Date.now() / 1000;
+  // history: move the demo prints so the newest ended 3 hours ago, add failed and cancelled ones with colours
+  const shift = now - 3 * 3600 - D.prints[0].ended;
+  D.prints.forEach(p => { p.ended += shift; (p.parts || []).forEach(x => { const sp = D.spools.find(s => s.id === x.spool_id); if (sp) Object.assign(x, {material: sp.material, brand: sp.brand, color: sp.color, color_name: sp.color_name}); }); });
+  D.prints.splice(2, 0, {id: "pc1", name: "Wall hook (stopped)", state: "cancelled", factor: 0.2, ended: now - 30 * 3600, total_g: 6.4, parts: [{code: "G-RED-SUN", grams: 6.4, spool_id: "d02", slot: "3", material: "PETG", brand: "Sunlu", color: "#C8202A", color_name: "Red"}], unassigned_g: 0,
+    cost: {material: 0.1, energy: 0.02, kwh: 0.08, total: 0.12, energy_source: "estimate"}});
+  D.prints.find(p => p.id === "p2").state = "failed";
+  // days of the last 10 weeks (about 3 prints a day on most days)
+  const pad = n => String(n).padStart(2, "0"), key = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  const days = {}, months = {}, zero = () => ({grams: 0, prints: 0, cost: 0, material: 0, energy: 0, kwh: 0, ok: 0, failed: 0, cancelled: 0, waste_g: 0, waste_cost: 0});
+  const mats = [["PLA", "Bambu Lab", "#161616|Black"], ["PLA", "Polymaker", "#F4F4F2|White"], ["PETG", "Sunlu", "#C8202A|Red"], ["PLA Silk", "Polymaker", "#C9A43B|Silk Gold"], ["ASA", "Prusament", "#111111|Jet Black"], ["PLA", "Prusament", "#2B3A8C|Galaxy Blue"]];
+  for (let i = 0; i < 70; i++) {
+    const d = new Date(); d.setDate(d.getDate() - i);
+    if ((i * 7) % 5 === 0 && i > 0) continue;
+    const n = 1 + (i * 3) % 4, r = days[key(d)] = zero(), m = months[key(d).slice(0, 7)] ||= Object.assign(zero(), {mat: {}, brand: {}, col: {}, top: []});
+    for (let j = 0; j < n; j++) {
+      const g = 12 + ((i * 31 + j * 17) % 90), st = (i * 5 + j) % 11 === 0 ? "failed" : (i * 3 + j) % 13 === 0 ? "cancelled" : "finish", f = st === "finish" ? 1 : 0.4;
+      const mat = +(g * f * 0.021).toFixed(2), en = +(0.05 + g * f * 0.002).toFixed(2), [mn, br, col] = mats[(i + j) % mats.length], g2 = +(g * f).toFixed(1);
+      for (const t of [r, m]) {
+        t.grams += g2; t.prints++; t.material += mat; t.energy += en; t.cost += mat + en; t.kwh += en * 5;
+        if (st === "finish") t.ok++; else { t[st]++; t.waste_g += g2; t.waste_cost += mat + en; }
+      }
+      const add = (o, k) => { const v = o[k] ||= [0, 0, 0]; v[0] += g2; v[1] += mat + en; v[2] += st === "finish" ? 0 : g2; };
+      add(m.mat, mn); add(m.brand, br); add(m.col, col);
+      m.top.push({id: `x${i}${j}`, name: ["Desk organizer", "Lamp shade", "Gear set", "Vase", "Planter"][(i + j) % 5], cost: +(mat + en).toFixed(2), grams: g2, ended: now - i * 86400 - j * 3600, state: st});
+    }
+  }
+  const round = o => { for (const k of Object.keys(o)) if (typeof o[k] === "number") o[k] = Math.round(o[k] * 100) / 100; return o; };
+  Object.values(days).forEach(round);
+  Object.values(months).forEach(m => { round(m); m.top = m.top.sort((a, b) => b.cost - a.cost).slice(0, 5); for (const dm of ["mat", "brand", "col"]) for (const v of Object.values(m[dm])) v.forEach((x, i) => v[i] = Math.round(x * 100) / 100); });
+  // one old month without the new fields (data from before 1.5.0)
+  const older = D.stats[0].months["2026-09"];
+  D.stats[0].months = Object.assign({}, months, {"2026-09": older}); D.stats[0].days = days;
+  // the second printer: a few days, only its own months
+  const p2 = D.stats[1], d1 = new Date(), k1 = key(d1), k2 = key(new Date(d1.getTime() - 86400000));
+  p2.months = {[k1.slice(0, 7)]: Object.assign(zero(), {grams: 220, prints: 4, cost: 4.1, material: 3.8, energy: 0.3, ok: 3, failed: 1, waste_g: 30, waste_cost: 0.6, mat: {PETG: [220, 4.1, 30]}, brand: {Sunlu: [220, 4.1, 30]}, col: {"#C8202A|Red": [220, 4.1, 30]}, top: [{id: "q1", name: "Spool holder", cost: 1.9, grams: 100, ended: now - 3600, state: "finish"}]})};
+  p2.days = {[k1]: Object.assign(zero(), {grams: 120, prints: 2, cost: 2.2, material: 2, energy: 0.2, ok: 2}), [k2]: Object.assign(zero(), {grams: 100, prints: 2, cost: 1.9, material: 1.8, energy: 0.1, ok: 1, failed: 1, waste_g: 30, waste_cost: 0.6})};
+  D.months = [{month: Object.keys(months).sort().pop(), grams: 1284.6, prints: 19, cost: 24.85, material: 22.9, energy: 1.95, kwh: 9.7}];
+})();

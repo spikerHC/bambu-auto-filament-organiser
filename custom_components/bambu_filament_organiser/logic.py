@@ -334,7 +334,7 @@ _CJK_SHADE = [("浅", "Light"), ("淡", "Light"), ("明るい", "Light"), ("ラ�
 
 
 def _latin_color(name: Any) -> str:
-    """English colour name for a name written without Latin letters (Russian, Chinese, Japanese)."""
+    """English colour name for a name written without Latin letters (Cyrillic, Greek, Chinese, Japanese, Korean, Thai)."""
     text = str(name or "").strip()
     low = text.lower()
     en = _COLOR_NAMES["en"]
@@ -345,6 +345,11 @@ def _latin_color(name: Any) -> str:
         light = names[12].lower()
         if low.startswith(light):
             rest = low[len(light):].strip()
+            for i, word in enumerate(names[:12]):
+                if rest == word.lower():
+                    return f"Light {en[i]}"
+        if low.endswith(light) and low != light:  # Thai puts "light" after the colour
+            rest = low[: -len(light)].strip()
             for i, word in enumerate(names[:12]):
                 if rest == word.lower():
                     return f"Light {en[i]}"
@@ -626,7 +631,9 @@ def notice_kind(notice_id: str) -> str | None:
     if nid in NOTIFY_KINDS:
         return nid
     head = nid.split("_", 1)[0]
-    return head if head in ("low", "empty", "slot") else None
+    if nid == "stock_check":
+        return "stock_check"
+    return head if head in ("low", "empty", "slot", "maint") else None
 
 
 def duration_text(seconds: Any) -> str:
@@ -759,12 +766,31 @@ _COLOR_NAMES = {
     "nb": ["Hvit", "Svart", "Lysegrå", "Grå", "Rød", "Oransje", "Gul", "Grønn", "Turkis", "Blå", "Lilla", "Rosa", "Lyse"],
     "fi": ["Valkoinen", "Musta", "Vaaleanharmaa", "Harmaa", "Punainen", "Oranssi", "Keltainen", "Vihreä", "Turkoosi", "Sininen", "Violetti", "Pinkki", "Vaalean"],
     "is": ["Hvítt", "Svart", "Ljósgrátt", "Grátt", "Rautt", "Appelsínugult", "Gult", "Grænt", "Grænblátt", "Blátt", "Fjólublátt", "Bleikt", "Ljós"],
+    "uk": ["Білий", "Чорний", "Світло-сірий", "Сірий", "Червоний", "Помаранчевий", "Жовтий", "Зелений", "Бірюзовий", "Синій", "Фіолетовий", "Рожевий", "Світлий"],
+    "hu": ["Fehér", "Fekete", "Világosszürke", "Szürke", "Piros", "Narancs", "Sárga", "Zöld", "Türkiz", "Kék", "Lila", "Rózsaszín", "Világos"],
+    "ko": ["흰색", "검은색", "밝은 회색", "회색", "빨간색", "주황색", "노란색", "초록색", "청록색", "파란색", "보라색", "분홍색", "밝은"],
+    "zh-Hant": ["白色", "黑色", "淺灰色", "灰色", "紅色", "橙色", "黃色", "綠色", "青色", "藍色", "紫色", "粉紅色", "淺"],
+    "tr": ["Beyaz", "Siyah", "Açık gri", "Gri", "Kırmızı", "Turuncu", "Sarı", "Yeşil", "Turkuaz", "Mavi", "Mor", "Pembe", "Açık"],
+    "hr": ["Bijela", "Crna", "Svijetlosiva", "Siva", "Crvena", "Narančasta", "Žuta", "Zelena", "Tirkizna", "Plava", "Ljubičasta", "Ružičasta", "Svijetlo"],
+    "sl": ["Bela", "Črna", "Svetlo siva", "Siva", "Rdeča", "Oranžna", "Rumena", "Zelena", "Turkizna", "Modra", "Vijolična", "Roza", "Svetlo"],
+    "sr": ["Бела", "Црна", "Светлосива", "Сива", "Црвена", "Наранџаста", "Жута", "Зелена", "Тиркизна", "Плава", "Љубичаста", "Розе", "Светло"],
+    "sr-Latn": ["Bela", "Crna", "Svetlosiva", "Siva", "Crvena", "Narandžasta", "Žuta", "Zelena", "Tirkizna", "Plava", "Ljubičasta", "Roze", "Svetlo"],
+    "bg": ["Бял", "Черен", "Светлосив", "Сив", "Червен", "Оранжев", "Жълт", "Зелен", "Тюркоазен", "Син", "Лилав", "Розов", "Светло"],
+    "el": ["Λευκό", "Μαύρο", "Ανοιχτό γκρι", "Γκρι", "Κόκκινο", "Πορτοκαλί", "Κίτρινο", "Πράσινο", "Τιρκουάζ", "Μπλε", "Μωβ", "Ροζ", "Ανοιχτό"],
+    "lt": ["Balta", "Juoda", "Šviesiai pilka", "Pilka", "Raudona", "Oranžinė", "Geltona", "Žalia", "Turkio", "Mėlyna", "Violetinė", "Rožinė", "Šviesiai"],
+    "lv": ["Balts", "Melns", "Gaiši pelēks", "Pelēks", "Sarkans", "Oranžs", "Dzeltens", "Zaļš", "Tirkīzs", "Zils", "Violets", "Rozā", "Gaiši"],
+    "et": ["Valge", "Must", "Helehall", "Hall", "Punane", "Oranž", "Kollane", "Roheline", "Türkiis", "Sinine", "Lilla", "Roosa", "Hele"],
+    "ca": ["Blanc", "Negre", "Gris clar", "Gris", "Vermell", "Taronja", "Groc", "Verd", "Turquesa", "Blau", "Lila", "Rosa", "Clar"],
+    "vi": ["Trắng", "Đen", "Xám nhạt", "Xám", "Đỏ", "Cam", "Vàng", "Xanh lá", "Xanh ngọc", "Xanh dương", "Tím", "Hồng", "Nhạt"],
+    "id": ["Putih", "Hitam", "Abu-abu muda", "Abu-abu", "Merah", "Oranye", "Kuning", "Hijau", "Toska", "Biru", "Ungu", "Merah muda", "Muda"],
+    "th": ["ขาว", "ดำ", "เทาอ่อน", "เทา", "แดง", "ส้ม", "เหลือง", "เขียว", "เขียวอมฟ้า", "น้ำเงิน", "ม่วง", "ชมพู", "อ่อน"],
 }
-_NO_SPACE = {"zh", "ja"}
-# where "light" goes: after the colour (Rosso chiaro), or joined to it (Hellrot)
-_LIGHT_AFTER = {"fr", "es", "it", "ro", "pt", "pt-BR"}
-_LIGHT_JOINED = {"de", "nl", "sv", "da", "nb", "fi", "is"}
-_LANG_ALIAS = {"nn": "nb", "no": "nb"}
+_NO_SPACE = {"zh", "zh-Hant", "ja"}
+# where "light" goes: after the colour (Rosso chiaro), joined to it (Hellrot), or after it without a space (Thai)
+_LIGHT_AFTER = {"fr", "es", "it", "ro", "pt", "pt-BR", "ca", "vi", "id"}
+_LIGHT_JOINED = {"de", "nl", "sv", "da", "nb", "fi", "is", "hu", "hr", "sr", "sr-Latn", "bg", "et"}
+_LIGHT_AFTER_JOINED = {"th"}
+_LANG_ALIAS = {"nn": "nb", "no": "nb", "zh-TW": "zh-Hant", "zh-HK": "zh-Hant"}
 
 
 def lang_key(language: str | None, table: dict) -> str:
@@ -809,6 +835,8 @@ def guess_color_name(hex_value: Any, language: str = "en") -> str:
             name = f"{names[12]}{name}"
         elif lang in _LIGHT_AFTER:
             name = f"{name} {names[12].lower()}"
+        elif lang in _LIGHT_AFTER_JOINED:
+            name = f"{name}{names[12]}"
         elif lang in _LIGHT_JOINED:
             name = f"{names[12]}{name.lower()}"
         else:
@@ -1009,7 +1037,7 @@ def migrate_codes(spools: list[dict], custom: dict[str, str] | None = None) -> l
     return out
 
 
-_TRUE = {"1", "true", "yes", "y", "x", "ano", "áno", "ja", "oui", "si", "sí", "tak", "да", "on", "是", "はい", "da", "já", "kyllä", "sim", "sì"}
+_TRUE = {"1", "true", "yes", "y", "x", "ano", "áno", "ja", "oui", "si", "sí", "tak", "да", "on", "是", "はい", "da", "já", "kyllä", "sim", "sì", "так", "igen", "예", "네", "evet", "ναι", "taip", "jā", "jah", "có", "ya", "ใช่", "是的"}
 
 
 def truthy(value: Any) -> bool:
@@ -1019,26 +1047,105 @@ def truthy(value: Any) -> bool:
     return str(value or "").strip().lower() in _TRUE
 
 
-def add_to_month(months: dict[str, dict], key: str, record: dict, sign: int = 1) -> None:
-    """Add (or with sign -1 take away) one print in the monthly totals, also per material and per brand."""
-    m = months.setdefault(key, {"grams": 0.0, "prints": 0, "cost": 0.0, "material": 0.0, "energy": 0.0, "kwh": 0.0, "mat": {}, "brand": {}})
+TOP_PRINTS = 5
+STAT_KEYS = ("grams", "prints", "cost", "material", "energy", "kwh", "ok", "failed", "cancelled", "waste_g", "waste_cost")
+
+
+def ok_prints(m: dict) -> int:
+    """Successful prints of a month or day; totals from before 1.5 have no 'ok'."""
+    if "ok" in m:
+        return int(m["ok"])
+    return max(0, int(m.get("prints") or 0) - int(m.get("failed") or 0) - int(m.get("cancelled") or 0))
+
+
+def _add_totals(m: dict, record: dict, sign: int) -> None:
+    """Grams, counts, costs and waste of one print in a month or day dict (shared by add_to_month/add_to_day)."""
+    if "ok" not in m:
+        m["ok"] = ok_prints(m)
+    for k in ("failed", "cancelled", "waste_g", "waste_cost"):
+        m.setdefault(k, 0)
     cost = record.get("cost") or {}
-    m["grams"] = round(max(0.0, m["grams"] + sign * (num(record.get("total_g")) or 0.0)), 2)
+    state = record.get("state") or "finish"
+    grams = num(record.get("total_g")) or 0.0
+    m["grams"] = round(max(0.0, m["grams"] + sign * grams), 2)
     m["prints"] = max(0, m["prints"] + sign)
     for k, src in (("cost", "total"), ("material", "material"), ("energy", "energy"), ("kwh", "kwh")):
         m[k] = round(max(0.0, m[k] + sign * (num(cost.get(src)) or 0.0)), 3)
+    which = state if state in ("failed", "cancelled") else "ok"
+    m[which] = max(0, m[which] + sign)
+    if which != "ok":  # what a failed or cancelled print used is wasted
+        m["waste_g"] = round(max(0.0, m["waste_g"] + sign * grams), 2)
+        m["waste_cost"] = round(max(0.0, m["waste_cost"] + sign * (num(cost.get("total")) or 0.0)), 3)
+
+
+def _new_period() -> dict:
+    return {"grams": 0.0, "prints": 0, "cost": 0.0, "material": 0.0, "energy": 0.0, "kwh": 0.0, "ok": 0, "failed": 0, "cancelled": 0, "waste_g": 0.0, "waste_cost": 0.0}
+
+
+def add_to_month(months: dict[str, dict], key: str, record: dict, sign: int = 1) -> None:
+    """Add (or with sign -1 take away) one print in the monthly totals, also per material, brand and colour, and the top list."""
+    m = months.setdefault(key, {**_new_period(), "mat": {}, "brand": {}, "col": {}, "top": []})
+    _add_totals(m, record, sign)
     add_breakdown(m, record, sign)
+    top = [t for t in m.get("top") or [] if t.get("id") != record.get("id") or not record.get("id")]
+    cost = num((record.get("cost") or {}).get("total")) or 0.0
+    if sign > 0 and record.get("id") and cost > 0:
+        top.append({"id": record["id"], "name": record.get("name") or "", "cost": round(cost, 2), "grams": round(num(record.get("total_g")) or 0.0, 2), "ended": record.get("ended"), "state": record.get("state") or "finish"})
+    m["top"] = sorted(top, key=lambda t: -(t.get("cost") or 0))[:TOP_PRINTS]
 
 
-def add_breakdown(m: dict, record: dict, sign: int = 1) -> None:
-    """Grams and filament cost of one print per material and per brand: {name: [grams, cost]}."""
-    for dim, field in (("mat", "material"), ("brand", "brand")):
+def add_to_day(days: dict[str, dict], key: str, record: dict, sign: int = 1) -> None:
+    """Same totals as a month for one local day ("YYYY-MM-DD"), without breakdown (for weeks and the charts)."""
+    d = days.setdefault(key, _new_period())
+    _add_totals(d, record, sign)
+    if d["prints"] <= 0 and d["grams"] <= 0 and d["cost"] <= 0:
+        days.pop(key)
+
+
+def prune_days(days: dict[str, dict], keep: int = 400) -> None:
+    """Keep only the newest `keep` days."""
+    for key in sorted(days, reverse=True)[keep:]:
+        days.pop(key)
+
+
+def sum_days(days: dict[str, dict], first_key: str, last_key: str) -> dict:
+    """Totals of the entries from first_key to last_key (inclusive; ISO keys, so days or months work)."""
+    out = _new_period()
+    for key, d in days.items():
+        if first_key <= key <= last_key:
+            for k in ("grams", "cost", "material", "energy", "kwh", "waste_g", "waste_cost"):
+                out[k] += num(d.get(k)) or 0.0
+            for k in ("prints", "failed", "cancelled"):
+                out[k] += int(d.get(k) or 0)
+            out["ok"] += ok_prints(d)
+    for k in ("grams", "waste_g"):
+        out[k] = round(out[k], 2)
+    for k in ("cost", "material", "energy", "kwh", "waste_cost"):
+        out[k] = round(out[k], 3)
+    return out
+
+
+def color_key(part: dict) -> str:
+    """Key of the colour breakdown: "#rrggbb|Name", "?" when the spool has neither."""
+    color, name = str(part.get("color") or "").strip().lower(), str(part.get("color_name") or "").strip()
+    return f"{color}|{name}" if color or name else "?"
+
+
+def add_breakdown(m: dict, record: dict, sign: int = 1, dims: tuple[str, ...] = ("mat", "brand", "col")) -> None:
+    """Grams, filament cost and wasted grams of one print per material, brand and colour: {name: [grams, cost, waste_g]}."""
+    wasted = (record.get("state") or "finish") != "finish"
+    for dim in dims:
         out = m.setdefault(dim, {})
         for part in record.get("parts") or []:
-            name = str(part.get(field) or "").strip() or "?"
-            row = out.setdefault(name, [0.0, 0.0])
-            row[0] = round(max(0.0, row[0] + sign * (num(part.get("grams")) or 0.0)), 2)
+            name = color_key(part) if dim == "col" else str(part.get("material" if dim == "mat" else "brand") or "").strip() or "?"
+            row = out.setdefault(name, [0.0, 0.0, 0.0])
+            if len(row) < 3:
+                row.append(0.0)
+            grams = num(part.get("grams")) or 0.0
+            row[0] = round(max(0.0, row[0] + sign * grams), 2)
             row[1] = round(max(0.0, row[1] + sign * (num(part.get("cost")) or 0.0)), 3)
+            if wasted:
+                row[2] = round(max(0.0, row[2] + sign * grams), 2)
             if row[0] <= 0 and row[1] <= 0:
                 out.pop(name)
 
@@ -1056,7 +1163,48 @@ def backfill_breakdown(months: dict[str, dict], prints: list[dict], spools: dict
             sp = spools.get(part.get("spool_id") or "") or {}
             part.setdefault("material", sp.get("material") or "")
             part.setdefault("brand", sp.get("brand") or "")
-        add_breakdown(months[key], rec)
+        add_breakdown(months[key], rec, dims=("mat", "brand"))
+
+
+def backfill_outcomes(months: dict[str, dict], days: dict[str, dict], prints: list[dict], spools: dict[str, dict], month_of, day_of) -> None:
+    """Stores from before 1.5: months without 'ok' get counts, waste, colours and top list from the prints still in
+    the history (older prints keep counting as successful); a store without days gets them from the history."""
+    todo = {k for k, m in months.items() if "ok" not in m}
+    for k in todo:
+        m = months[k]
+        m.update({"ok": m.get("prints", 0), "failed": 0, "cancelled": 0, "waste_g": 0.0, "waste_cost": 0.0, "col": {}, "top": []})
+    for rec in prints:
+        if rec.get("reverted") or not rec.get("ended"):
+            continue
+        for part in rec.get("parts") or []:
+            sp = spools.get(part.get("spool_id") or "") or {}
+            part.setdefault("color", sp.get("color") or "")
+            part.setdefault("color_name", sp.get("color_name") or "")
+        key = month_of(rec["ended"])
+        if key in todo:
+            m = months[key]
+            state = rec.get("state") or "finish"
+            cost = rec.get("cost") or {}
+            add_breakdown(m, rec, dims=("col",))
+            if state != "finish":
+                m["failed"] += 1
+                m["ok"] = max(0, m["ok"] - 1)
+                m["waste_g"] = round(m["waste_g"] + (num(rec.get("total_g")) or 0.0), 2)
+                m["waste_cost"] = round(m["waste_cost"] + (num(cost.get("total")) or 0.0), 3)
+                for dim in ("mat", "brand"):  # rows from before 1.5 have no waste column
+                    for part in rec.get("parts") or []:
+                        row = m.setdefault(dim, {}).get(str(part.get("material" if dim == "mat" else "brand") or "").strip() or "?")
+                        if row is not None:
+                            if len(row) < 3:
+                                row.append(0.0)
+                            row[2] = round(row[2] + (num(part.get("grams")) or 0.0), 2)
+            top = m["top"] + ([{"id": rec.get("id"), "name": rec.get("name") or "", "cost": round(num(cost.get("total")) or 0.0, 2), "grams": round(num(rec.get("total_g")) or 0.0, 2), "ended": rec["ended"], "state": state}] if rec.get("id") and (num(cost.get("total")) or 0) > 0 else [])
+            m["top"] = sorted(top, key=lambda t: -t["cost"])[:TOP_PRINTS]
+    if not days:
+        for rec in prints:
+            if not rec.get("reverted") and rec.get("ended"):
+                add_to_day(days, day_of(rec["ended"]), rec)
+        prune_days(days)
 
 
 def shortfalls(split: dict[str, float], remaining: dict[str, float | None]) -> list[tuple[str, float, float]]:
@@ -1109,3 +1257,151 @@ def map_backup_printers(saved: list[dict], current: list[tuple[str, str]]) -> di
     if len(rest_now) == 1 and len(rest_saved) == 1:
         out[rest_now[0]] = rest_saved[0]
     return out
+
+
+# ---- printer maintenance, projects, price per kg, stock check, report (1.5.0)
+
+
+def maint_status(tasks: dict, hours: float) -> list[dict]:
+    """Maintenance tasks with the print hours used since last done and left until due, the most urgent first."""
+    out = []
+    for t in (tasks or {}).values():
+        every = num(t.get("every_h")) or 0.0
+        used = max(0.0, (num(hours) or 0.0) - (num(t.get("last_h")) or 0.0))
+        out.append(
+            {
+                **t,
+                "every_h": every,
+                "used_h": round(used, 1),
+                "left_h": round(every - used, 1),
+                "due": every > 0 and used >= every,
+                "pct": round(used / every * 100) if every > 0 else 0,
+            }
+        )
+    return sorted(out, key=lambda t: (t["left_h"] if t["every_h"] > 0 else math.inf, str(t.get("id"))))
+
+
+def project_totals(project: dict, records: list[dict]) -> dict:
+    """Costs and selling price of a project from the prints assigned to it."""
+    pid = project.get("id")
+    mine = [r for r in records if r.get("project") == pid and not r.get("reverted")]
+    grams = sum(num(r.get("total_g")) or 0.0 for r in mine)
+    seconds = sum(max(0.0, (num(r.get("ended")) or 0.0) - (num(r.get("started")) or num(r.get("ended")) or 0.0)) for r in mine)
+    material = sum(num((r.get("cost") or {}).get("material")) or 0.0 for r in mine)
+    energy = sum(num((r.get("cost") or {}).get("energy")) or 0.0 for r in mine)
+    cost = sum(num((r.get("cost") or {}).get("total")) or 0.0 for r in mine)
+    extra = num(project.get("extra")) or 0.0
+    margin = num(project.get("margin"))
+    margin = 30.0 if margin is None else margin
+    pieces = max(1, int(num(project.get("pieces")) or 1))
+    total = cost + extra
+    price = total * (1 + margin / 100)
+    return {
+        "prints": len(mine),
+        "grams": round(grams, 1),
+        "hours": round(seconds / 3600, 2),
+        "material": round(material, 2),
+        "energy": round(energy, 2),
+        "cost": round(cost, 2),
+        "extra": round(extra, 2),
+        "total_cost": round(total, 2),
+        "price": round(price, 2),
+        "price_piece": round(price / pieces, 2),
+        "profit": round(price - total, 2),
+    }
+
+
+def _kg_rows(groups: dict[str, list[dict]]) -> list[dict]:
+    rows = []
+    for name, items in groups.items():
+        per = [(num(s["price"]) or 0.0) / ((num(s["net_g"]) or 1.0) / 1000) for s in items]
+        kg = sum((num(s["net_g"]) or 0.0) / 1000 for s in items)
+        total = sum(num(s["price"]) or 0.0 for s in items)
+        rows.append({"name": name, "spools": len(items), "avg": round(total / kg, 2), "min": round(min(per), 2), "max": round(max(per), 2)})
+    return sorted(rows, key=lambda r: (r["avg"], r["name"].lower()))
+
+
+def price_per_kg(spools: list[dict]) -> dict:
+    """Price per kg of what was bought, by brand and by brand + type (all spools, also empty ones)."""
+    by_brand: dict[str, list[dict]] = {}
+    by_type: dict[str, list[dict]] = {}
+    for s in spools:
+        if (num(s.get("price")) or 0) <= 0 or (num(s.get("net_g")) or 0) <= 0:
+            continue
+        brand = str(s.get("brand") or "").strip()
+        by_brand.setdefault(brand, []).append(s)
+        kind = str(s.get("product") or s.get("material") or "").strip()
+        by_type.setdefault(f"{brand} {kind}".strip(), []).append(s)
+    return {"brand": _kg_rows(by_brand), "type": _kg_rows(by_type)}
+
+
+def stale_spools(spools: list[dict], today: Any, days: int) -> list[dict]:
+    """Spools in stock that were not weighed for more than `days` days (or never), the oldest first."""
+    if not days or days <= 0:
+        return []
+    out = []
+    for s in spools:
+        if not is_active(s):
+            continue
+        d = days_since(s.get("weighed"), today) if s.get("weighed") else None
+        if d is None or d > days:
+            out.append({"id": s.get("id"), "code": s.get("code"), "days": d})
+    return sorted(out, key=lambda r: (0, 0, str(r["code"])) if r["days"] is None else (1, -r["days"], str(r["code"])))
+
+
+def report(month: str, printers: list[tuple[str, list[dict]]], projects: dict, month_of: Any) -> dict:
+    """The prints of a month (local time via month_of(timestamp)) with totals, for bookkeeping."""
+    rows: list[dict] = []
+    mats: dict[str, list[float]] = {}
+    brands: dict[str, list[float]] = {}
+    procs: dict[str, list[float]] = {}
+    totals = {"prints": 0, "grams": 0.0, "hours": 0.0, "material": 0.0, "energy": 0.0, "total": 0.0, "kwh": 0.0}
+    for printer, records in printers:
+        for r in records:
+            if r.get("reverted") or not r.get("ended") or month_of(r["ended"]) != month:
+                continue
+            cost = r.get("cost") or {}
+            grams = num(r.get("total_g")) or 0.0
+            hours = max(0.0, (r["ended"] - (num(r.get("started")) or r["ended"])) / 3600)
+            pname = str((projects.get(r.get("project")) or {}).get("name") or "")
+            row = {
+                "ended": r["ended"],
+                "printer": printer,
+                "name": r.get("name") or "",
+                "state": r.get("state") or "",
+                "grams": round(grams, 1),
+                "hours": round(hours, 2),
+                "material": round(num(cost.get("material")) or 0.0, 2),
+                "energy": round(num(cost.get("energy")) or 0.0, 2),
+                "total": round(num(cost.get("total")) or 0.0, 2),
+                "project": pname,
+            }
+            rows.append(row)
+            totals["prints"] += 1
+            totals["grams"] += grams
+            totals["hours"] += hours
+            totals["material"] += row["material"]
+            totals["energy"] += row["energy"]
+            totals["total"] += row["total"]
+            totals["kwh"] += num(cost.get("kwh")) or 0.0
+            for part in r.get("parts") or []:
+                g, c = num(part.get("grams")) or 0.0, num(part.get("cost")) or 0.0
+                for table, key in ((mats, part.get("material") or ""), (brands, part.get("brand") or "")):
+                    t = table.setdefault(key, [0.0, 0.0])
+                    t[0] += g
+                    t[1] += c
+            if pname:
+                t = procs.setdefault(pname, [0.0, 0.0, 0.0])
+                t[0] += 1
+                t[1] += grams
+                t[2] += row["total"]
+    rows.sort(key=lambda x: x["ended"])
+    by = lambda d: sorted(([k, round(v[0], 1), round(v[1], 2)] for k, v in d.items()), key=lambda x: -x[1])  # noqa: E731
+    return {
+        "month": month,
+        "prints": rows,
+        "totals": {k: round(v, 2) if isinstance(v, float) else v for k, v in totals.items()},
+        "by_material": by(mats),
+        "by_brand": by(brands),
+        "by_project": sorted(([k, int(v[0]), round(v[1], 1), round(v[2], 2)] for k, v in procs.items()), key=lambda x: -x[2]),
+    }

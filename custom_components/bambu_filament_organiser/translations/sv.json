@@ -68,7 +68,8 @@
           "fm_daily": "Kontrollera Bambu Filament Manager varje dag",
           "dry_days": "Torkningspåminnelse efter (dagar)",
           "humidity_sensor": "Fuktsensor (valfritt)",
-          "humidity_max": "Högsta luftfuktighet (%)"
+          "humidity_max": "Högsta luftfuktighet (%)",
+          "stock_check_days": "Påminnelse om lagerkontroll efter (dagar)"
         },
         "data_description": {
           "low_threshold": "Totalt antal gram av en färg (alla spolar med samma material, färg och yta) då du får en varning.",
@@ -86,7 +87,8 @@
           "fm_daily": "En gång om dagen (kl. 10:00) kontrolleras Filament Manager efter nya spolar. Du får en avisering med en knapp för att lägga till dem; ingenting läggs till av sig självt.",
           "dry_days": "Påminner dig om att torka en spole i AMS så här många dagar efter torkningsdatumet som angetts i spolredigeraren. 0 stänger av den.",
           "humidity_sensor": "Luftfuktigheten vid ditt filament, t.ex. AMS-fukten eller en sensor i din torklåda. Visas på kortet, med en avisering när den är för hög.",
-          "humidity_max": "Över den här luftfuktigheten får du en avisering."
+          "humidity_max": "Över den här luftfuktigheten får du en avisering.",
+          "stock_check_days": "Påminner dig en gång i veckan om att väga spolar som inte har vägts på så många dagar. 0 stänger av den."
         },
         "sections": {
           "notify_by_kind": {
@@ -101,7 +103,10 @@
               "slot": "Spole i AMS (okänd eller tilldelad automatiskt)",
               "dry": "Dags att torka filament",
               "humidity": "Hög luftfuktighet",
-              "fm_new": "Nya spolar i Filament Manager"
+              "fm_new": "Nya spolar i Filament Manager",
+              "month_summary": "Månatlig utskriftssammanfattning",
+              "maint": "Skrivarunderhåll är aktuellt",
+              "stock_check": "Dags att väga spolar"
             }
           }
         }
@@ -140,7 +145,17 @@
         "slot": "Spole i AMS (okänd eller tilldelad automatiskt)",
         "dry": "Dags att torka filament",
         "humidity": "Hög luftfuktighet",
-        "fm_new": "Nya spolar i Filament Manager"
+        "fm_new": "Nya spolar i Filament Manager",
+        "month_summary": "Månatlig utskriftssammanfattning",
+        "maint": "Skrivarunderhåll är aktuellt",
+        "stock_check": "Dags att väga spolar"
+      }
+    },
+    "print_state": {
+      "options": {
+        "finish": "Klar",
+        "failed": "Misslyckad",
+        "cancelled": "Avbruten"
       }
     }
   },
@@ -175,6 +190,21 @@
       },
       "month_cost": {
         "name": "Utskriftskostnader den här månaden"
+      },
+      "week_cost": {
+        "name": "Utskriftskostnader den här veckan"
+      },
+      "year_cost": {
+        "name": "Utskriftskostnader det här året"
+      },
+      "month_waste": {
+        "name": "Bortslösat filament den här månaden"
+      },
+      "month_success_rate": {
+        "name": "Lyckade utskrifter den här månaden"
+      },
+      "print_hours": {
+        "name": "Utskriftstimmar"
       }
     },
     "select": {
@@ -191,6 +221,9 @@
       },
       "mismatch_ext": {
         "name": "Kontroll extern spole {n}"
+      },
+      "maintenance": {
+        "name": "Underhåll är aktuellt"
       }
     }
   },
@@ -248,6 +281,21 @@
     },
     "bad_backup": {
       "message": "Det här är ingen säkerhetskopia av Bambu Auto Filament Organiser."
+    },
+    "task_not_found": {
+      "message": "Underhållsuppgiften hittades inte."
+    },
+    "bad_task_kind": {
+      "message": "Uppgiftstypen måste vara plate, lube, nozzle eller custom."
+    },
+    "task_name": {
+      "message": "En egen underhållsuppgift behöver ett namn."
+    },
+    "project_not_found": {
+      "message": "Projektet hittades inte."
+    },
+    "project_name": {
+      "message": "Ett projekt behöver ett namn."
     }
   },
   "services": {
@@ -428,6 +476,10 @@
         "archived": {
           "name": "Arkiverad",
           "description": "Döljer spolen i lagret."
+        },
+        "weighed": {
+          "name": "Vägd",
+          "description": "Datum då spolen vägdes senast (YYYY-MM-DD). Sätts automatiskt när du väger spolen eller ändrar den återstående vikten."
         }
       }
     },
@@ -678,6 +730,10 @@
         "parts": {
           "name": "Delar",
           "description": "Lista över delar: fack, spole (id eller kod, tomt för filament utan spole) och gram."
+        },
+        "state": {
+          "name": "Resultat",
+          "description": "Ändrar hur utskriften slutade: klar, misslyckad eller avbruten. Lämna tomt för att behålla."
         }
       }
     },
@@ -722,6 +778,136 @@
         "backup": {
           "name": "Säkerhetskopia",
           "description": "Innehållet i en säkerhetskopia."
+        }
+      }
+    },
+    "save_maintenance": {
+      "name": "Spara underhållsuppgift",
+      "description": "Lägger till en underhållsuppgift för en skrivare eller ändrar hur ofta den är aktuell. Utskriftstimmarna kommer från de registrerade utskrifterna.",
+      "fields": {
+        "printer": {
+          "name": "Skrivare",
+          "description": "Skrivarens namn eller post-id. Lämna tomt för den första skrivaren."
+        },
+        "task": {
+          "name": "Uppgift",
+          "description": "Id för en befintlig uppgift som ska ändras. Lämna tomt för att lägga till en ny."
+        },
+        "kind": {
+          "name": "Typ",
+          "description": "plate (rengör byggplattan), lube (smörj stängerna), nozzle (kontrollera nozzeln) eller custom."
+        },
+        "name": {
+          "name": "Namn",
+          "description": "Namn på en egen uppgift."
+        },
+        "every_h": {
+          "name": "Var (timmar)",
+          "description": "Utskriftstimmar mellan två tillfällen då uppgiften är aktuell. 0 stänger av påminnelsen."
+        }
+      }
+    },
+    "maintenance_done": {
+      "name": "Underhåll utfört",
+      "description": "Markerar en underhållsuppgift som utförd nu och börjar räkna utskriftstimmar på nytt.",
+      "fields": {
+        "printer": {
+          "name": "Skrivare",
+          "description": "Skrivarens namn eller post-id. Lämna tomt för den första skrivaren."
+        },
+        "task": {
+          "name": "Uppgift",
+          "description": "Uppgiftens id."
+        }
+      }
+    },
+    "remove_maintenance": {
+      "name": "Ta bort underhållsuppgift",
+      "description": "Tar bort en underhållsuppgift för en skrivare.",
+      "fields": {
+        "printer": {
+          "name": "Skrivare",
+          "description": "Skrivarens namn eller post-id. Lämna tomt för den första skrivaren."
+        },
+        "task": {
+          "name": "Uppgift",
+          "description": "Uppgiftens id."
+        }
+      }
+    },
+    "save_project": {
+      "name": "Spara projekt",
+      "description": "Lägger till ett projekt (en grupp utskrifter med ett försäljningspris) eller ändrar ett.",
+      "fields": {
+        "project": {
+          "name": "Projekt",
+          "description": "Id för ett befintligt projekt som ska ändras. Lämna tomt för att lägga till ett nytt."
+        },
+        "name": {
+          "name": "Namn",
+          "description": "Projektets namn."
+        },
+        "customer": {
+          "name": "Kund",
+          "description": "Vem utskrifterna är till."
+        },
+        "pieces": {
+          "name": "Antal",
+          "description": "Hur många delar projektet ger (för priset per del)."
+        },
+        "extra": {
+          "name": "Övriga kostnader",
+          "description": "Förpackning, arbete och andra kostnader som läggs till utskrifternas kostnad."
+        },
+        "margin": {
+          "name": "Marginal (%)",
+          "description": "Marginal som läggs på den totala kostnaden för att få försäljningspriset."
+        },
+        "closed": {
+          "name": "Avslutat",
+          "description": "Ett avslutat projekt får inga nya utskrifter."
+        },
+        "note": {
+          "name": "Anteckning",
+          "description": "Fri text."
+        },
+        "active": {
+          "name": "Nya utskrifter hamnar här",
+          "description": "På: färdiga utskrifter läggs i det här projektet. Av: stoppar det om det här projektet är det aktiva."
+        }
+      }
+    },
+    "remove_project": {
+      "name": "Ta bort projekt",
+      "description": "Tar bort ett projekt. Dess utskrifter finns kvar, utan projekt.",
+      "fields": {
+        "project": {
+          "name": "Projekt",
+          "description": "Projektets id."
+        }
+      }
+    },
+    "set_print_project": {
+      "name": "Ange projekt för en utskrift",
+      "description": "Lägger en registrerad utskrift i ett projekt eller tar bort den från ett.",
+      "fields": {
+        "print_id": {
+          "name": "Utskrift",
+          "description": "Id för utskriften i utskriftshistoriken."
+        },
+        "project": {
+          "name": "Projekt",
+          "description": "Projektets id. Lämna tomt för att ta bort utskriften från dess projekt."
+        }
+      }
+    },
+    "report": {
+      "name": "Månadsrapport",
+      "description": "Returnerar en månads utskrifter med kostnader och summor, för bokföringen.",
+      "fields": {
+        "month": {
+          "name": "Månad",
+          "description": "Månad som YYYY-MM."
         }
       }
     }
