@@ -67,9 +67,9 @@
           "power_sensor": "印表機插座的功率感測器（選填）",
           "fm_daily": "每天檢查 Bambu Filament Manager",
           "dry_days": "烘乾提醒間隔（天）",
-          "stock_check_days": "庫存檢查提醒（天數）",
           "humidity_sensor": "濕度感測器（選填）",
-          "humidity_max": "最高濕度（%）"
+          "humidity_max": "最高濕度（%）",
+          "stock_check_days": "庫存檢查提醒（天數）"
         },
         "data_description": {
           "low_threshold": "某一顏色（相同材料、顏色與表面的所有料盤）的總克數低於此值時發出提醒。",
@@ -86,9 +86,9 @@
           "power_sensor": "智慧插座的功率感測器（W）。其讀數會在每次列印時累加為 kWh，適用於沒有電能表或電能表更新很慢的插座。若同時設定了電能表，則使用電能表。",
           "fm_daily": "每天一次（10:00）檢查 Filament Manager 是否有新料盤。你會收到附有新增按鈕的通知；不會自動新增任何內容。",
           "dry_days": "在料盤編輯器中設定的烘乾日期過了這麼多天後，提醒你烘乾 AMS 中的料盤。設為 0 則關閉。",
-          "stock_check_days": "每週提醒一次，稱重超過這麼多天未稱重的料盤。0 表示關閉。",
           "humidity_sensor": "線材所在處的濕度，例如 AMS 濕度或乾燥箱中的感測器。顯示在卡片上，過高時會發送通知。",
-          "humidity_max": "濕度超過此值時會收到通知。"
+          "humidity_max": "濕度超過此值時會收到通知。",
+          "stock_check_days": "每週提醒一次，稱重超過這麼多天未稱重的料盤。0 表示關閉。"
         },
         "sections": {
           "notify_by_kind": {
@@ -104,6 +104,7 @@
               "dry": "該烘乾線材了",
               "humidity": "濕度過高",
               "fm_new": "Filament Manager 中的新料盤",
+              "month_summary": "每月列印彙總",
               "maint": "印表機需要保養",
               "stock_check": "該稱重料盤了"
             }
@@ -145,8 +146,16 @@
         "dry": "該烘乾線材了",
         "humidity": "濕度過高",
         "fm_new": "Filament Manager 中的新料盤",
+        "month_summary": "每月列印彙總",
         "maint": "印表機需要保養",
         "stock_check": "該稱重料盤了"
+      }
+    },
+    "print_state": {
+      "options": {
+        "finish": "已完成",
+        "failed": "失敗",
+        "cancelled": "已取消"
       }
     }
   },
@@ -181,6 +190,18 @@
       },
       "month_cost": {
         "name": "本月列印成本"
+      },
+      "week_cost": {
+        "name": "本週列印成本"
+      },
+      "year_cost": {
+        "name": "今年列印成本"
+      },
+      "month_waste": {
+        "name": "本月浪費的耗材"
+      },
+      "month_success_rate": {
+        "name": "本月列印成功率"
       },
       "print_hours": {
         "name": "列印時數"
@@ -709,6 +730,10 @@
         "parts": {
           "name": "部分",
           "description": "部分清單：槽位、料盤（ID 或代碼，無料盤的線材留空）和克數。"
+        },
+        "state": {
+          "name": "結果",
+          "description": "變更列印的結束方式：完成、失敗或已取消。留空則維持不變。"
         }
       }
     },

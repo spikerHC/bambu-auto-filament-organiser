@@ -67,9 +67,9 @@
           "power_sensor": "Sensor daya stopkontak printer (opsional)",
           "fm_daily": "Periksa Bambu Filament Manager setiap hari",
           "dry_days": "Pengingat pengeringan setelah (hari)",
-          "stock_check_days": "Pengingat cek stok setelah (hari)",
           "humidity_sensor": "Sensor kelembapan (opsional)",
-          "humidity_max": "Kelembapan tertinggi (%)"
+          "humidity_max": "Kelembapan tertinggi (%)",
+          "stock_check_days": "Pengingat cek stok setelah (hari)"
         },
         "data_description": {
           "low_threshold": "Total gram satu warna (semua spool dengan bahan, warna, dan permukaan yang sama) saat Anda mendapat peringatan.",
@@ -86,9 +86,9 @@
           "power_sensor": "Sensor daya (W) dari stopkontak pintar. Pembacaannya dijumlahkan menjadi kWh untuk setiap cetakan, untuk stopkontak tanpa meteran energi atau yang jarang diperbarui. Jika meteran energi juga diatur, meteran yang dipakai.",
           "fm_daily": "Sekali sehari (10:00) Filament Manager diperiksa untuk spool baru. Anda mendapat notifikasi dengan tombol untuk menambahkannya; tidak ada yang ditambahkan sendiri.",
           "dry_days": "Mengingatkan Anda mengeringkan spool di AMS sekian hari setelah tanggal pengeringan yang diatur di editor spool. 0 menonaktifkannya.",
-          "stock_check_days": "Mengingatkan seminggu sekali untuk menimbang spool yang belum ditimbang selama sekian hari. 0 untuk mematikan.",
           "humidity_sensor": "Kelembapan di dekat filamen Anda, mis. kelembapan AMS atau sensor di kotak pengering. Ditampilkan di kartu, dengan notifikasi saat terlalu tinggi.",
-          "humidity_max": "Di atas kelembapan ini Anda mendapat notifikasi."
+          "humidity_max": "Di atas kelembapan ini Anda mendapat notifikasi.",
+          "stock_check_days": "Mengingatkan seminggu sekali untuk menimbang spool yang belum ditimbang selama sekian hari. 0 untuk mematikan."
         },
         "sections": {
           "notify_by_kind": {
@@ -104,6 +104,7 @@
               "dry": "Saatnya mengeringkan filamen",
               "humidity": "Kelembapan tinggi",
               "fm_new": "Spool baru di Filament Manager",
+              "month_summary": "Ringkasan cetak bulanan",
               "maint": "Perawatan printer jatuh tempo",
               "stock_check": "Saatnya menimbang spool"
             }
@@ -145,8 +146,16 @@
         "dry": "Saatnya mengeringkan filamen",
         "humidity": "Kelembapan tinggi",
         "fm_new": "Spool baru di Filament Manager",
+        "month_summary": "Ringkasan cetak bulanan",
         "maint": "Perawatan printer jatuh tempo",
         "stock_check": "Saatnya menimbang spool"
+      }
+    },
+    "print_state": {
+      "options": {
+        "finish": "Selesai",
+        "failed": "Gagal",
+        "cancelled": "Dibatalkan"
       }
     }
   },
@@ -181,6 +190,18 @@
       },
       "month_cost": {
         "name": "Biaya cetak bulan ini"
+      },
+      "week_cost": {
+        "name": "Biaya cetak minggu ini"
+      },
+      "year_cost": {
+        "name": "Biaya cetak tahun ini"
+      },
+      "month_waste": {
+        "name": "Filamen terbuang bulan ini"
+      },
+      "month_success_rate": {
+        "name": "Tingkat keberhasilan cetak bulan ini"
       },
       "print_hours": {
         "name": "Jam cetak"
@@ -709,6 +730,10 @@
         "parts": {
           "name": "Bagian",
           "description": "Daftar bagian: slot, spool (id atau kode, kosong untuk filamen tanpa spool), dan gram."
+        },
+        "state": {
+          "name": "Hasil",
+          "description": "Mengubah cara cetakan berakhir: selesai, gagal, atau dibatalkan. Kosongkan untuk tetap seperti semula."
         }
       }
     },

@@ -67,9 +67,9 @@
           "power_sensor": "Tulostimen pistorasian tehoanturi (valinnainen)",
           "fm_daily": "Tarkista Bambu Filament Manager joka päivä",
           "dry_days": "Kuivausmuistutus (päivää)",
-          "stock_check_days": "Varastotarkistuksen muistutus (päivää)",
           "humidity_sensor": "Kosteusanturi (valinnainen)",
-          "humidity_max": "Suurin kosteus (%)"
+          "humidity_max": "Suurin kosteus (%)",
+          "stock_check_days": "Varastotarkistuksen muistutus (päivää)"
         },
         "data_description": {
           "low_threshold": "Yhden värin grammat yhteensä (kaikki kelat, joilla on sama materiaali, väri ja pinta), joiden kohdalla saat varoituksen.",
@@ -86,9 +86,9 @@
           "power_sensor": "Älypistorasian tehoanturi (W). Sen lukemat lasketaan yhteen kilowattitunneiksi jokaiselle tulosteelle, pistorasioille ilman energiamittaria tai sellaisille, joiden mittari päivittyy harvoin. Jos myös energiamittari on asetettu, käytetään mittaria.",
           "fm_daily": "Kerran päivässä (klo 10.00) Filament Managerista tarkistetaan uudet kelat. Saat ilmoituksen, jossa on painike niiden lisäämiseen; mitään ei lisätä itsestään.",
           "dry_days": "Muistuttaa kuivaamaan AMS:ssä olevan kelan näin monen päivän kuluttua kelaeditorissa asetetusta kuivauspäivästä. 0 poistaa käytöstä.",
-          "stock_check_days": "Muistuttaa kerran viikossa punnitsemaan kelat, joita ei ole punnittu näin moneen päivään. 0 poistaa muistutuksen käytöstä.",
           "humidity_sensor": "Kosteus filamentin luona, esim. AMS:n kosteus tai kuivauslaatikon anturi. Näytetään kortilla, ja saat ilmoituksen, kun se on liian korkea.",
-          "humidity_max": "Tätä kosteampana saat ilmoituksen."
+          "humidity_max": "Tätä kosteampana saat ilmoituksen.",
+          "stock_check_days": "Muistuttaa kerran viikossa punnitsemaan kelat, joita ei ole punnittu näin moneen päivään. 0 poistaa muistutuksen käytöstä."
         },
         "sections": {
           "notify_by_kind": {
@@ -104,6 +104,7 @@
               "dry": "Aika kuivata filamentti",
               "humidity": "Kosteus on korkea",
               "fm_new": "Uusia keloja Filament Managerissa",
+              "month_summary": "Kuukausittainen tulostusyhteenveto",
               "maint": "Tulostimen huolto erääntyy",
               "stock_check": "Aika punnita kelat"
             }
@@ -145,8 +146,16 @@
         "dry": "Aika kuivata filamentti",
         "humidity": "Kosteus on korkea",
         "fm_new": "Uusia keloja Filament Managerissa",
+        "month_summary": "Kuukausittainen tulostusyhteenveto",
         "maint": "Tulostimen huolto erääntyy",
         "stock_check": "Aika punnita kelat"
+      }
+    },
+    "print_state": {
+      "options": {
+        "finish": "Valmis",
+        "failed": "Epäonnistui",
+        "cancelled": "Peruttu"
       }
     }
   },
@@ -181,6 +190,18 @@
       },
       "month_cost": {
         "name": "Tulostuskulut tässä kuussa"
+      },
+      "week_cost": {
+        "name": "Tulostuskulut tällä viikolla"
+      },
+      "year_cost": {
+        "name": "Tulostuskulut tänä vuonna"
+      },
+      "month_waste": {
+        "name": "Hukkaan mennyt filamentti tässä kuussa"
+      },
+      "month_success_rate": {
+        "name": "Tulostusten onnistumisprosentti tässä kuussa"
       },
       "print_hours": {
         "name": "Tulostustunnit"
@@ -709,6 +730,10 @@
         "parts": {
           "name": "Osat",
           "description": "Osien luettelo: paikka, kela (tunnus tai koodi, tyhjä, jos filamentilla ei ole kelaa) ja grammat."
+        },
+        "state": {
+          "name": "Tulos",
+          "description": "Muuttaa tulostuksen lopputulosta: valmis, epäonnistui tai peruttu. Jätä tyhjäksi, jos haluat säilyttää sen."
         }
       }
     },

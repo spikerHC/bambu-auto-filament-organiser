@@ -150,6 +150,8 @@ def _empty_data() -> dict[str, Any]:
         "templates": {},
         "codes_v": CODES_VERSION,
         "months": {},
+        "days": {},
+        "summary_sent": "",
         "last_job": {},
         "print_s": 0.0,  # seconds of printing in total (print hours)
         "maint": {},  # maintenance tasks, see logic.maint_status
@@ -739,6 +741,7 @@ class FilamentManager:
         if snooze and min(snooze.values()) <= time.time():
             self._check_low()
             self.inv.save()
+        self._check_summary()
         if self.data["job"] is None:
             return
         self._energy_tick()
@@ -873,6 +876,7 @@ class FilamentManager:
             for record in self.data["prints"]:
                 if not record.get("reverted") and record.get("ended"):
                     logic.add_to_month(self.data["months"], self._month(record["ended"]), record)
+            self.data["stats_v"] = 1
 
     def _fill_own(self, data: dict[str, Any], had_hours: bool) -> None:
         """Print hours (summed from the recorded prints when this printer's store has none yet) and the default maintenance tasks."""
@@ -897,9 +901,67 @@ class FilamentManager:
         when = dt_util.utc_from_timestamp(ts) if ts else dt_util.utcnow()
         return dt_util.as_local(when).strftime("%Y-%m")
 
+    @staticmethod
+    def _day(ts: float | None = None) -> str:
+        when = dt_util.utc_from_timestamp(ts) if ts else dt_util.utcnow()
+        return dt_util.as_local(when).strftime("%Y-%m-%d")
+
+    def _stat_add(self, rec: dict, sign: int = 1) -> None:
+        """One print in (sign 1) or out of (-1) the monthly and daily totals."""
+        if rec.get("ended"):
+            logic.add_to_month(self.data["months"], self._month(rec["ended"]), rec, sign)
+            logic.add_to_day(self.data["days"], self._day(rec["ended"]), rec, sign)
+
     def stats(self) -> list[dict[str, Any]]:
-        """Monthly totals of every printer, for the statistics (per material, brand, printer, month and year)."""
-        return [{"printer": m.printer_name, "entry_id": m.entry.entry_id, "months": m.data["months"]} for m in self.inv.printers()]
+        """Monthly and daily totals of every printer, for the statistics (per material, brand, colour, printer, week, month, year)."""
+        return [{"printer": m.printer_name, "entry_id": m.entry.entry_id, "months": m.data["months"], "days": m.data["days"]} for m in self.inv.printers()]
+
+    def period_stats(self, period: str) -> dict[str, Any]:
+        """Totals of this week (from Monday), month or year in local time, for the sensors."""
+        today = dt_util.now().date()
+        if period == "week":
+            first = today - timedelta(days=today.weekday())
+            return logic.sum_days(self.data["days"], first.isoformat(), today.isoformat())
+        if period == "year":
+            return logic.sum_days(self.data["months"], f"{today.year}-01", f"{today.year}-12")
+        key = today.strftime("%Y-%m")
+        return logic.sum_days(self.data["months"], key, key)
+
+    def _check_summary(self) -> None:
+        """Once a month, from the 1st at 09:00: notify about the month before. Remembered even when the type is off."""
+        now = dt_util.now()
+        if now.day == 1 and now.hour < 9:
+            return
+        prev = (now.replace(day=1) - timedelta(days=1)).strftime("%Y-%m")
+        if (self.data.get("summary_sent") or "") >= prev:
+            return
+        self.data["summary_sent"] = prev
+        self._save_own()
+        m = self.data["months"].get(prev)
+        if not m or not m.get("prints") or not self.notify_on("month_summary"):
+            return
+        t = logic.sum_days({prev: m}, prev, prev)
+        money = lambda v: f"{t[v]:.2f} {self.currency}"  # noqa: E731
+        lang = self.language
+        self._notify(
+            "month_summary",
+            text(lang, "month_summary_title", month=prev),
+            text(
+                lang,
+                "month_summary_body",
+                month=prev,
+                prints=t["prints"],
+                grams=_g(t["grams"]),
+                cost=money("cost"),
+                material=money("material"),
+                energy=money("energy"),
+                rate=round(100 * t["ok"] / t["prints"]),
+                failed=t["failed"],
+                cancelled=t["cancelled"],
+                waste_g=_g(t["waste_g"]),
+                waste_cost=money("waste_cost"),
+            ),
+        )
 
     def month_stats(self, count: int = 12) -> list[dict[str, Any]]:
         """Monthly filament use and cost, newest first, the current month always included."""
@@ -942,6 +1004,10 @@ class FilamentManager:
         if not self.data.get("stats_v"):
             logic.backfill_breakdown(self.data["months"], self.data["prints"], self.data["spools"], self._month)
             self.data["stats_v"] = 1
+            self._save_own()
+        if (self.data.get("stats_v") or 0) < 2:  # 1.5: outcomes, waste, colours, top prints and days
+            logic.backfill_outcomes(self.data["months"], self.data["days"], self.data["prints"], self.data["spools"], self._month, self._day)
+            self.data["stats_v"] = 2
             self._save_own()
         # catch up with what happened while Home Assistant was off
         status = self.hass.states.get(self.entities.get(ROLE_STATUS, ""))
@@ -1059,7 +1125,7 @@ class FilamentManager:
             await self._finish_job(state)
         elif state == "idle" and self.data["job"] is not None and _usable(old) and old.state.lower() in RUNNING_STATES:
             # stopped without passing through finish/failed: count what was printed
-            await self._finish_job("failed")
+            await self._finish_job("cancelled")
 
     def _start_job(self) -> None:
         # until the print really starts, the printer still shows the progress and the grams of the
@@ -1278,6 +1344,7 @@ class FilamentManager:
         for part in record["parts"]:
             sp = self.data["spools"].get(part.get("spool_id") or "") or {}
             part["material"], part["brand"] = sp.get("material") or "", sp.get("brand") or ""
+            part["color"], part["color_name"] = sp.get("color") or "", sp.get("color_name") or ""
         record.update(
             {
                 "id": uuid.uuid4().hex[:10],
@@ -1292,8 +1359,10 @@ class FilamentManager:
         project = (self.data.get("projects") or {}).get(self.data.get("active_project") or "")
         if project and not project.get("closed"):
             record["project"] = project["id"]
+        # every attempt counts in the statistics; only prints with grams go into the history
+        self._stat_add(record)
+        logic.prune_days(self.data["days"])
         if record["total_g"] > 0:
-            logic.add_to_month(self.data["months"], self._month(record["ended"]), record)
             self.data["prints"].insert(0, record)
             del self.data["prints"][MAX_PRINTS:]
             self.data["print_count"] += 1
@@ -2351,12 +2420,11 @@ class FilamentManager:
                 spool["remaining_g"] = round((logic.num(spool.get("remaining_g")) or 0) + part["grams"], 1)
         self.data["unassigned_g"] = round(max(0.0, self.data["unassigned_g"] - (rec.get("unassigned_g") or 0)), 2)
         rec["reverted"] = True
-        if rec.get("ended"):
-            logic.add_to_month(self.data["months"], self._month(rec["ended"]), rec, -1)
+        self._stat_add(rec, -1)
         self._after_inventory_change()
         return rec
 
-    async def async_edit_print(self, print_id: str, parts: list[dict[str, Any]]) -> dict:
+    async def async_edit_print(self, print_id: str, parts: list[dict[str, Any]], state: str | None = None) -> dict:
         """Correct a recorded print: which spool printed each part and how many grams.
 
         The old spools get their grams back, the new ones lose them; costs and the month
@@ -2383,9 +2451,7 @@ class FilamentManager:
                 spool_id, code = spool["id"], spool.get("code")
             if grams > 0:
                 new_parts.append({"slot": str(item.get("slot") or ""), "spool_id": spool_id, "code": code, "grams": round(grams, 2)})
-        month = self._month(rec["ended"]) if rec.get("ended") else None
-        if month:
-            logic.add_to_month(self.data["months"], month, rec, -1)
+        self._stat_add(rec, -1)
         for part in rec.get("parts", []):
             spool = self.data["spools"].get(part.get("spool_id") or "")
             if spool is not None:
@@ -2403,6 +2469,7 @@ class FilamentManager:
         for part, cost in zip(new_parts, each):
             sp = self.data["spools"].get(part["spool_id"] or "") or {}
             part["cost"], part["material"], part["brand"] = cost, sp.get("material") or "", sp.get("brand") or ""
+            part["color"], part["color_name"] = sp.get("color") or "", sp.get("color_name") or ""
         cost = dict(rec.get("cost") or {})
         if cost:
             cost["material"] = round(material, 2)
@@ -2416,10 +2483,10 @@ class FilamentManager:
                 "total_g": round(sum(p["grams"] for p in new_parts), 2),
                 "cost": cost or rec.get("cost"),
                 "edited": True,
+                **({"state": state} if state else {}),
             }
         )
-        if month:
-            logic.add_to_month(self.data["months"], month, rec)
+        self._stat_add(rec)
         self._after_inventory_change()
         return rec
 

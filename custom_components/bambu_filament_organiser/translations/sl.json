@@ -67,9 +67,9 @@
           "power_sensor": "Senzor moči vtičnice tiskalnika (neobvezno)",
           "fm_daily": "Vsak dan preveri Bambu Filament Manager",
           "dry_days": "Opomnik za sušenje po (dneh)",
-          "stock_check_days": "Opomnik za pregled zaloge po (dneh)",
           "humidity_sensor": "Senzor vlage (neobvezno)",
-          "humidity_max": "Najvišja vlaga (%)"
+          "humidity_max": "Najvišja vlaga (%)",
+          "stock_check_days": "Opomnik za pregled zaloge po (dneh)"
         },
         "data_description": {
           "low_threshold": "Skupni grami ene barve (vse tuljave istega materiala, barve in površine), pri katerih prejmete opozorilo.",
@@ -86,9 +86,9 @@
           "power_sensor": "Senzor moči (W) pametne vtičnice. Njegove meritve se za vsak tisk seštevajo v kWh, za vtičnice brez števca energije ali s števcem, ki se redko posodablja. Če je nastavljen tudi števec energije, se uporabi števec.",
           "fm_daily": "Enkrat na dan (ob 10:00) se v Filament Managerju preveri, ali so nove tuljave. Prejmete obvestilo z gumbom za dodajanje; nič se ne doda samo.",
           "dry_days": "Opomni vas, da posušite tuljavo v AMS toliko dni po datumu sušenja, nastavljenem v urejevalniku tuljave. 0 izklopi.",
-          "stock_check_days": "Enkrat na teden vas opomni, naj stehtate tuljave, ki jih ni bilo tehtanih toliko dni. 0 izklopi.",
           "humidity_sensor": "Vlaga pri vašem filamentu, npr. vlaga AMS ali senzor v škatli za sušenje. Prikazana je na kartici, z obvestilom, ko je previsoka.",
-          "humidity_max": "Nad to vlago prejmete obvestilo."
+          "humidity_max": "Nad to vlago prejmete obvestilo.",
+          "stock_check_days": "Enkrat na teden vas opomni, naj stehtate tuljave, ki jih ni bilo tehtanih toliko dni. 0 izklopi."
         },
         "sections": {
           "notify_by_kind": {
@@ -104,6 +104,7 @@
               "dry": "Čas za sušenje filamenta",
               "humidity": "Vlaga je visoka",
               "fm_new": "Nove tuljave v Filament Managerju",
+              "month_summary": "Mesečni povzetek tiskanja",
               "maint": "Potrebno vzdrževanje tiskalnika",
               "stock_check": "Čas je za tehtanje tuljav"
             }
@@ -145,8 +146,16 @@
         "dry": "Čas za sušenje filamenta",
         "humidity": "Vlaga je visoka",
         "fm_new": "Nove tuljave v Filament Managerju",
+        "month_summary": "Mesečni povzetek tiskanja",
         "maint": "Potrebno vzdrževanje tiskalnika",
         "stock_check": "Čas je za tehtanje tuljav"
+      }
+    },
+    "print_state": {
+      "options": {
+        "finish": "Končano",
+        "failed": "Neuspešno",
+        "cancelled": "Preklicano"
       }
     }
   },
@@ -181,6 +190,18 @@
       },
       "month_cost": {
         "name": "Stroški tiskanja ta mesec"
+      },
+      "week_cost": {
+        "name": "Stroški tiskanja ta teden"
+      },
+      "year_cost": {
+        "name": "Stroški tiskanja to leto"
+      },
+      "month_waste": {
+        "name": "Zapravljen filament ta mesec"
+      },
+      "month_success_rate": {
+        "name": "Uspešnost tiskanja ta mesec"
       },
       "print_hours": {
         "name": "Ure tiskanja"
@@ -709,6 +730,10 @@
         "parts": {
           "name": "Deli",
           "description": "Seznam delov: reža, tuljava (id ali koda, prazno za filament brez tuljave) in grami."
+        },
+        "state": {
+          "name": "Rezultat",
+          "description": "Spremeni, kako se je tiskanje končalo: končano, neuspešno ali preklicano. Pustite prazno, da ostane nespremenjeno."
         }
       }
     },

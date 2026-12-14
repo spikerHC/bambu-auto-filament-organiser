@@ -59,6 +59,8 @@ MESSAGES: dict[str, dict[str, str]] = {
         "done_body": "\"{job}\": {grams} g in {time}.",
         "done_line": "{slot}: {spool} used {grams} g, {left} g left.",
         "cost_line": "Cost {total} (filament {material}, energy {energy}).",
+        "month_summary_title": "Print summary for {month}",
+        "month_summary_body": "{prints} prints, {grams} g, cost {cost} (filament {material}, energy {energy}). Success rate {rate} %: {failed} failed, {cancelled} cancelled, wasted {waste_g} g ({waste_cost}).",
     },
     "sk": {
         "maint_title": "Údržba tlačiarne",
@@ -112,6 +114,8 @@ MESSAGES: dict[str, dict[str, str]] = {
         "done_body": "„{job}“: {grams} g za {time}.",
         "done_line": "{slot}: {spool} spotrebovala {grams} g, zostáva {left} g.",
         "cost_line": "Cena {total} (filament {material}, elektrina {energy}).",
+        "month_summary_title": "Súhrn tlače za {month}",
+        "month_summary_body": "{prints} tlačí, {grams} g, náklady {cost} (filament {material}, energia {energy}). Úspešnosť {rate} %: {failed} zlyhalo, {cancelled} zrušených, odpad {waste_g} g ({waste_cost}).",
     },
     "cs": {
         "maint_title": "Údržba tiskárny",
@@ -165,6 +169,8 @@ MESSAGES: dict[str, dict[str, str]] = {
         "done_body": "„{job}“: {grams} g za {time}.",
         "done_line": "{slot}: {spool} spotřebovala {grams} g, zbývá {left} g.",
         "cost_line": "Cena {total} (filament {material}, elektřina {energy}).",
+        "month_summary_title": "Souhrn tisku za {month}",
+        "month_summary_body": "{prints} tisků, {grams} g, náklady {cost} (filament {material}, energie {energy}). Úspěšnost {rate} %: {failed} selhalo, {cancelled} zrušeno, odpad {waste_g} g ({waste_cost}).",
     },
     "de": {
         "maint_title": "Druckerwartung",
@@ -218,6 +224,8 @@ MESSAGES: dict[str, dict[str, str]] = {
         "done_body": "„{job}“: {grams} g in {time}.",
         "done_line": "{slot}: {spool} hat {grams} g verbraucht, noch {left} g.",
         "cost_line": "Kosten {total} (Filament {material}, Strom {energy}).",
+        "month_summary_title": "Druckzusammenfassung für {month}",
+        "month_summary_body": "{prints} Drucke, {grams} g, Kosten {cost} (Filament {material}, Energie {energy}). Erfolgsquote {rate} %: {failed} fehlgeschlagen, {cancelled} abgebrochen, {waste_g} g verschwendet ({waste_cost}).",
     },
     "fr": {
         "maint_title": "Entretien de l'imprimante",
@@ -271,6 +279,8 @@ MESSAGES: dict[str, dict[str, str]] = {
         "done_body": "« {job} » : {grams} g en {time}.",
         "done_line": "{slot} : {spool} a utilisé {grams} g, il reste {left} g.",
         "cost_line": "Coût {total} (filament {material}, électricité {energy}).",
+        "month_summary_title": "Récapitulatif des impressions de {month}",
+        "month_summary_body": "{prints} impressions, {grams} g, coût {cost} (filament {material}, énergie {energy}). Taux de réussite {rate} % : {failed} échouées, {cancelled} annulées, {waste_g} g gaspillés ({waste_cost}).",
     },
     "pl": {
         "maint_title": "Konserwacja drukarki",
@@ -324,6 +334,8 @@ MESSAGES: dict[str, dict[str, str]] = {
         "done_body": "„{job}”: {grams} g w {time}.",
         "done_line": "{slot}: {spool} zużyła {grams} g, zostało {left} g.",
         "cost_line": "Koszt {total} (filament {material}, prąd {energy}).",
+        "month_summary_title": "Podsumowanie wydruków za {month}",
+        "month_summary_body": "{prints} wydruków, {grams} g, koszt {cost} (filament {material}, energia {energy}). Skuteczność {rate} %: {failed} nieudanych, {cancelled} anulowanych, zmarnowano {waste_g} g ({waste_cost}).",
     },
     "ru": {
         "maint_title": "Обслуживание принтера",
@@ -377,6 +389,8 @@ MESSAGES: dict[str, dict[str, str]] = {
         "done_body": "«{job}»: {grams} г за {time}.",
         "done_line": "{slot}: {spool} израсходовала {grams} г, осталось {left} г.",
         "cost_line": "Стоимость {total} (филамент {material}, электричество {energy}).",
+        "month_summary_title": "Сводка печати за {month}",
+        "month_summary_body": "Печатей: {prints}, {grams} г, затраты {cost} (филамент {material}, энергия {energy}). Успешность {rate} %: не удалось {failed}, отменено {cancelled}, впустую {waste_g} г ({waste_cost}).",
     },
     "es": {
         "maint_title": "Mantenimiento de la impresora",
@@ -430,6 +444,8 @@ MESSAGES: dict[str, dict[str, str]] = {
         "done_body": "«{job}»: {grams} g en {time}.",
         "done_line": "{slot}: {spool} usó {grams} g, quedan {left} g.",
         "cost_line": "Coste {total} (filamento {material}, electricidad {energy}).",
+        "month_summary_title": "Resumen de impresiones de {month}",
+        "month_summary_body": "{prints} impresiones, {grams} g, coste {cost} (filamento {material}, energía {energy}). Tasa de éxito {rate} %: {failed} fallidas, {cancelled} canceladas, {waste_g} g desperdiciados ({waste_cost}).",
     },
     "zh": {
         "maint_title": "打印机保养",
@@ -483,6 +499,8 @@ MESSAGES: dict[str, dict[str, str]] = {
         "done_body": "“{job}”：{time} 内用了 {grams} g。",
         "done_line": "{slot}：{spool} 用了 {grams} g，剩余 {left} g。",
         "cost_line": "费用 {total}（耗材 {material}，电费 {energy}）。",
+        "month_summary_title": "{month}打印汇总",
+        "month_summary_body": "{prints} 次打印，{grams} g，成本 {cost}（耗材 {material}，电费 {energy}）。成功率 {rate} %：{failed} 次失败，{cancelled} 次取消，浪费 {waste_g} g（{waste_cost}）。",
     },
     "ja": {
         "maint_title": "プリンターのメンテナンス",
@@ -536,6 +554,8 @@ MESSAGES: dict[str, dict[str, str]] = {
         "done_body": "「{job}」：{time} で {grams} g。",
         "done_line": "{slot}：{spool} が {grams} g 使用、残り {left} g。",
         "cost_line": "費用 {total}（フィラメント {material}、電気 {energy}）。",
+        "month_summary_title": "{month}の印刷サマリー",
+        "month_summary_body": "{prints} 件の印刷、{grams} g、コスト {cost}（フィラメント {material}、電力 {energy}）。成功率 {rate} %：失敗 {failed} 件、キャンセル {cancelled} 件、無駄 {waste_g} g（{waste_cost}）。",
     },
     "it": {
         "maint_title": "Manutenzione della stampante",
@@ -589,6 +609,8 @@ MESSAGES: dict[str, dict[str, str]] = {
         "done_body": "«{job}»: {grams} g in {time}.",
         "done_line": "{slot}: {spool} ha usato {grams} g, restano {left} g.",
         "cost_line": "Costo {total} (filamento {material}, energia {energy}).",
+        "month_summary_title": "Riepilogo stampe di {month}",
+        "month_summary_body": "{prints} stampe, {grams} g, costo {cost} (filamento {material}, energia {energy}). Tasso di successo {rate} %: {failed} fallite, {cancelled} annullate, {waste_g} g sprecati ({waste_cost}).",
     },
     "ro": {
         "maint_title": "Întreținerea imprimantei",
@@ -642,6 +664,8 @@ MESSAGES: dict[str, dict[str, str]] = {
         "done_body": "„{job}”: {grams} g în {time}.",
         "done_line": "{slot}: {spool} a folosit {grams} g, au rămas {left} g.",
         "cost_line": "Cost {total} (filament {material}, energie {energy}).",
+        "month_summary_title": "Rezumatul imprimărilor pentru {month}",
+        "month_summary_body": "{prints} imprimări, {grams} g, cost {cost} (filament {material}, energie {energy}). Rata de succes {rate} %: {failed} eșuate, {cancelled} anulate, {waste_g} g irosite ({waste_cost}).",
     },
     "pt": {
         "maint_title": "Manutenção da impressora",
@@ -695,6 +719,8 @@ MESSAGES: dict[str, dict[str, str]] = {
         "done_body": "«{job}»: {grams} g em {time}.",
         "done_line": "{slot}: {spool} usou {grams} g, restam {left} g.",
         "cost_line": "Custo {total} (filamento {material}, energia {energy}).",
+        "month_summary_title": "Resumo das impressões de {month}",
+        "month_summary_body": "{prints} impressões, {grams} g, custo {cost} (filamento {material}, energia {energy}). Taxa de sucesso {rate} %: {failed} falhadas, {cancelled} canceladas, {waste_g} g desperdiçados ({waste_cost}).",
     },
     "pt-BR": {
         "maint_title": "Manutenção da impressora",
@@ -748,6 +774,8 @@ MESSAGES: dict[str, dict[str, str]] = {
         "done_body": "\"{job}\": {grams} g em {time}.",
         "done_line": "{slot}: {spool} usou {grams} g, restam {left} g.",
         "cost_line": "Custo {total} (filamento {material}, energia {energy}).",
+        "month_summary_title": "Resumo das impressões de {month}",
+        "month_summary_body": "{prints} impressões, {grams} g, custo {cost} (filamento {material}, energia {energy}). Taxa de sucesso {rate} %: {failed} falharam, {cancelled} canceladas, {waste_g} g desperdiçados ({waste_cost}).",
     },
     "nl": {
         "maint_title": "Printeronderhoud",
@@ -801,6 +829,8 @@ MESSAGES: dict[str, dict[str, str]] = {
         "done_body": "\"{job}\": {grams} g in {time}.",
         "done_line": "{slot}: {spool} gebruikte {grams} g, nog {left} g.",
         "cost_line": "Kosten {total} (filament {material}, stroom {energy}).",
+        "month_summary_title": "Printoverzicht van {month}",
+        "month_summary_body": "{prints} prints, {grams} g, kosten {cost} (filament {material}, energie {energy}). Slagingspercentage {rate} %: {failed} mislukt, {cancelled} geannuleerd, {waste_g} g verspild ({waste_cost}).",
     },
     "sv": {
         "maint_title": "Skrivarunderhåll",
@@ -854,6 +884,8 @@ MESSAGES: dict[str, dict[str, str]] = {
         "done_body": "”{job}”: {grams} g på {time}.",
         "done_line": "{slot}: {spool} använde {grams} g, {left} g kvar.",
         "cost_line": "Kostnad {total} (filament {material}, el {energy}).",
+        "month_summary_title": "Utskriftssammanfattning för {month}",
+        "month_summary_body": "{prints} utskrifter, {grams} g, kostnad {cost} (filament {material}, energi {energy}). Andel lyckade {rate} %: {failed} misslyckade, {cancelled} avbrutna, {waste_g} g bortslösat ({waste_cost}).",
     },
     "da": {
         "maint_title": "Vedligeholdelse af printer",
@@ -907,6 +939,8 @@ MESSAGES: dict[str, dict[str, str]] = {
         "done_body": "\"{job}\": {grams} g på {time}.",
         "done_line": "{slot}: {spool} brugte {grams} g, {left} g tilbage.",
         "cost_line": "Pris {total} (filament {material}, strøm {energy}).",
+        "month_summary_title": "Printoversigt for {month}",
+        "month_summary_body": "{prints} print, {grams} g, pris {cost} (filament {material}, energi {energy}). Succesrate {rate} %: {failed} mislykkede, {cancelled} annullerede, {waste_g} g spildt ({waste_cost}).",
     },
     "nb": {
         "maint_title": "Vedlikehold av printer",
@@ -960,6 +994,8 @@ MESSAGES: dict[str, dict[str, str]] = {
         "done_body": "«{job}»: {grams} g på {time}.",
         "done_line": "{slot}: {spool} brukte {grams} g, {left} g igjen.",
         "cost_line": "Kostnad {total} (filament {material}, strøm {energy}).",
+        "month_summary_title": "Utskriftsoppsummering for {month}",
+        "month_summary_body": "{prints} utskrifter, {grams} g, kostnad {cost} (filament {material}, energi {energy}). Suksessrate {rate} %: {failed} mislyktes, {cancelled} avbrutt, {waste_g} g bortkastet ({waste_cost}).",
     },
     "fi": {
         "maint_title": "Tulostimen huolto",
@@ -1013,6 +1049,8 @@ MESSAGES: dict[str, dict[str, str]] = {
         "done_body": "”{job}”: {grams} g, {time}.",
         "done_line": "{slot}: {spool} kulutti {grams} g, jäljellä {left} g.",
         "cost_line": "Hinta {total} (filamentti {material}, sähkö {energy}).",
+        "month_summary_title": "Tulostusyhteenveto: {month}",
+        "month_summary_body": "{prints} tulostusta, {grams} g, kustannus {cost} (filamentti {material}, energia {energy}). Onnistumisprosentti {rate} %: {failed} epäonnistui, {cancelled} peruttu, hukkaan {waste_g} g ({waste_cost}).",
     },
     "is": {
         "maint_title": "Viðhald prentara",
@@ -1066,6 +1104,8 @@ MESSAGES: dict[str, dict[str, str]] = {
         "done_body": "„{job}“: {grams} g á {time}.",
         "done_line": "{slot}: {spool} notaði {grams} g, {left} g eftir.",
         "cost_line": "Kostnaður {total} (filament {material}, rafmagn {energy}).",
+        "month_summary_title": "Prentyfirlit fyrir {month}",
+        "month_summary_body": "{prints} prentanir, {grams} g, kostnaður {cost} (þráðefni {material}, orka {energy}). Árangurshlutfall {rate} %: {failed} mistókust, {cancelled} hætt við, {waste_g} g sóað ({waste_cost}).",
     },
     "uk": {
         "maint_title": "Обслуговування принтера",
@@ -1119,6 +1159,8 @@ MESSAGES: dict[str, dict[str, str]] = {
         "done_body": "«{job}»: {grams} г за {time}.",
         "done_line": "{slot}: {spool} використала {grams} г, залишилось {left} г.",
         "cost_line": "Вартість {total} (філамент {material}, енергія {energy}).",
+        "month_summary_title": "Підсумок друку за {month}",
+        "month_summary_body": "Друків: {prints}, {grams} г, вартість {cost} (філамент {material}, енергія {energy}). Успішність {rate} %: невдало {failed}, скасовано {cancelled}, змарновано {waste_g} г ({waste_cost}).",
     },
     "hu": {
         "maint_title": "Nyomtatókarbantartás",
@@ -1172,6 +1214,8 @@ MESSAGES: dict[str, dict[str, str]] = {
         "done_body": "„{job}”: {grams} g, {time}.",
         "done_line": "{slot}: {spool} {grams} g-ot használt, {left} g maradt.",
         "cost_line": "Költség {total} (filament {material}, energia {energy}).",
+        "month_summary_title": "Nyomtatási összesítő: {month}",
+        "month_summary_body": "{prints} nyomtatás, {grams} g, költség {cost} (filament {material}, energia {energy}). Sikerességi arány {rate} %: {failed} sikertelen, {cancelled} megszakítva, {waste_g} g elpazarolva ({waste_cost}).",
     },
     "ko": {
         "maint_title": "프린터 정비",
@@ -1225,6 +1269,8 @@ MESSAGES: dict[str, dict[str, str]] = {
         "done_body": "\"{job}\": {grams} g, {time}.",
         "done_line": "{slot}: {spool}이(가) {grams} g 사용, {left} g 남음.",
         "cost_line": "비용 {total} (필라멘트 {material}, 에너지 {energy}).",
+        "month_summary_title": "{month} 출력 요약",
+        "month_summary_body": "출력 {prints}회, {grams} g, 비용 {cost} (필라멘트 {material}, 전력 {energy}). 성공률 {rate} %: 실패 {failed}회, 취소 {cancelled}회, 낭비 {waste_g} g ({waste_cost}).",
     },
     "zh-Hant": {
         "maint_title": "印表機保養",
@@ -1278,6 +1324,8 @@ MESSAGES: dict[str, dict[str, str]] = {
         "done_body": "「{job}」：{grams} g，用時 {time}。",
         "done_line": "{slot}：{spool} 使用 {grams} g，剩 {left} g。",
         "cost_line": "成本 {total}（線材 {material}，電費 {energy}）。",
+        "month_summary_title": "{month}列印彙總",
+        "month_summary_body": "{prints} 次列印，{grams} g，成本 {cost}（耗材 {material}，電費 {energy}）。成功率 {rate} %：{failed} 次失敗，{cancelled} 次取消，浪費 {waste_g} g（{waste_cost}）。",
     },
     "tr": {
         "maint_title": "Yazıcı bakımı",
@@ -1331,6 +1379,8 @@ MESSAGES: dict[str, dict[str, str]] = {
         "done_body": "\"{job}\": {grams} g, {time}.",
         "done_line": "{slot}: {spool} {grams} g kullandı, {left} g kaldı.",
         "cost_line": "Maliyet {total} (filament {material}, enerji {energy}).",
+        "month_summary_title": "{month} baskı özeti",
+        "month_summary_body": "{prints} baskı, {grams} g, maliyet {cost} (filament {material}, enerji {energy}). Başarı oranı {rate} %: {failed} başarısız, {cancelled} iptal, {waste_g} g boşa gitti ({waste_cost}).",
     },
     "hr": {
         "maint_title": "Održavanje pisača",
@@ -1384,6 +1434,8 @@ MESSAGES: dict[str, dict[str, str]] = {
         "done_body": "„{job}”: {grams} g za {time}.",
         "done_line": "{slot}: {spool} je potrošio {grams} g, ostalo {left} g.",
         "cost_line": "Trošak {total} (filament {material}, energija {energy}).",
+        "month_summary_title": "Sažetak ispisa za {month}",
+        "month_summary_body": "{prints} ispisa, {grams} g, trošak {cost} (filament {material}, energija {energy}). Uspješnost {rate} %: {failed} neuspješnih, {cancelled} otkazanih, uzalud {waste_g} g ({waste_cost}).",
     },
     "sl": {
         "maint_title": "Vzdrževanje tiskalnika",
@@ -1437,6 +1489,8 @@ MESSAGES: dict[str, dict[str, str]] = {
         "done_body": "»{job}«: {grams} g v {time}.",
         "done_line": "{slot}: {spool} je porabila {grams} g, ostalo {left} g.",
         "cost_line": "Strošek {total} (filament {material}, energija {energy}).",
+        "month_summary_title": "Povzetek tiskanja za {month}",
+        "month_summary_body": "{prints} tiskov, {grams} g, strošek {cost} (filament {material}, energija {energy}). Uspešnost {rate} %: {failed} neuspešnih, {cancelled} preklicanih, zapravljeno {waste_g} g ({waste_cost}).",
     },
     "sr": {
         "maint_title": "Одржавање штампача",
@@ -1490,6 +1544,8 @@ MESSAGES: dict[str, dict[str, str]] = {
         "done_body": "„{job}”: {grams} g за {time}.",
         "done_line": "{slot}: {spool} је потрошио {grams} g, остало {left} g.",
         "cost_line": "Трошак {total} (филамент {material}, енергија {energy}).",
+        "month_summary_title": "Резиме штампе за {month}",
+        "month_summary_body": "{prints} штампи, {grams} g, трошак {cost} (филамент {material}, енергија {energy}). Успешност {rate} %: {failed} неуспелих, {cancelled} отказаних, бачено {waste_g} g ({waste_cost}).",
     },
     "sr-Latn": {
         "maint_title": "Održavanje štampača",
@@ -1543,6 +1599,8 @@ MESSAGES: dict[str, dict[str, str]] = {
         "done_body": "„{job}”: {grams} g za {time}.",
         "done_line": "{slot}: {spool} je potrošio {grams} g, ostalo {left} g.",
         "cost_line": "Trošak {total} (filament {material}, energija {energy}).",
+        "month_summary_title": "Rezime štampe za {month}",
+        "month_summary_body": "{prints} štampi, {grams} g, trošak {cost} (filament {material}, energija {energy}). Uspešnost {rate} %: {failed} neuspelih, {cancelled} otkazanih, bačeno {waste_g} g ({waste_cost}).",
     },
     "bg": {
         "maint_title": "Поддръжка на принтера",
@@ -1596,6 +1654,8 @@ MESSAGES: dict[str, dict[str, str]] = {
         "done_body": "„{job}“: {grams} g за {time}.",
         "done_line": "{slot}: {spool} използва {grams} g, остават {left} g.",
         "cost_line": "Цена {total} (филамент {material}, енергия {energy}).",
+        "month_summary_title": "Обобщение на печатите за {month}",
+        "month_summary_body": "{prints} печата, {grams} г, разход {cost} (филамент {material}, енергия {energy}). Успеваемост {rate} %: {failed} неуспешни, {cancelled} отменени, пропилени {waste_g} г ({waste_cost}).",
     },
     "el": {
         "maint_title": "Συντήρηση εκτυπωτή",
@@ -1649,6 +1709,8 @@ MESSAGES: dict[str, dict[str, str]] = {
         "done_body": "«{job}»: {grams} g σε {time}.",
         "done_line": "{slot}: το {spool} χρησιμοποίησε {grams} g, απομένουν {left} g.",
         "cost_line": "Κόστος {total} (νήμα {material}, ενέργεια {energy}).",
+        "month_summary_title": "Σύνοψη εκτυπώσεων για {month}",
+        "month_summary_body": "{prints} εκτυπώσεις, {grams} g, κόστος {cost} (νήμα {material}, ενέργεια {energy}). Ποσοστό επιτυχίας {rate} %: {failed} απέτυχαν, {cancelled} ακυρώθηκαν, σπατάλη {waste_g} g ({waste_cost}).",
     },
     "lt": {
         "maint_title": "Spausdintuvo priežiūra",
@@ -1702,6 +1764,8 @@ MESSAGES: dict[str, dict[str, str]] = {
         "done_body": "„{job}“: {grams} g per {time}.",
         "done_line": "{slot}: {spool} sunaudojo {grams} g, liko {left} g.",
         "cost_line": "Kaina {total} (gija {material}, energija {energy}).",
+        "month_summary_title": "Spausdinimo suvestinė: {month}",
+        "month_summary_body": "{prints} spaudiniai, {grams} g, kaina {cost} (filamentas {material}, energija {energy}). Sėkmės rodiklis {rate} %: {failed} nepavyko, {cancelled} atšaukta, veltui {waste_g} g ({waste_cost}).",
     },
     "lv": {
         "maint_title": "Printera apkope",
@@ -1755,6 +1819,8 @@ MESSAGES: dict[str, dict[str, str]] = {
         "done_body": "“{job}”: {grams} g, {time}.",
         "done_line": "{slot}: {spool} izmantoja {grams} g, atlikuši {left} g.",
         "cost_line": "Izmaksas {total} (filaments {material}, enerģija {energy}).",
+        "month_summary_title": "Drukas kopsavilkums: {month}",
+        "month_summary_body": "{prints} drukas, {grams} g, izmaksas {cost} (filaments {material}, enerģija {energy}). Sekmīgums {rate} %: {failed} neizdevās, {cancelled} atceltas, veltīgi {waste_g} g ({waste_cost}).",
     },
     "et": {
         "maint_title": "Printeri hooldus",
@@ -1808,6 +1874,8 @@ MESSAGES: dict[str, dict[str, str]] = {
         "done_body": "„{job}“: {grams} g, {time}.",
         "done_line": "{slot}: {spool} kasutas {grams} g, järel {left} g.",
         "cost_line": "Kulu {total} (filament {material}, energia {energy}).",
+        "month_summary_title": "Printide kokkuvõte: {month}",
+        "month_summary_body": "{prints} printi, {grams} g, kulu {cost} (filament {material}, energia {energy}). Edukuse määr {rate} %: {failed} nurjus, {cancelled} tühistati, raisku {waste_g} g ({waste_cost}).",
     },
     "ca": {
         "maint_title": "Manteniment de la impressora",
@@ -1861,6 +1929,8 @@ MESSAGES: dict[str, dict[str, str]] = {
         "done_body": "«{job}»: {grams} g en {time}.",
         "done_line": "{slot}: {spool} ha fet servir {grams} g, en queden {left} g.",
         "cost_line": "Cost {total} (filament {material}, energia {energy}).",
+        "month_summary_title": "Resum d'impressions de {month}",
+        "month_summary_body": "{prints} impressions, {grams} g, cost {cost} (filament {material}, energia {energy}). Taxa d'èxit {rate} %: {failed} fallides, {cancelled} cancel·lades, {waste_g} g malbaratats ({waste_cost}).",
     },
     "vi": {
         "maint_title": "Bảo trì máy in",
@@ -1914,6 +1984,8 @@ MESSAGES: dict[str, dict[str, str]] = {
         "done_body": "\"{job}\": {grams} g trong {time}.",
         "done_line": "{slot}: {spool} đã dùng {grams} g, còn {left} g.",
         "cost_line": "Chi phí {total} (sợi nhựa {material}, điện {energy}).",
+        "month_summary_title": "Tóm tắt in của {month}",
+        "month_summary_body": "{prints} lần in, {grams} g, chi phí {cost} (sợi nhựa {material}, điện {energy}). Tỷ lệ thành công {rate} %: {failed} thất bại, {cancelled} đã hủy, lãng phí {waste_g} g ({waste_cost}).",
     },
     "id": {
         "maint_title": "Perawatan printer",
@@ -1967,6 +2039,8 @@ MESSAGES: dict[str, dict[str, str]] = {
         "done_body": "\"{job}\": {grams} g dalam {time}.",
         "done_line": "{slot}: {spool} memakai {grams} g, sisa {left} g.",
         "cost_line": "Biaya {total} (filamen {material}, energi {energy}).",
+        "month_summary_title": "Ringkasan cetak {month}",
+        "month_summary_body": "{prints} cetakan, {grams} g, biaya {cost} (filamen {material}, energi {energy}). Tingkat keberhasilan {rate} %: {failed} gagal, {cancelled} dibatalkan, terbuang {waste_g} g ({waste_cost}).",
     },
     "th": {
         "maint_title": "การบำรุงรักษาเครื่องพิมพ์",
@@ -2020,6 +2094,8 @@ MESSAGES: dict[str, dict[str, str]] = {
         "done_body": "\"{job}\": {grams} g ใน {time}",
         "done_line": "{slot}: {spool} ใช้ {grams} g เหลือ {left} g",
         "cost_line": "ค่าใช้จ่าย {total} (ฟิลาเมนต์ {material} พลังงาน {energy})",
+        "month_summary_title": "สรุปงานพิมพ์ของ {month}",
+        "month_summary_body": "{prints} งานพิมพ์ {grams} g ค่าใช้จ่าย {cost} (เส้นพลาสติก {material} ไฟฟ้า {energy}) อัตราสำเร็จ {rate} %: ล้มเหลว {failed} ยกเลิก {cancelled} สูญเปล่า {waste_g} g ({waste_cost})",
     },
 }
 

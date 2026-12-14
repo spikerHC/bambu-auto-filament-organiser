@@ -67,9 +67,9 @@
           "power_sensor": "Senzor výkonu zásuvky tlačiarne (voliteľné)",
           "fm_daily": "Každý deň skontrolovať Bambu Filament Manager",
           "dry_days": "Pripomenúť sušenie po (dňoch)",
-          "stock_check_days": "Pripomienka kontroly skladu po (dňoch)",
           "humidity_sensor": "Senzor vlhkosti (nepovinné)",
-          "humidity_max": "Najvyššia vlhkosť (%)"
+          "humidity_max": "Najvyššia vlhkosť (%)",
+          "stock_check_days": "Pripomienka kontroly skladu po (dňoch)"
         },
         "data_description": {
           "low_threshold": "Súčet gramov jednej farby (všetky cievky rovnakého materiálu, farby a povrchu), pri ktorom príde upozornenie.",
@@ -86,9 +86,9 @@
           "power_sensor": "Senzor výkonu (W) inteligentnej zásuvky. Jeho hodnoty sa pri každej tlači spočítajú na kWh, pre zásuvky bez merača energie alebo s meračom, ktorý sa aktualizuje len zriedka. Ak je nastavený aj merač energie, použije sa merač.",
           "fm_daily": "Raz denne (o 10:00) sa vo Filament Manageri hľadajú nové cievky. Príde upozornenie s tlačidlom na pridanie, samo sa nič nepridá.",
           "dry_days": "Pripomenie vysušiť cievku v AMS po toľkých dňoch od dátumu sušenia zadaného v úprave cievky. 0 vypne pripomienky.",
-          "stock_check_days": "Raz týždenne pripomenie odvážiť cievky, ktoré neboli odvážené toľko dní. 0 pripomienku vypne.",
           "humidity_sensor": "Vlhkosť pri filamente, napr. vlhkosť AMS alebo senzor v suchom boxe. Zobrazí sa v karte a pri vysokej vlhkosti príde upozornenie.",
-          "humidity_max": "Nad touto vlhkosťou príde upozornenie."
+          "humidity_max": "Nad touto vlhkosťou príde upozornenie.",
+          "stock_check_days": "Raz týždenne pripomenie odvážiť cievky, ktoré neboli odvážené toľko dní. 0 pripomienku vypne."
         },
         "sections": {
           "notify_by_kind": {
@@ -104,6 +104,7 @@
               "dry": "Čas vysušiť filament",
               "humidity": "Vysoká vlhkosť",
               "fm_new": "Nové cievky vo Filament Manageri",
+              "month_summary": "Mesačný súhrn tlače",
               "maint": "Údržba tlačiarne je na rade",
               "stock_check": "Čas odvážiť cievky"
             }
@@ -145,8 +146,16 @@
         "dry": "Čas vysušiť filament",
         "humidity": "Vysoká vlhkosť",
         "fm_new": "Nové cievky vo Filament Manageri",
+        "month_summary": "Mesačný súhrn tlače",
         "maint": "Údržba tlačiarne je na rade",
         "stock_check": "Čas odvážiť cievky"
+      }
+    },
+    "print_state": {
+      "options": {
+        "finish": "Dokončená",
+        "failed": "Zlyhala",
+        "cancelled": "Zrušená"
       }
     }
   },
@@ -181,6 +190,18 @@
       },
       "month_cost": {
         "name": "Náklady na tlač tento mesiac"
+      },
+      "week_cost": {
+        "name": "Náklady na tlač tento týždeň"
+      },
+      "year_cost": {
+        "name": "Náklady na tlač tento rok"
+      },
+      "month_waste": {
+        "name": "Odpad filamentu tento mesiac"
+      },
+      "month_success_rate": {
+        "name": "Úspešnosť tlače tento mesiac"
       },
       "print_hours": {
         "name": "Hodiny tlače"
@@ -709,6 +730,10 @@
         "parts": {
           "name": "Časti",
           "description": "Zoznam častí: slot, cievka (id alebo kód, prázdne pre filament bez cievky) a gramy."
+        },
+        "state": {
+          "name": "Výsledok",
+          "description": "Zmení, ako tlač skončila: dokončená, zlyhala alebo zrušená. Nechajte prázdne, ak sa nemá meniť."
         }
       }
     },

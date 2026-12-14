@@ -67,9 +67,9 @@
           "power_sensor": "Yazıcı prizinin güç sensörü (isteğe bağlı)",
           "fm_daily": "Bambu Filament Manager'ı her gün kontrol et",
           "dry_days": "Kurutma hatırlatıcısı (gün sonra)",
-          "stock_check_days": "Stok kontrolü hatırlatması (gün)",
           "humidity_sensor": "Nem sensörü (isteğe bağlı)",
-          "humidity_max": "En yüksek nem (%)"
+          "humidity_max": "En yüksek nem (%)",
+          "stock_check_days": "Stok kontrolü hatırlatması (gün)"
         },
         "data_description": {
           "low_threshold": "Bir rengin (aynı malzeme, renk ve yüzeydeki tüm makaralar) uyarı aldığınız toplam gram miktarı.",
@@ -86,9 +86,9 @@
           "power_sensor": "Akıllı prizin güç sensörü (W). Okumaları her baskı için kWh olarak toplanır; enerji sayacı olmayan veya nadiren güncellenen sayaçlı prizler içindir. Enerji sayacı da ayarlıysa sayaç kullanılır.",
           "fm_daily": "Günde bir kez (10:00) Filament Manager yeni makaralar için kontrol edilir. Onları eklemek için düğmeli bir bildirim alırsınız; hiçbir şey kendiliğinden eklenmez.",
           "dry_days": "Makara düzenleyicide ayarlanan kurutma tarihinden bu kadar gün sonra AMS'deki bir makarayı kurutmanızı hatırlatır. 0 kapatır.",
-          "stock_check_days": "Bu kadar gündür tartılmamış makaralar için haftada bir hatırlatır. 0 kapatır.",
           "humidity_sensor": "Filamentinizin bulunduğu yerdeki nem, ör. AMS nemi veya kurutma kutunuzdaki bir sensör. Kartta gösterilir, çok yüksek olduğunda bildirim gönderilir.",
-          "humidity_max": "Bu nemin üzerinde bildirim alırsınız."
+          "humidity_max": "Bu nemin üzerinde bildirim alırsınız.",
+          "stock_check_days": "Bu kadar gündür tartılmamış makaralar için haftada bir hatırlatır. 0 kapatır."
         },
         "sections": {
           "notify_by_kind": {
@@ -104,6 +104,7 @@
               "dry": "Filamenti kurutma zamanı",
               "humidity": "Nem yüksek",
               "fm_new": "Filament Manager'da yeni makaralar",
+              "month_summary": "Aylık baskı özeti",
               "maint": "Yazıcı bakımı gerekiyor",
               "stock_check": "Makaraları tartma zamanı"
             }
@@ -145,8 +146,16 @@
         "dry": "Filamenti kurutma zamanı",
         "humidity": "Nem yüksek",
         "fm_new": "Filament Manager'da yeni makaralar",
+        "month_summary": "Aylık baskı özeti",
         "maint": "Yazıcı bakımı gerekiyor",
         "stock_check": "Makaraları tartma zamanı"
+      }
+    },
+    "print_state": {
+      "options": {
+        "finish": "Tamamlandı",
+        "failed": "Başarısız",
+        "cancelled": "İptal edildi"
       }
     }
   },
@@ -181,6 +190,18 @@
       },
       "month_cost": {
         "name": "Bu ayki baskı maliyetleri"
+      },
+      "week_cost": {
+        "name": "Bu haftaki baskı maliyetleri"
+      },
+      "year_cost": {
+        "name": "Bu yılki baskı maliyetleri"
+      },
+      "month_waste": {
+        "name": "Bu ay boşa giden filament"
+      },
+      "month_success_rate": {
+        "name": "Bu ayki baskı başarı oranı"
       },
       "print_hours": {
         "name": "Baskı saatleri"
@@ -709,6 +730,10 @@
         "parts": {
           "name": "Parçalar",
           "description": "Parça listesi: yuva, makara (kimlik veya kod, makarasız filament için boş) ve gram."
+        },
+        "state": {
+          "name": "Sonuç",
+          "description": "Baskının nasıl bittiğini değiştirir: tamamlandı, başarısız veya iptal edildi. Korumak için boş bırakın."
         }
       }
     },

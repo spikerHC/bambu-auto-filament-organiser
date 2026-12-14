@@ -67,9 +67,9 @@
           "power_sensor": "Capteur de puissance de la prise de l'imprimante (facultatif)",
           "fm_daily": "Vérifier le Bambu Filament Manager chaque jour",
           "dry_days": "Rappel de séchage après (jours)",
-          "stock_check_days": "Rappel de contrôle du stock après (jours)",
           "humidity_sensor": "Capteur d'humidité (facultatif)",
-          "humidity_max": "Humidité maximale (%)"
+          "humidity_max": "Humidité maximale (%)",
+          "stock_check_days": "Rappel de contrôle du stock après (jours)"
         },
         "data_description": {
           "low_threshold": "Total en grammes d'une couleur (toutes les bobines de même matériau, couleur et finition) à partir duquel vous êtes averti.",
@@ -86,9 +86,9 @@
           "power_sensor": "Capteur de puissance (W) d'une prise connectée. Ses valeurs sont additionnées en kWh pour chaque impression, pour les prises sans compteur d'énergie ou dont le compteur se met rarement à jour. Si un compteur d'énergie est aussi défini, c'est lui qui est utilisé.",
           "fm_daily": "Une fois par jour (10:00), le Filament Manager est vérifié pour trouver de nouvelles bobines. Vous recevez une notification avec un bouton pour les ajouter ; rien n'est ajouté tout seul.",
           "dry_days": "Rappelle de sécher une bobine dans l'AMS ce nombre de jours après la date de séchage indiquée dans l'éditeur de bobine. 0 le désactive.",
-          "stock_check_days": "Vous rappelle une fois par semaine de peser les bobines non pesées depuis ce nombre de jours. 0 désactive le rappel.",
           "humidity_sensor": "Humidité près du filament, p. ex. l'humidité de l'AMS ou un capteur dans votre boîte sèche. Affichée sur la carte, avec une notification si elle est trop élevée.",
-          "humidity_max": "Au-dessus de cette humidité, vous recevez une notification."
+          "humidity_max": "Au-dessus de cette humidité, vous recevez une notification.",
+          "stock_check_days": "Vous rappelle une fois par semaine de peser les bobines non pesées depuis ce nombre de jours. 0 désactive le rappel."
         },
         "sections": {
           "notify_by_kind": {
@@ -104,6 +104,7 @@
               "dry": "Il est temps de sécher le filament",
               "humidity": "Humidité élevée",
               "fm_new": "Nouvelles bobines dans le Filament Manager",
+              "month_summary": "Récapitulatif mensuel des impressions",
               "maint": "Entretien de l'imprimante à faire",
               "stock_check": "Il est temps de peser les bobines"
             }
@@ -145,8 +146,16 @@
         "dry": "Il est temps de sécher le filament",
         "humidity": "Humidité élevée",
         "fm_new": "Nouvelles bobines dans le Filament Manager",
+        "month_summary": "Récapitulatif mensuel des impressions",
         "maint": "Entretien de l'imprimante à faire",
         "stock_check": "Il est temps de peser les bobines"
+      }
+    },
+    "print_state": {
+      "options": {
+        "finish": "Terminée",
+        "failed": "Échouée",
+        "cancelled": "Annulée"
       }
     }
   },
@@ -181,6 +190,18 @@
       },
       "month_cost": {
         "name": "Coût des impressions ce mois-ci"
+      },
+      "week_cost": {
+        "name": "Coût des impressions cette semaine"
+      },
+      "year_cost": {
+        "name": "Coût des impressions cette année"
+      },
+      "month_waste": {
+        "name": "Filament gaspillé ce mois-ci"
+      },
+      "month_success_rate": {
+        "name": "Taux de réussite des impressions ce mois-ci"
       },
       "print_hours": {
         "name": "Heures d'impression"
@@ -709,6 +730,10 @@
         "parts": {
           "name": "Parties",
           "description": "Liste des parties : emplacement, bobine (id ou code, vide pour du filament sans bobine) et grammes."
+        },
+        "state": {
+          "name": "Résultat",
+          "description": "Modifie l'issue de l'impression : terminée, échouée ou annulée. Laissez vide pour la conserver."
         }
       }
     },

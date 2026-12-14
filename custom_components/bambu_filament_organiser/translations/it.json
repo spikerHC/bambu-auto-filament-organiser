@@ -67,9 +67,9 @@
           "power_sensor": "Sensore di potenza della presa della stampante (facoltativo)",
           "fm_daily": "Controlla il Bambu Filament Manager ogni giorno",
           "dry_days": "Promemoria di essiccazione dopo (giorni)",
-          "stock_check_days": "Promemoria controllo scorte dopo (giorni)",
           "humidity_sensor": "Sensore di umidità (facoltativo)",
-          "humidity_max": "Umidità massima (%)"
+          "humidity_max": "Umidità massima (%)",
+          "stock_check_days": "Promemoria controllo scorte dopo (giorni)"
         },
         "data_description": {
           "low_threshold": "Grammi totali di un colore (tutte le bobine con lo stesso materiale, colore e finitura) sotto cui ricevi un avviso.",
@@ -86,9 +86,9 @@
           "power_sensor": "Sensore di potenza (W) di una presa smart. Le sue letture vengono sommate in kWh per ogni stampa, per prese senza contatore di energia o con uno che si aggiorna di rado. Se è impostato anche un contatore di energia, viene usato il contatore.",
           "fm_daily": "Una volta al giorno (alle 10:00) il Filament Manager viene controllato per nuove bobine. Ricevi una notifica con un pulsante per aggiungerle; nulla viene aggiunto da solo.",
           "dry_days": "Ti ricorda di essiccare una bobina nell'AMS dopo questo numero di giorni dalla data di essiccazione impostata nell'editor della bobina. 0 lo disattiva.",
-          "stock_check_days": "Ti ricorda una volta a settimana di pesare le bobine non pesate da questo numero di giorni. 0 lo disattiva.",
           "humidity_sensor": "Umidità vicino al filamento, ad es. l'umidità dell'AMS o un sensore nel tuo dry box. Mostrata sulla scheda, con una notifica quando è troppo alta.",
-          "humidity_max": "Oltre questa umidità ricevi una notifica."
+          "humidity_max": "Oltre questa umidità ricevi una notifica.",
+          "stock_check_days": "Ti ricorda una volta a settimana di pesare le bobine non pesate da questo numero di giorni. 0 lo disattiva."
         },
         "sections": {
           "notify_by_kind": {
@@ -104,6 +104,7 @@
               "dry": "È ora di essiccare il filamento",
               "humidity": "Umidità alta",
               "fm_new": "Nuove bobine nel Filament Manager",
+              "month_summary": "Riepilogo mensile delle stampe",
               "maint": "Manutenzione della stampante in scadenza",
               "stock_check": "È ora di pesare le bobine"
             }
@@ -145,8 +146,16 @@
         "dry": "È ora di essiccare il filamento",
         "humidity": "Umidità alta",
         "fm_new": "Nuove bobine nel Filament Manager",
+        "month_summary": "Riepilogo mensile delle stampe",
         "maint": "Manutenzione della stampante in scadenza",
         "stock_check": "È ora di pesare le bobine"
+      }
+    },
+    "print_state": {
+      "options": {
+        "finish": "Completata",
+        "failed": "Fallita",
+        "cancelled": "Annullata"
       }
     }
   },
@@ -181,6 +190,18 @@
       },
       "month_cost": {
         "name": "Costi di stampa questo mese"
+      },
+      "week_cost": {
+        "name": "Costi di stampa questa settimana"
+      },
+      "year_cost": {
+        "name": "Costi di stampa quest'anno"
+      },
+      "month_waste": {
+        "name": "Filamento sprecato questo mese"
+      },
+      "month_success_rate": {
+        "name": "Tasso di successo delle stampe questo mese"
       },
       "print_hours": {
         "name": "Ore di stampa"
@@ -709,6 +730,10 @@
         "parts": {
           "name": "Parti",
           "description": "Elenco delle parti: slot, bobina (id o codice, vuoto per filamento senza bobina) e grammi."
+        },
+        "state": {
+          "name": "Risultato",
+          "description": "Cambia come è finita la stampa: completata, fallita o annullata. Lascia vuoto per mantenerlo."
         }
       }
     },

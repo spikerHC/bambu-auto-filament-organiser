@@ -67,9 +67,9 @@
           "power_sensor": "Czujnik mocy gniazdka drukarki (opcjonalnie)",
           "fm_daily": "Sprawdzaj Bambu Filament Manager codziennie",
           "dry_days": "Przypomnienie o suszeniu po (dniach)",
-          "stock_check_days": "Przypomnienie o kontroli zapasów po (dniach)",
           "humidity_sensor": "Czujnik wilgotności (opcjonalnie)",
-          "humidity_max": "Najwyższa wilgotność (%)"
+          "humidity_max": "Najwyższa wilgotność (%)",
+          "stock_check_days": "Przypomnienie o kontroli zapasów po (dniach)"
         },
         "data_description": {
           "low_threshold": "Suma gramów jednego koloru (wszystkie szpule z tym samym materiałem, kolorem i wykończeniem), przy której pojawi się ostrzeżenie.",
@@ -86,9 +86,9 @@
           "power_sensor": "Czujnik mocy (W) inteligentnego gniazdka. Jego odczyty są sumowane do kWh dla każdego wydruku, dla gniazdek bez licznika energii lub z licznikiem, który rzadko się aktualizuje. Jeśli ustawiono też licznik energii, używany jest licznik.",
           "fm_daily": "Raz dziennie (10:00) Filament Manager jest sprawdzany pod kątem nowych szpul. Dostajesz powiadomienie z przyciskiem do ich dodania; nic nie jest dodawane samo.",
           "dry_days": "Przypomina o wysuszeniu szpuli w AMS po tylu dniach od daty suszenia wpisanej w edytorze szpuli. 0 wyłącza.",
-          "stock_check_days": "Raz w tygodniu przypomina o zważeniu szpul, które nie były ważone przez tyle dni. 0 wyłącza przypomnienie.",
           "humidity_sensor": "Wilgotność przy filamencie, np. wilgotność AMS lub czujnik w suchym pudełku. Pokazywana na karcie, z powiadomieniem, gdy jest za wysoka.",
-          "humidity_max": "Powyżej tej wilgotności przychodzi powiadomienie."
+          "humidity_max": "Powyżej tej wilgotności przychodzi powiadomienie.",
+          "stock_check_days": "Raz w tygodniu przypomina o zważeniu szpul, które nie były ważone przez tyle dni. 0 wyłącza przypomnienie."
         },
         "sections": {
           "notify_by_kind": {
@@ -104,6 +104,7 @@
               "dry": "Czas wysuszyć filament",
               "humidity": "Wysoka wilgotność",
               "fm_new": "Nowe szpule w Filament Managerze",
+              "month_summary": "Miesięczne podsumowanie wydruków",
               "maint": "Konserwacja drukarki do wykonania",
               "stock_check": "Czas zważyć szpule"
             }
@@ -145,8 +146,16 @@
         "dry": "Czas wysuszyć filament",
         "humidity": "Wysoka wilgotność",
         "fm_new": "Nowe szpule w Filament Managerze",
+        "month_summary": "Miesięczne podsumowanie wydruków",
         "maint": "Konserwacja drukarki do wykonania",
         "stock_check": "Czas zważyć szpule"
+      }
+    },
+    "print_state": {
+      "options": {
+        "finish": "Zakończony",
+        "failed": "Nieudany",
+        "cancelled": "Anulowany"
       }
     }
   },
@@ -181,6 +190,18 @@
       },
       "month_cost": {
         "name": "Koszty wydruków w tym miesiącu"
+      },
+      "week_cost": {
+        "name": "Koszty wydruków w tym tygodniu"
+      },
+      "year_cost": {
+        "name": "Koszty wydruków w tym roku"
+      },
+      "month_waste": {
+        "name": "Zmarnowany filament w tym miesiącu"
+      },
+      "month_success_rate": {
+        "name": "Skuteczność wydruków w tym miesiącu"
       },
       "print_hours": {
         "name": "Godziny druku"
@@ -709,6 +730,10 @@
         "parts": {
           "name": "Części",
           "description": "Lista części: slot, szpula (id lub kod, puste dla filamentu bez szpuli) i gramy."
+        },
+        "state": {
+          "name": "Wynik",
+          "description": "Zmienia sposób zakończenia wydruku: zakończony, nieudany lub anulowany. Zostaw puste, aby go nie zmieniać."
         }
       }
     },

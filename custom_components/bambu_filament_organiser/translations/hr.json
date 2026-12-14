@@ -67,9 +67,9 @@
           "power_sensor": "Senzor snage utičnice pisača (neobavezno)",
           "fm_daily": "Svaki dan provjeri Bambu Filament Manager",
           "dry_days": "Podsjetnik za sušenje nakon (dana)",
-          "stock_check_days": "Podsjetnik za provjeru zalihe nakon (dana)",
           "humidity_sensor": "Senzor vlage (neobavezno)",
-          "humidity_max": "Najveća vlaga (%)"
+          "humidity_max": "Najveća vlaga (%)",
+          "stock_check_days": "Podsjetnik za provjeru zalihe nakon (dana)"
         },
         "data_description": {
           "low_threshold": "Ukupni grami jedne boje (svi koluti istog materijala, boje i površine) pri kojima dobivate upozorenje.",
@@ -86,9 +86,9 @@
           "power_sensor": "Senzor snage (W) pametne utičnice. Njegova se očitanja za svaki ispis zbrajaju u kWh, za utičnice bez brojila energije ili s brojilom koje se rijetko ažurira. Ako je postavljeno i brojilo energije, koristi se brojilo.",
           "fm_daily": "Jednom dnevno (u 10:00) Filament Manager se provjerava za nove kolute. Dobivate obavijest s gumbom za njihovo dodavanje; ništa se ne dodaje samo.",
           "dry_days": "Podsjeća vas da osušite kolut u AMS-u ovoliko dana nakon datuma sušenja postavljenog u uređivaču koluta. 0 isključuje.",
-          "stock_check_days": "Jednom tjedno podsjeća da izvažete kolute koji nisu vagani toliko dana. 0 isključuje.",
           "humidity_sensor": "Vlaga kod vašeg filamenta, npr. vlaga AMS-a ili senzor u kutiji za sušenje. Prikazuje se na kartici, s obaviješću kad je previsoka.",
-          "humidity_max": "Iznad ove vlage dobivate obavijest."
+          "humidity_max": "Iznad ove vlage dobivate obavijest.",
+          "stock_check_days": "Jednom tjedno podsjeća da izvažete kolute koji nisu vagani toliko dana. 0 isključuje."
         },
         "sections": {
           "notify_by_kind": {
@@ -104,6 +104,7 @@
               "dry": "Vrijeme za sušenje filamenta",
               "humidity": "Vlaga je visoka",
               "fm_new": "Novi koluti u Filament Manageru",
+              "month_summary": "Mjesečni sažetak ispisa",
               "maint": "Potrebno održavanje pisača",
               "stock_check": "Vrijeme je za vaganje kolutova"
             }
@@ -145,8 +146,16 @@
         "dry": "Vrijeme za sušenje filamenta",
         "humidity": "Vlaga je visoka",
         "fm_new": "Novi koluti u Filament Manageru",
+        "month_summary": "Mjesečni sažetak ispisa",
         "maint": "Potrebno održavanje pisača",
         "stock_check": "Vrijeme je za vaganje kolutova"
+      }
+    },
+    "print_state": {
+      "options": {
+        "finish": "Završen",
+        "failed": "Neuspješan",
+        "cancelled": "Otkazan"
       }
     }
   },
@@ -181,6 +190,18 @@
       },
       "month_cost": {
         "name": "Troškovi ispisa ovaj mjesec"
+      },
+      "week_cost": {
+        "name": "Troškovi ispisa ovaj tjedan"
+      },
+      "year_cost": {
+        "name": "Troškovi ispisa ove godine"
+      },
+      "month_waste": {
+        "name": "Potrošen filament uzalud ovaj mjesec"
+      },
+      "month_success_rate": {
+        "name": "Uspješnost ispisa ovaj mjesec"
       },
       "print_hours": {
         "name": "Sati ispisa"
@@ -709,6 +730,10 @@
         "parts": {
           "name": "Dijelovi",
           "description": "Popis dijelova: utor, kolut (id ili kod, prazno za filament bez koluta) i grami."
+        },
+        "state": {
+          "name": "Rezultat",
+          "description": "Mijenja kako je ispis završio: završen, neuspješan ili otkazan. Ostavite prazno da ostane isto."
         }
       }
     },

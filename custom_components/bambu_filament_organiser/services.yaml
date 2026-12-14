@@ -276,6 +276,14 @@ edit_print:
       example: '[{"slot": "3", "spool": "A-BEZ-SUN", "grams": 50.97}, {"slot": "2", "spool": "A-SFI-ALZ", "grams": 5.93}]'
       selector:
         object:
+    state:
+      selector:
+        select:
+          options:
+            - finish
+            - failed
+            - cancelled
+          translation_key: print_state
 get_inventory:
   fields:
     printer:

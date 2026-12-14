@@ -67,9 +67,9 @@
           "power_sensor": "Aflskynjari innstungu prentarans (valfrjálst)",
           "fm_daily": "Athuga Bambu Filament Manager daglega",
           "dry_days": "Áminning um þurrkun eftir (daga)",
-          "stock_check_days": "Áminning um birgðaathugun eftir (daga)",
           "humidity_sensor": "Rakaskynjari (valfrjálst)",
-          "humidity_max": "Hámarksrakastig (%)"
+          "humidity_max": "Hámarksrakastig (%)",
+          "stock_check_days": "Áminning um birgðaathugun eftir (daga)"
         },
         "data_description": {
           "low_threshold": "Heildargrömm eins litar (öll kefli með sama efni, lit og áferð) þegar þú færð viðvörun.",
@@ -86,9 +86,9 @@
           "power_sensor": "Aflskynjari (W) snjallinnstungu. Mælingarnar eru lagðar saman í kWst fyrir hverja prentun, fyrir innstungur án orkumælis eða með mæli sem uppfærist sjaldan. Ef orkumælir er líka valinn er mælirinn notaður.",
           "fm_daily": "Einu sinni á dag (kl. 10:00) er Filament Manager athugaður með tilliti til nýrra kefla. Þú færð tilkynningu með hnappi til að bæta þeim við; engu er bætt við sjálfkrafa.",
           "dry_days": "Minnir þig á að þurrka kefli í AMS þetta mörgum dögum eftir þurrkunardaginn sem er stilltur í keflaritlinum. 0 slekkur á því.",
-          "stock_check_days": "Minnir þig einu sinni í viku á að vigta kefli sem hafa ekki verið vigtuð í þennan fjölda daga. 0 slekkur á þessu.",
           "humidity_sensor": "Rakastig við filamentið, t.d. raki í AMS eða skynjari í þurrkboxinu þínu. Sýnt á spjaldinu, með tilkynningu þegar það er of hátt.",
-          "humidity_max": "Yfir þessu rakastigi færðu tilkynningu."
+          "humidity_max": "Yfir þessu rakastigi færðu tilkynningu.",
+          "stock_check_days": "Minnir þig einu sinni í viku á að vigta kefli sem hafa ekki verið vigtuð í þennan fjölda daga. 0 slekkur á þessu."
         },
         "sections": {
           "notify_by_kind": {
@@ -104,6 +104,7 @@
               "dry": "Kominn tími til að þurrka filament",
               "humidity": "Rakastig er hátt",
               "fm_new": "Ný kefli í Filament Manager",
+              "month_summary": "Mánaðaryfirlit prentana",
               "maint": "Viðhald prentarans er á gjalddaga",
               "stock_check": "Kominn tími til að vigta kefli"
             }
@@ -145,8 +146,16 @@
         "dry": "Kominn tími til að þurrka filament",
         "humidity": "Rakastig er hátt",
         "fm_new": "Ný kefli í Filament Manager",
+        "month_summary": "Mánaðaryfirlit prentana",
         "maint": "Viðhald prentarans er á gjalddaga",
         "stock_check": "Kominn tími til að vigta kefli"
+      }
+    },
+    "print_state": {
+      "options": {
+        "finish": "Lokið",
+        "failed": "Mistókst",
+        "cancelled": "Hætt við"
       }
     }
   },
@@ -181,6 +190,18 @@
       },
       "month_cost": {
         "name": "Prentkostnaður í þessum mánuði"
+      },
+      "week_cost": {
+        "name": "Prentkostnaður í þessari viku"
+      },
+      "year_cost": {
+        "name": "Prentkostnaður á þessu ári"
+      },
+      "month_waste": {
+        "name": "Sóað þráðefni í þessum mánuði"
+      },
+      "month_success_rate": {
+        "name": "Árangurshlutfall prentana í þessum mánuði"
       },
       "print_hours": {
         "name": "Prenttímar"
@@ -709,6 +730,10 @@
         "parts": {
           "name": "Hlutar",
           "description": "Listi yfir hluta: hólf, kefli (auðkenni eða kóði, autt fyrir filament án keflis) og grömm."
+        },
+        "state": {
+          "name": "Niðurstaða",
+          "description": "Breytir því hvernig prentuninni lauk: lokið, mistókst eða hætt við. Skildu eftir autt til að halda því óbreyttu."
         }
       }
     },

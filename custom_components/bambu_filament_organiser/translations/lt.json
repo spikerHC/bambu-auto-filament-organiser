@@ -67,9 +67,9 @@
           "power_sensor": "Spausdintuvo lizdo galios jutiklis (nebūtina)",
           "fm_daily": "Kasdien tikrinti Bambu Filament Manager",
           "dry_days": "Priminimas džiovinti po (dienų)",
-          "stock_check_days": "Atsargų patikros priminimas po (dienų)",
           "humidity_sensor": "Drėgmės jutiklis (nebūtina)",
-          "humidity_max": "Didžiausia drėgmė (%)"
+          "humidity_max": "Didžiausia drėgmė (%)",
+          "stock_check_days": "Atsargų patikros priminimas po (dienų)"
         },
         "data_description": {
           "low_threshold": "Bendras vienos spalvos gramų kiekis (visos tos pačios medžiagos, spalvos ir paviršiaus ritės), kuriam esant gaunate įspėjimą.",
@@ -86,9 +86,9 @@
           "power_sensor": "Išmaniojo lizdo galios jutiklis (W). Jo rodmenys kiekvienam spaudiniui sumuojami į kWh — lizdams be energijos skaitiklio ar su retai atnaujinamu skaitikliu. Jei nustatytas ir energijos skaitiklis, naudojamas skaitiklis.",
           "fm_daily": "Kartą per dieną (10:00) Filament Manager tikrinamas dėl naujų ričių. Gaunate pranešimą su mygtuku joms pridėti; niekas nepridedama savaime.",
           "dry_days": "Primena išdžiovinti ritę AMS tiek dienų po džiovinimo datos, nustatytos ritės redaktoriuje. 0 išjungia.",
-          "stock_check_days": "Kartą per savaitę primena pasverti rites, kurios nebuvo sveriamos tiek dienų. 0 išjungia.",
           "humidity_sensor": "Drėgmė prie jūsų gijos, pvz., AMS drėgmė ar jutiklis džiovinimo dėžėje. Rodoma kortelėje, su pranešimu, kai per didelė.",
-          "humidity_max": "Viršijus šią drėgmę gaunate pranešimą."
+          "humidity_max": "Viršijus šią drėgmę gaunate pranešimą.",
+          "stock_check_days": "Kartą per savaitę primena pasverti rites, kurios nebuvo sveriamos tiek dienų. 0 išjungia."
         },
         "sections": {
           "notify_by_kind": {
@@ -104,6 +104,7 @@
               "dry": "Laikas džiovinti giją",
               "humidity": "Didelė drėgmė",
               "fm_new": "Naujos ritės Filament Manager",
+              "month_summary": "Mėnesio spausdinimo suvestinė",
               "maint": "Reikia spausdintuvo priežiūros",
               "stock_check": "Laikas pasverti rites"
             }
@@ -145,8 +146,16 @@
         "dry": "Laikas džiovinti giją",
         "humidity": "Didelė drėgmė",
         "fm_new": "Naujos ritės Filament Manager",
+        "month_summary": "Mėnesio spausdinimo suvestinė",
         "maint": "Reikia spausdintuvo priežiūros",
         "stock_check": "Laikas pasverti rites"
+      }
+    },
+    "print_state": {
+      "options": {
+        "finish": "Baigtas",
+        "failed": "Nepavyko",
+        "cancelled": "Atšauktas"
       }
     }
   },
@@ -181,6 +190,18 @@
       },
       "month_cost": {
         "name": "Spausdinimo išlaidos šį mėnesį"
+      },
+      "week_cost": {
+        "name": "Spausdinimo išlaidos šią savaitę"
+      },
+      "year_cost": {
+        "name": "Spausdinimo išlaidos šiais metais"
+      },
+      "month_waste": {
+        "name": "Veltui sunaudotas filamentas šį mėnesį"
+      },
+      "month_success_rate": {
+        "name": "Spausdinimo sėkmės rodiklis šį mėnesį"
       },
       "print_hours": {
         "name": "Spausdinimo valandos"
@@ -709,6 +730,10 @@
         "parts": {
           "name": "Dalys",
           "description": "Dalių sąrašas: lizdas, ritė (id ar kodas, tuščia gijai be ritės) ir gramai."
+        },
+        "state": {
+          "name": "Rezultatas",
+          "description": "Pakeičia, kaip baigėsi spausdinimas: baigtas, nepavyko arba atšauktas. Palikite tuščią, kad liktų kaip yra."
         }
       }
     },

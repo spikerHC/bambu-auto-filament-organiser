@@ -67,9 +67,9 @@
           "power_sensor": "Power sensor of the printer plug (optional)",
           "fm_daily": "Check the Bambu Filament Manager every day",
           "dry_days": "Drying reminder after (days)",
-          "stock_check_days": "Stock check reminder after (days)",
           "humidity_sensor": "Humidity sensor (optional)",
-          "humidity_max": "Highest humidity (%)"
+          "humidity_max": "Highest humidity (%)",
+          "stock_check_days": "Stock check reminder after (days)"
         },
         "data_description": {
           "low_threshold": "Total grams of one colour (all spools of the same material, colour and finish) at which you get a warning.",
@@ -86,9 +86,9 @@
           "power_sensor": "Power sensor (W) of a smart plug. Its readings are added up to kWh for every print, for plugs without an energy meter or with one that updates only rarely. When an energy meter is set too, the meter is used.",
           "fm_daily": "Once a day (10:00) the Filament Manager is checked for new spools. You get a notification with a button to add them; nothing is added on its own.",
           "dry_days": "Reminds you to dry a spool in the AMS this many days after the drying date set in the spool editor. 0 turns it off.",
-          "stock_check_days": "Reminds you once a week to weigh spools that were not weighed for this many days. 0 turns it off.",
           "humidity_sensor": "Humidity at your filament, e.g. the AMS humidity or a sensor in your dry box. Shown on the card, with a notification when it is too high.",
-          "humidity_max": "Above this humidity you get a notification."
+          "humidity_max": "Above this humidity you get a notification.",
+          "stock_check_days": "Reminds you once a week to weigh spools that were not weighed for this many days. 0 turns it off."
         },
         "sections": {
           "notify_by_kind": {
@@ -104,6 +104,7 @@
               "dry": "Time to dry filament",
               "humidity": "Humidity is high",
               "fm_new": "New spools in the Filament Manager",
+              "month_summary": "Monthly print summary",
               "maint": "Printer maintenance due",
               "stock_check": "Time to weigh spools"
             }
@@ -145,8 +146,16 @@
         "dry": "Time to dry filament",
         "humidity": "Humidity is high",
         "fm_new": "New spools in the Filament Manager",
+        "month_summary": "Monthly print summary",
         "maint": "Printer maintenance due",
         "stock_check": "Time to weigh spools"
+      }
+    },
+    "print_state": {
+      "options": {
+        "finish": "Finished",
+        "failed": "Failed",
+        "cancelled": "Cancelled"
       }
     }
   },
@@ -181,6 +190,18 @@
       },
       "month_cost": {
         "name": "Print costs this month"
+      },
+      "week_cost": {
+        "name": "Print costs this week"
+      },
+      "year_cost": {
+        "name": "Print costs this year"
+      },
+      "month_waste": {
+        "name": "Wasted filament this month"
+      },
+      "month_success_rate": {
+        "name": "Print success rate this month"
       },
       "print_hours": {
         "name": "Print hours"
@@ -709,6 +730,10 @@
         "parts": {
           "name": "Parts",
           "description": "List of parts: slot, spool (id or code, empty for filament without a spool) and grams."
+        },
+        "state": {
+          "name": "Result",
+          "description": "Changes how the print ended: finish, failed or cancelled. Leave empty to keep it."
         }
       }
     },

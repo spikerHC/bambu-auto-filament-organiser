@@ -67,9 +67,9 @@
           "power_sensor": "Leistungssensor der Druckersteckdose (optional)",
           "fm_daily": "Bambu Filament Manager täglich prüfen",
           "dry_days": "Trocknungserinnerung nach (Tagen)",
-          "stock_check_days": "Erinnerung an die Bestandskontrolle nach (Tagen)",
           "humidity_sensor": "Feuchtigkeitssensor (optional)",
-          "humidity_max": "Höchste Luftfeuchtigkeit (%)"
+          "humidity_max": "Höchste Luftfeuchtigkeit (%)",
+          "stock_check_days": "Erinnerung an die Bestandskontrolle nach (Tagen)"
         },
         "data_description": {
           "low_threshold": "Gesamtgramm einer Farbe (alle Spulen mit gleichem Material, Farbe und Oberfläche), ab der gewarnt wird.",
@@ -86,9 +86,9 @@
           "power_sensor": "Leistungssensor (W) einer smarten Steckdose. Seine Werte werden für jeden Druck zu kWh aufsummiert, für Steckdosen ohne Energiezähler oder mit einem, der nur selten aktualisiert. Ist auch ein Energiezähler gesetzt, wird der Zähler verwendet.",
           "fm_daily": "Einmal am Tag (10:00) wird der Filament Manager nach neuen Spulen durchsucht. Du bekommst eine Benachrichtigung mit einer Schaltfläche zum Hinzufügen; von selbst wird nichts hinzugefügt.",
           "dry_days": "Erinnert daran, eine Spule im AMS so viele Tage nach dem im Spulen-Editor eingetragenen Trocknungsdatum zu trocknen. 0 schaltet es aus.",
-          "stock_check_days": "Erinnert dich einmal pro Woche daran, Spulen zu wiegen, die so viele Tage nicht gewogen wurden. 0 schaltet es aus.",
           "humidity_sensor": "Luftfeuchtigkeit beim Filament, z. B. die AMS-Feuchtigkeit oder ein Sensor in der Trockenbox. Wird in der Karte angezeigt, mit Benachrichtigung bei zu hoher Feuchtigkeit.",
-          "humidity_max": "Über diesem Wert kommt eine Benachrichtigung."
+          "humidity_max": "Über diesem Wert kommt eine Benachrichtigung.",
+          "stock_check_days": "Erinnert dich einmal pro Woche daran, Spulen zu wiegen, die so viele Tage nicht gewogen wurden. 0 schaltet es aus."
         },
         "sections": {
           "notify_by_kind": {
@@ -104,6 +104,7 @@
               "dry": "Zeit, Filament zu trocknen",
               "humidity": "Luftfeuchtigkeit ist hoch",
               "fm_new": "Neue Spulen im Filament Manager",
+              "month_summary": "Monatliche Druckzusammenfassung",
               "maint": "Druckerwartung fällig",
               "stock_check": "Zeit, Spulen zu wiegen"
             }
@@ -145,8 +146,16 @@
         "dry": "Zeit, Filament zu trocknen",
         "humidity": "Luftfeuchtigkeit ist hoch",
         "fm_new": "Neue Spulen im Filament Manager",
+        "month_summary": "Monatliche Druckzusammenfassung",
         "maint": "Druckerwartung fällig",
         "stock_check": "Zeit, Spulen zu wiegen"
+      }
+    },
+    "print_state": {
+      "options": {
+        "finish": "Abgeschlossen",
+        "failed": "Fehlgeschlagen",
+        "cancelled": "Abgebrochen"
       }
     }
   },
@@ -181,6 +190,18 @@
       },
       "month_cost": {
         "name": "Druckkosten diesen Monat"
+      },
+      "week_cost": {
+        "name": "Druckkosten diese Woche"
+      },
+      "year_cost": {
+        "name": "Druckkosten dieses Jahr"
+      },
+      "month_waste": {
+        "name": "Verschwendetes Filament diesen Monat"
+      },
+      "month_success_rate": {
+        "name": "Druck-Erfolgsquote diesen Monat"
       },
       "print_hours": {
         "name": "Druckstunden"
@@ -709,6 +730,10 @@
         "parts": {
           "name": "Teile",
           "description": "Liste der Teile: Slot, Spule (Id oder Code, leer für Filament ohne Spule) und Gramm."
+        },
+        "state": {
+          "name": "Ergebnis",
+          "description": "Ändert, wie der Druck endete: abgeschlossen, fehlgeschlagen oder abgebrochen. Leer lassen, um es beizubehalten."
         }
       }
     },

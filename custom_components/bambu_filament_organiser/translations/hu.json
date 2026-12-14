@@ -67,9 +67,9 @@
           "power_sensor": "A nyomtató aljzatának teljesítményérzékelője (nem kötelező)",
           "fm_daily": "A Bambu Filament Manager napi ellenőrzése",
           "dry_days": "Szárítási emlékeztető ennyi nap után",
-          "stock_check_days": "Készletellenőrzési emlékeztető (nap)",
           "humidity_sensor": "Páratartalom-érzékelő (nem kötelező)",
-          "humidity_max": "Legmagasabb páratartalom (%)"
+          "humidity_max": "Legmagasabb páratartalom (%)",
+          "stock_check_days": "Készletellenőrzési emlékeztető (nap)"
         },
         "data_description": {
           "low_threshold": "Egy szín összes grammja (azonos anyagú, színű és felületű orsók együtt), amelynél figyelmeztetést kap.",
@@ -86,9 +86,9 @@
           "power_sensor": "Okosaljzat teljesítményérzékelője (W). Értékei minden nyomtatásnál kWh-vá adódnak össze — energiamérő nélküli vagy ritkán frissülő mérővel rendelkező aljzatokhoz. Ha energiamérő is be van állítva, a mérő érvényes.",
           "fm_daily": "Naponta egyszer (10:00-kor) a Filament Manager új orsókat keres. Értesítést kap egy gombbal a hozzáadásukhoz; semmi nem adódik hozzá magától.",
           "dry_days": "Ennyi nappal az orsószerkesztőben megadott szárítási dátum után emlékeztet egy AMS-ben lévő orsó szárítására. A 0 kikapcsolja.",
-          "stock_check_days": "Hetente egyszer emlékeztet azokra az orsókra, amelyeket ennyi napja nem mértek meg. A 0 kikapcsolja.",
           "humidity_sensor": "Páratartalom a filament mellett, pl. az AMS páratartalma vagy egy szárítódobozban lévő érzékelő. A kártyán látszik, és értesítést küld, ha túl magas.",
-          "humidity_max": "E páratartalom felett értesítést kap."
+          "humidity_max": "E páratartalom felett értesítést kap.",
+          "stock_check_days": "Hetente egyszer emlékeztet azokra az orsókra, amelyeket ennyi napja nem mértek meg. A 0 kikapcsolja."
         },
         "sections": {
           "notify_by_kind": {
@@ -104,6 +104,7 @@
               "dry": "Ideje szárítani a filamentet",
               "humidity": "Magas a páratartalom",
               "fm_new": "Új orsók a Filament Managerben",
+              "month_summary": "Havi nyomtatási összesítő",
               "maint": "Nyomtatókarbantartás esedékes",
               "stock_check": "Ideje megmérni az orsókat"
             }
@@ -145,8 +146,16 @@
         "dry": "Ideje szárítani a filamentet",
         "humidity": "Magas a páratartalom",
         "fm_new": "Új orsók a Filament Managerben",
+        "month_summary": "Havi nyomtatási összesítő",
         "maint": "Nyomtatókarbantartás esedékes",
         "stock_check": "Ideje megmérni az orsókat"
+      }
+    },
+    "print_state": {
+      "options": {
+        "finish": "Befejezve",
+        "failed": "Sikertelen",
+        "cancelled": "Megszakítva"
       }
     }
   },
@@ -181,6 +190,18 @@
       },
       "month_cost": {
         "name": "Nyomtatási költségek ebben a hónapban"
+      },
+      "week_cost": {
+        "name": "Nyomtatási költségek ezen a héten"
+      },
+      "year_cost": {
+        "name": "Nyomtatási költségek ebben az évben"
+      },
+      "month_waste": {
+        "name": "Elpazarolt filament ebben a hónapban"
+      },
+      "month_success_rate": {
+        "name": "Nyomtatások sikerességi aránya ebben a hónapban"
       },
       "print_hours": {
         "name": "Nyomtatási órák"
@@ -709,6 +730,10 @@
         "parts": {
           "name": "Részek",
           "description": "Részek listája: hely, orsó (azonosító vagy kód, orsó nélküli filamentnél üres) és gramm."
+        },
+        "state": {
+          "name": "Eredmény",
+          "description": "Módosítja a nyomtatás kimenetelét: befejezve, sikertelen vagy megszakítva. Hagyja üresen, ha nem kell módosítani."
         }
       }
     },

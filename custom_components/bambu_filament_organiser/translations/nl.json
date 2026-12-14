@@ -67,9 +67,9 @@
           "power_sensor": "Vermogenssensor van de printerstekker (optioneel)",
           "fm_daily": "De Bambu Filament Manager elke dag controleren",
           "dry_days": "Droogherinnering na (dagen)",
-          "stock_check_days": "Herinnering voorraadcontrole na (dagen)",
           "humidity_sensor": "Vochtigheidssensor (optioneel)",
-          "humidity_max": "Hoogste luchtvochtigheid (%)"
+          "humidity_max": "Hoogste luchtvochtigheid (%)",
+          "stock_check_days": "Herinnering voorraadcontrole na (dagen)"
         },
         "data_description": {
           "low_threshold": "Totaal aantal grammen van één kleur (alle spoelen met hetzelfde materiaal, dezelfde kleur en afwerking) waarbij je een waarschuwing krijgt.",
@@ -86,9 +86,9 @@
           "power_sensor": "Vermogenssensor (W) van een slimme stekker. De metingen worden per print opgeteld tot kWh, voor stekkers zonder energiemeter of met een meter die zelden bijwerkt. Is er ook een energiemeter ingesteld, dan wordt de meter gebruikt.",
           "fm_daily": "Eén keer per dag (om 10:00) wordt de Filament Manager op nieuwe spoelen gecontroleerd. Je krijgt een melding met een knop om ze toe te voegen; er wordt niets vanzelf toegevoegd.",
           "dry_days": "Herinnert je eraan een spoel in de AMS te drogen, zoveel dagen na de droogdatum die in de spoeleditor is ingesteld. 0 zet het uit.",
-          "stock_check_days": "Herinnert je een keer per week aan het wegen van spoelen die al zo veel dagen niet zijn gewogen. 0 zet het uit.",
           "humidity_sensor": "Luchtvochtigheid bij je filament, bijv. de AMS-vochtigheid of een sensor in je droogbox. Getoond op de kaart, met een melding als die te hoog is.",
-          "humidity_max": "Boven deze luchtvochtigheid krijg je een melding."
+          "humidity_max": "Boven deze luchtvochtigheid krijg je een melding.",
+          "stock_check_days": "Herinnert je een keer per week aan het wegen van spoelen die al zo veel dagen niet zijn gewogen. 0 zet het uit."
         },
         "sections": {
           "notify_by_kind": {
@@ -104,6 +104,7 @@
               "dry": "Tijd om filament te drogen",
               "humidity": "Luchtvochtigheid is hoog",
               "fm_new": "Nieuwe spoelen in de Filament Manager",
+              "month_summary": "Maandelijks printoverzicht",
               "maint": "Printeronderhoud nodig",
               "stock_check": "Tijd om spoelen te wegen"
             }
@@ -145,8 +146,16 @@
         "dry": "Tijd om filament te drogen",
         "humidity": "Luchtvochtigheid is hoog",
         "fm_new": "Nieuwe spoelen in de Filament Manager",
+        "month_summary": "Maandelijks printoverzicht",
         "maint": "Printeronderhoud nodig",
         "stock_check": "Tijd om spoelen te wegen"
+      }
+    },
+    "print_state": {
+      "options": {
+        "finish": "Voltooid",
+        "failed": "Mislukt",
+        "cancelled": "Geannuleerd"
       }
     }
   },
@@ -181,6 +190,18 @@
       },
       "month_cost": {
         "name": "Printkosten deze maand"
+      },
+      "week_cost": {
+        "name": "Printkosten deze week"
+      },
+      "year_cost": {
+        "name": "Printkosten dit jaar"
+      },
+      "month_waste": {
+        "name": "Verspild filament deze maand"
+      },
+      "month_success_rate": {
+        "name": "Slagingspercentage van prints deze maand"
       },
       "print_hours": {
         "name": "Printuren"
@@ -709,6 +730,10 @@
         "parts": {
           "name": "Delen",
           "description": "Lijst van delen: slot, spoel (id of code, leeg voor filament zonder spoel) en gram."
+        },
+        "state": {
+          "name": "Resultaat",
+          "description": "Wijzigt hoe de print eindigde: voltooid, mislukt of geannuleerd. Laat leeg om het te behouden."
         }
       }
     },

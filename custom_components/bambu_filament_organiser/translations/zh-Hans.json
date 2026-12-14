@@ -67,9 +67,9 @@
           "power_sensor": "打印机插座的功率传感器（可选）",
           "fm_daily": "每天检查 Bambu 耗材管理器",
           "dry_days": "烘干提醒间隔（天）",
-          "stock_check_days": "库存检查提醒（天数）",
           "humidity_sensor": "湿度传感器（可选）",
-          "humidity_max": "最高湿度（%）"
+          "humidity_max": "最高湿度（%）",
+          "stock_check_days": "库存检查提醒（天数）"
         },
         "data_description": {
           "low_threshold": "同一颜色（材料、颜色和表面相同的所有料盘）的总克数降到此值时发出提醒。",
@@ -86,9 +86,9 @@
           "power_sensor": "智能插座的功率传感器（W）。每次打印时其读数会累计为 kWh，适用于没有电能计量或电能更新很少的插座。如果同时设置了电能传感器，则使用电能传感器。",
           "fm_daily": "每天一次（10:00）检查耗材管理器中的新料盘。您会收到带添加按钮的通知；不会自动添加。",
           "dry_days": "在料盘编辑器中填写的烘干日期之后经过这么多天，提醒烘干 AMS 中的料盘。0 表示关闭。",
-          "stock_check_days": "每周提醒一次，称重超过这么多天未称重的料盘。0 表示关闭。",
           "humidity_sensor": "耗材处的湿度，例如 AMS 湿度或干燥箱中的传感器。显示在卡片上，湿度过高时发送通知。",
-          "humidity_max": "高于此湿度时发送通知。"
+          "humidity_max": "高于此湿度时发送通知。",
+          "stock_check_days": "每周提醒一次，称重超过这么多天未称重的料盘。0 表示关闭。"
         },
         "sections": {
           "notify_by_kind": {
@@ -104,6 +104,7 @@
               "dry": "该烘干耗材了",
               "humidity": "湿度过高",
               "fm_new": "Filament Manager 中的新料盘",
+              "month_summary": "每月打印汇总",
               "maint": "打印机需要保养",
               "stock_check": "该称重料盘了"
             }
@@ -145,8 +146,16 @@
         "dry": "该烘干耗材了",
         "humidity": "湿度过高",
         "fm_new": "Filament Manager 中的新料盘",
+        "month_summary": "每月打印汇总",
         "maint": "打印机需要保养",
         "stock_check": "该称重料盘了"
+      }
+    },
+    "print_state": {
+      "options": {
+        "finish": "已完成",
+        "failed": "失败",
+        "cancelled": "已取消"
       }
     }
   },
@@ -181,6 +190,18 @@
       },
       "month_cost": {
         "name": "本月打印成本"
+      },
+      "week_cost": {
+        "name": "本周打印成本"
+      },
+      "year_cost": {
+        "name": "今年打印成本"
+      },
+      "month_waste": {
+        "name": "本月浪费的耗材"
+      },
+      "month_success_rate": {
+        "name": "本月打印成功率"
       },
       "print_hours": {
         "name": "打印时长"
@@ -709,6 +730,10 @@
         "parts": {
           "name": "部分",
           "description": "部分列表：槽位、料盘（id 或代码，没有料盘的耗材留空）和克数。"
+        },
+        "state": {
+          "name": "结果",
+          "description": "更改打印的结束方式：完成、失败或已取消。留空则保持不变。"
         }
       }
     },

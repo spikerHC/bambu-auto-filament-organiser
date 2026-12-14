@@ -67,9 +67,9 @@
           "power_sensor": "프린터 플러그의 전력 센서 (선택)",
           "fm_daily": "매일 Bambu Filament Manager 확인",
           "dry_days": "건조 알림 주기 (일)",
-          "stock_check_days": "재고 확인 알림 (일)",
           "humidity_sensor": "습도 센서 (선택)",
-          "humidity_max": "최대 습도 (%)"
+          "humidity_max": "최대 습도 (%)",
+          "stock_check_days": "재고 확인 알림 (일)"
         },
         "data_description": {
           "low_threshold": "경고를 받는 한 색상(같은 재료, 색상, 표면의 모든 스풀)의 총 그램 수.",
@@ -86,9 +86,9 @@
           "power_sensor": "스마트 플러그의 전력 센서(W). 에너지 미터가 없거나 드물게 갱신되는 플러그를 위해 출력마다 측정값을 kWh로 합산합니다. 에너지 미터도 설정되어 있으면 미터를 사용합니다.",
           "fm_daily": "하루에 한 번(10:00) Filament Manager에서 새 스풀을 확인합니다. 추가 버튼이 있는 알림을 받으며, 자동으로 추가되는 것은 없습니다.",
           "dry_days": "스풀 편집기에 설정된 건조 날짜로부터 이 일수가 지나면 AMS의 스풀을 건조하라고 알립니다. 0이면 끕니다.",
-          "stock_check_days": "이 일수 이상 무게를 재지 않은 스풀에 대해 일주일에 한 번 알려 줍니다. 0이면 끕니다.",
           "humidity_sensor": "필라멘트 주변 습도, 예: AMS 습도나 건조 박스의 센서. 카드에 표시되며 너무 높으면 알림을 보냅니다.",
-          "humidity_max": "이 습도를 넘으면 알림을 받습니다."
+          "humidity_max": "이 습도를 넘으면 알림을 받습니다.",
+          "stock_check_days": "이 일수 이상 무게를 재지 않은 스풀에 대해 일주일에 한 번 알려 줍니다. 0이면 끕니다."
         },
         "sections": {
           "notify_by_kind": {
@@ -104,6 +104,7 @@
               "dry": "필라멘트 건조 시기",
               "humidity": "습도 높음",
               "fm_new": "Filament Manager의 새 스풀",
+              "month_summary": "월간 출력 요약",
               "maint": "프린터 정비 필요",
               "stock_check": "스풀 무게를 잴 시간"
             }
@@ -145,8 +146,16 @@
         "dry": "필라멘트 건조 시기",
         "humidity": "습도 높음",
         "fm_new": "Filament Manager의 새 스풀",
+        "month_summary": "월간 출력 요약",
         "maint": "프린터 정비 필요",
         "stock_check": "스풀 무게를 잴 시간"
+      }
+    },
+    "print_state": {
+      "options": {
+        "finish": "완료",
+        "failed": "실패",
+        "cancelled": "취소됨"
       }
     }
   },
@@ -181,6 +190,18 @@
       },
       "month_cost": {
         "name": "이번 달 출력 비용"
+      },
+      "week_cost": {
+        "name": "이번 주 출력 비용"
+      },
+      "year_cost": {
+        "name": "올해 출력 비용"
+      },
+      "month_waste": {
+        "name": "이번 달 낭비된 필라멘트"
+      },
+      "month_success_rate": {
+        "name": "이번 달 출력 성공률"
       },
       "print_hours": {
         "name": "출력 시간"
@@ -709,6 +730,10 @@
         "parts": {
           "name": "부분",
           "description": "부분 목록: 슬롯, 스풀(ID 또는 코드, 스풀 없는 필라멘트는 비움) 및 그램."
+        },
+        "state": {
+          "name": "결과",
+          "description": "출력이 끝난 방식을 변경합니다: 완료, 실패 또는 취소. 비워 두면 그대로 유지됩니다."
         }
       }
     },

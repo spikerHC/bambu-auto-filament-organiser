@@ -67,9 +67,9 @@
           "power_sensor": "Effektsensor for skriverens stikkontakt (valgfritt)",
           "fm_daily": "Sjekk Bambu Filament Manager hver dag",
           "dry_days": "Påminnelse om tørking etter (dager)",
-          "stock_check_days": "Påminnelse om lagersjekk etter (dager)",
           "humidity_sensor": "Fuktsensor (valgfritt)",
-          "humidity_max": "Høyeste luftfuktighet (%)"
+          "humidity_max": "Høyeste luftfuktighet (%)",
+          "stock_check_days": "Påminnelse om lagersjekk etter (dager)"
         },
         "data_description": {
           "low_threshold": "Totalt antall gram av én farge (alle spoler med samme materiale, farge og overflate) der du får et varsel.",
@@ -86,9 +86,9 @@
           "power_sensor": "Effektsensor (W) for en smart stikkontakt. Målingene summeres til kWh for hver utskrift, for kontakter uten energimåler eller med en som sjelden oppdateres. Er det også valgt en energimåler, brukes måleren.",
           "fm_daily": "Én gang om dagen (kl. 10:00) sjekkes Filament Manager for nye spoler. Du får et varsel med en knapp for å legge dem til; ingenting legges til av seg selv.",
           "dry_days": "Minner deg om å tørke en spole i AMS så mange dager etter tørkedatoen som er satt i spoleredigeringen. 0 slår det av.",
-          "stock_check_days": "Minner deg én gang i uken om å veie spoler som ikke er veid på så mange dager. 0 slår det av.",
           "humidity_sensor": "Luftfuktigheten ved filamentet ditt, f.eks. AMS-fuktigheten eller en sensor i tørkeboksen din. Vises på kortet, med et varsel når den er for høy.",
-          "humidity_max": "Over denne luftfuktigheten får du et varsel."
+          "humidity_max": "Over denne luftfuktigheten får du et varsel.",
+          "stock_check_days": "Minner deg én gang i uken om å veie spoler som ikke er veid på så mange dager. 0 slår det av."
         },
         "sections": {
           "notify_by_kind": {
@@ -104,6 +104,7 @@
               "dry": "På tide å tørke filament",
               "humidity": "Høy luftfuktighet",
               "fm_new": "Nye spoler i Filament Manager",
+              "month_summary": "Månedlig utskriftsoppsummering",
               "maint": "Vedlikehold av printeren forfaller",
               "stock_check": "På tide å veie spoler"
             }
@@ -145,8 +146,16 @@
         "dry": "På tide å tørke filament",
         "humidity": "Høy luftfuktighet",
         "fm_new": "Nye spoler i Filament Manager",
+        "month_summary": "Månedlig utskriftsoppsummering",
         "maint": "Vedlikehold av printeren forfaller",
         "stock_check": "På tide å veie spoler"
+      }
+    },
+    "print_state": {
+      "options": {
+        "finish": "Ferdig",
+        "failed": "Mislyktes",
+        "cancelled": "Avbrutt"
       }
     }
   },
@@ -181,6 +190,18 @@
       },
       "month_cost": {
         "name": "Utskriftskostnader denne måneden"
+      },
+      "week_cost": {
+        "name": "Utskriftskostnader denne uken"
+      },
+      "year_cost": {
+        "name": "Utskriftskostnader i år"
+      },
+      "month_waste": {
+        "name": "Bortkastet filament denne måneden"
+      },
+      "month_success_rate": {
+        "name": "Suksessrate for utskrifter denne måneden"
       },
       "print_hours": {
         "name": "Utskriftstimer"
@@ -709,6 +730,10 @@
         "parts": {
           "name": "Deler",
           "description": "Liste over deler: plass, spole (id eller kode, tom for filament uten spole) og gram."
+        },
+        "state": {
+          "name": "Resultat",
+          "description": "Endrer hvordan utskriften endte: ferdig, mislyktes eller avbrutt. La stå tomt for å beholde den."
         }
       }
     },
