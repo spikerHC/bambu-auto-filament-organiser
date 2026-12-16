@@ -69,7 +69,8 @@
           "dry_days": "Připomenout sušení po (dnech)",
           "humidity_sensor": "Senzor vlhkosti (nepovinné)",
           "humidity_max": "Nejvyšší vlhkost (%)",
-          "stock_check_days": "Připomenutí kontroly skladu po (dnech)"
+          "stock_check_days": "Připomenutí kontroly skladu po (dnech)",
+          "gcode_dir": "Složka se slicovanými soubory (.gcode.3mf, volitelné)"
         },
         "data_description": {
           "low_threshold": "Součet gramů jedné barvy (všechny cívky stejného materiálu, barvy a povrchu), při kterém přijde upozornění.",
@@ -88,7 +89,8 @@
           "dry_days": "Připomene vysušit cívku v AMS po tolika dnech od data sušení zadaného v úpravě cívky. 0 vypne připomínky.",
           "humidity_sensor": "Vlhkost u filamentu, např. vlhkost AMS nebo senzor v suchém boxu. Zobrazí se v kartě a při vysoké vlhkosti přijde upozornění.",
           "humidity_max": "Nad touto vlhkostí přijde upozornění.",
-          "stock_check_days": "Jednou týdně připomene zvážit cívky, které nebyly zvážené tolik dní. 0 připomínku vypne."
+          "stock_check_days": "Jednou týdně připomene zvážit cívky, které nebyly zvážené tolik dní. 0 připomínku vypne.",
+          "gcode_dir": "Když se tisk spustí z tiskárny a Home Assistant nedostane gramy, gramy se přečtou ze slicovaného souboru .gcode.3mf se stejným názvem v této složce. V Bambu Studio ho tam exportujte (\"Export plate sliced file\"). Složka musí být uvedena v allowlist_external_dirs. Když ji necháte prázdnou, funkce se vypne."
         },
         "sections": {
           "notify_by_kind": {
@@ -106,11 +108,15 @@
               "fm_new": "Nové cívky ve Filament Manageru",
               "month_summary": "Měsíční souhrn tisku",
               "maint": "Údržba tiskárny je na řadě",
-              "stock_check": "Čas zvážit cívky"
+              "stock_check": "Čas zvážit cívky",
+              "gcode": "Slicovaný soubor nenalezen"
             }
           }
         }
       }
+    },
+    "error": {
+      "gcode_dir_invalid": "Složka neexistuje nebo ji Home Assistant nesmí číst. Přidejte ji do allowlist_external_dirs."
     }
   },
   "selector": {
@@ -148,7 +154,8 @@
         "fm_new": "Nové cívky ve Filament Manageru",
         "month_summary": "Měsíční souhrn tisku",
         "maint": "Údržba tiskárny je na řadě",
-        "stock_check": "Čas zvážit cívky"
+        "stock_check": "Čas zvážit cívky",
+        "gcode": "Slicovaný soubor nenalezen"
       }
     },
     "print_state": {
@@ -296,6 +303,12 @@
     },
     "project_name": {
       "message": "Projekt musí mít název."
+    },
+    "gcode_dir_off": {
+      "message": "V nastavení není zadána složka se slicovanými soubory."
+    },
+    "gcode_file_invalid": {
+      "message": "Soubor není slicovaný .gcode.3mf v nastavené složce nebo neobsahuje gramy filamentu."
     }
   },
   "services": {
@@ -729,11 +742,19 @@
         },
         "parts": {
           "name": "Části",
-          "description": "Seznam částí: slot, cívka (id nebo kód, prázdné pro filament bez cívky) a gramy."
+          "description": "Seznam částí: slot, cívka (id nebo kód, prázdné pro filament bez cívky) a gramy. Není potřeba, když je zadán soubor."
         },
         "state": {
           "name": "Výsledek",
           "description": "Změní, jak tisk skončil: dokončen, selhal nebo zrušen. Nechte prázdné, aby se nezměnil."
+        },
+        "file": {
+          "name": "Slicovaný soubor",
+          "description": "Název souboru .gcode.3mf ve složce zadané v nastavení. Gramy se přečtou z něj místo z částí."
+        },
+        "plate": {
+          "name": "Podložka",
+          "description": "Číslo podložky, která se má ze souboru přečíst. Když je prázdné, použije se jediná podložka nebo ta, která je uvedena v tisku."
         }
       }
     },

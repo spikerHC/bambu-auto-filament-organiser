@@ -2,9 +2,12 @@
 
 from __future__ import annotations
 
+import pytest
+
 from homeassistant import config_entries
 from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType
+from homeassistant.exceptions import ServiceValidationError
 
 from custom_components.bambu_filament_organiser.const import DOMAIN
 
@@ -1454,3 +1457,96 @@ async def test_failed_and_cancelled_counted_edit_state_and_month_summary(hass: H
         notes(hass).pop(f"{D}_month_summary")
         mgr._check_summary()
         assert f"{D}_month_summary" not in notes(hass)
+
+
+def make_3mf(path, plates):
+    import zipfile
+
+    body = "".join(
+        f'<plate><metadata key="index" value="{i}"/><metadata key="prediction" value="{pred}"/>'
+        + "".join(f'<filament id="{n}" type="{t}" color="{c}" used_g="{g}"/>' for n, (t, c, g) in enumerate(fl, 1))
+        + "</plate>"
+        for i, pred, fl in plates
+    )
+    with zipfile.ZipFile(path, "w") as zf:
+        zf.writestr("Metadata/slice_info.config", f"<config>{body}</config>")
+
+
+async def print_without_grams(hass, name):
+    hass.states.async_set(P + "stav_tlace", "prepare")
+    await hass.async_block_till_done()
+    hass.states.async_set(P + "nazov_ulohy", name)
+    hass.states.async_set(P + "stav_tlace", "running")
+    hass.states.async_set(P + "priebeh_tlace", "50")
+    await hass.async_block_till_done()
+    hass.states.async_set(P + "priebeh_tlace", "100")
+    hass.states.async_set(P + "stav_tlace", "finish")
+    await hass.async_block_till_done()
+
+
+async def test_grams_from_sliced_file(hass: HomeAssistant, bambu, tmp_path) -> None:
+    make_3mf(tmp_path / "Benchy.gcode.3mf", [(1, 600, [("PLA", "#000000", 5.0), ("PLA", "#FFFFFF", 3.25)])])
+    make_3mf(tmp_path / "Other.gcode.3mf", [(1, 3000, [("PLA", "#000000", 40.0)])])
+    entry = await setup(hass, bambu, {"gcode_dir": str(tmp_path)})
+    await svc(hass, "add_spool", {"material": "PLA", "color_name": "Čierna", "color": "#000000", "remaining_g": 800, "slot": "1"})
+    await svc(hass, "add_spool", {"material": "PLA", "color_name": "Biela", "color": "#FFFFFF", "remaining_g": 500, "slot": "2"})
+    events = []
+    hass.bus.async_listen("bambu_filament_organiser_print_recorded", events.append)
+
+    await print_without_grams(hass, "Benchy")
+    await hass.async_block_till_done()
+    assert float(hass.states.get("sensor.filament_slot_1").state) == 795.0
+    assert float(hass.states.get("sensor.filament_slot_2").state) == 496.8
+    rec = entry.runtime_data.data["prints"][0]
+    assert rec["source"] == {"file": "Benchy.gcode.3mf", "plate": 1} and not rec.get("missing")
+    assert rec["total_g"] == 8.25 and hass.states.get("sensor.filament_print_count").state == "1" and len(events) == 1
+    assert "Benchy.gcode.3mf" in entry.runtime_data.snapshot_for_panel()["gcode_files"]
+    assert entry.runtime_data.snapshot_for_panel()["gcode_on"] is True
+
+
+async def test_missing_file_then_pick_one(hass: HomeAssistant, bambu, tmp_path) -> None:
+    make_3mf(tmp_path / "Other.gcode.3mf", [(1, 3000, [("PLA", "#000000", 40.0)])])
+    entry = await setup(hass, bambu, {"gcode_dir": str(tmp_path)})
+    await svc(hass, "add_spool", {"material": "PLA", "color_name": "Čierna", "color": "#000000", "remaining_g": 800, "slot": "1"})
+    events = []
+    hass.bus.async_listen("bambu_filament_organiser_print_recorded", events.append)
+
+    await print_without_grams(hass, "Unknown")
+    mgr = entry.runtime_data
+    rec = mgr.data["prints"][0]
+    assert rec["missing"] is True and rec["total_g"] == 0 and rec["name"] == "Unknown"
+    assert float(hass.states.get("sensor.filament_slot_1").state) == 800.0
+    assert hass.states.get("sensor.filament_print_count").state == "0" and not events
+    assert mgr.data["gcode_offer"][rec["id"]] == ["Other.gcode.3mf"]
+    assert any(k.startswith("bambu_filament_organiser_gcode_") for k in notes(hass))
+
+    # a file name outside the folder is refused
+    for bad in ("../x.3mf", "sub/x.3mf", "Other.txt"):
+        with pytest.raises(ServiceValidationError):
+            await svc(hass, "edit_print", {"print_id": rec["id"], "file": bad})
+    await svc(hass, "edit_print", {"print_id": rec["id"], "file": "Other.gcode.3mf", "plate": 1})
+    await hass.async_block_till_done()
+    rec = mgr.data["prints"][0]
+    assert "missing" not in rec and rec["source"] == {"file": "Other.gcode.3mf", "plate": 1} and rec["total_g"] == 40.0
+    assert float(hass.states.get("sensor.filament_slot_1").state) == 760.0
+    assert hass.states.get("sensor.filament_print_count").state == "1" and len(events) == 1
+    assert not any(k.startswith("bambu_filament_organiser_gcode_") for k in notes(hass))
+
+
+async def test_zero_gram_print_stays_out_of_history_without_option(hass: HomeAssistant, bambu) -> None:
+    entry = await setup(hass, bambu)
+    await print_without_grams(hass, "Benchy")
+    assert entry.runtime_data.data["prints"] == []
+    with pytest.raises(ServiceValidationError):
+        await svc(hass, "edit_print", {"print_id": "x", "file": "a.3mf"})
+
+
+async def test_gcode_dir_option_is_checked(hass: HomeAssistant, bambu, tmp_path) -> None:
+    entry = await setup(hass, bambu)
+    base = {"low_threshold": 300, "notify_targets": [], "persistent_notification": True, "auto_assign": False, "count_failed": True}
+    result = await hass.config_entries.options.async_init(entry.entry_id)
+    result = await hass.config_entries.options.async_configure(result["flow_id"], {**base, "gcode_dir": str(tmp_path / "nope")})
+    assert result["type"] is FlowResultType.FORM and result["errors"] == {"gcode_dir": "gcode_dir_invalid"}
+    hass.config.allowlist_external_dirs.add(str(tmp_path))
+    result = await hass.config_entries.options.async_configure(result["flow_id"], {**base, "gcode_dir": str(tmp_path)})
+    assert result["type"] is FlowResultType.CREATE_ENTRY and result["data"]["gcode_dir"] == str(tmp_path)

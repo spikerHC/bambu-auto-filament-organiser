@@ -99,5 +99,9 @@ window.DATA.templates = [
   const p2 = D.stats[1], d1 = new Date(), k1 = key(d1), k2 = key(new Date(d1.getTime() - 86400000));
   p2.months = {[k1.slice(0, 7)]: Object.assign(zero(), {grams: 220, prints: 4, cost: 4.1, material: 3.8, energy: 0.3, ok: 3, failed: 1, waste_g: 30, waste_cost: 0.6, mat: {PETG: [220, 4.1, 30]}, brand: {Sunlu: [220, 4.1, 30]}, col: {"#C8202A|Red": [220, 4.1, 30]}, top: [{id: "q1", name: "Spool holder", cost: 1.9, grams: 100, ended: now - 3600, state: "finish"}]})};
   p2.days = {[k1]: Object.assign(zero(), {grams: 120, prints: 2, cost: 2.2, material: 2, energy: 0.2, ok: 2}), [k2]: Object.assign(zero(), {grams: 100, prints: 2, cost: 1.9, material: 1.8, energy: 0.1, ok: 1, failed: 1, waste_g: 30, waste_cost: 0.6})};
+  // 1.6.0: a print started from the printer that reported no grams, and the sliced files to pick from
+  D.prints.unshift({id: "p5", name: "Tiny Ghost – 2g Fast Print", state: "finish", factor: 1, ended: now - 1800, total_g: 0, parts: [], unassigned_g: 0, missing: true, cost: {material: 0, energy: 0.02, kwh: 0.08, total: 0.02, energy_source: "estimate"}});
+  D.gcode_on = true;
+  D.gcode_files = ["fantasmino.gcode.3mf", "Desk organizer.gcode.3mf", "Cable clips x12.gcode.3mf"];
   D.months = [{month: Object.keys(months).sort().pop(), grams: 1284.6, prints: 19, cost: 24.85, material: 22.9, energy: 1.95, kwh: 9.7}];
 })();

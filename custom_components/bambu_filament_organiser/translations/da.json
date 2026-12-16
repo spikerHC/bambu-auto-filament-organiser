@@ -69,7 +69,8 @@
           "dry_days": "Påmindelse om tørring efter (dage)",
           "humidity_sensor": "Fugtsensor (valgfrit)",
           "humidity_max": "Højeste luftfugtighed (%)",
-          "stock_check_days": "Påmindelse om lagertjek efter (dage)"
+          "stock_check_days": "Påmindelse om lagertjek efter (dage)",
+          "gcode_dir": "Mappe med slicede filer (.gcode.3mf, valgfri)"
         },
         "data_description": {
           "low_threshold": "Samlet antal gram af én farve (alle spoler med samme materiale, farve og overflade), hvor du får en advarsel.",
@@ -88,7 +89,8 @@
           "dry_days": "Minder dig om at tørre en spole i AMS så mange dage efter tørringsdatoen, der er angivet i spoleeditoren. 0 slår det fra.",
           "humidity_sensor": "Luftfugtigheden ved dit filament, f.eks. AMS-fugtigheden eller en sensor i din tørreboks. Vises på kortet med en notifikation, når den er for høj.",
           "humidity_max": "Over denne luftfugtighed får du en notifikation.",
-          "stock_check_days": "Minder dig én gang om ugen om at veje spoler, der ikke er vejet i så mange dage. 0 slår det fra."
+          "stock_check_days": "Minder dig én gang om ugen om at veje spoler, der ikke er vejet i så mange dage. 0 slår det fra.",
+          "gcode_dir": "Når en udskrift startes fra printeren, og Home Assistant ikke får gram, aflæses grammene fra den slicede .gcode.3mf-fil med samme navn i denne mappe. Eksportér den dertil i Bambu Studio (\"Export plate sliced file\"). Mappen skal stå i allowlist_external_dirs. Lad feltet være tomt for at slå det fra."
         },
         "sections": {
           "notify_by_kind": {
@@ -106,11 +108,15 @@
               "fm_new": "Nye spoler i Filament Manager",
               "month_summary": "Månedlig printoversigt",
               "maint": "Vedligeholdelse af printeren forfalder",
-              "stock_check": "Tid til at veje spoler"
+              "stock_check": "Tid til at veje spoler",
+              "gcode": "Slicet fil blev ikke fundet"
             }
           }
         }
       }
+    },
+    "error": {
+      "gcode_dir_invalid": "Mappen findes ikke, eller Home Assistant må ikke læse den. Føj den til allowlist_external_dirs."
     }
   },
   "selector": {
@@ -148,7 +154,8 @@
         "fm_new": "Nye spoler i Filament Manager",
         "month_summary": "Månedlig printoversigt",
         "maint": "Vedligeholdelse af printeren forfalder",
-        "stock_check": "Tid til at veje spoler"
+        "stock_check": "Tid til at veje spoler",
+        "gcode": "Slicet fil blev ikke fundet"
       }
     },
     "print_state": {
@@ -296,6 +303,12 @@
     },
     "project_name": {
       "message": "Et projekt skal have et navn."
+    },
+    "gcode_dir_off": {
+      "message": "Der er ikke angivet nogen mappe til slicede filer i indstillingerne."
+    },
+    "gcode_file_invalid": {
+      "message": "Filen er ikke en slicet .gcode.3mf i den angivne mappe, eller den indeholder ingen gram filament."
     }
   },
   "services": {
@@ -729,11 +742,19 @@
         },
         "parts": {
           "name": "Dele",
-          "description": "Liste over dele: plads, spole (id eller kode, tom for filament uden spole) og gram."
+          "description": "Liste over dele: plads, spole (id eller kode, tom for filament uden spole) og gram. Behøves ikke, når en fil er angivet."
         },
         "state": {
           "name": "Resultat",
           "description": "Ændrer, hvordan printet endte: færdigt, mislykket eller annulleret. Lad feltet stå tomt for at beholde det."
+        },
+        "file": {
+          "name": "Slicet fil",
+          "description": "Navn på en .gcode.3mf-fil i den mappe, der er angivet i indstillingerne. Grammene aflæses fra den i stedet for fra delene."
+        },
+        "plate": {
+          "name": "Plade",
+          "description": "Nummeret på den plade, der skal læses fra filen. Lad feltet være tomt for at bruge den eneste plade eller den, der står i udskriften."
         }
       }
     },

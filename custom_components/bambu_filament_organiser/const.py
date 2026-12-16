@@ -22,11 +22,12 @@ ROLE_WEIGHT = "print_weight"
 ROLE_PROGRESS = "print_progress"
 ROLE_TASK = "subtask_name"
 ROLE_ACTIVE_TRAY = "active_tray"
+ROLE_GCODE = "gcode_file"  # optional: name of the file the printer prints (ha-bambulab sensor)
 PRINTER_ROLES = (ROLE_STATUS, ROLE_WEIGHT, ROLE_PROGRESS, ROLE_TASK, ROLE_ACTIVE_TRAY)
 # shown on the dashboard card only, read straight from Home Assistant by the card
 DISPLAY_ROLES = (
     "remaining_time", "end_time", "nozzle_temp", "target_nozzle_temp", "bed_temp",
-    "target_bed_temp", "current_layer", "total_layers",
+    "target_bed_temp", "current_layer", "total_layers", ROLE_GCODE,
 )
 REQUIRED_ROLES = (ROLE_STATUS, ROLE_WEIGHT)
 # tray roles are "tray:<slot>", e.g. "tray:1", "tray:2-3", "tray:ext"
@@ -54,6 +55,7 @@ CONF_HUMIDITY_SENSOR = "humidity_sensor"
 CONF_HUMIDITY_MAX = "humidity_max"
 DEFAULT_FM_DAILY = False
 DEFAULT_DRY_DAYS = 0
+CONF_3MF_DIR = "gcode_dir"  # folder with sliced .gcode.3mf files, read when the printer reports no grams ("" = off)
 CONF_STOCK_DAYS = "stock_check_days"  # remind to weigh spools not weighed for this many days (0 = off)
 DEFAULT_STOCK_DAYS = 60
 # printer maintenance: print hours between two times a task is due
@@ -66,7 +68,7 @@ CONF_POWER_SENSOR = "power_sensor"  # W of the printer plug, added up to kWh whe
 # notification types: each can be turned off and sent to its own notify services (else CONF_NOTIFY_TARGETS)
 CONF_NOTIFY_KINDS = "notify_kinds"
 CONF_NOTIFY_BY_KIND = "notify_by_kind"  # options section {kind: [notify services]}
-NOTIFY_KINDS = ["low", "not_enough", "print_done", "empty", "unassigned", "slot", "dry", "humidity", "fm_new", "maint", "stock_check", "month_summary"]
+NOTIFY_KINDS = ["low", "not_enough", "print_done", "empty", "unassigned", "slot", "dry", "humidity", "fm_new", "maint", "stock_check", "month_summary", "gcode"]
 DEFAULT_NOTIFY_KINDS = [k for k in NOTIFY_KINDS if k not in ("print_done", "month_summary")]
 
 # printer states (lower case, from the Bambu Lab integration)

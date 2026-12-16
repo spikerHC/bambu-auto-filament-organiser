@@ -69,7 +69,8 @@
           "dry_days": "Kuivatamise meeldetuletus pärast (päeva)",
           "humidity_sensor": "Niiskusandur (valikuline)",
           "humidity_max": "Suurim niiskus (%)",
-          "stock_check_days": "Laoseisu kontrolli meeldetuletus pärast (päeva)"
+          "stock_check_days": "Laoseisu kontrolli meeldetuletus pärast (päeva)",
+          "gcode_dir": "Lõigatud failide kaust (.gcode.3mf, valikuline)"
         },
         "data_description": {
           "low_threshold": "Ühe värvi grammid kokku (kõik sama materjali, värvi ja pinnaga poolid), mille juures saate hoiatuse.",
@@ -88,7 +89,8 @@
           "dry_days": "Tuletab meelde kuivatada AMS-is olevat pooli nii mitu päeva pärast pooli redaktoris määratud kuivatamise kuupäeva. 0 lülitab välja.",
           "humidity_sensor": "Niiskus teie filamendi juures, nt AMS-i niiskus või andur kuivatuskastis. Kuvatakse kaardil, liiga kõrge korral saadetakse teavitus.",
           "humidity_max": "Sellest niiskusest kõrgemal saate teavituse.",
-          "stock_check_days": "Tuletab kord nädalas meelde kaaluda poole, mida pole nii mitu päeva kaalutud. 0 lülitab välja."
+          "stock_check_days": "Tuletab kord nädalas meelde kaaluda poole, mida pole nii mitu päeva kaalutud. 0 lülitab välja.",
+          "gcode_dir": "Kui printimine käivitatakse printerist ja Home Assistant ei saa grammid kätte, loetakse grammid selle kausta samanimelisest lõigatud .gcode.3mf failist. Ekspordi see Bambu Studios sinna („Export plate sliced file”). Kaust peab olema loetletud allowlist_external_dirs all. Jäta tühjaks, et välja lülitada."
         },
         "sections": {
           "notify_by_kind": {
@@ -106,11 +108,15 @@
               "fm_new": "Uued poolid Filament Manageris",
               "month_summary": "Igakuine printide kokkuvõte",
               "maint": "Printeri hooldus on vajalik",
-              "stock_check": "Aeg poole kaaluda"
+              "stock_check": "Aeg poole kaaluda",
+              "gcode": "Lõigatud faili ei leitud"
             }
           }
         }
       }
+    },
+    "error": {
+      "gcode_dir_invalid": "Kausta pole olemas või Home Assistant ei tohi seda lugeda. Lisa see allowlist_external_dirs alla."
     }
   },
   "selector": {
@@ -148,7 +154,8 @@
         "fm_new": "Uued poolid Filament Manageris",
         "month_summary": "Igakuine printide kokkuvõte",
         "maint": "Printeri hooldus on vajalik",
-        "stock_check": "Aeg poole kaaluda"
+        "stock_check": "Aeg poole kaaluda",
+        "gcode": "Lõigatud faili ei leitud"
       }
     },
     "print_state": {
@@ -296,6 +303,12 @@
     },
     "project_name": {
       "message": "Projektil peab olema nimi."
+    },
+    "gcode_dir_off": {
+      "message": "Valikutes pole lõigatud failide kausta määratud."
+    },
+    "gcode_file_invalid": {
+      "message": "Fail ei ole seadistatud kaustas olev lõigatud .gcode.3mf või selles pole filamendi grammide andmeid."
     }
   },
   "services": {
@@ -729,11 +742,19 @@
         },
         "parts": {
           "name": "Osad",
-          "description": "Osade loend: pesa, pool (id või kood, poolita filamendi puhul tühi) ja grammid."
+          "description": "Osade loend: pesa, pool (id või kood, poolita filamendi puhul tühi) ja grammid. Pole vaja, kui fail on antud."
         },
         "state": {
           "name": "Tulemus",
           "description": "Muudab, kuidas print lõppes: lõpetatud, nurjus või tühistatud. Jätke tühjaks, et see jääks samaks."
+        },
+        "file": {
+          "name": "Lõigatud fail",
+          "description": "Valikutes määratud kausta .gcode.3mf faili nimi. Grammid loetakse sellest osade asemel."
+        },
+        "plate": {
+          "name": "Plaat",
+          "description": "Failist loetava plaadi number. Jäta tühjaks, et kasutada ainsat plaati või printimises nimetatud plaati."
         }
       }
     },

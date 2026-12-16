@@ -69,7 +69,8 @@
           "dry_days": "Podsjetnik za sušenje nakon (dana)",
           "humidity_sensor": "Senzor vlage (neobavezno)",
           "humidity_max": "Najveća vlaga (%)",
-          "stock_check_days": "Podsjetnik za provjeru zalihe nakon (dana)"
+          "stock_check_days": "Podsjetnik za provjeru zalihe nakon (dana)",
+          "gcode_dir": "Mapa s izrezanim datotekama (.gcode.3mf, neobavezno)"
         },
         "data_description": {
           "low_threshold": "Ukupni grami jedne boje (svi koluti istog materijala, boje i površine) pri kojima dobivate upozorenje.",
@@ -88,7 +89,8 @@
           "dry_days": "Podsjeća vas da osušite kolut u AMS-u ovoliko dana nakon datuma sušenja postavljenog u uređivaču koluta. 0 isključuje.",
           "humidity_sensor": "Vlaga kod vašeg filamenta, npr. vlaga AMS-a ili senzor u kutiji za sušenje. Prikazuje se na kartici, s obaviješću kad je previsoka.",
           "humidity_max": "Iznad ove vlage dobivate obavijest.",
-          "stock_check_days": "Jednom tjedno podsjeća da izvažete kolute koji nisu vagani toliko dana. 0 isključuje."
+          "stock_check_days": "Jednom tjedno podsjeća da izvažete kolute koji nisu vagani toliko dana. 0 isključuje.",
+          "gcode_dir": "Kada se ispis pokrene s pisača, a Home Assistant ne dobije grame, grami se čitaju iz izrezane .gcode.3mf datoteke istog naziva u ovoj mapi. U Bambu Studiju je izvezite tamo (\"Export plate sliced file\"). Mapa mora biti navedena u allowlist_external_dirs. Ostavite prazno za isključivanje."
         },
         "sections": {
           "notify_by_kind": {
@@ -106,11 +108,15 @@
               "fm_new": "Novi koluti u Filament Manageru",
               "month_summary": "Mjesečni sažetak ispisa",
               "maint": "Potrebno održavanje pisača",
-              "stock_check": "Vrijeme je za vaganje kolutova"
+              "stock_check": "Vrijeme je za vaganje kolutova",
+              "gcode": "Izrezana datoteka nije pronađena"
             }
           }
         }
       }
+    },
+    "error": {
+      "gcode_dir_invalid": "Mapa ne postoji ili je Home Assistant ne smije čitati. Dodajte je u allowlist_external_dirs."
     }
   },
   "selector": {
@@ -148,7 +154,8 @@
         "fm_new": "Novi koluti u Filament Manageru",
         "month_summary": "Mjesečni sažetak ispisa",
         "maint": "Potrebno održavanje pisača",
-        "stock_check": "Vrijeme je za vaganje kolutova"
+        "stock_check": "Vrijeme je za vaganje kolutova",
+        "gcode": "Izrezana datoteka nije pronađena"
       }
     },
     "print_state": {
@@ -296,6 +303,12 @@
     },
     "project_name": {
       "message": "Projekt treba naziv."
+    },
+    "gcode_dir_off": {
+      "message": "U opcijama nije postavljena mapa za izrezane datoteke."
+    },
+    "gcode_file_invalid": {
+      "message": "Datoteka nije izrezani .gcode.3mf u postavljenoj mapi ili ne sadrži grame filamenta."
     }
   },
   "services": {
@@ -729,11 +742,19 @@
         },
         "parts": {
           "name": "Dijelovi",
-          "description": "Popis dijelova: utor, kolut (id ili kod, prazno za filament bez koluta) i grami."
+          "description": "Popis dijelova: utor, kolut (id ili kod, prazno za filament bez koluta) i grami. Nije potrebno kada je datoteka navedena."
         },
         "state": {
           "name": "Rezultat",
           "description": "Mijenja kako je ispis završio: završen, neuspješan ili otkazan. Ostavite prazno da ostane isto."
+        },
+        "file": {
+          "name": "Izrezana datoteka",
+          "description": "Naziv .gcode.3mf datoteke u mapi postavljenoj u opcijama. Grami se čitaju iz nje umjesto iz dijelova."
+        },
+        "plate": {
+          "name": "Ploča",
+          "description": "Broj ploče koja se čita iz datoteke. Ostavite prazno za jedinu ploču ili onu navedenu u ispisu."
         }
       }
     },

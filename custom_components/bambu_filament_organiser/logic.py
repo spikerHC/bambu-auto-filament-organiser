@@ -4,8 +4,11 @@ from __future__ import annotations
 
 import math
 import re
+import time
 import unicodedata
+import zipfile
 from typing import Any
+from xml.etree import ElementTree
 
 from .const import BRANDS, COLOR_MATCH, DEFAULT_TARES, EXT, GENERIC_TARE, UNASSIGNED
 
@@ -633,7 +636,7 @@ def notice_kind(notice_id: str) -> str | None:
     head = nid.split("_", 1)[0]
     if nid == "stock_check":
         return "stock_check"
-    return head if head in ("low", "empty", "slot", "maint") else None
+    return head if head in ("low", "empty", "slot", "maint", "gcode") else None
 
 
 def duration_text(seconds: Any) -> str:
@@ -1405,3 +1408,140 @@ def report(month: str, printers: list[tuple[str, list[dict]]], projects: dict, m
         "by_brand": by(brands),
         "by_project": sorted(([k, int(v[0]), round(v[1], 1), round(v[2], 2)] for k, v in procs.items()), key=lambda x: -x[2]),
     }
+
+
+# ---------------------------------------------------------------- sliced files (.gcode.3mf)
+
+SLICE_INFO = "Metadata/slice_info.config"
+SLICE_INFO_MAX = 2 * 1024 * 1024
+_PLATE_RE = re.compile(r"plate[\s_\-]*(\d+)", re.I)
+
+
+def read_3mf(path: Any) -> dict[str, Any]:
+    """Plates, predicted seconds and grams per filament from a sliced .gcode.3mf; {} when it cannot be read."""
+    try:
+        with zipfile.ZipFile(path) as zf:
+            info = zf.getinfo(SLICE_INFO)
+            if info.file_size > SLICE_INFO_MAX:
+                return {}
+            root = ElementTree.fromstring(zf.read(info))
+    except (OSError, KeyError, ValueError, zipfile.BadZipFile, ElementTree.ParseError, RuntimeError, NotImplementedError):
+        return {}
+    plates: list[dict[str, Any]] = []
+    for n, plate in enumerate(root.iter("plate"), 1):
+        meta = {m.get("key"): m.get("value") for m in plate.findall("metadata")}
+        index = num(meta.get("index"))
+        filaments = []
+        for f in plate.findall("filament"):
+            grams, fid = num(f.get("used_g")), num(f.get("id"))
+            if grams is None or grams <= 0:
+                continue
+            filaments.append(
+                {
+                    "id": int(fid) if fid is not None else len(filaments) + 1,
+                    "type": str(f.get("type") or ""),
+                    "color": hex_color(f.get("color")) or "",
+                    "used_g": grams,
+                    "tray_info_idx": str(f.get("tray_info_idx") or ""),
+                }
+            )
+        plates.append(
+            {
+                "index": int(index) if index is not None else n,
+                "prediction": num(meta.get("prediction")),
+                "weight": num(meta.get("weight")),
+                "filaments": filaments,
+            }
+        )
+    return {"plates": plates} if plates else {}
+
+
+def plate_from_name(name: Any) -> int | None:
+    """3 from 'Benchy Plate 3', 'benchy_plate_3' or 'plate3'."""
+    m = _PLATE_RE.search(str(name or ""))
+    return int(m.group(1)) if m and int(m.group(1)) > 0 else None
+
+
+def _file_key(name: Any, strip_plate: bool) -> str:
+    s = str(name or "").replace("\\", "/").rsplit("/", 1)[-1].lower().strip()
+    for ext in (".gcode.3mf", ".3mf", ".gcode"):
+        if s.endswith(ext):
+            s = s[: -len(ext)]
+            break
+    if strip_plate:
+        s = re.sub(r"[\s_\-]*plate[\s_\-]*\d+$", "", s)
+    return re.sub(r"[\W_]+", " ", s).strip()
+
+
+def match_3mf(files: list[str], task_name: Any, gcode_name: Any) -> str | None:
+    """The file in the folder that belongs to this print: by the file name the printer reports, then by the task name."""
+    for name in (gcode_name, task_name):
+        if not str(name or "").strip():
+            continue
+        for strip in (False, True):
+            key = _file_key(name, strip)
+            if not key:
+                continue
+            for f in sorted(files):
+                if _file_key(f, strip) == key:
+                    return f
+    return None
+
+
+def rank_3mf(entries: list[dict[str, Any]], duration_s: Any, limit: int = 3, now: float | None = None) -> list[str]:
+    """Files whose predicted print time is closest to the real duration, newest first among equals."""
+    now = time.time() if now is None else now
+    recent = [e for e in entries if now - (num(e.get("mtime")) or 0) <= 7 * 86400]
+    pool = recent or list(entries)
+    real = num(duration_s) or 0.0
+
+    def key(e: dict[str, Any]) -> tuple[float, float]:
+        pred = num(e.get("prediction"))
+        diff = abs(pred - real) / real if pred and real > 0 else math.inf
+        return diff, -(num(e.get("mtime")) or 0.0)
+
+    return [e["name"] for e in sorted(pool, key=key)[: max(0, limit)]]
+
+
+def assign_3mf(
+    filaments: list[dict[str, Any]], factor: float, trays: dict[str, Any] | None, active_slots: list[str] | None
+) -> dict[str, float]:
+    """Grams per slot from the filaments of a sliced file (material first, then nearest colour); what finds no slot is UNASSIGNED."""
+    filaments = [f for f in filaments if (num(f.get("used_g")) or 0) > 0]
+    trays = {s: (t or {}) for s, t in (trays or {}).items() if not (t or {}).get("empty")}
+    active = [s for s in dict.fromkeys(active_slots or []) if s]
+    out: dict[str, float] = {}
+
+    def add(slot: str, f: dict[str, Any]) -> None:
+        out[slot] = out.get(slot, 0.0) + (num(f.get("used_g")) or 0.0) * factor
+
+    if len(filaments) == 1 and len(active) == 1:
+        add(active[0], filaments[0])
+    else:
+        used: set[str] = set()
+        left = list(range(len(filaments)))
+
+        def fits(f: dict[str, Any], slot: str) -> bool:
+            tray_mat = mat_base(trays[slot].get("type"))
+            return not tray_mat or tray_mat == mat_base(f.get("type"))
+
+        for tier in ([s for s in active if s in trays], list(trays)):
+            pairs = [
+                (color_distance(filaments[i].get("color"), trays[s].get("color")), i, n, s)
+                for i in left
+                for n, s in enumerate(tier)
+                if s not in used and fits(filaments[i], s)
+            ]
+            for _d, i, _n, s in sorted(pairs):
+                if i in left and s not in used:
+                    left.remove(i)
+                    used.add(s)
+                    add(s, filaments[i])
+        for i in left:
+            if len(filaments) > len(trays):
+                best = sorted((color_distance(filaments[i].get("color"), t.get("color")), n, s) for n, (s, t) in enumerate(trays.items()) if fits(filaments[i], s))
+                if best:
+                    add(best[0][2], filaments[i])
+                    continue
+            add(UNASSIGNED, filaments[i])
+    return {s: round(g, 2) for s, g in out.items() if round(g, 2) > 0}

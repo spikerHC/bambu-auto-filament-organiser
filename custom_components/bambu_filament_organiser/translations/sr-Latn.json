@@ -69,7 +69,8 @@
           "dry_days": "Podsetnik za sušenje posle (dana)",
           "humidity_sensor": "Senzor vlažnosti (opciono)",
           "humidity_max": "Najveća vlažnost (%)",
-          "stock_check_days": "Podsetnik za proveru zaliha (dani)"
+          "stock_check_days": "Podsetnik za proveru zaliha (dani)",
+          "gcode_dir": "Fascikla sa isečenim datotekama (.gcode.3mf, opciono)"
         },
         "data_description": {
           "low_threshold": "Ukupni grami jedne boje (svi kalemovi istog materijala, boje i površine) pri kojima dobijate upozorenje.",
@@ -88,7 +89,8 @@
           "dry_days": "Podseća vas da osušite kalem u AMS-u toliko dana posle datuma sušenja podešenog u uređivaču kalema. 0 isključuje.",
           "humidity_sensor": "Vlažnost kod vašeg filamenta, npr. vlažnost AMS-a ili senzor u kutiji za sušenje. Prikazuje se na kartici, sa obaveštenjem kada je previsoka.",
           "humidity_max": "Iznad ove vlažnosti dobijate obaveštenje.",
-          "stock_check_days": "Jednom nedeljno podseća da izvagate kalemove koji nisu vagani toliko dana. 0 ga isključuje."
+          "stock_check_days": "Jednom nedeljno podseća da izvagate kalemove koji nisu vagani toliko dana. 0 ga isključuje.",
+          "gcode_dir": "Kada se štampa pokrene sa štampača, a Home Assistant ne dobije grame, grami se čitaju iz isečene .gcode.3mf datoteke istog naziva u ovoj fascikli. U Bambu Studio-u je izvezite tamo (\"Export plate sliced file\"). Fascikla mora biti navedena u allowlist_external_dirs. Ostavite prazno za isključivanje."
         },
         "sections": {
           "notify_by_kind": {
@@ -106,11 +108,15 @@
               "fm_new": "Novi kalemovi u Filament Manager-u",
               "month_summary": "Mesečni rezime štampe",
               "maint": "Potrebno je održavanje štampača",
-              "stock_check": "Vreme je za vaganje kalemova"
+              "stock_check": "Vreme je za vaganje kalemova",
+              "gcode": "Isečena datoteka nije pronađena"
             }
           }
         }
       }
+    },
+    "error": {
+      "gcode_dir_invalid": "Fascikla ne postoji ili je Home Assistant ne sme da čita. Dodajte je u allowlist_external_dirs."
     }
   },
   "selector": {
@@ -148,7 +154,8 @@
         "fm_new": "Novi kalemovi u Filament Manager-u",
         "month_summary": "Mesečni rezime štampe",
         "maint": "Potrebno je održavanje štampača",
-        "stock_check": "Vreme je za vaganje kalemova"
+        "stock_check": "Vreme je za vaganje kalemova",
+        "gcode": "Isečena datoteka nije pronađena"
       }
     },
     "print_state": {
@@ -296,6 +303,12 @@
     },
     "project_name": {
       "message": "Projekat mora imati naziv."
+    },
+    "gcode_dir_off": {
+      "message": "U opcijama nije podešena fascikla za isečene datoteke."
+    },
+    "gcode_file_invalid": {
+      "message": "Datoteka nije isečeni .gcode.3mf u podešenoj fascikli ili ne sadrži grame filamenta."
     }
   },
   "services": {
@@ -729,11 +742,19 @@
         },
         "parts": {
           "name": "Delovi",
-          "description": "Lista delova: slot, kalem (id ili kod, prazno za filament bez kalema) i grami."
+          "description": "Lista delova: slot, kalem (id ili kod, prazno za filament bez kalema) i grami. Nije potrebno kada je datoteka navedena."
         },
         "state": {
           "name": "Rezultat",
           "description": "Menja kako je štampa završena: završena, neuspela ili otkazana. Ostavite prazno da ostane isto."
+        },
+        "file": {
+          "name": "Isečena datoteka",
+          "description": "Naziv .gcode.3mf datoteke u fascikli podešenoj u opcijama. Grami se čitaju iz nje umesto iz delova."
+        },
+        "plate": {
+          "name": "Ploča",
+          "description": "Broj ploče koja se čita iz datoteke. Ostavite prazno za jedinu ploču ili onu navedenu u štampi."
         }
       }
     },

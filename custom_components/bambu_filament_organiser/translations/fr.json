@@ -69,7 +69,8 @@
           "dry_days": "Rappel de séchage après (jours)",
           "humidity_sensor": "Capteur d'humidité (facultatif)",
           "humidity_max": "Humidité maximale (%)",
-          "stock_check_days": "Rappel de contrôle du stock après (jours)"
+          "stock_check_days": "Rappel de contrôle du stock après (jours)",
+          "gcode_dir": "Dossier des fichiers découpés (.gcode.3mf, facultatif)"
         },
         "data_description": {
           "low_threshold": "Total en grammes d'une couleur (toutes les bobines de même matériau, couleur et finition) à partir duquel vous êtes averti.",
@@ -88,7 +89,8 @@
           "dry_days": "Rappelle de sécher une bobine dans l'AMS ce nombre de jours après la date de séchage indiquée dans l'éditeur de bobine. 0 le désactive.",
           "humidity_sensor": "Humidité près du filament, p. ex. l'humidité de l'AMS ou un capteur dans votre boîte sèche. Affichée sur la carte, avec une notification si elle est trop élevée.",
           "humidity_max": "Au-dessus de cette humidité, vous recevez une notification.",
-          "stock_check_days": "Vous rappelle une fois par semaine de peser les bobines non pesées depuis ce nombre de jours. 0 désactive le rappel."
+          "stock_check_days": "Vous rappelle une fois par semaine de peser les bobines non pesées depuis ce nombre de jours. 0 désactive le rappel.",
+          "gcode_dir": "Quand une impression est lancée depuis l'imprimante et que Home Assistant ne reçoit aucun gramme, les grammes sont lus dans le fichier .gcode.3mf découpé de même nom placé dans ce dossier. Dans Bambu Studio, exportez-le là (« Export plate sliced file »). Le dossier doit figurer dans allowlist_external_dirs. Laissez vide pour désactiver."
         },
         "sections": {
           "notify_by_kind": {
@@ -106,11 +108,15 @@
               "fm_new": "Nouvelles bobines dans le Filament Manager",
               "month_summary": "Récapitulatif mensuel des impressions",
               "maint": "Entretien de l'imprimante à faire",
-              "stock_check": "Il est temps de peser les bobines"
+              "stock_check": "Il est temps de peser les bobines",
+              "gcode": "Fichier découpé introuvable"
             }
           }
         }
       }
+    },
+    "error": {
+      "gcode_dir_invalid": "Le dossier n'existe pas ou Home Assistant n'a pas le droit de le lire. Ajoutez-le à allowlist_external_dirs."
     }
   },
   "selector": {
@@ -148,7 +154,8 @@
         "fm_new": "Nouvelles bobines dans le Filament Manager",
         "month_summary": "Récapitulatif mensuel des impressions",
         "maint": "Entretien de l'imprimante à faire",
-        "stock_check": "Il est temps de peser les bobines"
+        "stock_check": "Il est temps de peser les bobines",
+        "gcode": "Fichier découpé introuvable"
       }
     },
     "print_state": {
@@ -296,6 +303,12 @@
     },
     "project_name": {
       "message": "Un projet a besoin d'un nom."
+    },
+    "gcode_dir_off": {
+      "message": "Aucun dossier pour les fichiers découpés n'est défini dans les options."
+    },
+    "gcode_file_invalid": {
+      "message": "Le fichier n'est pas un .gcode.3mf découpé du dossier configuré, ou il ne contient aucun gramme de filament."
     }
   },
   "services": {
@@ -729,11 +742,19 @@
         },
         "parts": {
           "name": "Parties",
-          "description": "Liste des parties : emplacement, bobine (id ou code, vide pour du filament sans bobine) et grammes."
+          "description": "Liste des parties : emplacement, bobine (id ou code, vide pour du filament sans bobine) et grammes. Inutile si un fichier est indiqué."
         },
         "state": {
           "name": "Résultat",
           "description": "Modifie l'issue de l'impression : terminée, échouée ou annulée. Laissez vide pour la conserver."
+        },
+        "file": {
+          "name": "Fichier découpé",
+          "description": "Nom d'un fichier .gcode.3mf du dossier défini dans les options. Les grammes en sont lus à la place des parties."
+        },
+        "plate": {
+          "name": "Plateau",
+          "description": "Numéro du plateau à lire dans le fichier. Laissez vide pour utiliser le seul plateau ou celui indiqué dans l'impression."
         }
       }
     },

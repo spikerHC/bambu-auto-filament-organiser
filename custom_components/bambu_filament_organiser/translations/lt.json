@@ -69,7 +69,8 @@
           "dry_days": "Priminimas džiovinti po (dienų)",
           "humidity_sensor": "Drėgmės jutiklis (nebūtina)",
           "humidity_max": "Didžiausia drėgmė (%)",
-          "stock_check_days": "Atsargų patikros priminimas po (dienų)"
+          "stock_check_days": "Atsargų patikros priminimas po (dienų)",
+          "gcode_dir": "Aplankas su supjaustytais failais (.gcode.3mf, neprivaloma)"
         },
         "data_description": {
           "low_threshold": "Bendras vienos spalvos gramų kiekis (visos tos pačios medžiagos, spalvos ir paviršiaus ritės), kuriam esant gaunate įspėjimą.",
@@ -88,7 +89,8 @@
           "dry_days": "Primena išdžiovinti ritę AMS tiek dienų po džiovinimo datos, nustatytos ritės redaktoriuje. 0 išjungia.",
           "humidity_sensor": "Drėgmė prie jūsų gijos, pvz., AMS drėgmė ar jutiklis džiovinimo dėžėje. Rodoma kortelėje, su pranešimu, kai per didelė.",
           "humidity_max": "Viršijus šią drėgmę gaunate pranešimą.",
-          "stock_check_days": "Kartą per savaitę primena pasverti rites, kurios nebuvo sveriamos tiek dienų. 0 išjungia."
+          "stock_check_days": "Kartą per savaitę primena pasverti rites, kurios nebuvo sveriamos tiek dienų. 0 išjungia.",
+          "gcode_dir": "Kai spauda pradedama spausdintuve ir Home Assistant negauna gramų, gramai nuskaitomi iš supjaustyto to paties pavadinimo .gcode.3mf failo šiame aplanke. Bambu Studio programoje eksportuokite jį ten („Export plate sliced file“). Aplankas turi būti išvardytas allowlist_external_dirs. Palikite tuščią, kad išjungtumėte."
         },
         "sections": {
           "notify_by_kind": {
@@ -106,11 +108,15 @@
               "fm_new": "Naujos ritės Filament Manager",
               "month_summary": "Mėnesio spausdinimo suvestinė",
               "maint": "Reikia spausdintuvo priežiūros",
-              "stock_check": "Laikas pasverti rites"
+              "stock_check": "Laikas pasverti rites",
+              "gcode": "Supjaustytas failas nerastas"
             }
           }
         }
       }
+    },
+    "error": {
+      "gcode_dir_invalid": "Aplanko nėra arba Home Assistant negali jo skaityti. Įtraukite jį į allowlist_external_dirs."
     }
   },
   "selector": {
@@ -148,7 +154,8 @@
         "fm_new": "Naujos ritės Filament Manager",
         "month_summary": "Mėnesio spausdinimo suvestinė",
         "maint": "Reikia spausdintuvo priežiūros",
-        "stock_check": "Laikas pasverti rites"
+        "stock_check": "Laikas pasverti rites",
+        "gcode": "Supjaustytas failas nerastas"
       }
     },
     "print_state": {
@@ -296,6 +303,12 @@
     },
     "project_name": {
       "message": "Projektui reikia pavadinimo."
+    },
+    "gcode_dir_off": {
+      "message": "Parinktyse nenustatytas aplankas supjaustytiems failams."
+    },
+    "gcode_file_invalid": {
+      "message": "Failas nėra supjaustytas .gcode.3mf nustatytame aplanke arba jame nėra filamento gramų."
     }
   },
   "services": {
@@ -729,11 +742,19 @@
         },
         "parts": {
           "name": "Dalys",
-          "description": "Dalių sąrašas: lizdas, ritė (id ar kodas, tuščia gijai be ritės) ir gramai."
+          "description": "Dalių sąrašas: lizdas, ritė (id ar kodas, tuščia gijai be ritės) ir gramai. Nereikia, kai nurodytas failas."
         },
         "state": {
           "name": "Rezultatas",
           "description": "Pakeičia, kaip baigėsi spausdinimas: baigtas, nepavyko arba atšauktas. Palikite tuščią, kad liktų kaip yra."
+        },
+        "file": {
+          "name": "Supjaustytas failas",
+          "description": "Parinktyse nustatyto aplanko .gcode.3mf failo pavadinimas. Gramai nuskaitomi iš jo, o ne iš dalių."
+        },
+        "plate": {
+          "name": "Plokštė",
+          "description": "Plokštės, kuri nuskaitoma iš failo, numeris. Palikite tuščią, kad būtų naudojama vienintelė plokštė arba spaudoje nurodyta plokštė."
         }
       }
     },

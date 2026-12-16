@@ -69,7 +69,8 @@
           "dry_days": "Pripomenúť sušenie po (dňoch)",
           "humidity_sensor": "Senzor vlhkosti (nepovinné)",
           "humidity_max": "Najvyššia vlhkosť (%)",
-          "stock_check_days": "Pripomienka kontroly skladu po (dňoch)"
+          "stock_check_days": "Pripomienka kontroly skladu po (dňoch)",
+          "gcode_dir": "Priečinok so slicovanými súbormi (.gcode.3mf, voliteľné)"
         },
         "data_description": {
           "low_threshold": "Súčet gramov jednej farby (všetky cievky rovnakého materiálu, farby a povrchu), pri ktorom príde upozornenie.",
@@ -88,7 +89,8 @@
           "dry_days": "Pripomenie vysušiť cievku v AMS po toľkých dňoch od dátumu sušenia zadaného v úprave cievky. 0 vypne pripomienky.",
           "humidity_sensor": "Vlhkosť pri filamente, napr. vlhkosť AMS alebo senzor v suchom boxe. Zobrazí sa v karte a pri vysokej vlhkosti príde upozornenie.",
           "humidity_max": "Nad touto vlhkosťou príde upozornenie.",
-          "stock_check_days": "Raz týždenne pripomenie odvážiť cievky, ktoré neboli odvážené toľko dní. 0 pripomienku vypne."
+          "stock_check_days": "Raz týždenne pripomenie odvážiť cievky, ktoré neboli odvážené toľko dní. 0 pripomienku vypne.",
+          "gcode_dir": "Keď sa tlač spustí z tlačiarne a Home Assistant nedostane gramy, gramy sa prečítajú zo slicovaného súboru .gcode.3mf s rovnakým názvom v tomto priečinku. V Bambu Studio ho tam exportujte (\"Export plate sliced file\"). Priečinok musí byť uvedený v allowlist_external_dirs. Ak ho necháte prázdny, funkcia sa vypne."
         },
         "sections": {
           "notify_by_kind": {
@@ -106,11 +108,15 @@
               "fm_new": "Nové cievky vo Filament Manageri",
               "month_summary": "Mesačný súhrn tlače",
               "maint": "Údržba tlačiarne je na rade",
-              "stock_check": "Čas odvážiť cievky"
+              "stock_check": "Čas odvážiť cievky",
+              "gcode": "Slicovaný súbor sa nenašiel"
             }
           }
         }
       }
+    },
+    "error": {
+      "gcode_dir_invalid": "Priečinok neexistuje alebo ho Home Assistant nemôže čítať. Pridajte ho do allowlist_external_dirs."
     }
   },
   "selector": {
@@ -148,7 +154,8 @@
         "fm_new": "Nové cievky vo Filament Manageri",
         "month_summary": "Mesačný súhrn tlače",
         "maint": "Údržba tlačiarne je na rade",
-        "stock_check": "Čas odvážiť cievky"
+        "stock_check": "Čas odvážiť cievky",
+        "gcode": "Slicovaný súbor sa nenašiel"
       }
     },
     "print_state": {
@@ -296,6 +303,12 @@
     },
     "project_name": {
       "message": "Projekt musí mať názov."
+    },
+    "gcode_dir_off": {
+      "message": "V nastaveniach nie je zadaný priečinok so slicovanými súbormi."
+    },
+    "gcode_file_invalid": {
+      "message": "Súbor nie je slicovaný .gcode.3mf v nastavenom priečinku alebo neobsahuje gramy filamentu."
     }
   },
   "services": {
@@ -729,11 +742,19 @@
         },
         "parts": {
           "name": "Časti",
-          "description": "Zoznam častí: slot, cievka (id alebo kód, prázdne pre filament bez cievky) a gramy."
+          "description": "Zoznam častí: slot, cievka (id alebo kód, prázdne pre filament bez cievky) a gramy. Nie je potrebné, ak je zadaný súbor."
         },
         "state": {
           "name": "Výsledok",
           "description": "Zmení, ako tlač skončila: dokončená, zlyhala alebo zrušená. Nechajte prázdne, ak sa nemá meniť."
+        },
+        "file": {
+          "name": "Slicovaný súbor",
+          "description": "Názov súboru .gcode.3mf v priečinku zadanom v nastaveniach. Gramy sa prečítajú z neho namiesto z častí."
+        },
+        "plate": {
+          "name": "Podložka",
+          "description": "Číslo podložky, ktorá sa má prečítať zo súboru. Ak je prázdne, použije sa jediná podložka alebo tá, ktorá je uvedená v tlači."
         }
       }
     },

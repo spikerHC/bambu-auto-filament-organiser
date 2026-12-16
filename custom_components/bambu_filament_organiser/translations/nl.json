@@ -69,7 +69,8 @@
           "dry_days": "Droogherinnering na (dagen)",
           "humidity_sensor": "Vochtigheidssensor (optioneel)",
           "humidity_max": "Hoogste luchtvochtigheid (%)",
-          "stock_check_days": "Herinnering voorraadcontrole na (dagen)"
+          "stock_check_days": "Herinnering voorraadcontrole na (dagen)",
+          "gcode_dir": "Map met geslicete bestanden (.gcode.3mf, optioneel)"
         },
         "data_description": {
           "low_threshold": "Totaal aantal grammen van één kleur (alle spoelen met hetzelfde materiaal, dezelfde kleur en afwerking) waarbij je een waarschuwing krijgt.",
@@ -88,7 +89,8 @@
           "dry_days": "Herinnert je eraan een spoel in de AMS te drogen, zoveel dagen na de droogdatum die in de spoeleditor is ingesteld. 0 zet het uit.",
           "humidity_sensor": "Luchtvochtigheid bij je filament, bijv. de AMS-vochtigheid of een sensor in je droogbox. Getoond op de kaart, met een melding als die te hoog is.",
           "humidity_max": "Boven deze luchtvochtigheid krijg je een melding.",
-          "stock_check_days": "Herinnert je een keer per week aan het wegen van spoelen die al zo veel dagen niet zijn gewogen. 0 zet het uit."
+          "stock_check_days": "Herinnert je een keer per week aan het wegen van spoelen die al zo veel dagen niet zijn gewogen. 0 zet het uit.",
+          "gcode_dir": "Als een print vanaf de printer wordt gestart en Home Assistant geen grammen krijgt, worden de grammen gelezen uit het geslicete .gcode.3mf-bestand met dezelfde naam in deze map. Exporteer het in Bambu Studio naar deze map (\"Export plate sliced file\"). De map moet in allowlist_external_dirs staan. Laat leeg om dit uit te schakelen."
         },
         "sections": {
           "notify_by_kind": {
@@ -106,11 +108,15 @@
               "fm_new": "Nieuwe spoelen in de Filament Manager",
               "month_summary": "Maandelijks printoverzicht",
               "maint": "Printeronderhoud nodig",
-              "stock_check": "Tijd om spoelen te wegen"
+              "stock_check": "Tijd om spoelen te wegen",
+              "gcode": "Geslicet bestand niet gevonden"
             }
           }
         }
       }
+    },
+    "error": {
+      "gcode_dir_invalid": "De map bestaat niet of Home Assistant mag hem niet lezen. Voeg hem toe aan allowlist_external_dirs."
     }
   },
   "selector": {
@@ -148,7 +154,8 @@
         "fm_new": "Nieuwe spoelen in de Filament Manager",
         "month_summary": "Maandelijks printoverzicht",
         "maint": "Printeronderhoud nodig",
-        "stock_check": "Tijd om spoelen te wegen"
+        "stock_check": "Tijd om spoelen te wegen",
+        "gcode": "Geslicet bestand niet gevonden"
       }
     },
     "print_state": {
@@ -296,6 +303,12 @@
     },
     "project_name": {
       "message": "Een project heeft een naam nodig."
+    },
+    "gcode_dir_off": {
+      "message": "In de opties is geen map voor geslicete bestanden ingesteld."
+    },
+    "gcode_file_invalid": {
+      "message": "Het bestand is geen geslicet .gcode.3mf in de ingestelde map, of bevat geen grammen filament."
     }
   },
   "services": {
@@ -729,11 +742,19 @@
         },
         "parts": {
           "name": "Delen",
-          "description": "Lijst van delen: slot, spoel (id of code, leeg voor filament zonder spoel) en gram."
+          "description": "Lijst van delen: slot, spoel (id of code, leeg voor filament zonder spoel) en gram. Niet nodig als een bestand is opgegeven."
         },
         "state": {
           "name": "Resultaat",
           "description": "Wijzigt hoe de print eindigde: voltooid, mislukt of geannuleerd. Laat leeg om het te behouden."
+        },
+        "file": {
+          "name": "Geslicet bestand",
+          "description": "Naam van een .gcode.3mf-bestand in de map die in de opties is ingesteld. De grammen worden daaruit gelezen in plaats van uit de onderdelen."
+        },
+        "plate": {
+          "name": "Plaat",
+          "description": "Nummer van de plaat die uit het bestand wordt gelezen. Laat leeg om de enige plaat of die uit de print te gebruiken."
         }
       }
     },

@@ -69,7 +69,8 @@
           "dry_days": "Áminning um þurrkun eftir (daga)",
           "humidity_sensor": "Rakaskynjari (valfrjálst)",
           "humidity_max": "Hámarksrakastig (%)",
-          "stock_check_days": "Áminning um birgðaathugun eftir (daga)"
+          "stock_check_days": "Áminning um birgðaathugun eftir (daga)",
+          "gcode_dir": "Mappa með skornum skrám (.gcode.3mf, valfrjálst)"
         },
         "data_description": {
           "low_threshold": "Heildargrömm eins litar (öll kefli með sama efni, lit og áferð) þegar þú færð viðvörun.",
@@ -88,7 +89,8 @@
           "dry_days": "Minnir þig á að þurrka kefli í AMS þetta mörgum dögum eftir þurrkunardaginn sem er stilltur í keflaritlinum. 0 slekkur á því.",
           "humidity_sensor": "Rakastig við filamentið, t.d. raki í AMS eða skynjari í þurrkboxinu þínu. Sýnt á spjaldinu, með tilkynningu þegar það er of hátt.",
           "humidity_max": "Yfir þessu rakastigi færðu tilkynningu.",
-          "stock_check_days": "Minnir þig einu sinni í viku á að vigta kefli sem hafa ekki verið vigtuð í þennan fjölda daga. 0 slekkur á þessu."
+          "stock_check_days": "Minnir þig einu sinni í viku á að vigta kefli sem hafa ekki verið vigtuð í þennan fjölda daga. 0 slekkur á þessu.",
+          "gcode_dir": "Þegar prentun er ræst frá prentaranum og Home Assistant fær engin grömm eru grömmin lesin úr skornu .gcode.3mf skránni með sama nafni í þessari möppu. Fluttu hana þangað út í Bambu Studio („Export plate sliced file“). Mappan þarf að vera skráð í allowlist_external_dirs. Hafðu tómt til að slökkva á þessu."
         },
         "sections": {
           "notify_by_kind": {
@@ -106,11 +108,15 @@
               "fm_new": "Ný kefli í Filament Manager",
               "month_summary": "Mánaðaryfirlit prentana",
               "maint": "Viðhald prentarans er á gjalddaga",
-              "stock_check": "Kominn tími til að vigta kefli"
+              "stock_check": "Kominn tími til að vigta kefli",
+              "gcode": "Skorin skrá fannst ekki"
             }
           }
         }
       }
+    },
+    "error": {
+      "gcode_dir_invalid": "Mappan er ekki til eða Home Assistant má ekki lesa hana. Bættu henni við allowlist_external_dirs."
     }
   },
   "selector": {
@@ -148,7 +154,8 @@
         "fm_new": "Ný kefli í Filament Manager",
         "month_summary": "Mánaðaryfirlit prentana",
         "maint": "Viðhald prentarans er á gjalddaga",
-        "stock_check": "Kominn tími til að vigta kefli"
+        "stock_check": "Kominn tími til að vigta kefli",
+        "gcode": "Skorin skrá fannst ekki"
       }
     },
     "print_state": {
@@ -296,6 +303,12 @@
     },
     "project_name": {
       "message": "Verkefni þarf að hafa nafn."
+    },
+    "gcode_dir_off": {
+      "message": "Engin mappa fyrir skornar skrár er stillt í valkostum."
+    },
+    "gcode_file_invalid": {
+      "message": "Skráin er ekki skorin .gcode.3mf í stilltu möppunni eða inniheldur engin grömm af þræði."
     }
   },
   "services": {
@@ -729,11 +742,19 @@
         },
         "parts": {
           "name": "Hlutar",
-          "description": "Listi yfir hluta: hólf, kefli (auðkenni eða kóði, autt fyrir filament án keflis) og grömm."
+          "description": "Listi yfir hluta: hólf, kefli (auðkenni eða kóði, autt fyrir filament án keflis) og grömm. Þarf ekki þegar skrá er gefin."
         },
         "state": {
           "name": "Niðurstaða",
           "description": "Breytir því hvernig prentuninni lauk: lokið, mistókst eða hætt við. Skildu eftir autt til að halda því óbreyttu."
+        },
+        "file": {
+          "name": "Skorin skrá",
+          "description": "Nafn á .gcode.3mf skrá í möppunni sem er stillt í valkostum. Grömmin eru lesin úr henni í stað hlutanna."
+        },
+        "plate": {
+          "name": "Plata",
+          "description": "Númer plötunnar sem á að lesa úr skránni. Hafðu tómt til að nota einu plötuna eða þá sem er nefnd í prentuninni."
         }
       }
     },

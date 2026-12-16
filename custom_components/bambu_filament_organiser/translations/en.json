@@ -69,7 +69,8 @@
           "dry_days": "Drying reminder after (days)",
           "humidity_sensor": "Humidity sensor (optional)",
           "humidity_max": "Highest humidity (%)",
-          "stock_check_days": "Stock check reminder after (days)"
+          "stock_check_days": "Stock check reminder after (days)",
+          "gcode_dir": "Folder with sliced files (.gcode.3mf, optional)"
         },
         "data_description": {
           "low_threshold": "Total grams of one colour (all spools of the same material, colour and finish) at which you get a warning.",
@@ -88,7 +89,8 @@
           "dry_days": "Reminds you to dry a spool in the AMS this many days after the drying date set in the spool editor. 0 turns it off.",
           "humidity_sensor": "Humidity at your filament, e.g. the AMS humidity or a sensor in your dry box. Shown on the card, with a notification when it is too high.",
           "humidity_max": "Above this humidity you get a notification.",
-          "stock_check_days": "Reminds you once a week to weigh spools that were not weighed for this many days. 0 turns it off."
+          "stock_check_days": "Reminds you once a week to weigh spools that were not weighed for this many days. 0 turns it off.",
+          "gcode_dir": "When a print is started from the printer and Home Assistant gets no grams, the grams are read from the sliced .gcode.3mf with the same name in this folder. In Bambu Studio export it there (Export plate sliced file). The folder must be listed in allowlist_external_dirs. Leave empty to turn this off."
         },
         "sections": {
           "notify_by_kind": {
@@ -106,11 +108,15 @@
               "fm_new": "New spools in the Filament Manager",
               "month_summary": "Monthly print summary",
               "maint": "Printer maintenance due",
-              "stock_check": "Time to weigh spools"
+              "stock_check": "Time to weigh spools",
+              "gcode": "Sliced file not found"
             }
           }
         }
       }
+    },
+    "error": {
+      "gcode_dir_invalid": "The folder does not exist or Home Assistant may not read it. Add it to allowlist_external_dirs."
     }
   },
   "selector": {
@@ -148,7 +154,8 @@
         "fm_new": "New spools in the Filament Manager",
         "month_summary": "Monthly print summary",
         "maint": "Printer maintenance due",
-        "stock_check": "Time to weigh spools"
+        "stock_check": "Time to weigh spools",
+        "gcode": "Sliced file not found"
       }
     },
     "print_state": {
@@ -296,6 +303,12 @@
     },
     "project_name": {
       "message": "A project needs a name."
+    },
+    "gcode_dir_off": {
+      "message": "No folder for sliced files is set in the options."
+    },
+    "gcode_file_invalid": {
+      "message": "The file is not a sliced .gcode.3mf in the configured folder, or it holds no filament grams."
     }
   },
   "services": {
@@ -729,11 +742,19 @@
         },
         "parts": {
           "name": "Parts",
-          "description": "List of parts: slot, spool (id or code, empty for filament without a spool) and grams."
+          "description": "List of parts: slot, spool (id or code, empty for filament without a spool) and grams. Not needed when a file is given."
         },
         "state": {
           "name": "Result",
           "description": "Changes how the print ended: finish, failed or cancelled. Leave empty to keep it."
+        },
+        "file": {
+          "name": "Sliced file",
+          "description": "Name of a .gcode.3mf file in the folder set in the options. The grams are read from it instead of the parts."
+        },
+        "plate": {
+          "name": "Plate",
+          "description": "Plate number to read from the file. Leave empty to use the only plate or the one named in the print."
         }
       }
     },

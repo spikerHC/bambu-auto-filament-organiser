@@ -69,7 +69,8 @@
           "dry_days": "Nhắc sấy sau (ngày)",
           "humidity_sensor": "Cảm biến độ ẩm (tùy chọn)",
           "humidity_max": "Độ ẩm tối đa (%)",
-          "stock_check_days": "Nhắc kiểm kho sau (ngày)"
+          "stock_check_days": "Nhắc kiểm kho sau (ngày)",
+          "gcode_dir": "Thư mục chứa tệp đã cắt lớp (.gcode.3mf, tùy chọn)"
         },
         "data_description": {
           "low_threshold": "Tổng số gam của một màu (mọi cuộn cùng vật liệu, màu và bề mặt) mà khi đạt tới bạn sẽ nhận cảnh báo.",
@@ -88,7 +89,8 @@
           "dry_days": "Nhắc bạn sấy một cuộn trong AMS sau từng này ngày kể từ ngày sấy đặt trong trình sửa cuộn. 0 để tắt.",
           "humidity_sensor": "Độ ẩm nơi để sợi nhựa, ví dụ độ ẩm AMS hoặc cảm biến trong hộp sấy. Hiển thị trên thẻ, kèm thông báo khi quá cao.",
           "humidity_max": "Trên độ ẩm này bạn sẽ nhận thông báo.",
-          "stock_check_days": "Mỗi tuần nhắc một lần cân những cuộn chưa được cân trong chừng đó ngày. 0 là tắt."
+          "stock_check_days": "Mỗi tuần nhắc một lần cân những cuộn chưa được cân trong chừng đó ngày. 0 là tắt.",
+          "gcode_dir": "Khi lệnh in được bắt đầu từ máy in và Home Assistant không nhận được số gam, số gam sẽ được đọc từ tệp .gcode.3mf đã cắt lớp cùng tên trong thư mục này. Trong Bambu Studio, hãy xuất tệp vào đó (\"Export plate sliced file\"). Thư mục phải nằm trong allowlist_external_dirs. Để trống để tắt."
         },
         "sections": {
           "notify_by_kind": {
@@ -106,11 +108,15 @@
               "fm_new": "Cuộn mới trong Filament Manager",
               "month_summary": "Tóm tắt in hàng tháng",
               "maint": "Đến hạn bảo trì máy in",
-              "stock_check": "Đến lúc cân các cuộn"
+              "stock_check": "Đến lúc cân các cuộn",
+              "gcode": "Không tìm thấy tệp đã cắt lớp"
             }
           }
         }
       }
+    },
+    "error": {
+      "gcode_dir_invalid": "Thư mục không tồn tại hoặc Home Assistant không được phép đọc. Hãy thêm nó vào allowlist_external_dirs."
     }
   },
   "selector": {
@@ -148,7 +154,8 @@
         "fm_new": "Cuộn mới trong Filament Manager",
         "month_summary": "Tóm tắt in hàng tháng",
         "maint": "Đến hạn bảo trì máy in",
-        "stock_check": "Đến lúc cân các cuộn"
+        "stock_check": "Đến lúc cân các cuộn",
+        "gcode": "Không tìm thấy tệp đã cắt lớp"
       }
     },
     "print_state": {
@@ -296,6 +303,12 @@
     },
     "project_name": {
       "message": "Dự án cần có tên."
+    },
+    "gcode_dir_off": {
+      "message": "Chưa đặt thư mục cho tệp đã cắt lớp trong phần tùy chọn."
+    },
+    "gcode_file_invalid": {
+      "message": "Tệp không phải là .gcode.3mf đã cắt lớp trong thư mục đã cấu hình, hoặc không chứa số gam filament."
     }
   },
   "services": {
@@ -729,11 +742,19 @@
         },
         "parts": {
           "name": "Các phần",
-          "description": "Danh sách phần: khe, cuộn (id hoặc mã, để trống cho sợi không có cuộn) và số gam."
+          "description": "Danh sách phần: khe, cuộn (id hoặc mã, để trống cho sợi không có cuộn) và số gam. Không cần khi đã chỉ định tệp."
         },
         "state": {
           "name": "Kết quả",
           "description": "Thay đổi kết quả của lần in: hoàn tất, thất bại hoặc đã hủy. Để trống để giữ nguyên."
+        },
+        "file": {
+          "name": "Tệp đã cắt lớp",
+          "description": "Tên tệp .gcode.3mf trong thư mục đã đặt ở phần tùy chọn. Số gam được đọc từ tệp này thay vì từ các phần."
+        },
+        "plate": {
+          "name": "Tấm in",
+          "description": "Số của tấm in cần đọc từ tệp. Để trống để dùng tấm in duy nhất hoặc tấm in được ghi trong lần in."
         }
       }
     },

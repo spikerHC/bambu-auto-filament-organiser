@@ -1,5 +1,7 @@
 """Unit tests of the pure logic."""
 
+import zipfile
+
 from custom_components.bambu_filament_organiser import logic
 
 
@@ -603,3 +605,88 @@ def test_backfill_outcomes():
     before = {k: v for k, v in m.items()}
     logic.backfill_outcomes(months, days, prints, spools, month_of, day_of)
     assert months["2026-05"] == before and days["2026-05-04"]["prints"] == 2
+
+
+# ---------------------------------------------------------------- sliced files (.gcode.3mf)
+
+
+def make_3mf(path, plates, name="Metadata/slice_info.config", pad=0):
+    body = "".join(
+        f'<plate><metadata key="index" value="{i}"/><metadata key="prediction" value="{pred}"/><metadata key="weight" value="{sum(f[2] for f in fl)}"/>'
+        + "".join(f'<filament id="{n}" tray_info_idx="GFA00" type="{t}" color="{c}" used_m="1.0" used_g="{g}"/>' for n, (t, c, g) in enumerate(fl, 1))
+        + "</plate>"
+        for i, pred, fl in plates
+    )
+    with zipfile.ZipFile(path, "w") as zf:
+        zf.writestr(name, f"<config><header/>{body}</config>" + " " * pad)
+    return str(path)
+
+
+def test_read_3mf(tmp_path):
+    one = make_3mf(tmp_path / "a.gcode.3mf", [(1, 1234, [("PLA", "#FFFFFF", 3.5), ("PETG", "#FF0000", 0)])])
+    info = logic.read_3mf(one)
+    assert info["plates"][0]["index"] == 1 and info["plates"][0]["prediction"] == 1234.0 and info["plates"][0]["weight"] == 3.5
+    assert info["plates"][0]["filaments"] == [{"id": 1, "type": "PLA", "color": "#FFFFFF", "used_g": 3.5, "tray_info_idx": "GFA00"}]
+    multi = make_3mf(tmp_path / "m.3mf", [(1, 60, [("PLA", "#000000", 1)]), (2, 90, [("PLA", "#111111", 2)])])
+    assert [p["index"] for p in logic.read_3mf(multi)["plates"]] == [1, 2]
+    assert logic.read_3mf(make_3mf(tmp_path / "x.3mf", [(1, 1, [("PLA", "#000000", 1)])], name="Metadata/other.config")) == {}
+    (tmp_path / "bad.3mf").write_bytes(b"not a zip")
+    assert logic.read_3mf(tmp_path / "bad.3mf") == {}
+    assert logic.read_3mf(tmp_path / "nothing.3mf") == {}
+    big = make_3mf(tmp_path / "big.3mf", [(1, 1, [("PLA", "#000000", 1)])], pad=2 * 1024 * 1024 + 10)
+    assert logic.read_3mf(big) == {}
+    with zipfile.ZipFile(tmp_path / "xml.3mf", "w") as zf:
+        zf.writestr("Metadata/slice_info.config", "<config><plate>")
+    assert logic.read_3mf(tmp_path / "xml.3mf") == {}
+
+
+def test_plate_from_name():
+    assert logic.plate_from_name("Benchy Plate 3") == 3
+    assert logic.plate_from_name("benchy_plate_12.gcode.3mf") == 12
+    assert logic.plate_from_name("PLATE3") == 3
+    assert logic.plate_from_name("Benchy") is None
+    assert logic.plate_from_name(None) is None
+
+
+def test_match_3mf():
+    files = ["Benchy_plate_1.gcode.3mf", "Cube v2.gcode.3mf", "other.3mf"]
+    assert logic.match_3mf(files, "Cube v2", None) == "Cube v2.gcode.3mf"
+    assert logic.match_3mf(files, "whatever", "/sdcard/Cube_v2.gcode") == "Cube v2.gcode.3mf"
+    assert logic.match_3mf(files, "Benchy", None) == "Benchy_plate_1.gcode.3mf"
+    assert logic.match_3mf(files, "benchy plate 1", "Benchy_plate_1.gcode.3mf") == "Benchy_plate_1.gcode.3mf"
+    assert logic.match_3mf(files, "Cube", None) is None
+    assert logic.match_3mf(files, "", "") is None
+
+
+def test_rank_3mf():
+    now = 1_000_000.0
+    entries = [
+        {"name": "far", "mtime": now - 100, "prediction": 5000},
+        {"name": "close", "mtime": now - 500, "prediction": 3700},
+        {"name": "none-new", "mtime": now - 10, "prediction": None},
+        {"name": "none-old", "mtime": now - 900, "prediction": None},
+        {"name": "ancient", "mtime": now - 30 * 86400, "prediction": 3600},
+    ]
+    assert logic.rank_3mf(entries, 3600, 3, now) == ["close", "far", "none-new"]
+    assert logic.rank_3mf(entries, None, 2, now) == ["none-new", "far"]
+    assert logic.rank_3mf(entries[-1:], 3600, 3, now) == ["ancient"]
+
+
+def test_assign_3mf():
+    trays = {
+        "1": {"type": "PLA", "color": "#000000"},
+        "2": {"type": "PLA", "color": "#FFFFFF"},
+        "3": {"type": "PETG", "color": "#FF0000"},
+        "4": {"type": None, "color": None, "empty": True},
+    }
+    # one filament and one active slot: that slot, whatever it is
+    assert logic.assign_3mf([{"type": "PLA", "color": "#FFFFFF", "used_g": 3.456}], 1.0, trays, ["1"]) == {"1": 3.46}
+    # several filaments: material, then nearest colour
+    two = [{"type": "PETG", "color": "#EE0000", "used_g": 10}, {"type": "PLA", "color": "#F0F0F0", "used_g": 5}]
+    assert logic.assign_3mf(two, 0.5, trays, ["1", "2", "3"]) == {"3": 5.0, "2": 2.5}
+    # a slot is used once; a filament with no matching slot is unassigned
+    three = two + [{"type": "TPU", "color": "#00FF00", "used_g": 1}]
+    assert logic.assign_3mf(three, 1.0, trays, ["2", "3"]) == {"3": 10.0, "2": 5.0, "unassigned": 1.0}
+    # the slot that was not active is used when no active slot fits
+    assert logic.assign_3mf([{"type": "PETG", "color": "#FF0000", "used_g": 4}, {"type": "PLA", "color": "#000000", "used_g": 2}], 1.0, trays, ["1"]) == {"3": 4.0, "1": 2.0}
+    assert logic.assign_3mf([{"type": "PLA", "color": "#000000", "used_g": 2}], 1.0, {}, []) == {"unassigned": 2.0}
