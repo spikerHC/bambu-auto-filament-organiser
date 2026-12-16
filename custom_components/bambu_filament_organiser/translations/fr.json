@@ -70,7 +70,7 @@
           "humidity_sensor": "Capteur d'humidité (facultatif)",
           "humidity_max": "Humidité maximale (%)",
           "stock_check_days": "Rappel de contrôle du stock après (jours)",
-          "gcode_dir": "Dossier des fichiers découpés (.gcode.3mf, facultatif)"
+          "gcode_dir": "Dossier des fichiers découpés (.gcode.3mf ou .gcode, facultatif)"
         },
         "data_description": {
           "low_threshold": "Total en grammes d'une couleur (toutes les bobines de même matériau, couleur et finition) à partir duquel vous êtes averti.",
@@ -90,7 +90,7 @@
           "humidity_sensor": "Humidité près du filament, p. ex. l'humidité de l'AMS ou un capteur dans votre boîte sèche. Affichée sur la carte, avec une notification si elle est trop élevée.",
           "humidity_max": "Au-dessus de cette humidité, vous recevez une notification.",
           "stock_check_days": "Vous rappelle une fois par semaine de peser les bobines non pesées depuis ce nombre de jours. 0 désactive le rappel.",
-          "gcode_dir": "Quand une impression est lancée depuis l'imprimante et que Home Assistant ne reçoit aucun gramme, les grammes sont lus dans le fichier .gcode.3mf découpé de même nom placé dans ce dossier. Dans Bambu Studio, exportez-le là (« Export plate sliced file »). Le dossier doit figurer dans allowlist_external_dirs. Laissez vide pour désactiver."
+          "gcode_dir": "Quand une impression est lancée depuis l'imprimante et que Home Assistant ne reçoit aucun gramme, les grammes sont lus dans le fichier .gcode.3mf ou .gcode découpé de ce dossier. Le nom peut être raccourci ; si aucun nom ne correspond, l'unique fichier récent (des dernières 24 heures) dont la durée d'impression correspond est utilisé automatiquement. Dans Bambu Studio, exportez-le là ( Export plate sliced file  ou  Export G-code ). Le dossier doit figurer dans allowlist_external_dirs. Laissez vide pour désactiver."
         },
         "sections": {
           "notify_by_kind": {
@@ -308,7 +308,7 @@
       "message": "Aucun dossier pour les fichiers découpés n'est défini dans les options."
     },
     "gcode_file_invalid": {
-      "message": "Le fichier n'est pas un .gcode.3mf découpé du dossier configuré, ou il ne contient aucun gramme de filament."
+      "message": "Le fichier n'est pas un .gcode.3mf ou .gcode découpé du dossier configuré, ou il ne contient aucun gramme de filament."
     }
   },
   "services": {
@@ -750,7 +750,7 @@
         },
         "file": {
           "name": "Fichier découpé",
-          "description": "Nom d'un fichier .gcode.3mf du dossier défini dans les options. Les grammes en sont lus à la place des parties."
+          "description": "Nom d'un fichier .gcode.3mf ou .gcode du dossier défini dans les options. Les grammes en sont lus à la place des parties."
         },
         "plate": {
           "name": "Plateau",

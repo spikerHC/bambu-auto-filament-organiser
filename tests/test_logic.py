@@ -654,7 +654,8 @@ def test_match_3mf():
     assert logic.match_3mf(files, "whatever", "/sdcard/Cube_v2.gcode") == "Cube v2.gcode.3mf"
     assert logic.match_3mf(files, "Benchy", None) == "Benchy_plate_1.gcode.3mf"
     assert logic.match_3mf(files, "benchy plate 1", "Benchy_plate_1.gcode.3mf") == "Benchy_plate_1.gcode.3mf"
-    assert logic.match_3mf(files, "Cube", None) is None
+    assert logic.match_3mf(files, "Cu", None) is None
+    assert logic.match_3mf(files, "Cube", None) == "Cube v2.gcode.3mf"  # beginning of the file name, on a word boundary
     assert logic.match_3mf(files, "", "") is None
 
 
@@ -690,3 +691,78 @@ def test_assign_3mf():
     # the slot that was not active is used when no active slot fits
     assert logic.assign_3mf([{"type": "PETG", "color": "#FF0000", "used_g": 4}, {"type": "PLA", "color": "#000000", "used_g": 2}], 1.0, trays, ["1"]) == {"3": 4.0, "1": 2.0}
     assert logic.assign_3mf([{"type": "PLA", "color": "#000000", "used_g": 2}], 1.0, {}, []) == {"unassigned": 2.0}
+
+
+def test_match_3mf_generic_names_and_prefixes():
+    task = "嗨~（3.2g上色仅需一根记号笔）"
+    assert logic._file_key("嗨.gcode.3mf", False) == "嗨" and logic._file_key(task, False) == "嗨 3 2g上色仅需一根记号笔"
+    # the printer's own name carries no file name, but still gives the plate
+    for generic in ("/data/Metadata/plate_1.gcode", "plate_2.gcode", "Metadata/x.gcode", "plate3"):
+        assert logic._generic_gcode_name(generic)
+    assert not logic._generic_gcode_name("/sdcard/Cube_v2.gcode") and not logic._generic_gcode_name("plate_cover.gcode")
+    assert logic.plate_from_name("/data/Metadata/plate_1.gcode") == 1
+    assert logic.match_3mf(["plate_1.gcode.3mf", "x.gcode.3mf"], "nothing", "/data/Metadata/plate_1.gcode") is None
+    assert logic.match_3mf(["嗨.gcode.3mf", "other.gcode.3mf"], task, "/data/Metadata/plate_1.gcode") == "嗨.gcode.3mf"
+    # the file name is shorter, or longer, than the task name
+    assert logic.match_3mf(["Benchy tugboat.gcode.3mf"], "Benchy tugboat final v2", None) == "Benchy tugboat.gcode.3mf"
+    assert logic.match_3mf(["Benchy tugboat final v2.gcode.3mf"], "Benchy tugboat", None) == "Benchy tugboat final v2.gcode.3mf"
+    # Latin prefixes need a word boundary and 3 characters; exact equality still wins
+    assert logic.match_3mf(["abc.gcode.3mf"], "ab", None) is None
+    assert logic.match_3mf(["abcd e.gcode.3mf"], "abc", None) is None
+    assert logic.match_3mf(["ab cd.gcode.3mf"], "ab", None) is None
+    assert logic.match_3mf(["Cube.gcode.3mf", "Cube big.gcode.3mf"], "Cube big", None) == "Cube big.gcode.3mf"
+    assert logic.match_3mf(["Cube.gcode.3mf", "Cube big.gcode.3mf"], "Cube big thing", None) == "Cube big.gcode.3mf"  # longest wins
+    # a tie goes to the closest predicted time, else the first (newest)
+    two = ["Part new.gcode.3mf", "Part old.gcode.3mf"]
+    assert logic.match_3mf(two, "Part", None) == "Part new.gcode.3mf"
+    assert logic.match_3mf(two, "Part", None, {"Part new.gcode.3mf": 100, "Part old.gcode.3mf": 1190}, 1200) == "Part old.gcode.3mf"
+
+
+def test_pick_by_time():
+    now = 1_000_000.0
+    e = lambda n, age, pred: {"name": n, "mtime": now - age, "prediction": pred}  # noqa: E731
+    assert logic.pick_by_time([e("a", 3600, 1206), e("b", 3600, 5000)], 1190, now) == "a"
+    assert logic.pick_by_time([e("a", 3600, 1206), e("b", 7200, 1100)], 1190, now) is None  # two fit
+    assert logic.pick_by_time([e("a", 90000, 1206)], 1190, now) is None  # older than 24 h
+    assert logic.pick_by_time([e("a", 3600, 1500)], 1190, now) is None  # 26 % off
+    assert logic.pick_by_time([e("a", 3600, 1368)], 1190, now) == "a"  # 15 % is still fine
+    assert logic.pick_by_time([e("a", 3600, None)], 1190, now) is None
+    assert logic.pick_by_time([e("a", 3600, 1206)], 0, now) is None and logic.pick_by_time([], 1190, now) is None
+    assert logic.pick_by_time([e("a", 60, 100), e("b", 60, 5000)], 5100, now, tolerance=0.05) == "b"
+
+
+GCODE_HEAD = """; HEADER_BLOCK_START
+; BambuStudio 02.01.00.00
+; model printing time: 17m 30s; total estimated time: 20m 6s
+; total layer number: 50
+; total filament length [mm] : 450.2,1500.1
+; total filament weight [g] : 1.37,4.47,0.00
+; HEADER_BLOCK_END
+"""
+GCODE_TAIL = "; filament_colour = #FFFFFF;#FF0000;#00FF00\n; filament_type = PLA;PETG;PLA\n; CONFIG_BLOCK_END\n"
+
+
+def test_read_gcode(tmp_path):
+    f = tmp_path / "a.gcode"
+    f.write_text(GCODE_HEAD + "G1 X0\n" * 40000 + GCODE_TAIL)  # the settings are past the first 64 KB
+    assert f.stat().st_size > 2 * logic.GCODE_PART
+    info = logic.read_gcode(f)
+    plate = info["plates"][0]
+    assert plate["index"] == 1 and plate["prediction"] == 1206 and plate["weight"] == 5.84
+    assert plate["filaments"] == [
+        {"id": 1, "type": "PLA", "color": "#FFFFFF", "used_g": 1.37, "tray_info_idx": ""},
+        {"id": 2, "type": "PETG", "color": "#FF0000", "used_g": 4.47, "tray_info_idx": ""},
+    ]
+    assert logic.read_sliced(f) == info
+    # Orca style time, no settings block
+    o = tmp_path / "o.gcode"
+    o.write_text("; total filament weight [g] : 2.5\n; estimated printing time (normal mode) = 1d 2h 3m 4s\n")
+    assert logic.read_gcode(o)["plates"][0]["prediction"] == 86400 + 7200 + 180 + 4
+    assert logic.read_gcode(o)["plates"][0]["filaments"][0]["type"] == ""
+    assert logic.read_gcode(tmp_path / "missing.gcode") == {}
+    z = tmp_path / "zero.gcode"
+    z.write_text("; total filament weight [g] : 0.00,0\n")
+    assert logic.read_gcode(z) == {}
+    (tmp_path / "bin.gcode").write_bytes(b"\xff\xfe\x00garbage")
+    assert logic.read_gcode(tmp_path / "bin.gcode") == {}
+    assert logic.read_sliced(make_3mf(tmp_path / "s.gcode.3mf", [(1, 60, [("PLA", "#000000", 1)])]))["plates"][0]["prediction"] == 60

@@ -70,7 +70,7 @@
           "humidity_sensor": "Páratartalom-érzékelő (nem kötelező)",
           "humidity_max": "Legmagasabb páratartalom (%)",
           "stock_check_days": "Készletellenőrzési emlékeztető (nap)",
-          "gcode_dir": "Mappa a szeletelt fájlokkal (.gcode.3mf, nem kötelező)"
+          "gcode_dir": "Mappa a szeletelt fájlokkal (.gcode.3mf vagy .gcode, nem kötelező)"
         },
         "data_description": {
           "low_threshold": "Egy szín összes grammja (azonos anyagú, színű és felületű orsók együtt), amelynél figyelmeztetést kap.",
@@ -90,7 +90,7 @@
           "humidity_sensor": "Páratartalom a filament mellett, pl. az AMS páratartalma vagy egy szárítódobozban lévő érzékelő. A kártyán látszik, és értesítést küld, ha túl magas.",
           "humidity_max": "E páratartalom felett értesítést kap.",
           "stock_check_days": "Hetente egyszer emlékeztet azokra az orsókra, amelyeket ennyi napja nem mértek meg. A 0 kikapcsolja.",
-          "gcode_dir": "Ha a nyomtatást a nyomtatóról indítják, és a Home Assistant nem kap grammot, a grammokat a mappában lévő, azonos nevű szeletelt .gcode.3mf fájlból olvassa ki. A Bambu Studióban exportálja oda („Export plate sliced file”). A mappának szerepelnie kell az allowlist_external_dirs listában. Hagyja üresen a kikapcsoláshoz."
+          "gcode_dir": "Ha a nyomtatást a nyomtatóról indítják, és a Home Assistant nem kap grammot, a grammokat a mappában lévő szeletelt .gcode.3mf vagy .gcode fájlból olvassa ki. A név lehet rövidített; ha egyetlen név sem egyezik, automatikusan az az egyetlen friss (az elmúlt 24 órából származó) fájl lesz használva, amelynek a nyomtatási ideje megfelel. A Bambu Studióban exportálja oda („Export plate sliced file” vagy „Export G-code”). A mappának szerepelnie kell az allowlist_external_dirs listában. Hagyja üresen a kikapcsoláshoz."
         },
         "sections": {
           "notify_by_kind": {
@@ -308,7 +308,7 @@
       "message": "A beállításokban nincs megadva mappa a szeletelt fájloknak."
     },
     "gcode_file_invalid": {
-      "message": "A fájl nem szeletelt .gcode.3mf a beállított mappában, vagy nem tartalmaz filament-grammot."
+      "message": "A fájl nem szeletelt .gcode.3mf vagy .gcode a beállított mappában, vagy nem tartalmaz filament-grammot."
     }
   },
   "services": {
@@ -750,7 +750,7 @@
         },
         "file": {
           "name": "Szeletelt fájl",
-          "description": "A beállításokban megadott mappában lévő .gcode.3mf fájl neve. A grammokat a részek helyett ebből olvassa ki."
+          "description": "A beállításokban megadott mappában lévő .gcode.3mf vagy .gcode fájl neve. A grammokat a részek helyett ebből olvassa ki."
         },
         "plate": {
           "name": "Lemez",

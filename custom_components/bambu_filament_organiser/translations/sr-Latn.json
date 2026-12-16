@@ -70,7 +70,7 @@
           "humidity_sensor": "Senzor vlažnosti (opciono)",
           "humidity_max": "Najveća vlažnost (%)",
           "stock_check_days": "Podsetnik za proveru zaliha (dani)",
-          "gcode_dir": "Fascikla sa isečenim datotekama (.gcode.3mf, opciono)"
+          "gcode_dir": "Fascikla sa isečenim datotekama (.gcode.3mf ili .gcode, opciono)"
         },
         "data_description": {
           "low_threshold": "Ukupni grami jedne boje (svi kalemovi istog materijala, boje i površine) pri kojima dobijate upozorenje.",
@@ -90,7 +90,7 @@
           "humidity_sensor": "Vlažnost kod vašeg filamenta, npr. vlažnost AMS-a ili senzor u kutiji za sušenje. Prikazuje se na kartici, sa obaveštenjem kada je previsoka.",
           "humidity_max": "Iznad ove vlažnosti dobijate obaveštenje.",
           "stock_check_days": "Jednom nedeljno podseća da izvagate kalemove koji nisu vagani toliko dana. 0 ga isključuje.",
-          "gcode_dir": "Kada se štampa pokrene sa štampača, a Home Assistant ne dobije grame, grami se čitaju iz isečene .gcode.3mf datoteke istog naziva u ovoj fascikli. U Bambu Studio-u je izvezite tamo (\"Export plate sliced file\"). Fascikla mora biti navedena u allowlist_external_dirs. Ostavite prazno za isključivanje."
+          "gcode_dir": "Kada se štampa pokrene sa štampača, a Home Assistant ne dobije grame, grami se čitaju iz isečene .gcode.3mf ili .gcode datoteke u ovoj fascikli. Naziv može biti skraćen; ako nijedan naziv ne odgovara, automatski se koristi jedina skorašnja datoteka (iz poslednja 24 sata) sa odgovarajućim vremenom štampe. U Bambu Studio-u je izvezite tamo (\"Export plate sliced file\" ili \"Export G-code\"). Fascikla mora biti navedena u allowlist_external_dirs. Ostavite prazno za isključivanje."
         },
         "sections": {
           "notify_by_kind": {
@@ -308,7 +308,7 @@
       "message": "U opcijama nije podešena fascikla za isečene datoteke."
     },
     "gcode_file_invalid": {
-      "message": "Datoteka nije isečeni .gcode.3mf u podešenoj fascikli ili ne sadrži grame filamenta."
+      "message": "Datoteka nije isečeni .gcode.3mf ili .gcode u podešenoj fascikli ili ne sadrži grame filamenta."
     }
   },
   "services": {
@@ -750,7 +750,7 @@
         },
         "file": {
           "name": "Isečena datoteka",
-          "description": "Naziv .gcode.3mf datoteke u fascikli podešenoj u opcijama. Grami se čitaju iz nje umesto iz delova."
+          "description": "Naziv .gcode.3mf ili .gcode datoteke u fascikli podešenoj u opcijama. Grami se čitaju iz nje umesto iz delova."
         },
         "plate": {
           "name": "Ploča",

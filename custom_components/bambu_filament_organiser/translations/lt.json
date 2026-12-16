@@ -70,7 +70,7 @@
           "humidity_sensor": "Drėgmės jutiklis (nebūtina)",
           "humidity_max": "Didžiausia drėgmė (%)",
           "stock_check_days": "Atsargų patikros priminimas po (dienų)",
-          "gcode_dir": "Aplankas su supjaustytais failais (.gcode.3mf, neprivaloma)"
+          "gcode_dir": "Aplankas su supjaustytais failais (.gcode.3mf arba .gcode, neprivaloma)"
         },
         "data_description": {
           "low_threshold": "Bendras vienos spalvos gramų kiekis (visos tos pačios medžiagos, spalvos ir paviršiaus ritės), kuriam esant gaunate įspėjimą.",
@@ -90,7 +90,7 @@
           "humidity_sensor": "Drėgmė prie jūsų gijos, pvz., AMS drėgmė ar jutiklis džiovinimo dėžėje. Rodoma kortelėje, su pranešimu, kai per didelė.",
           "humidity_max": "Viršijus šią drėgmę gaunate pranešimą.",
           "stock_check_days": "Kartą per savaitę primena pasverti rites, kurios nebuvo sveriamos tiek dienų. 0 išjungia.",
-          "gcode_dir": "Kai spauda pradedama spausdintuve ir Home Assistant negauna gramų, gramai nuskaitomi iš supjaustyto to paties pavadinimo .gcode.3mf failo šiame aplanke. Bambu Studio programoje eksportuokite jį ten („Export plate sliced file“). Aplankas turi būti išvardytas allowlist_external_dirs. Palikite tuščią, kad išjungtumėte."
+          "gcode_dir": "Kai spauda pradedama spausdintuve ir Home Assistant negauna gramų, gramai nuskaitomi iš supjaustyto .gcode.3mf arba .gcode failo šiame aplanke. Pavadinimas gali būti sutrumpintas; jei joks pavadinimas neatitinka, automatiškai naudojamas vienintelis neseniai sukurtas failas (per pastarąsias 24 valandas), kurio spausdinimo laikas atitinka. Bambu Studio programoje eksportuokite jį ten („Export plate sliced file“ arba „Export G-code“). Aplankas turi būti išvardytas allowlist_external_dirs. Palikite tuščią, kad išjungtumėte."
         },
         "sections": {
           "notify_by_kind": {
@@ -308,7 +308,7 @@
       "message": "Parinktyse nenustatytas aplankas supjaustytiems failams."
     },
     "gcode_file_invalid": {
-      "message": "Failas nėra supjaustytas .gcode.3mf nustatytame aplanke arba jame nėra filamento gramų."
+      "message": "Failas nėra supjaustytas .gcode.3mf arba .gcode nustatytame aplanke arba jame nėra filamento gramų."
     }
   },
   "services": {
@@ -750,7 +750,7 @@
         },
         "file": {
           "name": "Supjaustytas failas",
-          "description": "Parinktyse nustatyto aplanko .gcode.3mf failo pavadinimas. Gramai nuskaitomi iš jo, o ne iš dalių."
+          "description": "Parinktyse nustatyto aplanko .gcode.3mf arba .gcode failo pavadinimas. Gramai nuskaitomi iš jo, o ne iš dalių."
         },
         "plate": {
           "name": "Plokštė",

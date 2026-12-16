@@ -70,7 +70,7 @@
           "humidity_sensor": "Senzor de umiditate (opțional)",
           "humidity_max": "Umiditate maximă (%)",
           "stock_check_days": "Memento verificare stoc după (zile)",
-          "gcode_dir": "Dosar cu fișiere tăiate (.gcode.3mf, opțional)"
+          "gcode_dir": "Dosar cu fișiere tăiate (.gcode.3mf sau .gcode, opțional)"
         },
         "data_description": {
           "low_threshold": "Gramele totale ale unei culori (toate bobinele cu același material, culoare și finisaj) la care primiți o avertizare.",
@@ -90,7 +90,7 @@
           "humidity_sensor": "Umiditatea la filament, de ex. umiditatea din AMS sau un senzor din cutia de uscare. Afișată pe card, cu o notificare când este prea mare.",
           "humidity_max": "Peste această umiditate primiți o notificare.",
           "stock_check_days": "Îți amintește o dată pe săptămână să cântărești bobinele care nu au fost cântărite de atâtea zile. 0 îl dezactivează.",
-          "gcode_dir": "Când o imprimare este pornită de la imprimantă și Home Assistant nu primește gramele, gramele sunt citite din fișierul .gcode.3mf tăiat cu același nume din acest dosar. În Bambu Studio exportați-l acolo („Export plate sliced file”). Dosarul trebuie să fie listat în allowlist_external_dirs. Lăsați gol pentru a dezactiva."
+          "gcode_dir": "Când o imprimare este pornită de la imprimantă și Home Assistant nu primește gramele, gramele sunt citite din fișierul .gcode.3mf sau .gcode tăiat din acest dosar. Numele poate fi scurtat; dacă niciun nume nu se potrivește, se folosește automat singurul fișier recent (din ultimele 24 de ore) cu un timp de imprimare potrivit. În Bambu Studio exportați-l acolo („Export plate sliced file” sau „Export G-code”). Dosarul trebuie să fie listat în allowlist_external_dirs. Lăsați gol pentru a dezactiva."
         },
         "sections": {
           "notify_by_kind": {
@@ -308,7 +308,7 @@
       "message": "În opțiuni nu este setat niciun dosar pentru fișierele tăiate."
     },
     "gcode_file_invalid": {
-      "message": "Fișierul nu este un .gcode.3mf tăiat din dosarul configurat sau nu conține grame de filament."
+      "message": "Fișierul nu este un .gcode.3mf sau .gcode tăiat din dosarul configurat sau nu conține grame de filament."
     }
   },
   "services": {
@@ -750,7 +750,7 @@
         },
         "file": {
           "name": "Fișier tăiat",
-          "description": "Numele unui fișier .gcode.3mf din dosarul setat în opțiuni. Gramele sunt citite din el în loc de din părți."
+          "description": "Numele unui fișier .gcode.3mf sau .gcode din dosarul setat în opțiuni. Gramele sunt citite din el în loc de din părți."
         },
         "plate": {
           "name": "Placă",

@@ -70,7 +70,7 @@
           "humidity_sensor": "Czujnik wilgotności (opcjonalnie)",
           "humidity_max": "Najwyższa wilgotność (%)",
           "stock_check_days": "Przypomnienie o kontroli zapasów po (dniach)",
-          "gcode_dir": "Folder z pociętymi plikami (.gcode.3mf, opcjonalnie)"
+          "gcode_dir": "Folder z pociętymi plikami (.gcode.3mf lub .gcode, opcjonalnie)"
         },
         "data_description": {
           "low_threshold": "Suma gramów jednego koloru (wszystkie szpule z tym samym materiałem, kolorem i wykończeniem), przy której pojawi się ostrzeżenie.",
@@ -90,7 +90,7 @@
           "humidity_sensor": "Wilgotność przy filamencie, np. wilgotność AMS lub czujnik w suchym pudełku. Pokazywana na karcie, z powiadomieniem, gdy jest za wysoka.",
           "humidity_max": "Powyżej tej wilgotności przychodzi powiadomienie.",
           "stock_check_days": "Raz w tygodniu przypomina o zważeniu szpul, które nie były ważone przez tyle dni. 0 wyłącza przypomnienie.",
-          "gcode_dir": "Gdy wydruk zostanie uruchomiony z drukarki, a Home Assistant nie otrzyma gramów, gramy zostaną odczytane z pociętego pliku .gcode.3mf o tej samej nazwie w tym folderze. W Bambu Studio wyeksportuj go tam (\"Export plate sliced file\"). Folder musi być wpisany w allowlist_external_dirs. Pozostaw puste, aby wyłączyć."
+          "gcode_dir": "Gdy wydruk zostanie uruchomiony z drukarki, a Home Assistant nie otrzyma gramów, gramy zostaną odczytane z pociętego pliku .gcode.3mf lub .gcode w tym folderze. Nazwa może być skrócona; jeśli żadna nazwa nie pasuje, automatycznie użyty zostanie jedyny ostatni plik (z ostatnich 24 godzin) o pasującym czasie druku. W Bambu Studio wyeksportuj go tam (\"Export plate sliced file\" lub \"Export G-code\"). Folder musi być wpisany w allowlist_external_dirs. Pozostaw puste, aby wyłączyć."
         },
         "sections": {
           "notify_by_kind": {
@@ -308,7 +308,7 @@
       "message": "W opcjach nie ustawiono folderu z pociętymi plikami."
     },
     "gcode_file_invalid": {
-      "message": "Plik nie jest pociętym plikiem .gcode.3mf w skonfigurowanym folderze albo nie zawiera gramów filamentu."
+      "message": "Plik nie jest pociętym plikiem .gcode.3mf lub .gcode w skonfigurowanym folderze albo nie zawiera gramów filamentu."
     }
   },
   "services": {
@@ -750,7 +750,7 @@
         },
         "file": {
           "name": "Pocięty plik",
-          "description": "Nazwa pliku .gcode.3mf w folderze ustawionym w opcjach. Gramy są odczytywane z niego zamiast z części."
+          "description": "Nazwa pliku .gcode.3mf lub .gcode w folderze ustawionym w opcjach. Gramy są odczytywane z niego zamiast z części."
         },
         "plate": {
           "name": "Płyta",

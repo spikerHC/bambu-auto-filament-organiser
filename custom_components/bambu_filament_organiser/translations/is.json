@@ -70,7 +70,7 @@
           "humidity_sensor": "Rakaskynjari (valfrjálst)",
           "humidity_max": "Hámarksrakastig (%)",
           "stock_check_days": "Áminning um birgðaathugun eftir (daga)",
-          "gcode_dir": "Mappa með skornum skrám (.gcode.3mf, valfrjálst)"
+          "gcode_dir": "Mappa með skornum skrám (.gcode.3mf eða .gcode, valfrjálst)"
         },
         "data_description": {
           "low_threshold": "Heildargrömm eins litar (öll kefli með sama efni, lit og áferð) þegar þú færð viðvörun.",
@@ -90,7 +90,7 @@
           "humidity_sensor": "Rakastig við filamentið, t.d. raki í AMS eða skynjari í þurrkboxinu þínu. Sýnt á spjaldinu, með tilkynningu þegar það er of hátt.",
           "humidity_max": "Yfir þessu rakastigi færðu tilkynningu.",
           "stock_check_days": "Minnir þig einu sinni í viku á að vigta kefli sem hafa ekki verið vigtuð í þennan fjölda daga. 0 slekkur á þessu.",
-          "gcode_dir": "Þegar prentun er ræst frá prentaranum og Home Assistant fær engin grömm eru grömmin lesin úr skornu .gcode.3mf skránni með sama nafni í þessari möppu. Fluttu hana þangað út í Bambu Studio („Export plate sliced file“). Mappan þarf að vera skráð í allowlist_external_dirs. Hafðu tómt til að slökkva á þessu."
+          "gcode_dir": "Þegar prentun er ræst frá prentaranum og Home Assistant fær engin grömm eru grömmin lesin úr skornu .gcode.3mf eða .gcode skránni í þessari möppu. Nafnið má vera stytt; ef ekkert nafn passar er sjálfkrafa notuð eina nýlega skráin (frá síðustu 24 klukkustundum) með samsvarandi prenttíma. Fluttu hana þangað út í Bambu Studio („Export plate sliced file“ eða „Export G-code“). Mappan þarf að vera skráð í allowlist_external_dirs. Hafðu tómt til að slökkva á þessu."
         },
         "sections": {
           "notify_by_kind": {
@@ -308,7 +308,7 @@
       "message": "Engin mappa fyrir skornar skrár er stillt í valkostum."
     },
     "gcode_file_invalid": {
-      "message": "Skráin er ekki skorin .gcode.3mf í stilltu möppunni eða inniheldur engin grömm af þræði."
+      "message": "Skráin er ekki skorin .gcode.3mf eða .gcode í stilltu möppunni eða inniheldur engin grömm af þræði."
     }
   },
   "services": {
@@ -750,7 +750,7 @@
         },
         "file": {
           "name": "Skorin skrá",
-          "description": "Nafn á .gcode.3mf skrá í möppunni sem er stillt í valkostum. Grömmin eru lesin úr henni í stað hlutanna."
+          "description": "Nafn á .gcode.3mf eða .gcode skrá í möppunni sem er stillt í valkostum. Grömmin eru lesin úr henni í stað hlutanna."
         },
         "plate": {
           "name": "Plata",

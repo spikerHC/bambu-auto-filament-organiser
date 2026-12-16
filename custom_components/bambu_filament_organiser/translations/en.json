@@ -70,7 +70,7 @@
           "humidity_sensor": "Humidity sensor (optional)",
           "humidity_max": "Highest humidity (%)",
           "stock_check_days": "Stock check reminder after (days)",
-          "gcode_dir": "Folder with sliced files (.gcode.3mf, optional)"
+          "gcode_dir": "Folder with sliced files (.gcode.3mf or .gcode, optional)"
         },
         "data_description": {
           "low_threshold": "Total grams of one colour (all spools of the same material, colour and finish) at which you get a warning.",
@@ -90,7 +90,7 @@
           "humidity_sensor": "Humidity at your filament, e.g. the AMS humidity or a sensor in your dry box. Shown on the card, with a notification when it is too high.",
           "humidity_max": "Above this humidity you get a notification.",
           "stock_check_days": "Reminds you once a week to weigh spools that were not weighed for this many days. 0 turns it off.",
-          "gcode_dir": "When a print is started from the printer and Home Assistant gets no grams, the grams are read from the sliced .gcode.3mf with the same name in this folder. In Bambu Studio export it there (Export plate sliced file). The folder must be listed in allowlist_external_dirs. Leave empty to turn this off."
+          "gcode_dir": "When a print is started from the printer and Home Assistant gets no grams, the grams are read from the sliced .gcode.3mf or .gcode file in this folder. The name may be shortened; if no name matches, a single recent file (last 24 hours) with a matching print time is used automatically. In Bambu Studio export it there ((Export plate sliced file) or (Export G-code)). The folder must be listed in allowlist_external_dirs. Leave empty to turn this off."
         },
         "sections": {
           "notify_by_kind": {
@@ -308,7 +308,7 @@
       "message": "No folder for sliced files is set in the options."
     },
     "gcode_file_invalid": {
-      "message": "The file is not a sliced .gcode.3mf in the configured folder, or it holds no filament grams."
+      "message": "The file is not a sliced .gcode.3mf or .gcode in the configured folder, or it holds no filament grams."
     }
   },
   "services": {
@@ -750,7 +750,7 @@
         },
         "file": {
           "name": "Sliced file",
-          "description": "Name of a .gcode.3mf file in the folder set in the options. The grams are read from it instead of the parts."
+          "description": "Name of a .gcode.3mf or .gcode file in the folder set in the options. The grams are read from it instead of the parts."
         },
         "plate": {
           "name": "Plate",

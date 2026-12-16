@@ -70,7 +70,7 @@
           "humidity_sensor": "Vochtigheidssensor (optioneel)",
           "humidity_max": "Hoogste luchtvochtigheid (%)",
           "stock_check_days": "Herinnering voorraadcontrole na (dagen)",
-          "gcode_dir": "Map met geslicete bestanden (.gcode.3mf, optioneel)"
+          "gcode_dir": "Map met geslicete bestanden (.gcode.3mf of .gcode, optioneel)"
         },
         "data_description": {
           "low_threshold": "Totaal aantal grammen van één kleur (alle spoelen met hetzelfde materiaal, dezelfde kleur en afwerking) waarbij je een waarschuwing krijgt.",
@@ -90,7 +90,7 @@
           "humidity_sensor": "Luchtvochtigheid bij je filament, bijv. de AMS-vochtigheid of een sensor in je droogbox. Getoond op de kaart, met een melding als die te hoog is.",
           "humidity_max": "Boven deze luchtvochtigheid krijg je een melding.",
           "stock_check_days": "Herinnert je een keer per week aan het wegen van spoelen die al zo veel dagen niet zijn gewogen. 0 zet het uit.",
-          "gcode_dir": "Als een print vanaf de printer wordt gestart en Home Assistant geen grammen krijgt, worden de grammen gelezen uit het geslicete .gcode.3mf-bestand met dezelfde naam in deze map. Exporteer het in Bambu Studio naar deze map (\"Export plate sliced file\"). De map moet in allowlist_external_dirs staan. Laat leeg om dit uit te schakelen."
+          "gcode_dir": "Als een print vanaf de printer wordt gestart en Home Assistant geen grammen krijgt, worden de grammen gelezen uit het geslicete .gcode.3mf- of .gcode-bestand in deze map. De naam mag ingekort zijn; komt geen enkele naam overeen, dan wordt automatisch het enige recente bestand (van de laatste 24 uur) met een passende printtijd gebruikt. Exporteer het in Bambu Studio naar deze map (\"Export plate sliced file\" of \"Export G-code\"). De map moet in allowlist_external_dirs staan. Laat leeg om dit uit te schakelen."
         },
         "sections": {
           "notify_by_kind": {
@@ -308,7 +308,7 @@
       "message": "In de opties is geen map voor geslicete bestanden ingesteld."
     },
     "gcode_file_invalid": {
-      "message": "Het bestand is geen geslicet .gcode.3mf in de ingestelde map, of bevat geen grammen filament."
+      "message": "Het bestand is geen geslicet .gcode.3mf of .gcode in de ingestelde map, of bevat geen grammen filament."
     }
   },
   "services": {
@@ -750,7 +750,7 @@
         },
         "file": {
           "name": "Geslicet bestand",
-          "description": "Naam van een .gcode.3mf-bestand in de map die in de opties is ingesteld. De grammen worden daaruit gelezen in plaats van uit de onderdelen."
+          "description": "Naam van een .gcode.3mf- of .gcode-bestand in de map die in de opties is ingesteld. De grammen worden daaruit gelezen in plaats van uit de onderdelen."
         },
         "plate": {
           "name": "Plaat",
