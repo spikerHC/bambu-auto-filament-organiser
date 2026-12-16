@@ -69,7 +69,8 @@
           "dry_days": "Kuivausmuistutus (päivää)",
           "humidity_sensor": "Kosteusanturi (valinnainen)",
           "humidity_max": "Suurin kosteus (%)",
-          "stock_check_days": "Varastotarkistuksen muistutus (päivää)"
+          "stock_check_days": "Varastotarkistuksen muistutus (päivää)",
+          "gcode_dir": "Viipaloitujen tiedostojen kansio (.gcode.3mf, valinnainen)"
         },
         "data_description": {
           "low_threshold": "Yhden värin grammat yhteensä (kaikki kelat, joilla on sama materiaali, väri ja pinta), joiden kohdalla saat varoituksen.",
@@ -88,7 +89,8 @@
           "dry_days": "Muistuttaa kuivaamaan AMS:ssä olevan kelan näin monen päivän kuluttua kelaeditorissa asetetusta kuivauspäivästä. 0 poistaa käytöstä.",
           "humidity_sensor": "Kosteus filamentin luona, esim. AMS:n kosteus tai kuivauslaatikon anturi. Näytetään kortilla, ja saat ilmoituksen, kun se on liian korkea.",
           "humidity_max": "Tätä kosteampana saat ilmoituksen.",
-          "stock_check_days": "Muistuttaa kerran viikossa punnitsemaan kelat, joita ei ole punnittu näin moneen päivään. 0 poistaa muistutuksen käytöstä."
+          "stock_check_days": "Muistuttaa kerran viikossa punnitsemaan kelat, joita ei ole punnittu näin moneen päivään. 0 poistaa muistutuksen käytöstä.",
+          "gcode_dir": "Kun tulostus käynnistetään tulostimesta eikä Home Assistant saa grammoja, grammat luetaan tämän kansion samannimisestä viipaloidusta .gcode.3mf-tiedostosta. Vie tiedosto Bambu Studiossa tähän kansioon (\"Export plate sliced file\"). Kansion on oltava listattuna kohdassa allowlist_external_dirs. Jätä tyhjäksi poistaaksesi toiminnon käytöstä."
         },
         "sections": {
           "notify_by_kind": {
@@ -106,11 +108,15 @@
               "fm_new": "Uusia keloja Filament Managerissa",
               "month_summary": "Kuukausittainen tulostusyhteenveto",
               "maint": "Tulostimen huolto erääntyy",
-              "stock_check": "Aika punnita kelat"
+              "stock_check": "Aika punnita kelat",
+              "gcode": "Viipaloitua tiedostoa ei löytynyt"
             }
           }
         }
       }
+    },
+    "error": {
+      "gcode_dir_invalid": "Kansiota ei ole tai Home Assistant ei saa lukea sitä. Lisää se kohtaan allowlist_external_dirs."
     }
   },
   "selector": {
@@ -148,7 +154,8 @@
         "fm_new": "Uusia keloja Filament Managerissa",
         "month_summary": "Kuukausittainen tulostusyhteenveto",
         "maint": "Tulostimen huolto erääntyy",
-        "stock_check": "Aika punnita kelat"
+        "stock_check": "Aika punnita kelat",
+        "gcode": "Viipaloitua tiedostoa ei löytynyt"
       }
     },
     "print_state": {
@@ -296,6 +303,12 @@
     },
     "project_name": {
       "message": "Projektille on annettava nimi."
+    },
+    "gcode_dir_off": {
+      "message": "Asetuksissa ei ole määritetty kansiota viipaloiduille tiedostoille."
+    },
+    "gcode_file_invalid": {
+      "message": "Tiedosto ei ole viipaloitu .gcode.3mf määritetyssä kansiossa tai siinä ei ole filamentin grammoja."
     }
   },
   "services": {
@@ -729,11 +742,19 @@
         },
         "parts": {
           "name": "Osat",
-          "description": "Osien luettelo: paikka, kela (tunnus tai koodi, tyhjä, jos filamentilla ei ole kelaa) ja grammat."
+          "description": "Osien luettelo: paikka, kela (tunnus tai koodi, tyhjä, jos filamentilla ei ole kelaa) ja grammat. Ei tarvita, kun tiedosto on annettu."
         },
         "state": {
           "name": "Tulos",
           "description": "Muuttaa tulostuksen lopputulosta: valmis, epäonnistui tai peruttu. Jätä tyhjäksi, jos haluat säilyttää sen."
+        },
+        "file": {
+          "name": "Viipaloitu tiedosto",
+          "description": "Asetuksissa määritetyn kansion .gcode.3mf-tiedoston nimi. Grammat luetaan siitä osien sijaan."
+        },
+        "plate": {
+          "name": "Alusta",
+          "description": "Tiedostosta luettavan alustan numero. Jätä tyhjäksi käyttääksesi ainoaa alustaa tai tulostuksessa mainittua alustaa."
         }
       }
     },

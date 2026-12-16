@@ -69,7 +69,8 @@
           "dry_days": "烘乾提醒間隔（天）",
           "humidity_sensor": "濕度感測器（選填）",
           "humidity_max": "最高濕度（%）",
-          "stock_check_days": "庫存檢查提醒（天數）"
+          "stock_check_days": "庫存檢查提醒（天數）",
+          "gcode_dir": "已切片檔案所在資料夾（.gcode.3mf，選填）"
         },
         "data_description": {
           "low_threshold": "某一顏色（相同材料、顏色與表面的所有料盤）的總克數低於此值時發出提醒。",
@@ -88,7 +89,8 @@
           "dry_days": "在料盤編輯器中設定的烘乾日期過了這麼多天後，提醒你烘乾 AMS 中的料盤。設為 0 則關閉。",
           "humidity_sensor": "線材所在處的濕度，例如 AMS 濕度或乾燥箱中的感測器。顯示在卡片上，過高時會發送通知。",
           "humidity_max": "濕度超過此值時會收到通知。",
-          "stock_check_days": "每週提醒一次，稱重超過這麼多天未稱重的料盤。0 表示關閉。"
+          "stock_check_days": "每週提醒一次，稱重超過這麼多天未稱重的料盤。0 表示關閉。",
+          "gcode_dir": "當列印從印表機啟動且 Home Assistant 未取得克數時，會從此資料夾中同名的已切片 .gcode.3mf 檔案讀取克數。請在 Bambu Studio 中將其匯出到該資料夾（「Export plate sliced file」）。該資料夾必須列在 allowlist_external_dirs 中。留空則關閉此功能。"
         },
         "sections": {
           "notify_by_kind": {
@@ -106,11 +108,15 @@
               "fm_new": "Filament Manager 中的新料盤",
               "month_summary": "每月列印彙總",
               "maint": "印表機需要保養",
-              "stock_check": "該稱重料盤了"
+              "stock_check": "該稱重料盤了",
+              "gcode": "找不到已切片檔案"
             }
           }
         }
       }
+    },
+    "error": {
+      "gcode_dir_invalid": "該資料夾不存在，或 Home Assistant 無權讀取。請將其加入 allowlist_external_dirs。"
     }
   },
   "selector": {
@@ -148,7 +154,8 @@
         "fm_new": "Filament Manager 中的新料盤",
         "month_summary": "每月列印彙總",
         "maint": "印表機需要保養",
-        "stock_check": "該稱重料盤了"
+        "stock_check": "該稱重料盤了",
+        "gcode": "找不到已切片檔案"
       }
     },
     "print_state": {
@@ -296,6 +303,12 @@
     },
     "project_name": {
       "message": "專案需要名稱。"
+    },
+    "gcode_dir_off": {
+      "message": "選項中未設定已切片檔案的資料夾。"
+    },
+    "gcode_file_invalid": {
+      "message": "該檔案不是已設定資料夾中的已切片 .gcode.3mf，或其中沒有線材克數。"
     }
   },
   "services": {
@@ -729,11 +742,19 @@
         },
         "parts": {
           "name": "部分",
-          "description": "部分清單：槽位、料盤（ID 或代碼，無料盤的線材留空）和克數。"
+          "description": "部分清單：槽位、料盤（ID 或代碼，無料盤的線材留空）和克數。 提供檔案時不需填寫。"
         },
         "state": {
           "name": "結果",
           "description": "變更列印的結束方式：完成、失敗或已取消。留空則維持不變。"
+        },
+        "file": {
+          "name": "已切片檔案",
+          "description": "選項中所設資料夾內的 .gcode.3mf 檔名。克數將從該檔案讀取，而不是使用各部分。"
+        },
+        "plate": {
+          "name": "列印板",
+          "description": "要從檔案中讀取的列印板編號。留空則使用唯一的列印板或列印記錄中所指的列印板。"
         }
       }
     },

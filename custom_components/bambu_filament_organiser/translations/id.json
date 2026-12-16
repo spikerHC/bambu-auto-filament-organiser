@@ -69,7 +69,8 @@
           "dry_days": "Pengingat pengeringan setelah (hari)",
           "humidity_sensor": "Sensor kelembapan (opsional)",
           "humidity_max": "Kelembapan tertinggi (%)",
-          "stock_check_days": "Pengingat cek stok setelah (hari)"
+          "stock_check_days": "Pengingat cek stok setelah (hari)",
+          "gcode_dir": "Folder berisi file hasil slicing (.gcode.3mf, opsional)"
         },
         "data_description": {
           "low_threshold": "Total gram satu warna (semua spool dengan bahan, warna, dan permukaan yang sama) saat Anda mendapat peringatan.",
@@ -88,7 +89,8 @@
           "dry_days": "Mengingatkan Anda mengeringkan spool di AMS sekian hari setelah tanggal pengeringan yang diatur di editor spool. 0 menonaktifkannya.",
           "humidity_sensor": "Kelembapan di dekat filamen Anda, mis. kelembapan AMS atau sensor di kotak pengering. Ditampilkan di kartu, dengan notifikasi saat terlalu tinggi.",
           "humidity_max": "Di atas kelembapan ini Anda mendapat notifikasi.",
-          "stock_check_days": "Mengingatkan seminggu sekali untuk menimbang spool yang belum ditimbang selama sekian hari. 0 untuk mematikan."
+          "stock_check_days": "Mengingatkan seminggu sekali untuk menimbang spool yang belum ditimbang selama sekian hari. 0 untuk mematikan.",
+          "gcode_dir": "Saat cetak dimulai dari printer dan Home Assistant tidak menerima gram, gram dibaca dari file .gcode.3mf hasil slicing dengan nama yang sama di folder ini. Di Bambu Studio, ekspor ke sana (\"Export plate sliced file\"). Folder harus terdaftar di allowlist_external_dirs. Kosongkan untuk menonaktifkan."
         },
         "sections": {
           "notify_by_kind": {
@@ -106,11 +108,15 @@
               "fm_new": "Spool baru di Filament Manager",
               "month_summary": "Ringkasan cetak bulanan",
               "maint": "Perawatan printer jatuh tempo",
-              "stock_check": "Saatnya menimbang spool"
+              "stock_check": "Saatnya menimbang spool",
+              "gcode": "File hasil slicing tidak ditemukan"
             }
           }
         }
       }
+    },
+    "error": {
+      "gcode_dir_invalid": "Folder tidak ada atau Home Assistant tidak boleh membacanya. Tambahkan ke allowlist_external_dirs."
     }
   },
   "selector": {
@@ -148,7 +154,8 @@
         "fm_new": "Spool baru di Filament Manager",
         "month_summary": "Ringkasan cetak bulanan",
         "maint": "Perawatan printer jatuh tempo",
-        "stock_check": "Saatnya menimbang spool"
+        "stock_check": "Saatnya menimbang spool",
+        "gcode": "File hasil slicing tidak ditemukan"
       }
     },
     "print_state": {
@@ -296,6 +303,12 @@
     },
     "project_name": {
       "message": "Proyek membutuhkan nama."
+    },
+    "gcode_dir_off": {
+      "message": "Folder untuk file hasil slicing belum diatur di opsi."
+    },
+    "gcode_file_invalid": {
+      "message": "File bukan .gcode.3mf hasil slicing di folder yang diatur, atau tidak berisi gram filamen."
     }
   },
   "services": {
@@ -729,11 +742,19 @@
         },
         "parts": {
           "name": "Bagian",
-          "description": "Daftar bagian: slot, spool (id atau kode, kosong untuk filamen tanpa spool), dan gram."
+          "description": "Daftar bagian: slot, spool (id atau kode, kosong untuk filamen tanpa spool), dan gram. Tidak perlu jika file diberikan."
         },
         "state": {
           "name": "Hasil",
           "description": "Mengubah cara cetakan berakhir: selesai, gagal, atau dibatalkan. Kosongkan untuk tetap seperti semula."
+        },
+        "file": {
+          "name": "File hasil slicing",
+          "description": "Nama file .gcode.3mf di folder yang diatur di opsi. Gram dibaca dari file ini, bukan dari bagian-bagian."
+        },
+        "plate": {
+          "name": "Plate",
+          "description": "Nomor plate yang dibaca dari file. Kosongkan untuk memakai satu-satunya plate atau plate yang disebut di cetakan."
         }
       }
     },

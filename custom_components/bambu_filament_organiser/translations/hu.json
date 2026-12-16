@@ -69,7 +69,8 @@
           "dry_days": "Szárítási emlékeztető ennyi nap után",
           "humidity_sensor": "Páratartalom-érzékelő (nem kötelező)",
           "humidity_max": "Legmagasabb páratartalom (%)",
-          "stock_check_days": "Készletellenőrzési emlékeztető (nap)"
+          "stock_check_days": "Készletellenőrzési emlékeztető (nap)",
+          "gcode_dir": "Mappa a szeletelt fájlokkal (.gcode.3mf, nem kötelező)"
         },
         "data_description": {
           "low_threshold": "Egy szín összes grammja (azonos anyagú, színű és felületű orsók együtt), amelynél figyelmeztetést kap.",
@@ -88,7 +89,8 @@
           "dry_days": "Ennyi nappal az orsószerkesztőben megadott szárítási dátum után emlékeztet egy AMS-ben lévő orsó szárítására. A 0 kikapcsolja.",
           "humidity_sensor": "Páratartalom a filament mellett, pl. az AMS páratartalma vagy egy szárítódobozban lévő érzékelő. A kártyán látszik, és értesítést küld, ha túl magas.",
           "humidity_max": "E páratartalom felett értesítést kap.",
-          "stock_check_days": "Hetente egyszer emlékeztet azokra az orsókra, amelyeket ennyi napja nem mértek meg. A 0 kikapcsolja."
+          "stock_check_days": "Hetente egyszer emlékeztet azokra az orsókra, amelyeket ennyi napja nem mértek meg. A 0 kikapcsolja.",
+          "gcode_dir": "Ha a nyomtatást a nyomtatóról indítják, és a Home Assistant nem kap grammot, a grammokat a mappában lévő, azonos nevű szeletelt .gcode.3mf fájlból olvassa ki. A Bambu Studióban exportálja oda („Export plate sliced file”). A mappának szerepelnie kell az allowlist_external_dirs listában. Hagyja üresen a kikapcsoláshoz."
         },
         "sections": {
           "notify_by_kind": {
@@ -106,11 +108,15 @@
               "fm_new": "Új orsók a Filament Managerben",
               "month_summary": "Havi nyomtatási összesítő",
               "maint": "Nyomtatókarbantartás esedékes",
-              "stock_check": "Ideje megmérni az orsókat"
+              "stock_check": "Ideje megmérni az orsókat",
+              "gcode": "A szeletelt fájl nem található"
             }
           }
         }
       }
+    },
+    "error": {
+      "gcode_dir_invalid": "A mappa nem létezik, vagy a Home Assistant nem olvashatja. Adja hozzá az allowlist_external_dirs listához."
     }
   },
   "selector": {
@@ -148,7 +154,8 @@
         "fm_new": "Új orsók a Filament Managerben",
         "month_summary": "Havi nyomtatási összesítő",
         "maint": "Nyomtatókarbantartás esedékes",
-        "stock_check": "Ideje megmérni az orsókat"
+        "stock_check": "Ideje megmérni az orsókat",
+        "gcode": "A szeletelt fájl nem található"
       }
     },
     "print_state": {
@@ -296,6 +303,12 @@
     },
     "project_name": {
       "message": "A projektnek nevet kell adni."
+    },
+    "gcode_dir_off": {
+      "message": "A beállításokban nincs megadva mappa a szeletelt fájloknak."
+    },
+    "gcode_file_invalid": {
+      "message": "A fájl nem szeletelt .gcode.3mf a beállított mappában, vagy nem tartalmaz filament-grammot."
     }
   },
   "services": {
@@ -729,11 +742,19 @@
         },
         "parts": {
           "name": "Részek",
-          "description": "Részek listája: hely, orsó (azonosító vagy kód, orsó nélküli filamentnél üres) és gramm."
+          "description": "Részek listája: hely, orsó (azonosító vagy kód, orsó nélküli filamentnél üres) és gramm. Nem szükséges, ha fájl van megadva."
         },
         "state": {
           "name": "Eredmény",
           "description": "Módosítja a nyomtatás kimenetelét: befejezve, sikertelen vagy megszakítva. Hagyja üresen, ha nem kell módosítani."
+        },
+        "file": {
+          "name": "Szeletelt fájl",
+          "description": "A beállításokban megadott mappában lévő .gcode.3mf fájl neve. A grammokat a részek helyett ebből olvassa ki."
+        },
+        "plate": {
+          "name": "Lemez",
+          "description": "A fájlból beolvasandó lemez száma. Hagyja üresen az egyetlen lemez vagy a nyomtatásban megnevezett lemez használatához."
         }
       }
     },

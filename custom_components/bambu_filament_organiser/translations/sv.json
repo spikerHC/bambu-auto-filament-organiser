@@ -69,7 +69,8 @@
           "dry_days": "Torkningspåminnelse efter (dagar)",
           "humidity_sensor": "Fuktsensor (valfritt)",
           "humidity_max": "Högsta luftfuktighet (%)",
-          "stock_check_days": "Påminnelse om lagerkontroll efter (dagar)"
+          "stock_check_days": "Påminnelse om lagerkontroll efter (dagar)",
+          "gcode_dir": "Mapp med slicade filer (.gcode.3mf, valfritt)"
         },
         "data_description": {
           "low_threshold": "Totalt antal gram av en färg (alla spolar med samma material, färg och yta) då du får en varning.",
@@ -88,7 +89,8 @@
           "dry_days": "Påminner dig om att torka en spole i AMS så här många dagar efter torkningsdatumet som angetts i spolredigeraren. 0 stänger av den.",
           "humidity_sensor": "Luftfuktigheten vid ditt filament, t.ex. AMS-fukten eller en sensor i din torklåda. Visas på kortet, med en avisering när den är för hög.",
           "humidity_max": "Över den här luftfuktigheten får du en avisering.",
-          "stock_check_days": "Påminner dig en gång i veckan om att väga spolar som inte har vägts på så många dagar. 0 stänger av den."
+          "stock_check_days": "Påminner dig en gång i veckan om att väga spolar som inte har vägts på så många dagar. 0 stänger av den.",
+          "gcode_dir": "När en utskrift startas från skrivaren och Home Assistant inte får några gram läses gramvikten från den slicade .gcode.3mf-filen med samma namn i den här mappen. Exportera den dit i Bambu Studio (\"Export plate sliced file\"). Mappen måste finnas i allowlist_external_dirs. Lämna tomt för att stänga av."
         },
         "sections": {
           "notify_by_kind": {
@@ -106,11 +108,15 @@
               "fm_new": "Nya spolar i Filament Manager",
               "month_summary": "Månatlig utskriftssammanfattning",
               "maint": "Skrivarunderhåll är aktuellt",
-              "stock_check": "Dags att väga spolar"
+              "stock_check": "Dags att väga spolar",
+              "gcode": "Slicad fil hittades inte"
             }
           }
         }
       }
+    },
+    "error": {
+      "gcode_dir_invalid": "Mappen finns inte eller så får inte Home Assistant läsa den. Lägg till den i allowlist_external_dirs."
     }
   },
   "selector": {
@@ -148,7 +154,8 @@
         "fm_new": "Nya spolar i Filament Manager",
         "month_summary": "Månatlig utskriftssammanfattning",
         "maint": "Skrivarunderhåll är aktuellt",
-        "stock_check": "Dags att väga spolar"
+        "stock_check": "Dags att väga spolar",
+        "gcode": "Slicad fil hittades inte"
       }
     },
     "print_state": {
@@ -296,6 +303,12 @@
     },
     "project_name": {
       "message": "Ett projekt behöver ett namn."
+    },
+    "gcode_dir_off": {
+      "message": "Ingen mapp för slicade filer är inställd i alternativen."
+    },
+    "gcode_file_invalid": {
+      "message": "Filen är ingen slicad .gcode.3mf i den inställda mappen eller innehåller inga gram filament."
     }
   },
   "services": {
@@ -729,11 +742,19 @@
         },
         "parts": {
           "name": "Delar",
-          "description": "Lista över delar: fack, spole (id eller kod, tomt för filament utan spole) och gram."
+          "description": "Lista över delar: fack, spole (id eller kod, tomt för filament utan spole) och gram. Behövs inte när en fil anges."
         },
         "state": {
           "name": "Resultat",
           "description": "Ändrar hur utskriften slutade: klar, misslyckad eller avbruten. Lämna tomt för att behålla."
+        },
+        "file": {
+          "name": "Slicad fil",
+          "description": "Namn på en .gcode.3mf-fil i mappen som är inställd i alternativen. Gramvikten läses från den i stället för från delarna."
+        },
+        "plate": {
+          "name": "Platta",
+          "description": "Numret på plattan som ska läsas från filen. Lämna tomt för att använda den enda plattan eller den som anges i utskriften."
         }
       }
     },

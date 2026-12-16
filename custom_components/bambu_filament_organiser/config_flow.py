@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 from typing import Any
 
 import voluptuous as vol
@@ -31,6 +32,7 @@ from .const import (
     CONF_ENTITIES,
     CONF_LOW_THRESHOLD,
     CONF_NOTIFY_BY_KIND,
+    CONF_3MF_DIR,
     CONF_NOTIFY_KINDS,
     CONF_NOTIFY_TARGETS,
     CONF_PERSISTENT,
@@ -210,16 +212,26 @@ def _default_options() -> dict[str, Any]:
         CONF_HUMIDITY_MAX: DEFAULT_HUMIDITY_MAX,
         CONF_NOTIFY_KINDS: list(DEFAULT_NOTIFY_KINDS),
         CONF_NOTIFY_BY_KIND: {},
+        CONF_3MF_DIR: "",
     }
 
 
 class FilamentOrganiserOptionsFlow(OptionsFlow):
     """Warning limit, notifications and behaviour."""
 
+    def _folder_ok(self, folder: str) -> bool:
+        return os.path.isdir(folder) and self.hass.config.is_allowed_path(folder)
+
     async def async_step_init(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        errors: dict[str, str] = {}
         if user_input is not None:
-            return self.async_create_entry(data=user_input)
-        opts = {**_default_options(), **self.config_entry.options}
+            folder = str(user_input.get(CONF_3MF_DIR) or "").strip()
+            user_input[CONF_3MF_DIR] = folder
+            if folder and not await self.hass.async_add_executor_job(self._folder_ok, folder):
+                errors[CONF_3MF_DIR] = "gcode_dir_invalid"
+            else:
+                return self.async_create_entry(data=user_input)
+        opts = {**_default_options(), **self.config_entry.options, **(user_input or {})}
         currency = self.hass.config.currency or "EUR"
         services = self.hass.services.async_services().get("notify", {})
         targets = sorted(s for s in services if s not in ("notify", "persistent_notification", "send_message"))
@@ -297,6 +309,7 @@ class FilamentOrganiserOptionsFlow(OptionsFlow):
                 vol.Required(CONF_HUMIDITY_MAX, default=opts[CONF_HUMIDITY_MAX]): selector.NumberSelector(
                     selector.NumberSelectorConfig(min=0, max=100, step=1, unit_of_measurement="%", mode=selector.NumberSelectorMode.BOX)
                 ),
+                vol.Optional(CONF_3MF_DIR, description={"suggested_value": opts.get(CONF_3MF_DIR) or ""}): selector.TextSelector(),
             }
         )
-        return self.async_show_form(step_id="init", data_schema=schema)
+        return self.async_show_form(step_id="init", data_schema=schema, errors=errors)

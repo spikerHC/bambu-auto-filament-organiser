@@ -69,7 +69,8 @@
           "dry_days": "乾燥リマインダー（日後）",
           "humidity_sensor": "湿度センサー（任意）",
           "humidity_max": "最大湿度（%）",
-          "stock_check_days": "在庫チェックのリマインダー（日数）"
+          "stock_check_days": "在庫チェックのリマインダー（日数）",
+          "gcode_dir": "スライス済みファイルのフォルダ（.gcode.3mf、任意）"
         },
         "data_description": {
           "low_threshold": "1 色（素材・色・仕上げが同じすべてのスプール）の合計グラム数がこの値になると警告します。",
@@ -88,7 +89,8 @@
           "dry_days": "スプール編集で入力した乾燥日からこの日数が過ぎると、AMS のスプールを乾燥するよう通知します。0 でオフ。",
           "humidity_sensor": "フィラメント付近の湿度。例：AMS の湿度やドライボックスのセンサー。カードに表示し、高すぎるときは通知します。",
           "humidity_max": "この湿度を超えると通知します。",
-          "stock_check_days": "この日数以上計量していないスプールについて、週に 1 回通知します。0 でオフ。"
+          "stock_check_days": "この日数以上計量していないスプールについて、週に 1 回通知します。0 でオフ。",
+          "gcode_dir": "プリンター本体から印刷を開始し、Home Assistant がグラム数を取得できない場合、このフォルダにある同名のスライス済み .gcode.3mf からグラム数を読み取ります。Bambu Studio でそのフォルダにエクスポートしてください（「Export plate sliced file」）。フォルダは allowlist_external_dirs に登録されている必要があります。空欄にすると無効になります。"
         },
         "sections": {
           "notify_by_kind": {
@@ -106,11 +108,15 @@
               "fm_new": "Filament Manager の新しいスプール",
               "month_summary": "月間印刷サマリー",
               "maint": "プリンターのメンテナンス時期",
-              "stock_check": "スプールを計量する時期"
+              "stock_check": "スプールを計量する時期",
+              "gcode": "スライス済みファイルが見つかりません"
             }
           }
         }
       }
+    },
+    "error": {
+      "gcode_dir_invalid": "フォルダが存在しないか、Home Assistant が読み取れません。allowlist_external_dirs に追加してください。"
     }
   },
   "selector": {
@@ -148,7 +154,8 @@
         "fm_new": "Filament Manager の新しいスプール",
         "month_summary": "月間印刷サマリー",
         "maint": "プリンターのメンテナンス時期",
-        "stock_check": "スプールを計量する時期"
+        "stock_check": "スプールを計量する時期",
+        "gcode": "スライス済みファイルが見つかりません"
       }
     },
     "print_state": {
@@ -296,6 +303,12 @@
     },
     "project_name": {
       "message": "プロジェクトには名前が必要です。"
+    },
+    "gcode_dir_off": {
+      "message": "オプションでスライス済みファイルのフォルダが設定されていません。"
+    },
+    "gcode_file_invalid": {
+      "message": "ファイルは設定したフォルダ内のスライス済み .gcode.3mf ではないか、フィラメントのグラム数が含まれていません。"
     }
   },
   "services": {
@@ -729,11 +742,19 @@
         },
         "parts": {
           "name": "パーツ",
-          "description": "パーツの一覧：スロット、スプール（id またはコード、スプールのないフィラメントは空欄）、グラム。"
+          "description": "パーツの一覧：スロット、スプール（id またはコード、スプールのないフィラメントは空欄）、グラム。 ファイルを指定した場合は不要です。"
         },
         "state": {
           "name": "結果",
           "description": "印刷の終了状態を変更します：完了、失敗、キャンセル。空欄のままなら変更しません。"
+        },
+        "file": {
+          "name": "スライス済みファイル",
+          "description": "オプションで設定したフォルダ内の .gcode.3mf ファイル名。パーツの代わりにこのファイルからグラム数を読み取ります。"
+        },
+        "plate": {
+          "name": "プレート",
+          "description": "ファイルから読み取るプレート番号。空欄にすると、唯一のプレートまたは印刷に記載されたプレートを使います。"
         }
       }
     },

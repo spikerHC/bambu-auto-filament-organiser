@@ -32,6 +32,7 @@ from .const import (
     BAMBU_DOMAIN,
     BRANDS,
     PANEL_URL,
+    CONF_3MF_DIR,
     CONF_AUTO_ASSIGN,
     CONF_CHECK_PRINT,
     CONF_COUNT_FAILED,
@@ -73,6 +74,7 @@ from .const import (
     MATERIAL_GROUPS,
     MATERIALS,
     PRINTING_STATES,
+    ROLE_GCODE,
     ROLE_ACTIVE_TRAY,
     ROLE_PROGRESS,
     ROLE_STATUS,
@@ -155,6 +157,7 @@ def _empty_data() -> dict[str, Any]:
         "last_job": {},
         "print_s": 0.0,  # seconds of printing in total (print hours)
         "maint": {},  # maintenance tasks, see logic.maint_status
+        "gcode_offer": {},  # print id -> sliced file names offered on the phone (newest 10 prints)
     }
 
 
@@ -514,6 +517,16 @@ class Inventory:
             if m is None or task_id not in m.data["maint"]:
                 return
             await m.async_maint_done(task_id)
+        elif kind == "file":
+            entry_id, print_id, i = (rest.split("|") + ["", "", ""])[:3]
+            m = self.managers.get(entry_id)
+            names = (m.data.get("gcode_offer") or {}).get(print_id) if m else None
+            if not names or not i.isdigit() or int(i) >= len(names):
+                return
+            try:
+                await m.async_print_from_file(print_id, names[int(i)])
+            except ServiceValidationError:
+                return
         elif kind == "ordered":
             self.set_ordered(rest, True)
         elif kind == "snooze":
@@ -658,6 +671,8 @@ class FilamentManager:
             k[len(TRAY_PREFIX):]: v for k, v in entities.items() if k.startswith(TRAY_PREFIX) and v
         }
         self.rack: int | None = None  # AMS number of a rack AMS (AMS 3H, AMS 3P), set on setup
+        self._files: list[str] = []  # .3mf files in the gcode folder, newest first (refreshed by _refresh_files)
+        self._files_at = 0.0
 
     # ------------------------------------------------------------ setup
 
@@ -742,6 +757,8 @@ class FilamentManager:
             self._check_low()
             self.inv.save()
         self._check_summary()
+        if self.gcode_dir and time.time() - self._files_at >= 55:
+            self.hass.async_create_task(self._refresh_files())
         if self.data["job"] is None:
             return
         self._energy_tick()
@@ -988,6 +1005,8 @@ class FilamentManager:
 
     async def async_start(self) -> None:
         self.rack = rack_number(self.hass, self.trays)
+        if self.gcode_dir:
+            self.hass.async_create_task(self._refresh_files())
         watched = [e for e in self.entities.values() if e] + list(self.trays.values())
         self._unsubs.append(async_track_state_change_event(self.hass, watched, self._on_change))
         # a new month starts the monthly sensors from zero; a new day may need a drying reminder
@@ -1136,6 +1155,7 @@ class FilamentManager:
             # not recorded for the last print (it ended in an older version): what the printer shows now may be its
             for key, value in self._readings().items():
                 stale.setdefault(key, value)
+        stale["gcode"] = last.get("gcode") if "gcode" in last else self._gcode_name()
         stale["progress"] = logic.num(last.get("progress")) if logic.num(last.get("progress")) is not None else 100.0
         self.data["job"] = {
             "stale": stale,
@@ -1216,6 +1236,9 @@ class FilamentManager:
             if isinstance(mapping, list) and mapping and mapping != job["mapping"]:
                 job["mapping"], changed, data_changed = list(mapping), True, True
         printing = self._printing()
+        gcode = self._gcode_name()
+        if gcode and gcode != job.get("gcode") and (gcode != stale.get("gcode") or "progress" not in stale):
+            job["gcode"], changed = gcode, True
         active = set(job["active"])
         # before the print really starts, the tray of the last print can still be the active one
         for slot, entity_id in self.trays.items() if printing else ():
@@ -1316,6 +1339,7 @@ class FilamentManager:
                 "weights": job.get("weights") or {},
                 "mapping": job.get("mapping") or [],
                 "progress": shown if shown is not None else job.get("progress") or 0.0,
+                "gcode": job.get("gcode") or (job.get("stale") or {}).get("gcode"),
             }
         self.data["job"] = None
         if job is None:
@@ -1327,6 +1351,15 @@ class FilamentManager:
         else:
             factor = 0.0
         split = logic.split_print(job.get("total"), job.get("weights") or {}, job.get("mapping"), job.get("active"), factor, self.trays, self.rack, job.get("seg"))
+        file_src: dict[str, Any] | None = None
+        missing = False
+        if self.gcode_dir and factor > 0 and sum(split.values()) <= 0:
+            # the printer reported no grams (print started from the screen or a card): read them from the sliced file
+            found = await self._split_from_file(job, factor)
+            if found:
+                split, file_src = found
+            else:
+                missing = True
         record = self._apply_usage(split, job.get("swaps") or [])
         ended = time.time()
         if job.get("started") and ended > job["started"]:
@@ -1359,10 +1392,18 @@ class FilamentManager:
         project = (self.data.get("projects") or {}).get(self.data.get("active_project") or "")
         if project and not project.get("closed"):
             record["project"] = project["id"]
-        # every attempt counts in the statistics; only prints with grams go into the history
+        if file_src:
+            record["source"] = file_src
+        if missing:
+            record.update({"missing": True, "active": list(job.get("active") or []), "gcode": job.get("gcode") or ""})
+        # every attempt counts in the statistics; only prints with grams (or a file to look for) go into the history
         self._stat_add(record)
         logic.prune_days(self.data["days"])
-        if record["total_g"] > 0:
+        if missing:
+            self.data["prints"].insert(0, record)
+            del self.data["prints"][MAX_PRINTS:]
+            await self._offer_files(record, ended - (job.get("started") or ended))
+        elif record["total_g"] > 0:
             self.data["prints"].insert(0, record)
             del self.data["prints"][MAX_PRINTS:]
             self.data["print_count"] += 1
@@ -1378,6 +1419,135 @@ class FilamentManager:
         self._check_maint()
         self._save()
         self._update()
+        if self.gcode_dir:
+            self.hass.async_create_task(self._refresh_files())
+
+    # ------------------------------------------------------------ sliced files (.gcode.3mf)
+
+    @property
+    def gcode_dir(self) -> str:
+        return str(self.options.get(CONF_3MF_DIR) or "").strip()
+
+    def _gcode_name(self) -> str:
+        """File name the printer reports for the running print (ha-bambulab gcode file sensor), if any."""
+        st = self.hass.states.get(self.display.get(ROLE_GCODE, ""))
+        return str(st.state).strip() if _usable(st) and st.state not in ("", "none", "None") else ""
+
+    def files_3mf(self) -> list[str]:
+        """.3mf files of the folder, newest first, as last read (no disk access here)."""
+        return list(self._files[:50])
+
+    @staticmethod
+    def _scan_3mf(folder: str) -> list[tuple[str, float]]:
+        out: list[tuple[str, float]] = []
+        try:
+            with os.scandir(folder) as it:
+                for e in it:
+                    if e.name.lower().endswith(".3mf") and e.is_file():
+                        out.append((e.name, e.stat().st_mtime))
+        except OSError:
+            return []
+        return sorted(out, key=lambda x: (-x[1], x[0]))
+
+    async def _refresh_files(self) -> None:
+        folder = self.gcode_dir
+        self._files_at = time.time()
+        files = [n for n, _ in await self.hass.async_add_executor_job(self._scan_3mf, folder)] if folder else []
+        if files != self._files:
+            self._files = files
+            self._update()
+
+    def _tray_infos(self) -> dict[str, dict]:
+        return {s: i for s in self.trays if (i := self.tray_info(s))}
+
+    @staticmethod
+    def _plate_of(info: dict, explicit: int | None, *names: Any) -> dict | None:
+        """The plate to read: the one asked for, the only one, the one named in the task or file name, else plate 1."""
+        plates = info.get("plates") or []
+        if explicit is None and len(plates) == 1:
+            return plates[0]
+        wanted = [explicit] if explicit else [n for n in (logic.plate_from_name(x) for x in names) if n] + [1]
+        for n in wanted:
+            for p in plates:
+                if p["index"] == n:
+                    return p
+        return None
+
+    async def _split_from_file(self, job: dict, factor: float) -> tuple[dict[str, float], dict[str, Any]] | None:
+        folder = self.gcode_dir
+        files = await self.hass.async_add_executor_job(self._scan_3mf, folder)
+        name = logic.match_3mf([n for n, _ in files], job.get("name"), job.get("gcode"))
+        if not name:
+            return None
+        info = await self.hass.async_add_executor_job(logic.read_3mf, os.path.join(folder, name))
+        plate = self._plate_of(info, None, job.get("name"), job.get("gcode"), name)
+        if plate is None:
+            return None
+        split = logic.assign_3mf(plate["filaments"], factor, self._tray_infos(), job.get("active"))
+        return (split, {"file": name, "plate": plate["index"]}) if sum(split.values()) > 0 else None
+
+    @staticmethod
+    def _rank_files(folder: str, files: list[tuple[str, float]], duration: float) -> list[str]:
+        entries = []
+        for name, mtime in files[:20]:
+            plates = logic.read_3mf(os.path.join(folder, name)).get("plates") or [{}]
+            entries.append({"name": name, "mtime": mtime, "prediction": plates[0].get("prediction")})
+        return logic.rank_3mf(entries, duration, 3)
+
+    async def _offer_files(self, record: dict, duration: float) -> None:
+        """No file found for a print without grams: tell the user and offer the likeliest files as buttons."""
+        folder, lang = self.gcode_dir, self.language
+        files = await self.hass.async_add_executor_job(self._scan_3mf, folder)
+        names = await self.hass.async_add_executor_job(self._rank_files, folder, files, duration) if files else []
+        offers = self.data.setdefault("gcode_offer", {})
+        offers[record["id"]] = names
+        while len(offers) > 10:
+            offers.pop(next(iter(offers)))
+        actions = [
+            {"action": f"{ACT}|file|{self.entry.entry_id}|{record['id']}|{i}", "title": text(lang, "act_file", name=re.sub(r"\.(gcode\.)?3mf$", "", n, flags=re.I)[:30])}
+            for i, n in enumerate(names)
+        ]
+        if len(actions) < 3:
+            actions.append(self._open_action())
+        self._notify(
+            f"gcode_{record['id']}",
+            text(lang, "gcode_title"),
+            text(lang, "gcode_body", job=record.get("name") or "?", dir=folder),
+            actions=actions,
+        )
+
+    async def async_print_from_file(self, print_id: str, file: str, plate: int | None = None) -> dict:
+        """Set the grams of a print from a sliced .gcode.3mf in the configured folder."""
+        folder = self.gcode_dir
+        if not folder:
+            raise ServiceValidationError(translation_domain=DOMAIN, translation_key="gcode_dir_off")
+        name = str(file or "")
+        if not name or name != os.path.basename(name) or "\\" in name or ".." in name or not name.lower().endswith(".3mf"):
+            raise ServiceValidationError(translation_domain=DOMAIN, translation_key="gcode_file_invalid")
+        rec = next((p for p in self.data["prints"] if p["id"] == print_id and not p.get("reverted")), None)
+        if rec is None:
+            raise ServiceValidationError(translation_domain=DOMAIN, translation_key="print_not_found")
+        info = await self.hass.async_add_executor_job(logic.read_3mf, os.path.join(folder, name))
+        chosen = self._plate_of(info, plate, rec.get("name"), rec.get("gcode"), name)
+        split = logic.assign_3mf(chosen["filaments"], rec.get("factor") if rec.get("factor") is not None else 1.0, self._tray_infos(), rec.get("active")) if chosen else {}
+        if sum(split.values()) <= 0:
+            raise ServiceValidationError(translation_domain=DOMAIN, translation_key="gcode_file_invalid")
+        parts = [
+            {"slot": "" if slot == UNASSIGNED else slot, "spool": None if slot == UNASSIGNED else self.data["slots"].get(slot), "grams": g}
+            for slot, g in split.items()
+        ]
+        was_missing = bool(rec.get("missing"))
+        rec = await self.async_edit_print(print_id, parts)
+        rec["source"] = {"file": name, "plate": chosen["index"]}
+        rec.pop("missing", None)
+        if was_missing:
+            self.data["print_count"] += 1
+            self.hass.bus.async_fire(EVENT_PRINT_RECORDED, deepcopy(rec))
+        self.data.get("gcode_offer", {}).pop(print_id, None)
+        self._dismiss(f"gcode_{print_id}")
+        self._save()
+        self._update()
+        return rec
 
     def _cost_line(self, cost: dict | None) -> str:
         if not cost or not cost.get("total"):
@@ -2602,6 +2772,8 @@ class FilamentManager:
             "summary": self.summary(),
             "entry_id": self.entry.entry_id,
             "fm": self._fm_known(),
+            "gcode_on": bool(self.gcode_dir),
+            "gcode_files": self.files_3mf(),
             "printers": [{"entry_id": m.entry.entry_id, "name": m.printer_name} for m in self.inv.printers()],
             "printer": {
                 "name": self.printer_name,

@@ -69,7 +69,8 @@
           "dry_days": "烘干提醒间隔（天）",
           "humidity_sensor": "湿度传感器（可选）",
           "humidity_max": "最高湿度（%）",
-          "stock_check_days": "库存检查提醒（天数）"
+          "stock_check_days": "库存检查提醒（天数）",
+          "gcode_dir": "已切片文件所在文件夹（.gcode.3mf，可选）"
         },
         "data_description": {
           "low_threshold": "同一颜色（材料、颜色和表面相同的所有料盘）的总克数降到此值时发出提醒。",
@@ -88,7 +89,8 @@
           "dry_days": "在料盘编辑器中填写的烘干日期之后经过这么多天，提醒烘干 AMS 中的料盘。0 表示关闭。",
           "humidity_sensor": "耗材处的湿度，例如 AMS 湿度或干燥箱中的传感器。显示在卡片上，湿度过高时发送通知。",
           "humidity_max": "高于此湿度时发送通知。",
-          "stock_check_days": "每周提醒一次，称重超过这么多天未称重的料盘。0 表示关闭。"
+          "stock_check_days": "每周提醒一次，称重超过这么多天未称重的料盘。0 表示关闭。",
+          "gcode_dir": "当打印从打印机上启动且 Home Assistant 未获得克数时，将从此文件夹中同名的已切片 .gcode.3mf 文件读取克数。请在 Bambu Studio 中将其导出到该文件夹（“Export plate sliced file”）。该文件夹必须列在 allowlist_external_dirs 中。留空则关闭此功能。"
         },
         "sections": {
           "notify_by_kind": {
@@ -106,11 +108,15 @@
               "fm_new": "Filament Manager 中的新料盘",
               "month_summary": "每月打印汇总",
               "maint": "打印机需要保养",
-              "stock_check": "该称重料盘了"
+              "stock_check": "该称重料盘了",
+              "gcode": "未找到已切片文件"
             }
           }
         }
       }
+    },
+    "error": {
+      "gcode_dir_invalid": "该文件夹不存在，或 Home Assistant 无权读取。请将其添加到 allowlist_external_dirs。"
     }
   },
   "selector": {
@@ -148,7 +154,8 @@
         "fm_new": "Filament Manager 中的新料盘",
         "month_summary": "每月打印汇总",
         "maint": "打印机需要保养",
-        "stock_check": "该称重料盘了"
+        "stock_check": "该称重料盘了",
+        "gcode": "未找到已切片文件"
       }
     },
     "print_state": {
@@ -296,6 +303,12 @@
     },
     "project_name": {
       "message": "项目需要名称。"
+    },
+    "gcode_dir_off": {
+      "message": "选项中未设置已切片文件的文件夹。"
+    },
+    "gcode_file_invalid": {
+      "message": "该文件不是已配置文件夹中的已切片 .gcode.3mf，或其中没有耗材克数。"
     }
   },
   "services": {
@@ -729,11 +742,19 @@
         },
         "parts": {
           "name": "部分",
-          "description": "部分列表：槽位、料盘（id 或代码，没有料盘的耗材留空）和克数。"
+          "description": "部分列表：槽位、料盘（id 或代码，没有料盘的耗材留空）和克数。 提供文件时无需填写。"
         },
         "state": {
           "name": "结果",
           "description": "更改打印的结束方式：完成、失败或已取消。留空则保持不变。"
+        },
+        "file": {
+          "name": "已切片文件",
+          "description": "选项中所设文件夹内的 .gcode.3mf 文件名。克数将从该文件读取，而不是使用各部分。"
+        },
+        "plate": {
+          "name": "盘",
+          "description": "要从文件中读取的盘号。留空则使用唯一的盘或打印记录中所指的盘。"
         }
       }
     },

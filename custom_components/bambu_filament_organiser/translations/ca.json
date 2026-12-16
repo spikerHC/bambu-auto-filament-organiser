@@ -69,7 +69,8 @@
           "dry_days": "Recordatori d'assecat al cap de (dies)",
           "humidity_sensor": "Sensor d'humitat (opcional)",
           "humidity_max": "Humitat màxima (%)",
-          "stock_check_days": "Recordatori de revisió d'estoc després de (dies)"
+          "stock_check_days": "Recordatori de revisió d'estoc després de (dies)",
+          "gcode_dir": "Carpeta amb els fitxers laminats (.gcode.3mf, opcional)"
         },
         "data_description": {
           "low_threshold": "Grams totals d'un color (totes les bobines del mateix material, color i acabat) als quals reps un avís.",
@@ -88,7 +89,8 @@
           "dry_days": "Et recorda assecar una bobina de l'AMS tants dies després de la data d'assecat indicada a l'editor de la bobina. 0 ho desactiva.",
           "humidity_sensor": "Humitat al costat del filament, p. ex. la humitat de l'AMS o un sensor a la caixa assecadora. Es mostra a la targeta, amb una notificació quan és massa alta.",
           "humidity_max": "Per sobre d'aquesta humitat reps una notificació.",
-          "stock_check_days": "Et recorda un cop per setmana que pesis les bobines que no s'han pesat en tants dies. 0 ho desactiva."
+          "stock_check_days": "Et recorda un cop per setmana que pesis les bobines que no s'han pesat en tants dies. 0 ho desactiva.",
+          "gcode_dir": "Quan una impressió s'inicia des de la impressora i Home Assistant no rep els grams, els grams es llegeixen del fitxer .gcode.3mf laminat amb el mateix nom d'aquesta carpeta. A Bambu Studio exporteu-lo allà (\"Export plate sliced file\"). La carpeta ha de constar a allowlist_external_dirs. Deixeu-ho buit per desactivar-ho."
         },
         "sections": {
           "notify_by_kind": {
@@ -106,11 +108,15 @@
               "fm_new": "Bobines noves al Filament Manager",
               "month_summary": "Resum mensual d'impressions",
               "maint": "Cal fer el manteniment de la impressora",
-              "stock_check": "És hora de pesar les bobines"
+              "stock_check": "És hora de pesar les bobines",
+              "gcode": "No s'ha trobat el fitxer laminat"
             }
           }
         }
       }
+    },
+    "error": {
+      "gcode_dir_invalid": "La carpeta no existeix o Home Assistant no la pot llegir. Afegiu-la a allowlist_external_dirs."
     }
   },
   "selector": {
@@ -148,7 +154,8 @@
         "fm_new": "Bobines noves al Filament Manager",
         "month_summary": "Resum mensual d'impressions",
         "maint": "Cal fer el manteniment de la impressora",
-        "stock_check": "És hora de pesar les bobines"
+        "stock_check": "És hora de pesar les bobines",
+        "gcode": "No s'ha trobat el fitxer laminat"
       }
     },
     "print_state": {
@@ -296,6 +303,12 @@
     },
     "project_name": {
       "message": "Un projecte necessita un nom."
+    },
+    "gcode_dir_off": {
+      "message": "A les opcions no hi ha cap carpeta definida per als fitxers laminats."
+    },
+    "gcode_file_invalid": {
+      "message": "El fitxer no és un .gcode.3mf laminat de la carpeta configurada o no conté grams de filament."
     }
   },
   "services": {
@@ -729,11 +742,19 @@
         },
         "parts": {
           "name": "Parts",
-          "description": "Llista de parts: ranura, bobina (id o codi, buit per a filament sense bobina) i grams."
+          "description": "Llista de parts: ranura, bobina (id o codi, buit per a filament sense bobina) i grams. No cal si s'indica un fitxer."
         },
         "state": {
           "name": "Resultat",
           "description": "Canvia com ha acabat la impressió: acabada, fallida o cancel·lada. Deixa-ho buit per mantenir-ho."
+        },
+        "file": {
+          "name": "Fitxer laminat",
+          "description": "Nom d'un fitxer .gcode.3mf de la carpeta definida a les opcions. Els grams se'n llegeixen en lloc de les parts."
+        },
+        "plate": {
+          "name": "Placa",
+          "description": "Número de la placa que es llegeix del fitxer. Deixeu-ho buit per usar l'única placa o la indicada a la impressió."
         }
       }
     },

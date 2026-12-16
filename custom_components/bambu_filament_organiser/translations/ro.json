@@ -69,7 +69,8 @@
           "dry_days": "Memento de uscare după (zile)",
           "humidity_sensor": "Senzor de umiditate (opțional)",
           "humidity_max": "Umiditate maximă (%)",
-          "stock_check_days": "Memento verificare stoc după (zile)"
+          "stock_check_days": "Memento verificare stoc după (zile)",
+          "gcode_dir": "Dosar cu fișiere tăiate (.gcode.3mf, opțional)"
         },
         "data_description": {
           "low_threshold": "Gramele totale ale unei culori (toate bobinele cu același material, culoare și finisaj) la care primiți o avertizare.",
@@ -88,7 +89,8 @@
           "dry_days": "Vă amintește să uscați o bobină din AMS după atâtea zile de la data uscării setată în editorul bobinei. 0 îl dezactivează.",
           "humidity_sensor": "Umiditatea la filament, de ex. umiditatea din AMS sau un senzor din cutia de uscare. Afișată pe card, cu o notificare când este prea mare.",
           "humidity_max": "Peste această umiditate primiți o notificare.",
-          "stock_check_days": "Îți amintește o dată pe săptămână să cântărești bobinele care nu au fost cântărite de atâtea zile. 0 îl dezactivează."
+          "stock_check_days": "Îți amintește o dată pe săptămână să cântărești bobinele care nu au fost cântărite de atâtea zile. 0 îl dezactivează.",
+          "gcode_dir": "Când o imprimare este pornită de la imprimantă și Home Assistant nu primește gramele, gramele sunt citite din fișierul .gcode.3mf tăiat cu același nume din acest dosar. În Bambu Studio exportați-l acolo („Export plate sliced file”). Dosarul trebuie să fie listat în allowlist_external_dirs. Lăsați gol pentru a dezactiva."
         },
         "sections": {
           "notify_by_kind": {
@@ -106,11 +108,15 @@
               "fm_new": "Bobine noi în Filament Manager",
               "month_summary": "Rezumat lunar al imprimărilor",
               "maint": "Întreținerea imprimantei este scadentă",
-              "stock_check": "Este timpul să cântărești bobinele"
+              "stock_check": "Este timpul să cântărești bobinele",
+              "gcode": "Fișierul tăiat nu a fost găsit"
             }
           }
         }
       }
+    },
+    "error": {
+      "gcode_dir_invalid": "Dosarul nu există sau Home Assistant nu îl poate citi. Adăugați-l în allowlist_external_dirs."
     }
   },
   "selector": {
@@ -148,7 +154,8 @@
         "fm_new": "Bobine noi în Filament Manager",
         "month_summary": "Rezumat lunar al imprimărilor",
         "maint": "Întreținerea imprimantei este scadentă",
-        "stock_check": "Este timpul să cântărești bobinele"
+        "stock_check": "Este timpul să cântărești bobinele",
+        "gcode": "Fișierul tăiat nu a fost găsit"
       }
     },
     "print_state": {
@@ -296,6 +303,12 @@
     },
     "project_name": {
       "message": "Un proiect are nevoie de un nume."
+    },
+    "gcode_dir_off": {
+      "message": "În opțiuni nu este setat niciun dosar pentru fișierele tăiate."
+    },
+    "gcode_file_invalid": {
+      "message": "Fișierul nu este un .gcode.3mf tăiat din dosarul configurat sau nu conține grame de filament."
     }
   },
   "services": {
@@ -729,11 +742,19 @@
         },
         "parts": {
           "name": "Părți",
-          "description": "Lista părților: slot, bobină (id sau cod, gol pentru filament fără bobină) și grame."
+          "description": "Lista părților: slot, bobină (id sau cod, gol pentru filament fără bobină) și grame. Nu este necesar când este indicat un fișier."
         },
         "state": {
           "name": "Rezultat",
           "description": "Schimbă modul în care s-a încheiat imprimarea: terminată, eșuată sau anulată. Lăsați gol pentru a o păstra."
+        },
+        "file": {
+          "name": "Fișier tăiat",
+          "description": "Numele unui fișier .gcode.3mf din dosarul setat în opțiuni. Gramele sunt citite din el în loc de din părți."
+        },
+        "plate": {
+          "name": "Placă",
+          "description": "Numărul plăcii de citit din fișier. Lăsați gol pentru a folosi singura placă sau pe cea indicată în imprimare."
         }
       }
     },
