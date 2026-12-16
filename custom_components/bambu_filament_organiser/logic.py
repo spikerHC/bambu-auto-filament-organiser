@@ -1456,6 +1456,63 @@ def read_3mf(path: Any) -> dict[str, Any]:
     return {"plates": plates} if plates else {}
 
 
+GCODE_PART = 64 * 1024
+_TIME_PARTS = {"d": 86400, "h": 3600, "m": 60, "s": 1}
+
+
+def _gcode_seconds(text: str) -> float | None:
+    parts = re.findall(r"(\d+(?:\.\d+)?)\s*([dhms])\b", text)
+    return sum(float(v) * _TIME_PARTS[u] for v, u in parts) or None if parts else None
+
+
+def read_gcode(path: Any) -> dict[str, Any]:
+    """The same structure as read_3mf (one plate) from a plain .gcode of Bambu Studio/Orca; {} when it cannot be read.
+
+    Only the first and last 64 KB are read: the header block is at the top, the settings at the end."""
+    try:
+        with open(path, "rb") as f:
+            size = f.seek(0, 2)
+            f.seek(0)
+            head = f.read(GCODE_PART)
+            tail = b""
+            if size > GCODE_PART:
+                f.seek(max(GCODE_PART, size - GCODE_PART))
+                tail = f.read(GCODE_PART)
+    except OSError:
+        return {}
+    text = (head + b"\n" + tail).decode("utf-8", "ignore")
+
+    def field(key: str) -> str | None:
+        m = re.search(rf"^;\s*{key}\s*[:=]\s*(.*)$", text, re.I | re.M)
+        return m.group(1).strip() if m else None
+
+    weights = [num(x) for x in (field(r"total filament weight \[g\]") or "").split(",")]
+    types = [x.strip() for x in (field("filament_type") or "").split(";")]
+    colors = [x.strip() for x in (field("filament_colou?r") or "").split(";")]
+    filaments = []
+    for i, grams in enumerate(weights):
+        if grams is None or grams <= 0:
+            continue
+        filaments.append(
+            {
+                "id": i + 1,
+                "type": types[i] if i < len(types) else "",
+                "color": (hex_color(colors[i]) if i < len(colors) else "") or "",
+                "used_g": grams,
+                "tray_info_idx": "",
+            }
+        )
+    if not filaments:
+        return {}
+    total = re.search(r"total estimated time:\s*([^;\n]+)", text, re.I) or re.search(r"estimated printing time[^=\n]*=\s*(.+)", text, re.I) or re.search(r"model printing time:\s*([^;\n]+)", text, re.I)
+    return {"plates": [{"index": 1, "prediction": _gcode_seconds(total.group(1)) if total else None, "weight": round(sum(f["used_g"] for f in filaments), 2), "filaments": filaments}]}
+
+
+def read_sliced(path: Any) -> dict[str, Any]:
+    """read_gcode for a plain .gcode, else read_3mf."""
+    return read_gcode(path) if str(path).lower().endswith(".gcode") else read_3mf(path)
+
+
 def plate_from_name(name: Any) -> int | None:
     """3 from 'Benchy Plate 3', 'benchy_plate_3' or 'plate3'."""
     m = _PLATE_RE.search(str(name or ""))
@@ -1473,11 +1530,41 @@ def _file_key(name: Any, strip_plate: bool) -> str:
     return re.sub(r"[\W_]+", " ", s).strip()
 
 
-def match_3mf(files: list[str], task_name: Any, gcode_name: Any) -> str | None:
-    """The file in the folder that belongs to this print: by the file name the printer reports, then by the task name."""
-    for name in (gcode_name, task_name):
-        if not str(name or "").strip():
-            continue
+def _generic_gcode_name(name: Any) -> bool:
+    """A printer-side name that carries no file name: plate_1.gcode, or anything under Metadata/ (prints from internal storage)."""
+    s = str(name or "").replace("\\", "/").strip().lower()
+    parts = s.split("/")
+    if "metadata" in parts[:-1]:
+        return True
+    base = re.sub(r"\.(gcode\.3mf|3mf|gcode)$", "", parts[-1])
+    return bool(re.fullmatch(r"plate[\s_\-]*\d+", base))
+
+
+def _prefix_len(a: str, b: str) -> int:
+    """Length of the shorter key when one is a prefix of the other (non-ASCII: from 1 character, else 3 and on a word boundary), else 0."""
+    short, long_ = (a, b) if len(a) <= len(b) else (b, a)
+    if not short or len(short) == len(long_) or not long_.startswith(short):
+        return 0
+    if short.isascii():
+        return len(short) if len(short) >= 3 and long_[len(short)] == " " else 0
+    return len(short)
+
+
+def match_3mf(
+    files: list[str],
+    task_name: Any,
+    gcode_name: Any,
+    predictions: dict[str, Any] | None = None,
+    duration_s: Any = None,
+) -> str | None:
+    """The file in the folder that belongs to this print: by the file name the printer reports (not a generic one), then by the task name.
+
+    Exact (normalised) name first, then one name being the beginning of the other (Bambu Studio shortens names); the longest common
+    beginning wins, a tie goes to the file whose predicted time is closest to the real one, else the first in the list (newest)."""
+    names = [task_name] if str(task_name or "").strip() else []
+    if str(gcode_name or "").strip() and not _generic_gcode_name(gcode_name):
+        names.insert(0, gcode_name)
+    for name in names:
         for strip in (False, True):
             key = _file_key(name, strip)
             if not key:
@@ -1485,7 +1572,45 @@ def match_3mf(files: list[str], task_name: Any, gcode_name: Any) -> str | None:
             for f in sorted(files):
                 if _file_key(f, strip) == key:
                     return f
-    return None
+    best: list[tuple[int, int, str]] = []
+    for name in names:
+        for strip in (False, True):
+            key = _file_key(name, strip)
+            if not key:
+                continue
+            for i, f in enumerate(files):
+                n = _prefix_len(key, _file_key(f, strip))
+                if n:
+                    best.append((n, i, f))
+    if not best:
+        return None
+    top = max(n for n, _i, _f in best)
+    tied = sorted({(i, f) for n, i, f in best if n == top})
+    real = num(duration_s) or 0.0
+    if predictions and real > 0 and len(tied) > 1:
+        def diff(item: tuple[int, str]) -> tuple[float, int]:
+            pred = num(predictions.get(item[1]))
+            return (abs(pred - real) / real if pred else math.inf, item[0])
+
+        return min(tied, key=diff)[1]
+    return tied[0][1]
+
+
+def pick_by_time(
+    entries: list[dict[str, Any]], duration_s: Any, now: float | None = None, window_s: float = 86400, tolerance: float = 0.15
+) -> str | None:
+    """The one recent file whose predicted print time is within the tolerance of the real duration; None when none or several."""
+    now = time.time() if now is None else now
+    real = num(duration_s) or 0.0
+    if real <= 0:
+        return None
+    hits = []
+    for e in entries:
+        pred = num(e.get("prediction"))
+        mtime = num(e.get("mtime"))
+        if pred and pred > 0 and mtime is not None and 0 <= now - mtime <= window_s and abs(pred - real) / real <= tolerance:
+            hits.append(e["name"])
+    return hits[0] if len(hits) == 1 else None
 
 
 def rank_3mf(entries: list[dict[str, Any]], duration_s: Any, limit: int = 3, now: float | None = None) -> list[str]:

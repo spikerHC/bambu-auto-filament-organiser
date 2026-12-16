@@ -70,7 +70,7 @@
           "humidity_sensor": "湿度センサー（任意）",
           "humidity_max": "最大湿度（%）",
           "stock_check_days": "在庫チェックのリマインダー（日数）",
-          "gcode_dir": "スライス済みファイルのフォルダ（.gcode.3mf、任意）"
+          "gcode_dir": "スライス済みファイルのフォルダ（.gcode.3mf または .gcode、任意）"
         },
         "data_description": {
           "low_threshold": "1 色（素材・色・仕上げが同じすべてのスプール）の合計グラム数がこの値になると警告します。",
@@ -90,7 +90,7 @@
           "humidity_sensor": "フィラメント付近の湿度。例：AMS の湿度やドライボックスのセンサー。カードに表示し、高すぎるときは通知します。",
           "humidity_max": "この湿度を超えると通知します。",
           "stock_check_days": "この日数以上計量していないスプールについて、週に 1 回通知します。0 でオフ。",
-          "gcode_dir": "プリンター本体から印刷を開始し、Home Assistant がグラム数を取得できない場合、このフォルダにある同名のスライス済み .gcode.3mf からグラム数を読み取ります。Bambu Studio でそのフォルダにエクスポートしてください（「Export plate sliced file」）。フォルダは allowlist_external_dirs に登録されている必要があります。空欄にすると無効になります。"
+          "gcode_dir": "プリンター本体から印刷を開始し、Home Assistant がグラム数を取得できない場合、このフォルダにあるスライス済みの .gcode.3mf または .gcode ファイルからグラム数を読み取ります。ファイル名は短縮されていても構いません。名前が一致しない場合は、印刷時間が合う最近（24 時間以内）のファイルが 1 つだけあれば、それが自動的に使われます。Bambu Studio でそのフォルダにエクスポートしてください（「Export plate sliced file」 または 「Export G-code」）。フォルダは allowlist_external_dirs に登録されている必要があります。空欄にすると無効になります。"
         },
         "sections": {
           "notify_by_kind": {
@@ -308,7 +308,7 @@
       "message": "オプションでスライス済みファイルのフォルダが設定されていません。"
     },
     "gcode_file_invalid": {
-      "message": "ファイルは設定したフォルダ内のスライス済み .gcode.3mf ではないか、フィラメントのグラム数が含まれていません。"
+      "message": "ファイルは設定したフォルダ内のスライス済み .gcode.3mf または .gcode ではないか、フィラメントのグラム数が含まれていません。"
     }
   },
   "services": {
@@ -750,7 +750,7 @@
         },
         "file": {
           "name": "スライス済みファイル",
-          "description": "オプションで設定したフォルダ内の .gcode.3mf ファイル名。パーツの代わりにこのファイルからグラム数を読み取ります。"
+          "description": "オプションで設定したフォルダ内の .gcode.3mf または .gcode ファイル名。パーツの代わりにこのファイルからグラム数を読み取ります。"
         },
         "plate": {
           "name": "プレート",

@@ -1472,13 +1472,17 @@ def make_3mf(path, plates):
         zf.writestr("Metadata/slice_info.config", f"<config>{body}</config>")
 
 
-async def print_without_grams(hass, name):
+async def print_without_grams(hass, name, took=0, entry=None, gcode=None):
     hass.states.async_set(P + "stav_tlace", "prepare")
     await hass.async_block_till_done()
     hass.states.async_set(P + "nazov_ulohy", name)
+    if gcode:
+        hass.states.async_set(P + "gcode_subor", gcode)
     hass.states.async_set(P + "stav_tlace", "running")
     hass.states.async_set(P + "priebeh_tlace", "50")
     await hass.async_block_till_done()
+    if took:
+        entry.runtime_data.data["job"]["started"] -= took  # the print took this many seconds
     hass.states.async_set(P + "priebeh_tlace", "100")
     hass.states.async_set(P + "stav_tlace", "finish")
     await hass.async_block_till_done()
@@ -1502,6 +1506,53 @@ async def test_grams_from_sliced_file(hass: HomeAssistant, bambu, tmp_path) -> N
     assert rec["total_g"] == 8.25 and hass.states.get("sensor.filament_print_count").state == "1" and len(events) == 1
     assert "Benchy.gcode.3mf" in entry.runtime_data.snapshot_for_panel()["gcode_files"]
     assert entry.runtime_data.snapshot_for_panel()["gcode_on"] is True
+
+
+async def test_grams_from_shortened_file_name(hass: HomeAssistant, bambu, tmp_path) -> None:
+    # P2S, started from the screen: the printer reports plate_1.gcode under /data/Metadata and Bambu Studio shortened the file name
+    make_3mf(tmp_path / "嗨.gcode.3mf", [(1, 1206, [("PLA", "#000000", 5.0), ("PLA", "#FFFFFF", 3.25)])])
+    entry = await setup(hass, bambu, {"gcode_dir": str(tmp_path)})
+    entry.runtime_data.display["gcode_file"] = P + "gcode_subor"
+    await svc(hass, "add_spool", {"material": "PLA", "color_name": "Čierna", "color": "#000000", "remaining_g": 800, "slot": "1"})
+    await svc(hass, "add_spool", {"material": "PLA", "color_name": "Biela", "color": "#FFFFFF", "remaining_g": 500, "slot": "2"})
+    await print_without_grams(hass, "嗨~（3.2g上色仅需一根记号笔）", gcode="/data/Metadata/plate_1.gcode")
+    await hass.async_block_till_done()
+    rec = entry.runtime_data.data["prints"][0]
+    assert rec["source"] == {"file": "嗨.gcode.3mf", "plate": 1} and not rec.get("missing") and rec["total_g"] == 8.25
+    assert float(hass.states.get("sensor.filament_slot_1").state) == 795.0
+    assert float(hass.states.get("sensor.filament_slot_2").state) == 496.8
+
+
+async def test_single_recent_file_with_matching_time(hass: HomeAssistant, bambu, tmp_path) -> None:
+    make_3mf(tmp_path / "Something else.gcode.3mf", [(1, 1206, [("PLA", "#000000", 5.0)])])
+    make_3mf(tmp_path / "Long one.gcode.3mf", [(1, 9000, [("PLA", "#000000", 40.0)])])
+    (tmp_path / "Plain.gcode").write_text("; total filament weight [g] : 3.0\n; total estimated time: 2h 0m 0s\n; filament_type = PLA\n; filament_colour = #000000\n")
+    entry = await setup(hass, bambu, {"gcode_dir": str(tmp_path)})
+    await svc(hass, "add_spool", {"material": "PLA", "color_name": "Čierna", "color": "#000000", "remaining_g": 800, "slot": "1"})
+    await print_without_grams(hass, "Unrelated name", took=1190, entry=entry)
+    await hass.async_block_till_done()
+    rec = entry.runtime_data.data["prints"][0]
+    assert rec["source"] == {"file": "Something else.gcode.3mf", "plate": 1, "auto": True} and not rec.get("missing")
+    assert float(hass.states.get("sensor.filament_slot_1").state) == 795.0
+    # two files fit the time of the next print: nothing is chosen, both are offered
+    make_3mf(tmp_path / "Twin.gcode.3mf", [(1, 1200, [("PLA", "#000000", 7.0)])])
+    await print_without_grams(hass, "Unrelated again", took=1190, entry=entry)
+    rec = entry.runtime_data.data["prints"][0]
+    assert rec["missing"] is True and "Twin.gcode.3mf" in entry.runtime_data.data["gcode_offer"][rec["id"]]
+
+
+async def test_plain_gcode_file_from_service(hass: HomeAssistant, bambu, tmp_path) -> None:
+    (tmp_path / "Plain.gcode").write_text("; total filament weight [g] : 3.0\n; total estimated time: 20m 0s\n; filament_type = PLA\n; filament_colour = #000000\n")
+    entry = await setup(hass, bambu, {"gcode_dir": str(tmp_path)})
+    await svc(hass, "add_spool", {"material": "PLA", "color_name": "Čierna", "color": "#000000", "remaining_g": 800, "slot": "1"})
+    await print_without_grams(hass, "Whatever")
+    mgr = entry.runtime_data
+    rec = mgr.data["prints"][0]
+    assert rec["missing"] is True and mgr.data["gcode_offer"][rec["id"]] == ["Plain.gcode"] and "Plain.gcode" in mgr.files_3mf()
+    await svc(hass, "edit_print", {"print_id": rec["id"], "file": "Plain.gcode"})
+    rec = mgr.data["prints"][0]
+    assert rec["source"] == {"file": "Plain.gcode", "plate": 1} and rec["total_g"] == 3.0
+    assert float(hass.states.get("sensor.filament_slot_1").state) == 797.0
 
 
 async def test_missing_file_then_pick_one(hass: HomeAssistant, bambu, tmp_path) -> None:

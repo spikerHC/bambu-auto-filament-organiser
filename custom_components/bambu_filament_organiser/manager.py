@@ -104,6 +104,7 @@ from .messages import slot_label, text
 _LOGGER = logging.getLogger(__name__)
 
 MAX_PRINTS = 300
+SLICED_EXT = (".3mf", ".gcode")  # sliced files read from the gcode_dir folder
 # 2: spool codes contain the brand abbreviation
 CODES_VERSION = 2
 EVENT_PRINT_RECORDED = f"{DOMAIN}_print_recorded"
@@ -671,7 +672,8 @@ class FilamentManager:
             k[len(TRAY_PREFIX):]: v for k, v in entities.items() if k.startswith(TRAY_PREFIX) and v
         }
         self.rack: int | None = None  # AMS number of a rack AMS (AMS 3H, AMS 3P), set on setup
-        self._files: list[str] = []  # .3mf files in the gcode folder, newest first (refreshed by _refresh_files)
+        self._infos: dict[str, tuple[float, dict]] = {}  # file name -> (mtime, logic.read_sliced result), newest 20 files
+        self._files: list[str] = []  # .3mf and .gcode files in the gcode folder, newest first (refreshed by _refresh_files)
         self._files_at = 0.0
 
     # ------------------------------------------------------------ setup
@@ -1355,7 +1357,7 @@ class FilamentManager:
         missing = False
         if self.gcode_dir and factor > 0 and sum(split.values()) <= 0:
             # the printer reported no grams (print started from the screen or a card): read them from the sliced file
-            found = await self._split_from_file(job, factor)
+            found = await self._split_from_file(job, factor, max(0.0, time.time() - (job.get("started") or time.time())))
             if found:
                 split, file_src = found
             else:
@@ -1434,7 +1436,7 @@ class FilamentManager:
         return str(st.state).strip() if _usable(st) and st.state not in ("", "none", "None") else ""
 
     def files_3mf(self) -> list[str]:
-        """.3mf files of the folder, newest first, as last read (no disk access here)."""
+        """.gcode.3mf and .gcode files of the folder, newest first, as last read (no disk access here)."""
         return list(self._files[:50])
 
     @staticmethod
@@ -1443,7 +1445,7 @@ class FilamentManager:
         try:
             with os.scandir(folder) as it:
                 for e in it:
-                    if e.name.lower().endswith(".3mf") and e.is_file():
+                    if e.name.lower().endswith(SLICED_EXT) and e.is_file():
                         out.append((e.name, e.stat().st_mtime))
         except OSError:
             return []
@@ -1473,25 +1475,60 @@ class FilamentManager:
                     return p
         return None
 
-    async def _split_from_file(self, job: dict, factor: float) -> tuple[dict[str, float], dict[str, Any]] | None:
+    def _read_infos(self, folder: str, files: list[tuple[str, float]]) -> dict[str, dict]:
+        """Predictions and grams of the newest 20 files (executor; cached by modification time, so each file is read once)."""
+        out: dict[str, dict] = {}
+        for name, mtime in files[:20]:
+            cached = self._infos.get(name)
+            if cached is None or cached[0] != mtime:
+                cached = self._infos[name] = (mtime, logic.read_sliced(os.path.join(folder, name)))
+            out[name] = cached[1]
+        for name in [n for n in self._infos if n not in out]:
+            del self._infos[name]
+        return out
+
+    @staticmethod
+    def _best_plate(info: dict, duration: float, *names: Any) -> dict | None:
+        """The plate named in the names, else the only one, else the one whose predicted time is closest to the real duration."""
+        plates = info.get("plates") or []
+        if len(plates) == 1:
+            return plates[0]
+        for n in (logic.plate_from_name(x) for x in names):
+            for p in plates:
+                if n and p["index"] == n:
+                    return p
+        timed = [p for p in plates if p.get("prediction")]
+        return min(timed, key=lambda p: abs(p["prediction"] - duration)) if timed and duration > 0 else None
+
+    async def _split_from_file(self, job: dict, factor: float, duration: float = 0.0) -> tuple[dict[str, float], dict[str, Any]] | None:
         folder = self.gcode_dir
         files = await self.hass.async_add_executor_job(self._scan_3mf, folder)
-        name = logic.match_3mf([n for n, _ in files], job.get("name"), job.get("gcode"))
+        infos = await self.hass.async_add_executor_job(self._read_infos, folder, files)
+        names = [n for n, _ in files]
+        preds = {n: (self._best_plate(i, duration, job.get("name"), job.get("gcode"), n) or {}).get("prediction") for n, i in infos.items()}
+        name = logic.match_3mf(names, job.get("name"), job.get("gcode"), preds, duration)
+        auto = False
+        if not name:
+            entries = [{"name": n, "mtime": m, "prediction": preds.get(n)} for n, m in files[:20]]
+            name = logic.pick_by_time(entries, duration, time.time())
+            auto = bool(name)
         if not name:
             return None
-        info = await self.hass.async_add_executor_job(logic.read_3mf, os.path.join(folder, name))
-        plate = self._plate_of(info, None, job.get("name"), job.get("gcode"), name)
+        info = infos.get(name) or await self.hass.async_add_executor_job(logic.read_sliced, os.path.join(folder, name))
+        if auto:
+            plate = self._best_plate(info, duration, job.get("name"), job.get("gcode"), name)
+        else:
+            plate = self._plate_of(info, None, job.get("name"), job.get("gcode"), name)
         if plate is None:
             return None
         split = logic.assign_3mf(plate["filaments"], factor, self._tray_infos(), job.get("active"))
-        return (split, {"file": name, "plate": plate["index"]}) if sum(split.values()) > 0 else None
+        if sum(split.values()) <= 0:
+            return None
+        return split, {"file": name, "plate": plate["index"], **({"auto": True} if auto else {})}
 
-    @staticmethod
-    def _rank_files(folder: str, files: list[tuple[str, float]], duration: float) -> list[str]:
-        entries = []
-        for name, mtime in files[:20]:
-            plates = logic.read_3mf(os.path.join(folder, name)).get("plates") or [{}]
-            entries.append({"name": name, "mtime": mtime, "prediction": plates[0].get("prediction")})
+    def _rank_files(self, folder: str, files: list[tuple[str, float]], duration: float) -> list[str]:
+        infos = self._read_infos(folder, files)
+        entries = [{"name": n, "mtime": m, "prediction": ((infos.get(n) or {}).get("plates") or [{}])[0].get("prediction")} for n, m in files[:20]]
         return logic.rank_3mf(entries, duration, 3)
 
     async def _offer_files(self, record: dict, duration: float) -> None:
@@ -1504,7 +1541,7 @@ class FilamentManager:
         while len(offers) > 10:
             offers.pop(next(iter(offers)))
         actions = [
-            {"action": f"{ACT}|file|{self.entry.entry_id}|{record['id']}|{i}", "title": text(lang, "act_file", name=re.sub(r"\.(gcode\.)?3mf$", "", n, flags=re.I)[:30])}
+            {"action": f"{ACT}|file|{self.entry.entry_id}|{record['id']}|{i}", "title": text(lang, "act_file", name=re.sub(r"\.(gcode\.3mf|3mf|gcode)$", "", n, flags=re.I)[:30])}
             for i, n in enumerate(names)
         ]
         if len(actions) < 3:
@@ -1517,17 +1554,17 @@ class FilamentManager:
         )
 
     async def async_print_from_file(self, print_id: str, file: str, plate: int | None = None) -> dict:
-        """Set the grams of a print from a sliced .gcode.3mf in the configured folder."""
+        """Set the grams of a print from a sliced .gcode.3mf or .gcode in the configured folder."""
         folder = self.gcode_dir
         if not folder:
             raise ServiceValidationError(translation_domain=DOMAIN, translation_key="gcode_dir_off")
         name = str(file or "")
-        if not name or name != os.path.basename(name) or "\\" in name or ".." in name or not name.lower().endswith(".3mf"):
+        if not name or name != os.path.basename(name) or "\\" in name or ".." in name or not name.lower().endswith(SLICED_EXT):
             raise ServiceValidationError(translation_domain=DOMAIN, translation_key="gcode_file_invalid")
         rec = next((p for p in self.data["prints"] if p["id"] == print_id and not p.get("reverted")), None)
         if rec is None:
             raise ServiceValidationError(translation_domain=DOMAIN, translation_key="print_not_found")
-        info = await self.hass.async_add_executor_job(logic.read_3mf, os.path.join(folder, name))
+        info = await self.hass.async_add_executor_job(logic.read_sliced, os.path.join(folder, name))
         chosen = self._plate_of(info, plate, rec.get("name"), rec.get("gcode"), name)
         split = logic.assign_3mf(chosen["filaments"], rec.get("factor") if rec.get("factor") is not None else 1.0, self._tray_infos(), rec.get("active")) if chosen else {}
         if sum(split.values()) <= 0:

@@ -70,7 +70,7 @@
           "humidity_sensor": "Senzor vlage (neobvezno)",
           "humidity_max": "Najvišja vlaga (%)",
           "stock_check_days": "Opomnik za pregled zaloge po (dneh)",
-          "gcode_dir": "Mapa z razrezanimi datotekami (.gcode.3mf, neobvezno)"
+          "gcode_dir": "Mapa z razrezanimi datotekami (.gcode.3mf ali .gcode, neobvezno)"
         },
         "data_description": {
           "low_threshold": "Skupni grami ene barve (vse tuljave istega materiala, barve in površine), pri katerih prejmete opozorilo.",
@@ -90,7 +90,7 @@
           "humidity_sensor": "Vlaga pri vašem filamentu, npr. vlaga AMS ali senzor v škatli za sušenje. Prikazana je na kartici, z obvestilom, ko je previsoka.",
           "humidity_max": "Nad to vlago prejmete obvestilo.",
           "stock_check_days": "Enkrat na teden vas opomni, naj stehtate tuljave, ki jih ni bilo tehtanih toliko dni. 0 izklopi.",
-          "gcode_dir": "Ko se tiskanje zažene na tiskalniku in Home Assistant ne dobi gramov, se grami preberejo iz razrezane datoteke .gcode.3mf z istim imenom v tej mapi. V Bambu Studiu jo izvozite tja (\"Export plate sliced file\"). Mapa mora biti navedena v allowlist_external_dirs. Pustite prazno za izklop."
+          "gcode_dir": "Ko se tiskanje zažene na tiskalniku in Home Assistant ne dobi gramov, se grami preberejo iz razrezane datoteke .gcode.3mf ali .gcode v tej mapi. Ime je lahko skrajšano; če se nobeno ime ne ujema, se samodejno uporabi edina nedavna datoteka (iz zadnjih 24 ur) z ustreznim časom tiskanja. V Bambu Studiu jo izvozite tja (\"Export plate sliced file\" ali \"Export G-code\"). Mapa mora biti navedena v allowlist_external_dirs. Pustite prazno za izklop."
         },
         "sections": {
           "notify_by_kind": {
@@ -308,7 +308,7 @@
       "message": "V možnostih ni nastavljena mapa za razrezane datoteke."
     },
     "gcode_file_invalid": {
-      "message": "Datoteka ni razrezan .gcode.3mf v nastavljeni mapi ali ne vsebuje gramov filamenta."
+      "message": "Datoteka ni razrezan .gcode.3mf ali .gcode v nastavljeni mapi ali ne vsebuje gramov filamenta."
     }
   },
   "services": {
@@ -750,7 +750,7 @@
         },
         "file": {
           "name": "Razrezana datoteka",
-          "description": "Ime datoteke .gcode.3mf v mapi, nastavljeni v možnostih. Grami se preberejo iz nje namesto iz delov."
+          "description": "Ime datoteke .gcode.3mf ali .gcode v mapi, nastavljeni v možnostih. Grami se preberejo iz nje namesto iz delov."
         },
         "plate": {
           "name": "Plošča",

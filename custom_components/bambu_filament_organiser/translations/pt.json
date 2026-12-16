@@ -70,7 +70,7 @@
           "humidity_sensor": "Sensor de humidade (opcional)",
           "humidity_max": "Humidade máxima (%)",
           "stock_check_days": "Lembrete de verificação de stock após (dias)",
-          "gcode_dir": "Pasta com ficheiros laminados (.gcode.3mf, opcional)"
+          "gcode_dir": "Pasta com ficheiros laminados (.gcode.3mf ou .gcode, opcional)"
         },
         "data_description": {
           "low_threshold": "Total de gramas de uma cor (todas as bobinas do mesmo material, cor e acabamento) a partir do qual recebe um aviso.",
@@ -90,7 +90,7 @@
           "humidity_sensor": "Humidade junto ao filamento, p. ex. a humidade do AMS ou um sensor na sua caixa secadora. Mostrada no cartão, com uma notificação quando está demasiado alta.",
           "humidity_max": "Acima desta humidade recebe uma notificação.",
           "stock_check_days": "Lembra-o uma vez por semana de pesar as bobinas que não são pesadas há este número de dias. 0 desativa.",
-          "gcode_dir": "Quando uma impressão é iniciada na impressora e o Home Assistant não recebe os gramas, os gramas são lidos do ficheiro .gcode.3mf laminado com o mesmo nome nesta pasta. No Bambu Studio, exporte-o para lá (\"Export plate sliced file\"). A pasta tem de estar indicada em allowlist_external_dirs. Deixe vazio para desativar."
+          "gcode_dir": "Quando uma impressão é iniciada na impressora e o Home Assistant não recebe os gramas, os gramas são lidos do ficheiro .gcode.3mf ou .gcode laminado desta pasta. O nome pode estar abreviado; se nenhum nome corresponder, é usado automaticamente o único ficheiro recente (das últimas 24 horas) com um tempo de impressão compatível. No Bambu Studio, exporte-o para lá (\"Export plate sliced file\" ou \"Export G-code\"). A pasta tem de estar indicada em allowlist_external_dirs. Deixe vazio para desativar."
         },
         "sections": {
           "notify_by_kind": {
@@ -308,7 +308,7 @@
       "message": "Nas opções não está definida nenhuma pasta para ficheiros laminados."
     },
     "gcode_file_invalid": {
-      "message": "O ficheiro não é um .gcode.3mf laminado na pasta configurada ou não contém gramas de filamento."
+      "message": "O ficheiro não é um .gcode.3mf ou .gcode laminado na pasta configurada ou não contém gramas de filamento."
     }
   },
   "services": {
@@ -750,7 +750,7 @@
         },
         "file": {
           "name": "Ficheiro laminado",
-          "description": "Nome de um ficheiro .gcode.3mf na pasta definida nas opções. Os gramas são lidos dele em vez das partes."
+          "description": "Nome de um ficheiro .gcode.3mf ou .gcode na pasta definida nas opções. Os gramas são lidos dele em vez das partes."
         },
         "plate": {
           "name": "Placa",

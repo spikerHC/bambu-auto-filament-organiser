@@ -70,7 +70,7 @@
           "humidity_sensor": "Senzor vlhkosti (nepovinné)",
           "humidity_max": "Nejvyšší vlhkost (%)",
           "stock_check_days": "Připomenutí kontroly skladu po (dnech)",
-          "gcode_dir": "Složka se slicovanými soubory (.gcode.3mf, volitelné)"
+          "gcode_dir": "Složka se slicovanými soubory (.gcode.3mf nebo .gcode, volitelné)"
         },
         "data_description": {
           "low_threshold": "Součet gramů jedné barvy (všechny cívky stejného materiálu, barvy a povrchu), při kterém přijde upozornění.",
@@ -90,7 +90,7 @@
           "humidity_sensor": "Vlhkost u filamentu, např. vlhkost AMS nebo senzor v suchém boxu. Zobrazí se v kartě a při vysoké vlhkosti přijde upozornění.",
           "humidity_max": "Nad touto vlhkostí přijde upozornění.",
           "stock_check_days": "Jednou týdně připomene zvážit cívky, které nebyly zvážené tolik dní. 0 připomínku vypne.",
-          "gcode_dir": "Když se tisk spustí z tiskárny a Home Assistant nedostane gramy, gramy se přečtou ze slicovaného souboru .gcode.3mf se stejným názvem v této složce. V Bambu Studio ho tam exportujte (\"Export plate sliced file\"). Složka musí být uvedena v allowlist_external_dirs. Když ji necháte prázdnou, funkce se vypne."
+          "gcode_dir": "Když se tisk spustí z tiskárny a Home Assistant nedostane gramy, gramy se přečtou ze slicovaného souboru .gcode.3mf nebo .gcode v této složce. Název může být zkrácený; pokud žádný název nesedí, použije se automaticky jediný nedávný soubor (z posledních 24 hodin) s odpovídající dobou tisku. V Bambu Studio ho tam exportujte (\"Export plate sliced file\" nebo \"Export G-code\"). Složka musí být uvedena v allowlist_external_dirs. Když ji necháte prázdnou, funkce se vypne."
         },
         "sections": {
           "notify_by_kind": {
@@ -308,7 +308,7 @@
       "message": "V nastavení není zadána složka se slicovanými soubory."
     },
     "gcode_file_invalid": {
-      "message": "Soubor není slicovaný .gcode.3mf v nastavené složce nebo neobsahuje gramy filamentu."
+      "message": "Soubor není slicovaný .gcode.3mf nebo .gcode v nastavené složce nebo neobsahuje gramy filamentu."
     }
   },
   "services": {
@@ -750,7 +750,7 @@
         },
         "file": {
           "name": "Slicovaný soubor",
-          "description": "Název souboru .gcode.3mf ve složce zadané v nastavení. Gramy se přečtou z něj místo z částí."
+          "description": "Název souboru .gcode.3mf nebo .gcode ve složce zadané v nastavení. Gramy se přečtou z něj místo z částí."
         },
         "plate": {
           "name": "Podložka",

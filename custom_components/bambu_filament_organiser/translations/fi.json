@@ -70,7 +70,7 @@
           "humidity_sensor": "Kosteusanturi (valinnainen)",
           "humidity_max": "Suurin kosteus (%)",
           "stock_check_days": "Varastotarkistuksen muistutus (päivää)",
-          "gcode_dir": "Viipaloitujen tiedostojen kansio (.gcode.3mf, valinnainen)"
+          "gcode_dir": "Viipaloitujen tiedostojen kansio (.gcode.3mf tai .gcode, valinnainen)"
         },
         "data_description": {
           "low_threshold": "Yhden värin grammat yhteensä (kaikki kelat, joilla on sama materiaali, väri ja pinta), joiden kohdalla saat varoituksen.",
@@ -90,7 +90,7 @@
           "humidity_sensor": "Kosteus filamentin luona, esim. AMS:n kosteus tai kuivauslaatikon anturi. Näytetään kortilla, ja saat ilmoituksen, kun se on liian korkea.",
           "humidity_max": "Tätä kosteampana saat ilmoituksen.",
           "stock_check_days": "Muistuttaa kerran viikossa punnitsemaan kelat, joita ei ole punnittu näin moneen päivään. 0 poistaa muistutuksen käytöstä.",
-          "gcode_dir": "Kun tulostus käynnistetään tulostimesta eikä Home Assistant saa grammoja, grammat luetaan tämän kansion samannimisestä viipaloidusta .gcode.3mf-tiedostosta. Vie tiedosto Bambu Studiossa tähän kansioon (\"Export plate sliced file\"). Kansion on oltava listattuna kohdassa allowlist_external_dirs. Jätä tyhjäksi poistaaksesi toiminnon käytöstä."
+          "gcode_dir": "Kun tulostus käynnistetään tulostimesta eikä Home Assistant saa grammoja, grammat luetaan tämän kansion viipaloidusta .gcode.3mf- tai .gcode-tiedostosta. Nimi saa olla lyhennetty; jos mikään nimi ei täsmää, käytetään automaattisesti ainoaa viimeaikaista tiedostoa (viimeisen 24 tunnin ajalta), jonka tulostusaika täsmää. Vie tiedosto Bambu Studiossa tähän kansioon (\"Export plate sliced file\" tai \"Export G-code\"). Kansion on oltava listattuna kohdassa allowlist_external_dirs. Jätä tyhjäksi poistaaksesi toiminnon käytöstä."
         },
         "sections": {
           "notify_by_kind": {
@@ -308,7 +308,7 @@
       "message": "Asetuksissa ei ole määritetty kansiota viipaloiduille tiedostoille."
     },
     "gcode_file_invalid": {
-      "message": "Tiedosto ei ole viipaloitu .gcode.3mf määritetyssä kansiossa tai siinä ei ole filamentin grammoja."
+      "message": "Tiedosto ei ole viipaloitu .gcode.3mf tai .gcode määritetyssä kansiossa tai siinä ei ole filamentin grammoja."
     }
   },
   "services": {
@@ -750,7 +750,7 @@
         },
         "file": {
           "name": "Viipaloitu tiedosto",
-          "description": "Asetuksissa määritetyn kansion .gcode.3mf-tiedoston nimi. Grammat luetaan siitä osien sijaan."
+          "description": "Asetuksissa määritetyn kansion .gcode.3mf- tai .gcode-tiedoston nimi. Grammat luetaan siitä osien sijaan."
         },
         "plate": {
           "name": "Alusta",

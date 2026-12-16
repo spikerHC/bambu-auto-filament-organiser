@@ -70,7 +70,7 @@
           "humidity_sensor": "Niiskusandur (valikuline)",
           "humidity_max": "Suurim niiskus (%)",
           "stock_check_days": "Laoseisu kontrolli meeldetuletus pärast (päeva)",
-          "gcode_dir": "Lõigatud failide kaust (.gcode.3mf, valikuline)"
+          "gcode_dir": "Lõigatud failide kaust (.gcode.3mf või .gcode, valikuline)"
         },
         "data_description": {
           "low_threshold": "Ühe värvi grammid kokku (kõik sama materjali, värvi ja pinnaga poolid), mille juures saate hoiatuse.",
@@ -90,7 +90,7 @@
           "humidity_sensor": "Niiskus teie filamendi juures, nt AMS-i niiskus või andur kuivatuskastis. Kuvatakse kaardil, liiga kõrge korral saadetakse teavitus.",
           "humidity_max": "Sellest niiskusest kõrgemal saate teavituse.",
           "stock_check_days": "Tuletab kord nädalas meelde kaaluda poole, mida pole nii mitu päeva kaalutud. 0 lülitab välja.",
-          "gcode_dir": "Kui printimine käivitatakse printerist ja Home Assistant ei saa grammid kätte, loetakse grammid selle kausta samanimelisest lõigatud .gcode.3mf failist. Ekspordi see Bambu Studios sinna („Export plate sliced file”). Kaust peab olema loetletud allowlist_external_dirs all. Jäta tühjaks, et välja lülitada."
+          "gcode_dir": "Kui printimine käivitatakse printerist ja Home Assistant ei saa grammid kätte, loetakse grammid selle kausta lõigatud .gcode.3mf või .gcode failist. Nimi võib olla lühendatud; kui ükski nimi ei sobi, kasutatakse automaatselt ainsat hiljutist faili (viimase 24 tunni jooksul) sobiva printimisajaga. Ekspordi see Bambu Studios sinna („Export plate sliced file” või „Export G-code”). Kaust peab olema loetletud allowlist_external_dirs all. Jäta tühjaks, et välja lülitada."
         },
         "sections": {
           "notify_by_kind": {
@@ -308,7 +308,7 @@
       "message": "Valikutes pole lõigatud failide kausta määratud."
     },
     "gcode_file_invalid": {
-      "message": "Fail ei ole seadistatud kaustas olev lõigatud .gcode.3mf või selles pole filamendi grammide andmeid."
+      "message": "Fail ei ole seadistatud kaustas olev lõigatud .gcode.3mf või .gcode või selles pole filamendi grammide andmeid."
     }
   },
   "services": {
@@ -750,7 +750,7 @@
         },
         "file": {
           "name": "Lõigatud fail",
-          "description": "Valikutes määratud kausta .gcode.3mf faili nimi. Grammid loetakse sellest osade asemel."
+          "description": "Valikutes määratud kausta .gcode.3mf või .gcode faili nimi. Grammid loetakse sellest osade asemel."
         },
         "plate": {
           "name": "Plaat",

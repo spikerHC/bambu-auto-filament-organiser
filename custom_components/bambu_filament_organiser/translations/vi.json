@@ -70,7 +70,7 @@
           "humidity_sensor": "Cảm biến độ ẩm (tùy chọn)",
           "humidity_max": "Độ ẩm tối đa (%)",
           "stock_check_days": "Nhắc kiểm kho sau (ngày)",
-          "gcode_dir": "Thư mục chứa tệp đã cắt lớp (.gcode.3mf, tùy chọn)"
+          "gcode_dir": "Thư mục chứa tệp đã cắt lớp (.gcode.3mf hoặc .gcode, tùy chọn)"
         },
         "data_description": {
           "low_threshold": "Tổng số gam của một màu (mọi cuộn cùng vật liệu, màu và bề mặt) mà khi đạt tới bạn sẽ nhận cảnh báo.",
@@ -90,7 +90,7 @@
           "humidity_sensor": "Độ ẩm nơi để sợi nhựa, ví dụ độ ẩm AMS hoặc cảm biến trong hộp sấy. Hiển thị trên thẻ, kèm thông báo khi quá cao.",
           "humidity_max": "Trên độ ẩm này bạn sẽ nhận thông báo.",
           "stock_check_days": "Mỗi tuần nhắc một lần cân những cuộn chưa được cân trong chừng đó ngày. 0 là tắt.",
-          "gcode_dir": "Khi lệnh in được bắt đầu từ máy in và Home Assistant không nhận được số gam, số gam sẽ được đọc từ tệp .gcode.3mf đã cắt lớp cùng tên trong thư mục này. Trong Bambu Studio, hãy xuất tệp vào đó (\"Export plate sliced file\"). Thư mục phải nằm trong allowlist_external_dirs. Để trống để tắt."
+          "gcode_dir": "Khi lệnh in được bắt đầu từ máy in và Home Assistant không nhận được số gam, số gam sẽ được đọc từ tệp .gcode.3mf hoặc .gcode đã cắt lớp trong thư mục này. Tên có thể bị rút gọn; nếu không có tên nào khớp, tệp gần đây duy nhất (trong 24 giờ qua) có thời gian in phù hợp sẽ được dùng tự động. Trong Bambu Studio, hãy xuất tệp vào đó (\"Export plate sliced file\" hoặc \"Export G-code\"). Thư mục phải nằm trong allowlist_external_dirs. Để trống để tắt."
         },
         "sections": {
           "notify_by_kind": {
@@ -308,7 +308,7 @@
       "message": "Chưa đặt thư mục cho tệp đã cắt lớp trong phần tùy chọn."
     },
     "gcode_file_invalid": {
-      "message": "Tệp không phải là .gcode.3mf đã cắt lớp trong thư mục đã cấu hình, hoặc không chứa số gam filament."
+      "message": "Tệp không phải là .gcode.3mf hoặc .gcode đã cắt lớp trong thư mục đã cấu hình, hoặc không chứa số gam filament."
     }
   },
   "services": {
@@ -750,7 +750,7 @@
         },
         "file": {
           "name": "Tệp đã cắt lớp",
-          "description": "Tên tệp .gcode.3mf trong thư mục đã đặt ở phần tùy chọn. Số gam được đọc từ tệp này thay vì từ các phần."
+          "description": "Tên tệp .gcode.3mf hoặc .gcode trong thư mục đã đặt ở phần tùy chọn. Số gam được đọc từ tệp này thay vì từ các phần."
         },
         "plate": {
           "name": "Tấm in",

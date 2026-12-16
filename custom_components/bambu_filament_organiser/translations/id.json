@@ -70,7 +70,7 @@
           "humidity_sensor": "Sensor kelembapan (opsional)",
           "humidity_max": "Kelembapan tertinggi (%)",
           "stock_check_days": "Pengingat cek stok setelah (hari)",
-          "gcode_dir": "Folder berisi file hasil slicing (.gcode.3mf, opsional)"
+          "gcode_dir": "Folder berisi file hasil slicing (.gcode.3mf atau .gcode, opsional)"
         },
         "data_description": {
           "low_threshold": "Total gram satu warna (semua spool dengan bahan, warna, dan permukaan yang sama) saat Anda mendapat peringatan.",
@@ -90,7 +90,7 @@
           "humidity_sensor": "Kelembapan di dekat filamen Anda, mis. kelembapan AMS atau sensor di kotak pengering. Ditampilkan di kartu, dengan notifikasi saat terlalu tinggi.",
           "humidity_max": "Di atas kelembapan ini Anda mendapat notifikasi.",
           "stock_check_days": "Mengingatkan seminggu sekali untuk menimbang spool yang belum ditimbang selama sekian hari. 0 untuk mematikan.",
-          "gcode_dir": "Saat cetak dimulai dari printer dan Home Assistant tidak menerima gram, gram dibaca dari file .gcode.3mf hasil slicing dengan nama yang sama di folder ini. Di Bambu Studio, ekspor ke sana (\"Export plate sliced file\"). Folder harus terdaftar di allowlist_external_dirs. Kosongkan untuk menonaktifkan."
+          "gcode_dir": "Saat cetak dimulai dari printer dan Home Assistant tidak menerima gram, gram dibaca dari file .gcode.3mf atau .gcode hasil slicing di folder ini. Nama boleh disingkat; jika tidak ada nama yang cocok, satu-satunya file terbaru (24 jam terakhir) dengan waktu cetak yang sesuai dipakai secara otomatis. Di Bambu Studio, ekspor ke sana (\"Export plate sliced file\" atau \"Export G-code\"). Folder harus terdaftar di allowlist_external_dirs. Kosongkan untuk menonaktifkan."
         },
         "sections": {
           "notify_by_kind": {
@@ -308,7 +308,7 @@
       "message": "Folder untuk file hasil slicing belum diatur di opsi."
     },
     "gcode_file_invalid": {
-      "message": "File bukan .gcode.3mf hasil slicing di folder yang diatur, atau tidak berisi gram filamen."
+      "message": "File bukan .gcode.3mf atau .gcode hasil slicing di folder yang diatur, atau tidak berisi gram filamen."
     }
   },
   "services": {
@@ -750,7 +750,7 @@
         },
         "file": {
           "name": "File hasil slicing",
-          "description": "Nama file .gcode.3mf di folder yang diatur di opsi. Gram dibaca dari file ini, bukan dari bagian-bagian."
+          "description": "Nama file .gcode.3mf atau .gcode di folder yang diatur di opsi. Gram dibaca dari file ini, bukan dari bagian-bagian."
         },
         "plate": {
           "name": "Plate",

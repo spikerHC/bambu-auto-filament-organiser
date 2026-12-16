@@ -70,7 +70,7 @@
           "humidity_sensor": "Fuktsensor (valfritt)",
           "humidity_max": "Högsta luftfuktighet (%)",
           "stock_check_days": "Påminnelse om lagerkontroll efter (dagar)",
-          "gcode_dir": "Mapp med slicade filer (.gcode.3mf, valfritt)"
+          "gcode_dir": "Mapp med slicade filer (.gcode.3mf eller .gcode, valfritt)"
         },
         "data_description": {
           "low_threshold": "Totalt antal gram av en färg (alla spolar med samma material, färg och yta) då du får en varning.",
@@ -90,7 +90,7 @@
           "humidity_sensor": "Luftfuktigheten vid ditt filament, t.ex. AMS-fukten eller en sensor i din torklåda. Visas på kortet, med en avisering när den är för hög.",
           "humidity_max": "Över den här luftfuktigheten får du en avisering.",
           "stock_check_days": "Påminner dig en gång i veckan om att väga spolar som inte har vägts på så många dagar. 0 stänger av den.",
-          "gcode_dir": "När en utskrift startas från skrivaren och Home Assistant inte får några gram läses gramvikten från den slicade .gcode.3mf-filen med samma namn i den här mappen. Exportera den dit i Bambu Studio (\"Export plate sliced file\"). Mappen måste finnas i allowlist_external_dirs. Lämna tomt för att stänga av."
+          "gcode_dir": "När en utskrift startas från skrivaren och Home Assistant inte får några gram läses gramvikten från den slicade .gcode.3mf- eller .gcode-filen i den här mappen. Namnet får vara förkortat; om inget namn stämmer används automatiskt den enda senaste filen (från de senaste 24 timmarna) med en matchande utskriftstid. Exportera den dit i Bambu Studio (\"Export plate sliced file\" eller \"Export G-code\"). Mappen måste finnas i allowlist_external_dirs. Lämna tomt för att stänga av."
         },
         "sections": {
           "notify_by_kind": {
@@ -308,7 +308,7 @@
       "message": "Ingen mapp för slicade filer är inställd i alternativen."
     },
     "gcode_file_invalid": {
-      "message": "Filen är ingen slicad .gcode.3mf i den inställda mappen eller innehåller inga gram filament."
+      "message": "Filen är ingen slicad .gcode.3mf eller .gcode i den inställda mappen eller innehåller inga gram filament."
     }
   },
   "services": {
@@ -750,7 +750,7 @@
         },
         "file": {
           "name": "Slicad fil",
-          "description": "Namn på en .gcode.3mf-fil i mappen som är inställd i alternativen. Gramvikten läses från den i stället för från delarna."
+          "description": "Namn på en .gcode.3mf- eller .gcode-fil i mappen som är inställd i alternativen. Gramvikten läses från den i stället för från delarna."
         },
         "plate": {
           "name": "Platta",

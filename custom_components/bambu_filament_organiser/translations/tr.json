@@ -70,7 +70,7 @@
           "humidity_sensor": "Nem sensörü (isteğe bağlı)",
           "humidity_max": "En yüksek nem (%)",
           "stock_check_days": "Stok kontrolü hatırlatması (gün)",
-          "gcode_dir": "Dilimlenmiş dosyaların klasörü (.gcode.3mf, isteğe bağlı)"
+          "gcode_dir": "Dilimlenmiş dosyaların klasörü (.gcode.3mf veya .gcode, isteğe bağlı)"
         },
         "data_description": {
           "low_threshold": "Bir rengin (aynı malzeme, renk ve yüzeydeki tüm makaralar) uyarı aldığınız toplam gram miktarı.",
@@ -90,7 +90,7 @@
           "humidity_sensor": "Filamentinizin bulunduğu yerdeki nem, ör. AMS nemi veya kurutma kutunuzdaki bir sensör. Kartta gösterilir, çok yüksek olduğunda bildirim gönderilir.",
           "humidity_max": "Bu nemin üzerinde bildirim alırsınız.",
           "stock_check_days": "Bu kadar gündür tartılmamış makaralar için haftada bir hatırlatır. 0 kapatır.",
-          "gcode_dir": "Baskı yazıcıdan başlatıldığında ve Home Assistant gramları alamadığında, gramlar bu klasördeki aynı adlı dilimlenmiş .gcode.3mf dosyasından okunur. Bambu Studio'da dosyayı oraya dışa aktarın (\"Export plate sliced file\"). Klasör allowlist_external_dirs içinde listelenmiş olmalıdır. Kapatmak için boş bırakın."
+          "gcode_dir": "Baskı yazıcıdan başlatıldığında ve Home Assistant gramları alamadığında, gramlar bu klasördeki dilimlenmiş .gcode.3mf veya .gcode dosyasından okunur. Ad kısaltılmış olabilir; hiçbir ad eşleşmezse, baskı süresi uyan tek yeni dosya (son 24 saat) otomatik olarak kullanılır. Bambu Studio'da dosyayı oraya dışa aktarın (\"Export plate sliced file\" veya \"Export G-code\"). Klasör allowlist_external_dirs içinde listelenmiş olmalıdır. Kapatmak için boş bırakın."
         },
         "sections": {
           "notify_by_kind": {
@@ -308,7 +308,7 @@
       "message": "Seçeneklerde dilimlenmiş dosyalar için bir klasör ayarlanmamış."
     },
     "gcode_file_invalid": {
-      "message": "Dosya, ayarlanan klasördeki dilimlenmiş bir .gcode.3mf değil veya filament gramı içermiyor."
+      "message": "Dosya, ayarlanan klasördeki dilimlenmiş bir .gcode.3mf veya .gcode değil veya filament gramı içermiyor."
     }
   },
   "services": {
@@ -750,7 +750,7 @@
         },
         "file": {
           "name": "Dilimlenmiş dosya",
-          "description": "Seçeneklerde ayarlanan klasördeki bir .gcode.3mf dosyasının adı. Gramlar parçalar yerine bu dosyadan okunur."
+          "description": "Seçeneklerde ayarlanan klasördeki bir .gcode.3mf veya .gcode dosyasının adı. Gramlar parçalar yerine bu dosyadan okunur."
         },
         "plate": {
           "name": "Plaka",

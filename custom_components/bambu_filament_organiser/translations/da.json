@@ -70,7 +70,7 @@
           "humidity_sensor": "Fugtsensor (valgfrit)",
           "humidity_max": "Højeste luftfugtighed (%)",
           "stock_check_days": "Påmindelse om lagertjek efter (dage)",
-          "gcode_dir": "Mappe med slicede filer (.gcode.3mf, valgfri)"
+          "gcode_dir": "Mappe med slicede filer (.gcode.3mf eller .gcode, valgfri)"
         },
         "data_description": {
           "low_threshold": "Samlet antal gram af én farve (alle spoler med samme materiale, farve og overflade), hvor du får en advarsel.",
@@ -90,7 +90,7 @@
           "humidity_sensor": "Luftfugtigheden ved dit filament, f.eks. AMS-fugtigheden eller en sensor i din tørreboks. Vises på kortet med en notifikation, når den er for høj.",
           "humidity_max": "Over denne luftfugtighed får du en notifikation.",
           "stock_check_days": "Minder dig én gang om ugen om at veje spoler, der ikke er vejet i så mange dage. 0 slår det fra.",
-          "gcode_dir": "Når en udskrift startes fra printeren, og Home Assistant ikke får gram, aflæses grammene fra den slicede .gcode.3mf-fil med samme navn i denne mappe. Eksportér den dertil i Bambu Studio (\"Export plate sliced file\"). Mappen skal stå i allowlist_external_dirs. Lad feltet være tomt for at slå det fra."
+          "gcode_dir": "Når en udskrift startes fra printeren, og Home Assistant ikke får gram, aflæses grammene fra den slicede .gcode.3mf- eller .gcode-fil i denne mappe. Navnet må gerne være forkortet; hvis intet navn passer, bruges automatisk den ene seneste fil (fra de seneste 24 timer) med en passende udskrivningstid. Eksportér den dertil i Bambu Studio (\"Export plate sliced file\" eller \"Export G-code\"). Mappen skal stå i allowlist_external_dirs. Lad feltet være tomt for at slå det fra."
         },
         "sections": {
           "notify_by_kind": {
@@ -308,7 +308,7 @@
       "message": "Der er ikke angivet nogen mappe til slicede filer i indstillingerne."
     },
     "gcode_file_invalid": {
-      "message": "Filen er ikke en slicet .gcode.3mf i den angivne mappe, eller den indeholder ingen gram filament."
+      "message": "Filen er ikke en slicet .gcode.3mf eller .gcode i den angivne mappe, eller den indeholder ingen gram filament."
     }
   },
   "services": {
@@ -750,7 +750,7 @@
         },
         "file": {
           "name": "Slicet fil",
-          "description": "Navn på en .gcode.3mf-fil i den mappe, der er angivet i indstillingerne. Grammene aflæses fra den i stedet for fra delene."
+          "description": "Navn på en .gcode.3mf- eller .gcode-fil i den mappe, der er angivet i indstillingerne. Grammene aflæses fra den i stedet for fra delene."
         },
         "plate": {
           "name": "Plade",

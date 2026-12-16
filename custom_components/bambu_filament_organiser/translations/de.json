@@ -70,7 +70,7 @@
           "humidity_sensor": "Feuchtigkeitssensor (optional)",
           "humidity_max": "Höchste Luftfeuchtigkeit (%)",
           "stock_check_days": "Erinnerung an die Bestandskontrolle nach (Tagen)",
-          "gcode_dir": "Ordner mit gesliceten Dateien (.gcode.3mf, optional)"
+          "gcode_dir": "Ordner mit gesliceten Dateien (.gcode.3mf oder .gcode, optional)"
         },
         "data_description": {
           "low_threshold": "Gesamtgramm einer Farbe (alle Spulen mit gleichem Material, Farbe und Oberfläche), ab der gewarnt wird.",
@@ -90,7 +90,7 @@
           "humidity_sensor": "Luftfeuchtigkeit beim Filament, z. B. die AMS-Feuchtigkeit oder ein Sensor in der Trockenbox. Wird in der Karte angezeigt, mit Benachrichtigung bei zu hoher Feuchtigkeit.",
           "humidity_max": "Über diesem Wert kommt eine Benachrichtigung.",
           "stock_check_days": "Erinnert dich einmal pro Woche daran, Spulen zu wiegen, die so viele Tage nicht gewogen wurden. 0 schaltet es aus.",
-          "gcode_dir": "Wird ein Druck am Drucker gestartet und Home Assistant bekommt keine Gramm-Angaben, werden die Gramm aus der gesliceten .gcode.3mf mit gleichem Namen in diesem Ordner gelesen. Exportieren Sie sie in Bambu Studio dorthin („Export plate sliced file“). Der Ordner muss in allowlist_external_dirs eingetragen sein. Leer lassen, um die Funktion auszuschalten."
+          "gcode_dir": "Wird ein Druck am Drucker gestartet und Home Assistant bekommt keine Gramm-Angaben, werden die Gramm aus der gesliceten .gcode.3mf- oder .gcode-Datei in diesem Ordner gelesen. Der Name darf gekürzt sein; passt kein Name, wird automatisch die einzige neuere Datei (der letzten 24 Stunden) mit passender Druckzeit verwendet. Exportieren Sie sie in Bambu Studio dorthin („Export plate sliced file“ oder „Export G-code“). Der Ordner muss in allowlist_external_dirs eingetragen sein. Leer lassen, um die Funktion auszuschalten."
         },
         "sections": {
           "notify_by_kind": {
@@ -308,7 +308,7 @@
       "message": "In den Optionen ist kein Ordner für geslicete Dateien festgelegt."
     },
     "gcode_file_invalid": {
-      "message": "Die Datei ist keine geslicete .gcode.3mf im eingestellten Ordner oder enthält keine Filament-Gramm-Angaben."
+      "message": "Die Datei ist keine geslicete .gcode.3mf oder .gcode im eingestellten Ordner oder enthält keine Filament-Gramm-Angaben."
     }
   },
   "services": {
@@ -750,7 +750,7 @@
         },
         "file": {
           "name": "Geslicete Datei",
-          "description": "Name einer .gcode.3mf-Datei im in den Optionen festgelegten Ordner. Die Gramm werden daraus gelesen statt aus den Teilen."
+          "description": "Name einer .gcode.3mf- oder .gcode-Datei im in den Optionen festgelegten Ordner. Die Gramm werden daraus gelesen statt aus den Teilen."
         },
         "plate": {
           "name": "Platte",

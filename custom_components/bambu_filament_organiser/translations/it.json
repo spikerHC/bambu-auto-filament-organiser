@@ -70,7 +70,7 @@
           "humidity_sensor": "Sensore di umidità (facoltativo)",
           "humidity_max": "Umidità massima (%)",
           "stock_check_days": "Promemoria controllo scorte dopo (giorni)",
-          "gcode_dir": "Cartella dei file elaborati (.gcode.3mf, facoltativa)"
+          "gcode_dir": "Cartella dei file elaborati (.gcode.3mf o .gcode, facoltativa)"
         },
         "data_description": {
           "low_threshold": "Grammi totali di un colore (tutte le bobine con lo stesso materiale, colore e finitura) sotto cui ricevi un avviso.",
@@ -90,7 +90,7 @@
           "humidity_sensor": "Umidità vicino al filamento, ad es. l'umidità dell'AMS o un sensore nel tuo dry box. Mostrata sulla scheda, con una notifica quando è troppo alta.",
           "humidity_max": "Oltre questa umidità ricevi una notifica.",
           "stock_check_days": "Ti ricorda una volta a settimana di pesare le bobine non pesate da questo numero di giorni. 0 lo disattiva.",
-          "gcode_dir": "Quando una stampa viene avviata dalla stampante e Home Assistant non riceve i grammi, i grammi vengono letti dal file .gcode.3mf elaborato con lo stesso nome in questa cartella. In Bambu Studio esportalo lì (\"Export plate sliced file\"). La cartella deve essere elencata in allowlist_external_dirs. Lascia vuoto per disattivare."
+          "gcode_dir": "Quando una stampa viene avviata dalla stampante e Home Assistant non riceve i grammi, i grammi vengono letti dal file .gcode.3mf o .gcode elaborato in questa cartella. Il nome può essere abbreviato; se nessun nome corrisponde, viene usato automaticamente l'unico file recente (delle ultime 24 ore) con un tempo di stampa corrispondente. In Bambu Studio esportalo lì (\"Export plate sliced file\" o \"Export G-code\"). La cartella deve essere elencata in allowlist_external_dirs. Lascia vuoto per disattivare."
         },
         "sections": {
           "notify_by_kind": {
@@ -308,7 +308,7 @@
       "message": "Nelle opzioni non è impostata alcuna cartella per i file elaborati."
     },
     "gcode_file_invalid": {
-      "message": "Il file non è un .gcode.3mf elaborato nella cartella configurata oppure non contiene grammi di filamento."
+      "message": "Il file non è un .gcode.3mf o .gcode elaborato nella cartella configurata oppure non contiene grammi di filamento."
     }
   },
   "services": {
@@ -750,7 +750,7 @@
         },
         "file": {
           "name": "File elaborato",
-          "description": "Nome di un file .gcode.3mf nella cartella impostata nelle opzioni. I grammi vengono letti da esso invece che dalle parti."
+          "description": "Nome di un file .gcode.3mf o .gcode nella cartella impostata nelle opzioni. I grammi vengono letti da esso invece che dalle parti."
         },
         "plate": {
           "name": "Piatto",

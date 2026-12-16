@@ -70,7 +70,7 @@
           "humidity_sensor": "Senzor vlage (neobavezno)",
           "humidity_max": "Najveća vlaga (%)",
           "stock_check_days": "Podsjetnik za provjeru zalihe nakon (dana)",
-          "gcode_dir": "Mapa s izrezanim datotekama (.gcode.3mf, neobavezno)"
+          "gcode_dir": "Mapa s izrezanim datotekama (.gcode.3mf ili .gcode, neobavezno)"
         },
         "data_description": {
           "low_threshold": "Ukupni grami jedne boje (svi koluti istog materijala, boje i površine) pri kojima dobivate upozorenje.",
@@ -90,7 +90,7 @@
           "humidity_sensor": "Vlaga kod vašeg filamenta, npr. vlaga AMS-a ili senzor u kutiji za sušenje. Prikazuje se na kartici, s obaviješću kad je previsoka.",
           "humidity_max": "Iznad ove vlage dobivate obavijest.",
           "stock_check_days": "Jednom tjedno podsjeća da izvažete kolute koji nisu vagani toliko dana. 0 isključuje.",
-          "gcode_dir": "Kada se ispis pokrene s pisača, a Home Assistant ne dobije grame, grami se čitaju iz izrezane .gcode.3mf datoteke istog naziva u ovoj mapi. U Bambu Studiju je izvezite tamo (\"Export plate sliced file\"). Mapa mora biti navedena u allowlist_external_dirs. Ostavite prazno za isključivanje."
+          "gcode_dir": "Kada se ispis pokrene s pisača, a Home Assistant ne dobije grame, grami se čitaju iz izrezane .gcode.3mf ili .gcode datoteke u ovoj mapi. Naziv može biti skraćen; ako nijedan naziv ne odgovara, automatski se koristi jedina nedavna datoteka (iz posljednja 24 sata) s odgovarajućim vremenom ispisa. U Bambu Studiju je izvezite tamo (\"Export plate sliced file\" ili \"Export G-code\"). Mapa mora biti navedena u allowlist_external_dirs. Ostavite prazno za isključivanje."
         },
         "sections": {
           "notify_by_kind": {
@@ -308,7 +308,7 @@
       "message": "U opcijama nije postavljena mapa za izrezane datoteke."
     },
     "gcode_file_invalid": {
-      "message": "Datoteka nije izrezani .gcode.3mf u postavljenoj mapi ili ne sadrži grame filamenta."
+      "message": "Datoteka nije izrezani .gcode.3mf ili .gcode u postavljenoj mapi ili ne sadrži grame filamenta."
     }
   },
   "services": {
@@ -750,7 +750,7 @@
         },
         "file": {
           "name": "Izrezana datoteka",
-          "description": "Naziv .gcode.3mf datoteke u mapi postavljenoj u opcijama. Grami se čitaju iz nje umjesto iz dijelova."
+          "description": "Naziv .gcode.3mf ili .gcode datoteke u mapi postavljenoj u opcijama. Grami se čitaju iz nje umjesto iz dijelova."
         },
         "plate": {
           "name": "Ploča",
