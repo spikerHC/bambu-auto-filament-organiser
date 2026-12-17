@@ -1,5 +1,6 @@
 """Unit tests of the pure logic."""
 
+import unicodedata
 import zipfile
 
 from custom_components.bambu_filament_organiser import logic
@@ -744,7 +745,7 @@ GCODE_TAIL = "; filament_colour = #FFFFFF;#FF0000;#00FF00\n; filament_type = PLA
 
 def test_read_gcode(tmp_path):
     f = tmp_path / "a.gcode"
-    f.write_text(GCODE_HEAD + "G1 X0\n" * 40000 + GCODE_TAIL)  # the settings are past the first 64 KB
+    f.write_text(GCODE_HEAD + "G1 X0\n" * 120000 + GCODE_TAIL)  # the settings are past the first 256 KB
     assert f.stat().st_size > 2 * logic.GCODE_PART
     info = logic.read_gcode(f)
     plate = info["plates"][0]
@@ -766,3 +767,65 @@ def test_read_gcode(tmp_path):
     (tmp_path / "bin.gcode").write_bytes(b"\xff\xfe\x00garbage")
     assert logic.read_gcode(tmp_path / "bin.gcode") == {}
     assert logic.read_sliced(make_3mf(tmp_path / "s.gcode.3mf", [(1, 60, [("PLA", "#000000", 1)])]))["plates"][0]["prediction"] == 60
+
+
+def test_read_gcode_orca_variants(tmp_path):
+    a = tmp_path / "a.gcode"
+    a.write_text("; filament used [g] = 1.37, 4.47\n; filament_type = PLA;PETG\n; filament_colour = #FFFFFF;#FF0000\n")
+    got = logic.read_gcode(a)["plates"][0]
+    assert [f["used_g"] for f in got["filaments"]] == [1.37, 4.47] and got["filaments"][1]["type"] == "PETG" and got["weight"] == 5.84
+    b = tmp_path / "b.gcode"
+    b.write_text("; total filament used [g] = 3.2\n")
+    assert logic.read_gcode(b)["plates"][0]["weight"] == 3.2
+    c = tmp_path / "c.gcode"  # Bambu total wins over the per-filament list
+    c.write_text("; filament used [g] = 9\n; total filament weight [g] : 2.5\n")
+    assert logic.read_gcode(c)["plates"][0]["weight"] == 2.5
+    # settings 200 KB from the end are still found now (256 KB window)
+    d = tmp_path / "d.gcode"
+    d.write_text("; HEADER\n" + "G1 X0\n" * 60000 + "; filament_type = ABS\n; total filament weight [g] : 7\n" + "G1 X0\n" * 30000)
+    assert logic.read_gcode(d)["plates"][0]["filaments"][0]["type"] == "ABS"
+
+
+def test_read_3mf_damaged_never_raises(tmp_path):
+    import zipfile as zf
+
+    xml = b"<config>" + b'<plate><metadata key="index" value="1"/></plate>' * 3000 + b"</config>"
+    p = tmp_path / "Bad.gcode.3mf"
+    with zf.ZipFile(p, "w", zf.ZIP_DEFLATED) as z:
+        z.writestr("Metadata/slice_info.config", xml)
+    d = bytearray(p.read_bytes())
+    for i in range(60, 200):
+        d[i] ^= 0x5A
+    p.write_bytes(d)
+    assert logic.read_3mf(p) == {} and logic.read_sliced(p) == {}
+
+
+def test_plate_needs_a_word_start():
+    assert logic.plate_from_name("Wall template 2") is None
+    assert logic.plate_from_name("Nameplate 3") is None
+    assert logic.plate_from_name("Benchy Plate 3") == 3
+    assert logic.plate_from_name("benchy_plate_3") == 3
+    assert logic.plate_from_name("plate3") == 3
+    assert logic.match_3mf(["Nameplate.gcode.3mf", "Nameplate 3.gcode.3mf"], "Nameplate 3", None) == "Nameplate 3.gcode.3mf"
+    assert logic._file_key("Wall template 2", True) == "wall template 2" and logic._file_key("Nameplate 3.gcode.3mf", True) == "nameplate 3"
+    assert logic._file_key("Benchy_plate_3.gcode.3mf", True) == "benchy"
+    assert logic.match_3mf(["Benchy.gcode.3mf"], "Benchy plate 3", None) == "Benchy.gcode.3mf"
+
+
+def test_match_unicode_normalisation():
+    nfd = unicodedata.normalize("NFD", "Držiak kábla")
+    nfc = unicodedata.normalize("NFC", "Držiak kábla")
+    assert nfd != nfc
+    assert logic.match_3mf([nfc + ".gcode.3mf"], nfd, None) == nfc + ".gcode.3mf"
+    assert logic.match_3mf([nfd + ".gcode.3mf"], nfc + " plate 1", None) == nfd + ".gcode.3mf"
+
+
+def test_match_exact_only_and_extension_order():
+    files = ["Cube v2.gcode.3mf"]
+    assert logic.match_3mf(files, "Cube", None) == "Cube v2.gcode.3mf"
+    assert logic.match_3mf(files, "Cube", None, exact_only=True) is None
+    assert logic.match_3mf(files, "Cube v2", None, exact_only=True) == "Cube v2.gcode.3mf"
+    both = ["Big.3mf", "Big.gcode", "Big.gcode.3mf"]
+    assert logic.match_3mf(both, "Big", None) == "Big.gcode.3mf"
+    assert logic.match_3mf(["Big.3mf", "Big.gcode"], "Big", None) == "Big.gcode"
+    assert logic.match_3mf(["Big.3mf", "Big 2.gcode.3mf"], "Big", None) == "Big.3mf"
