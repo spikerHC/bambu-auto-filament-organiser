@@ -109,7 +109,7 @@
               "month_summary": "Riepilogo mensile delle stampe",
               "maint": "Manutenzione della stampante in scadenza",
               "stock_check": "È ora di pesare le bobine",
-              "gcode": "File elaborato non trovato"
+              "gcode": "Stampa senza grammi"
             }
           }
         }
@@ -155,7 +155,7 @@
         "month_summary": "Riepilogo mensile delle stampe",
         "maint": "Manutenzione della stampante in scadenza",
         "stock_check": "È ora di pesare le bobine",
-        "gcode": "File elaborato non trovato"
+        "gcode": "Stampa senza grammi"
       }
     },
     "print_state": {

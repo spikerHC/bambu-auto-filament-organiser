@@ -109,7 +109,7 @@
               "month_summary": "Resumen mensual de impresiones",
               "maint": "Mantenimiento de la impresora pendiente",
               "stock_check": "Es hora de pesar las bobinas",
-              "gcode": "Archivo laminado no encontrado"
+              "gcode": "Impresión sin gramos"
             }
           }
         }
@@ -155,7 +155,7 @@
         "month_summary": "Resumen mensual de impresiones",
         "maint": "Mantenimiento de la impresora pendiente",
         "stock_check": "Es hora de pesar las bobinas",
-        "gcode": "Archivo laminado no encontrado"
+        "gcode": "Impresión sin gramos"
       }
     },
     "print_state": {

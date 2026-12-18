@@ -109,7 +109,7 @@
               "month_summary": "Mesečni povzetek tiskanja",
               "maint": "Potrebno vzdrževanje tiskalnika",
               "stock_check": "Čas je za tehtanje tuljav",
-              "gcode": "Razrezana datoteka ni najdena"
+              "gcode": "Tisk brez gramov"
             }
           }
         }
@@ -155,7 +155,7 @@
         "month_summary": "Mesečni povzetek tiskanja",
         "maint": "Potrebno vzdrževanje tiskalnika",
         "stock_check": "Čas je za tehtanje tuljav",
-        "gcode": "Razrezana datoteka ni najdena"
+        "gcode": "Tisk brez gramov"
       }
     },
     "print_state": {

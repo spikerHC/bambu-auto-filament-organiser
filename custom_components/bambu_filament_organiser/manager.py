@@ -1385,13 +1385,15 @@ class FilamentManager:
         missing = False
         duration = max(0.0, time.time() - (job.get("started") or time.time()))
         stale = job.get("stale") or {}
-        if self.gcode_dir and factor > 0 and sum(split.values()) <= 0:
-            # the printer reported no grams (print started from the screen or a card): read them from the sliced file
-            try:
-                found = await self._split_from_file(job, factor, duration)
-            except Exception:  # noqa: BLE001 - whatever the folder holds, the print must still be recorded
-                _LOGGER.exception("Could not read the sliced files in %s", self.gcode_dir)
-                found = None
+        if factor > 0 and sum(split.values()) <= 0:
+            # the printer reported no grams (print started from the screen or a card): read them from the sliced file, if a
+            # folder is set; either way the print stays in the history as `missing` (1.6.2, issue #26)
+            found = None
+            if self.gcode_dir:
+                try:
+                    found = await self._split_from_file(job, factor, duration)
+                except Exception:  # noqa: BLE001 - whatever the folder holds, the print must still be recorded
+                    _LOGGER.exception("Could not read the sliced files in %s", self.gcode_dir)
             if found:
                 split, file_src = found
             else:
@@ -1459,10 +1461,18 @@ class FilamentManager:
         if missing:
             self.data["prints"].insert(0, record)
             del self.data["prints"][MAX_PRINTS:]
-            try:
-                await self._offer_files(record, ended - (job.get("started") or ended))
-            except Exception:  # noqa: BLE001
-                _LOGGER.exception("Could not offer sliced files for the print without grams")
+            if self.gcode_dir:
+                try:
+                    await self._offer_files(record, ended - (job.get("started") or ended))
+                except Exception:  # noqa: BLE001
+                    _LOGGER.exception("Could not offer sliced files for the print without grams")
+            else:
+                self._notify(
+                    f"gcode_{record['id']}",
+                    text(self.language, "nograms_title"),
+                    text(self.language, "nograms_body", job=record.get("name") or "?"),
+                    actions=[self._open_action()],
+                )
         elif record["total_g"] > 0:
             self.data["prints"].insert(0, record)
             del self.data["prints"][MAX_PRINTS:]

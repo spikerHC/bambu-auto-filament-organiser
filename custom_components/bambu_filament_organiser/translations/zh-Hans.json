@@ -109,7 +109,7 @@
               "month_summary": "每月打印汇总",
               "maint": "打印机需要保养",
               "stock_check": "该称重料盘了",
-              "gcode": "未找到已切片文件"
+              "gcode": "打印无克数"
             }
           }
         }
@@ -155,7 +155,7 @@
         "month_summary": "每月打印汇总",
         "maint": "打印机需要保养",
         "stock_check": "该称重料盘了",
-        "gcode": "未找到已切片文件"
+        "gcode": "打印无克数"
       }
     },
     "print_state": {

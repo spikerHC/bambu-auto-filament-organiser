@@ -109,7 +109,7 @@
               "month_summary": "Aylık baskı özeti",
               "maint": "Yazıcı bakımı gerekiyor",
               "stock_check": "Makaraları tartma zamanı",
-              "gcode": "Dilimlenmiş dosya bulunamadı"
+              "gcode": "Gramsız baskı"
             }
           }
         }
@@ -155,7 +155,7 @@
         "month_summary": "Aylık baskı özeti",
         "maint": "Yazıcı bakımı gerekiyor",
         "stock_check": "Makaraları tartma zamanı",
-        "gcode": "Dilimlenmiş dosya bulunamadı"
+        "gcode": "Gramsız baskı"
       }
     },
     "print_state": {

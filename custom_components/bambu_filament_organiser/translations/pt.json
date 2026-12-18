@@ -109,7 +109,7 @@
               "month_summary": "Resumo mensal das impressões",
               "maint": "Manutenção da impressora em atraso",
               "stock_check": "Hora de pesar as bobinas",
-              "gcode": "Ficheiro laminado não encontrado"
+              "gcode": "Impressão sem gramas"
             }
           }
         }
@@ -155,7 +155,7 @@
         "month_summary": "Resumo mensal das impressões",
         "maint": "Manutenção da impressora em atraso",
         "stock_check": "Hora de pesar as bobinas",
-        "gcode": "Ficheiro laminado não encontrado"
+        "gcode": "Impressão sem gramas"
       }
     },
     "print_state": {

@@ -109,7 +109,7 @@
               "month_summary": "Mánaðaryfirlit prentana",
               "maint": "Viðhald prentarans er á gjalddaga",
               "stock_check": "Kominn tími til að vigta kefli",
-              "gcode": "Skorin skrá fannst ekki"
+              "gcode": "Prentun án gramma"
             }
           }
         }
@@ -155,7 +155,7 @@
         "month_summary": "Mánaðaryfirlit prentana",
         "maint": "Viðhald prentarans er á gjalddaga",
         "stock_check": "Kominn tími til að vigta kefli",
-        "gcode": "Skorin skrá fannst ekki"
+        "gcode": "Prentun án gramma"
       }
     },
     "print_state": {

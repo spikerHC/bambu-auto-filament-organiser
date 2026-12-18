@@ -109,7 +109,7 @@
               "month_summary": "Resum mensual d'impressions",
               "maint": "Cal fer el manteniment de la impressora",
               "stock_check": "És hora de pesar les bobines",
-              "gcode": "No s'ha trobat el fitxer laminat"
+              "gcode": "Impressió sense grams"
             }
           }
         }
@@ -155,7 +155,7 @@
         "month_summary": "Resum mensual d'impressions",
         "maint": "Cal fer el manteniment de la impressora",
         "stock_check": "És hora de pesar les bobines",
-        "gcode": "No s'ha trobat el fitxer laminat"
+        "gcode": "Impressió sense grams"
       }
     },
     "print_state": {

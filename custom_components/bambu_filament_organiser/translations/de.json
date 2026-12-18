@@ -109,7 +109,7 @@
               "month_summary": "Monatliche Druckzusammenfassung",
               "maint": "Druckerwartung fällig",
               "stock_check": "Zeit, Spulen zu wiegen",
-              "gcode": "Geslicete Datei nicht gefunden"
+              "gcode": "Druck ohne Gramm"
             }
           }
         }
@@ -155,7 +155,7 @@
         "month_summary": "Monatliche Druckzusammenfassung",
         "maint": "Druckerwartung fällig",
         "stock_check": "Zeit, Spulen zu wiegen",
-        "gcode": "Geslicete Datei nicht gefunden"
+        "gcode": "Druck ohne Gramm"
       }
     },
     "print_state": {

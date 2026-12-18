@@ -109,7 +109,7 @@
               "month_summary": "Mėnesio spausdinimo suvestinė",
               "maint": "Reikia spausdintuvo priežiūros",
               "stock_check": "Laikas pasverti rites",
-              "gcode": "Supjaustytas failas nerastas"
+              "gcode": "Spauda be gramų"
             }
           }
         }
@@ -155,7 +155,7 @@
         "month_summary": "Mėnesio spausdinimo suvestinė",
         "maint": "Reikia spausdintuvo priežiūros",
         "stock_check": "Laikas pasverti rites",
-        "gcode": "Supjaustytas failas nerastas"
+        "gcode": "Spauda be gramų"
       }
     },
     "print_state": {

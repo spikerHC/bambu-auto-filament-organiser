@@ -109,7 +109,7 @@
               "month_summary": "Ringkasan cetak bulanan",
               "maint": "Perawatan printer jatuh tempo",
               "stock_check": "Saatnya menimbang spool",
-              "gcode": "File hasil slicing tidak ditemukan"
+              "gcode": "Cetakan tanpa gram"
             }
           }
         }
@@ -155,7 +155,7 @@
         "month_summary": "Ringkasan cetak bulanan",
         "maint": "Perawatan printer jatuh tempo",
         "stock_check": "Saatnya menimbang spool",
-        "gcode": "File hasil slicing tidak ditemukan"
+        "gcode": "Cetakan tanpa gram"
       }
     },
     "print_state": {

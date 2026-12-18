@@ -109,7 +109,7 @@
               "month_summary": "Miesięczne podsumowanie wydruków",
               "maint": "Konserwacja drukarki do wykonania",
               "stock_check": "Czas zważyć szpule",
-              "gcode": "Nie znaleziono pociętego pliku"
+              "gcode": "Wydruk bez gramów"
             }
           }
         }
@@ -155,7 +155,7 @@
         "month_summary": "Miesięczne podsumowanie wydruków",
         "maint": "Konserwacja drukarki do wykonania",
         "stock_check": "Czas zważyć szpule",
-        "gcode": "Nie znaleziono pociętego pliku"
+        "gcode": "Wydruk bez gramów"
       }
     },
     "print_state": {

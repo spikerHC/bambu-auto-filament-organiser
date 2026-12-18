@@ -109,7 +109,7 @@
               "month_summary": "Månedlig utskriftsoppsummering",
               "maint": "Vedlikehold av printeren forfaller",
               "stock_check": "På tide å veie spoler",
-              "gcode": "Slicet fil ble ikke funnet"
+              "gcode": "Utskrift uten gram"
             }
           }
         }
@@ -155,7 +155,7 @@
         "month_summary": "Månedlig utskriftsoppsummering",
         "maint": "Vedlikehold av printeren forfaller",
         "stock_check": "På tide å veie spoler",
-        "gcode": "Slicet fil ble ikke funnet"
+        "gcode": "Utskrift uten gram"
       }
     },
     "print_state": {

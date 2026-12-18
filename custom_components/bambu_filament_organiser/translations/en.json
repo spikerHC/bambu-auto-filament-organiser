@@ -109,7 +109,7 @@
               "month_summary": "Monthly print summary",
               "maint": "Printer maintenance due",
               "stock_check": "Time to weigh spools",
-              "gcode": "Sliced file not found"
+              "gcode": "Print without grams"
             }
           }
         }
@@ -155,7 +155,7 @@
         "month_summary": "Monthly print summary",
         "maint": "Printer maintenance due",
         "stock_check": "Time to weigh spools",
-        "gcode": "Sliced file not found"
+        "gcode": "Print without grams"
       }
     },
     "print_state": {

@@ -109,7 +109,7 @@
               "month_summary": "Mesačný súhrn tlače",
               "maint": "Údržba tlačiarne je na rade",
               "stock_check": "Čas odvážiť cievky",
-              "gcode": "Slicovaný súbor sa nenašiel"
+              "gcode": "Tlač bez gramov"
             }
           }
         }
@@ -155,7 +155,7 @@
         "month_summary": "Mesačný súhrn tlače",
         "maint": "Údržba tlačiarne je na rade",
         "stock_check": "Čas odvážiť cievky",
-        "gcode": "Slicovaný súbor sa nenašiel"
+        "gcode": "Tlač bez gramov"
       }
     },
     "print_state": {

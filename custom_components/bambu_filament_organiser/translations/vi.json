@@ -109,7 +109,7 @@
               "month_summary": "Tóm tắt in hàng tháng",
               "maint": "Đến hạn bảo trì máy in",
               "stock_check": "Đến lúc cân các cuộn",
-              "gcode": "Không tìm thấy tệp đã cắt lớp"
+              "gcode": "Bản in không có số gam"
             }
           }
         }
@@ -155,7 +155,7 @@
         "month_summary": "Tóm tắt in hàng tháng",
         "maint": "Đến hạn bảo trì máy in",
         "stock_check": "Đến lúc cân các cuộn",
-        "gcode": "Không tìm thấy tệp đã cắt lớp"
+        "gcode": "Bản in không có số gam"
       }
     },
     "print_state": {

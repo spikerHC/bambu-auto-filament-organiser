@@ -109,7 +109,7 @@
               "month_summary": "Månatlig utskriftssammanfattning",
               "maint": "Skrivarunderhåll är aktuellt",
               "stock_check": "Dags att väga spolar",
-              "gcode": "Slicad fil hittades inte"
+              "gcode": "Utskrift utan gram"
             }
           }
         }
@@ -155,7 +155,7 @@
         "month_summary": "Månatlig utskriftssammanfattning",
         "maint": "Skrivarunderhåll är aktuellt",
         "stock_check": "Dags att väga spolar",
-        "gcode": "Slicad fil hittades inte"
+        "gcode": "Utskrift utan gram"
       }
     },
     "print_state": {

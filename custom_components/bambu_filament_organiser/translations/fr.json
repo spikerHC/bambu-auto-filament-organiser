@@ -109,7 +109,7 @@
               "month_summary": "Récapitulatif mensuel des impressions",
               "maint": "Entretien de l'imprimante à faire",
               "stock_check": "Il est temps de peser les bobines",
-              "gcode": "Fichier découpé introuvable"
+              "gcode": "Impression sans grammes"
             }
           }
         }
@@ -155,7 +155,7 @@
         "month_summary": "Récapitulatif mensuel des impressions",
         "maint": "Entretien de l'imprimante à faire",
         "stock_check": "Il est temps de peser les bobines",
-        "gcode": "Fichier découpé introuvable"
+        "gcode": "Impression sans grammes"
       }
     },
     "print_state": {
