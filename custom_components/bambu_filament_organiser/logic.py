@@ -1414,7 +1414,14 @@ def report(month: str, printers: list[tuple[str, list[dict]]], projects: dict, m
 
 SLICE_INFO = "Metadata/slice_info.config"
 SLICE_INFO_MAX = 2 * 1024 * 1024
-_PLATE_RE = re.compile(r"plate[\s_\-]*(\d+)", re.I)
+_PLATE_RE = re.compile(r"(?<![^\W_])plate[\s_\-]*(\d+)", re.I)  # "plate" at the start of a word ("Nameplate 3" has none)
+_PLATE_END_RE = re.compile(r"(?:(?<![^\W_])|[\s_\-]+)plate[\s_\-]*\d+$")
+_EXT_RANK = {".gcode.3mf": 0, ".gcode": 1, ".3mf": 2}  # on equal names: the sliced file before the plain gcode before a project file
+
+
+def _ext_rank(name: Any) -> int:
+    n = str(name or "").lower()
+    return next((r for e, r in _EXT_RANK.items() if n.endswith(e)), 3)
 
 
 def read_3mf(path: Any) -> dict[str, Any]:
@@ -1424,9 +1431,20 @@ def read_3mf(path: Any) -> dict[str, Any]:
             info = zf.getinfo(SLICE_INFO)
             if info.file_size > SLICE_INFO_MAX:
                 return {}
-            root = ElementTree.fromstring(zf.read(info))
-    except (OSError, KeyError, ValueError, zipfile.BadZipFile, ElementTree.ParseError, RuntimeError, NotImplementedError):
+            with zf.open(info) as fh:
+                raw = fh.read(SLICE_INFO_MAX + 1)
+            if len(raw) > SLICE_INFO_MAX:
+                return {}
+            root = ElementTree.fromstring(raw)
+    except Exception:  # noqa: BLE001 - a damaged file (bad zip, CRC, XML, zlib ...) must never stop a print from being recorded
         return {}
+    try:
+        return _plates_of(root)
+    except Exception:  # noqa: BLE001
+        return {}
+
+
+def _plates_of(root: Any) -> dict[str, Any]:
     plates: list[dict[str, Any]] = []
     for n, plate in enumerate(root.iter("plate"), 1):
         meta = {m.get("key"): m.get("value") for m in plate.findall("metadata")}
@@ -1456,7 +1474,7 @@ def read_3mf(path: Any) -> dict[str, Any]:
     return {"plates": plates} if plates else {}
 
 
-GCODE_PART = 64 * 1024
+GCODE_PART = 256 * 1024
 _TIME_PARTS = {"d": 86400, "h": 3600, "m": 60, "s": 1}
 
 
@@ -1468,7 +1486,7 @@ def _gcode_seconds(text: str) -> float | None:
 def read_gcode(path: Any) -> dict[str, Any]:
     """The same structure as read_3mf (one plate) from a plain .gcode of Bambu Studio/Orca; {} when it cannot be read.
 
-    Only the first and last 64 KB are read: the header block is at the top, the settings at the end."""
+    Only the first and last 256 KB are read: the header block is at the top, the settings at the end."""
     try:
         with open(path, "rb") as f:
             size = f.seek(0, 2)
@@ -1478,15 +1496,20 @@ def read_gcode(path: Any) -> dict[str, Any]:
             if size > GCODE_PART:
                 f.seek(max(GCODE_PART, size - GCODE_PART))
                 tail = f.read(GCODE_PART)
-    except OSError:
+        text = (head + b"\n" + tail).decode("utf-8", "ignore")
+        return _gcode_plate(text)
+    except Exception:  # noqa: BLE001
         return {}
-    text = (head + b"\n" + tail).decode("utf-8", "ignore")
 
+
+def _gcode_plate(text: str) -> dict[str, Any]:
     def field(key: str) -> str | None:
         m = re.search(rf"^;\s*{key}\s*[:=]\s*(.*)$", text, re.I | re.M)
         return m.group(1).strip() if m else None
 
-    weights = [num(x) for x in (field(r"total filament weight \[g\]") or "").split(",")]
+    # Bambu Studio: total filament weight [g]; Orca: filament used [g] (one value per filament) or total filament used [g]
+    raw = field(r"total filament weight \[g\]") or field(r"filament used \[g\]") or field(r"total filament used \[g\]") or ""
+    weights = [num(x) for x in re.split(r"[,;]", raw)]
     types = [x.strip() for x in (field("filament_type") or "").split(";")]
     colors = [x.strip() for x in (field("filament_colou?r") or "").split(";")]
     filaments = []
@@ -1514,19 +1537,19 @@ def read_sliced(path: Any) -> dict[str, Any]:
 
 
 def plate_from_name(name: Any) -> int | None:
-    """3 from 'Benchy Plate 3', 'benchy_plate_3' or 'plate3'."""
+    """3 from 'Benchy Plate 3', 'benchy_plate_3' or 'plate3'; None for 'Nameplate 3'."""
     m = _PLATE_RE.search(str(name or ""))
     return int(m.group(1)) if m and int(m.group(1)) > 0 else None
 
 
 def _file_key(name: Any, strip_plate: bool) -> str:
-    s = str(name or "").replace("\\", "/").rsplit("/", 1)[-1].lower().strip()
+    s = unicodedata.normalize("NFC", str(name or "")).replace("\\", "/").rsplit("/", 1)[-1].lower().strip()
     for ext in (".gcode.3mf", ".3mf", ".gcode"):
         if s.endswith(ext):
             s = s[: -len(ext)]
             break
     if strip_plate:
-        s = re.sub(r"[\s_\-]*plate[\s_\-]*\d+$", "", s)
+        s = _PLATE_END_RE.sub("", s)
     return re.sub(r"[\W_]+", " ", s).strip()
 
 
@@ -1550,17 +1573,26 @@ def _prefix_len(a: str, b: str) -> int:
     return len(short)
 
 
+def _prefer_ext(name: str, files: list[str]) -> str:
+    """Of the files that differ from `name` only by the extension, the best one (.gcode.3mf, .gcode, .3mf)."""
+    key = _file_key(name, False)
+    same = [f for f in files if _file_key(f, False) == key]
+    return min(same, key=_ext_rank) if same else name
+
+
 def match_3mf(
     files: list[str],
     task_name: Any,
     gcode_name: Any,
     predictions: dict[str, Any] | None = None,
     duration_s: Any = None,
+    exact_only: bool = False,
 ) -> str | None:
     """The file in the folder that belongs to this print: by the file name the printer reports (not a generic one), then by the task name.
 
     Exact (normalised) name first, then one name being the beginning of the other (Bambu Studio shortens names); the longest common
-    beginning wins, a tie goes to the file whose predicted time is closest to the real one, else the first in the list (newest)."""
+    beginning wins, a tie goes to the file whose predicted time is closest to the real one, else the first in the list (newest).
+    On equal names .gcode.3mf comes before .gcode before .3mf. `exact_only` skips the beginning match (1.6.2)."""
     names = [task_name] if str(task_name or "").strip() else []
     if str(gcode_name or "").strip() and not _generic_gcode_name(gcode_name):
         names.insert(0, gcode_name)
@@ -1569,9 +1601,11 @@ def match_3mf(
             key = _file_key(name, strip)
             if not key:
                 continue
-            for f in sorted(files):
+            for f in sorted(files, key=lambda x: (_ext_rank(x), x)):
                 if _file_key(f, strip) == key:
                     return f
+    if exact_only:
+        return None
     best: list[tuple[int, int, str]] = []
     for name in names:
         for strip in (False, True):
@@ -1592,8 +1626,8 @@ def match_3mf(
             pred = num(predictions.get(item[1]))
             return (abs(pred - real) / real if pred else math.inf, item[0])
 
-        return min(tied, key=diff)[1]
-    return tied[0][1]
+        return _prefer_ext(min(tied, key=diff)[1], files)
+    return _prefer_ext(tied[0][1], files)
 
 
 def pick_by_time(

@@ -2,12 +2,16 @@
 
 from __future__ import annotations
 
+import os
+from unittest.mock import patch
+
 import pytest
 
 from homeassistant import config_entries
 from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType
 from homeassistant.exceptions import ServiceValidationError
+from homeassistant.util import dt as dt_util
 
 from custom_components.bambu_filament_organiser.const import DOMAIN
 
@@ -1324,12 +1328,11 @@ async def test_print_hours_and_maintenance(hass: HomeAssistant, bambu) -> None:
 
 
 async def test_projects_report_and_weighed(hass: HomeAssistant, bambu) -> None:
-    from datetime import date
 
     entry = await setup(hass, bambu)
     mgr = entry.runtime_data
     sp = (await svc(hass, "add_spool", {"brand": "Bambu Lab", "material": "PLA", "color_name": "Čierna", "color": [0, 0, 0], "remaining_g": 800, "price": 20, "slot": "1"}, True))["spool"]
-    today = date.today().isoformat()
+    today = dt_util.now().date().isoformat()
     assert sp["weighed"] == today
     proj = (await svc(hass, "save_project", {"name": "Lamp", "customer": "Anna", "pieces": 2, "extra": 1.5, "margin": 50, "active": True}, True))["project"]
     assert proj["id"] and mgr.data["active_project"] == proj["id"]
@@ -1373,7 +1376,6 @@ async def test_projects_report_and_weighed(hass: HomeAssistant, bambu) -> None:
 
 
 async def test_stock_check_and_old_store(hass: HomeAssistant, bambu, hass_storage) -> None:
-    from datetime import date
 
     entry = await setup(hass, bambu)
     mgr = entry.runtime_data
@@ -1381,14 +1383,14 @@ async def test_stock_check_and_old_store(hass: HomeAssistant, bambu, hass_storag
     await svc(hass, "update_spool", {"spool": sp["id"], "weighed": "2020-01-01"})
     await mgr.inv._fm_daily()
     await hass.async_block_till_done()
-    assert mgr.data["stock_notified"] == date.today().isoformat()
+    assert mgr.data["stock_notified"] == dt_util.now().date().isoformat()
     assert "bambu_filament_organiser_stock_check" in notes(hass)
     # a store from before 1.5 loads: spools get today as weighed once, projects and hours default
     from custom_components.bambu_filament_organiser.manager import Inventory
 
     data = {"spools": {"a": {"id": "a", "code": "X", "material": "PLA", "remaining_g": 5}}}
     Inventory._fill_defaults(data)
-    assert data["spools"]["a"]["weighed"] == date.today().isoformat() and data["projects"] == {} and data["weighed_v"] == 1
+    assert data["spools"]["a"]["weighed"] == dt_util.now().date().isoformat() and data["projects"] == {} and data["weighed_v"] == 1
     data["spools"]["a"]["weighed"] = ""
     Inventory._fill_defaults(data)  # only once
     assert data["spools"]["a"]["weighed"] == ""
@@ -1584,12 +1586,46 @@ async def test_missing_file_then_pick_one(hass: HomeAssistant, bambu, tmp_path) 
     assert not any(k.startswith("bambu_filament_organiser_gcode_") for k in notes(hass))
 
 
-async def test_zero_gram_print_stays_out_of_history_without_option(hass: HomeAssistant, bambu) -> None:
+async def test_zero_gram_print_is_kept_as_missing_without_option(hass: HomeAssistant, bambu) -> None:
+    # issue #26: a print started from the printer screen reports 0 g; without a folder it still lands in the history
     entry = await setup(hass, bambu)
+    await svc(hass, "add_spool", {"material": "PLA", "color_name": "Čierna", "color": "#000000", "remaining_g": 800, "slot": "1"})
+    mgr = entry.runtime_data
     await print_without_grams(hass, "Benchy")
-    assert entry.runtime_data.data["prints"] == []
+    assert len(mgr.data["prints"]) == 1
+    rec = mgr.data["prints"][0]
+    assert rec["missing"] is True and rec["total_g"] == 0 and rec["name"] == "Benchy"
+    assert "gcode_offer" not in mgr.data or rec["id"] not in mgr.data["gcode_offer"]
+    note = notes(hass).get("bambu_filament_organiser_gcode_" + rec["id"])
+    assert note and "Print without grams" in note["title"] and "Benchy" in note["message"]
+    assert sum(m["prints"] for m in mgr.data["months"].values()) == 1
+    assert hass.states.get("sensor.filament_print_count").state == "0"
+    assert mgr.snapshot_for_panel()["gcode_on"] is False
     with pytest.raises(ServiceValidationError):
-        await svc(hass, "edit_print", {"print_id": "x", "file": "a.3mf"})
+        await svc(hass, "edit_print", {"print_id": rec["id"], "file": "a.3mf"})
+
+    # the grams typed in later: the spool loses them, the print counts once
+    await svc(hass, "edit_print", {"print_id": rec["id"], "parts": [{"slot": "1", "spool": mgr.data["slots"]["1"], "grams": 4.9}]})
+    await hass.async_block_till_done()
+    rec = mgr.data["prints"][0]
+    assert "missing" not in rec and rec["total_g"] == 4.9
+    assert float(hass.states.get("sensor.filament_slot_1").state) == 795.1
+    assert hass.states.get("sensor.filament_print_count").state == "1"
+    assert sum(m["prints"] for m in mgr.data["months"].values()) == 1
+    assert "bambu_filament_organiser_gcode_" + rec["id"] not in notes(hass)
+
+
+async def test_zero_gram_print_cancelled_at_zero_stays_out_of_history(hass: HomeAssistant, bambu) -> None:
+    entry = await setup(hass, bambu)
+    hass.states.async_set(P + "stav_tlace", "prepare")
+    await hass.async_block_till_done()
+    hass.states.async_set(P + "nazov_ulohy", "Nope")
+    hass.states.async_set(P + "stav_tlace", "running")
+    hass.states.async_set(P + "priebeh_tlace", "0")
+    await hass.async_block_till_done()
+    hass.states.async_set(P + "stav_tlace", "failed")
+    await hass.async_block_till_done()
+    assert entry.runtime_data.data["prints"] == []
 
 
 async def test_gcode_dir_option_is_checked(hass: HomeAssistant, bambu, tmp_path) -> None:
@@ -1601,3 +1637,283 @@ async def test_gcode_dir_option_is_checked(hass: HomeAssistant, bambu, tmp_path)
     hass.config.allowlist_external_dirs.add(str(tmp_path))
     result = await hass.config_entries.options.async_configure(result["flow_id"], {**base, "gcode_dir": str(tmp_path)})
     assert result["type"] is FlowResultType.CREATE_ENTRY and result["data"]["gcode_dir"] == str(tmp_path)
+
+
+async def _after_last_print(hass, grams):
+    """A print of `grams` ends; the printer then keeps showing its grams and 100 % until the next print."""
+    await _print(hass, grams=grams, name="Previous")
+    await _finish(hass)
+    hass.states.async_set(P + "vaha_tlace", str(grams), {"AMS 1 Tray 1": grams, "unit_of_measurement": "g"})
+    hass.states.async_set(P + "priebeh_tlace", "100")
+    await hass.async_block_till_done()
+
+
+async def _screen_print(hass):
+    """Print from the touchscreen: the status changes first, the sensor shows 0 g a moment later and stays 0."""
+    hass.states.async_set(P + "stav_tlace", "prepare")
+    await hass.async_block_till_done()
+    hass.states.async_set(P + "nazov_ulohy", "Big")
+    hass.states.async_set(P + "vaha_tlace", "0", {"unit_of_measurement": "g"})
+    hass.states.async_set(P + "stav_tlace", "running")
+    hass.states.async_set(P + "priebeh_tlace", "50")
+    await hass.async_block_till_done()
+    hass.states.async_set(P + "priebeh_tlace", "100")
+    hass.states.async_set(P + "stav_tlace", "finish")
+    await hass.async_block_till_done()
+
+
+async def test_stale_weight_of_last_print_is_not_taken_with_file(hass: HomeAssistant, bambu, tmp_path) -> None:
+    make_3mf(tmp_path / "Big.gcode.3mf", [(1, 600, [("PLA", "#000000", 59.77)])])
+    entry = await setup(hass, bambu, {"gcode_dir": str(tmp_path)})
+    await svc(hass, "add_spool", {"material": "PLA", "color_name": "Čierna", "color": "#000000", "remaining_g": 800, "slot": "1"})
+    await _after_last_print(hass, 3.46)
+    assert float(hass.states.get("sensor.filament_slot_1").state) == 796.5
+    await _screen_print(hass)
+    rec = entry.runtime_data.data["prints"][0]
+    assert rec["source"] == {"file": "Big.gcode.3mf", "plate": 1} and rec["total_g"] == 59.77
+    assert float(hass.states.get("sensor.filament_slot_1").state) == pytest.approx(736.7, abs=0.1)
+
+
+async def test_stale_weight_of_last_print_is_not_taken_without_file_dir(hass: HomeAssistant, bambu) -> None:
+    entry = await setup(hass, bambu)
+    await svc(hass, "add_spool", {"material": "PLA", "color_name": "Čierna", "color": "#000000", "remaining_g": 800, "slot": "1"})
+    await _after_last_print(hass, 3.46)
+    await _screen_print(hass)
+    assert float(hass.states.get("sensor.filament_slot_1").state) == 796.5  # not reduced by 3.46 again
+    prints = entry.runtime_data.data["prints"]  # the first print, and this one waiting for its grams (1.6.2, issue #26)
+    assert len(prints) == 2 and prints[0].get("missing") and prints[0]["total_g"] == 0
+
+
+async def test_repeated_print_of_same_file_keeps_its_grams(hass: HomeAssistant, bambu, tmp_path) -> None:
+    # cloud print of the same file again: the sensor keeps the same 10 g through prepare and running
+    make_3mf(tmp_path / "Benchy.gcode.3mf", [(1, 600, [("PLA", "#000000", 99.0)])])
+    entry = await setup(hass, bambu, {"gcode_dir": str(tmp_path)})
+    await svc(hass, "add_spool", {"material": "PLA", "color_name": "Čierna", "color": "#000000", "remaining_g": 800, "slot": "1"})
+    await _after_last_print(hass, 10.0)
+    assert float(hass.states.get("sensor.filament_slot_1").state) == 790.0
+    hass.states.async_set(P + "stav_tlace", "prepare")
+    await hass.async_block_till_done()
+    hass.states.async_set(P + "nazov_ulohy", "Other name", {"ams_mapping": [{"ams": 0, "tray": 0}]})
+    hass.states.async_set(P + "stav_tlace", "running")
+    hass.states.async_set(P + "priebeh_tlace", "50")
+    await hass.async_block_till_done()
+    await _finish(hass)
+    assert float(hass.states.get("sensor.filament_slot_1").state) == 780.0
+    assert entry.runtime_data.data["prints"][0]["total_g"] == 10.0
+
+
+SPOOL1 = {"material": "PLA", "color_name": "Čierna", "color": "#000000", "remaining_g": 800, "slot": "1"}
+
+
+async def test_progress_reset_before_weight_is_cleared(hass: HomeAssistant, bambu, tmp_path) -> None:
+    """Touchscreen print: progress drops to 0 while the stale 3.46 g is still shown; the weight is cleared a moment later."""
+    make_3mf(tmp_path / "Unrelated name.gcode.3mf", [(1, 999999, [("PLA", "#000000", 59.77)])])
+    entry = await setup(hass, bambu, {"gcode_dir": str(tmp_path)})
+    await svc(hass, "add_spool", SPOOL1)
+    await _after_last_print(hass, 3.46)
+    hass.states.async_set(P + "priebeh_tlace", "0")
+    hass.states.async_set(P + "stav_tlace", "prepare")
+    await hass.async_block_till_done()
+    hass.states.async_set(P + "vaha_tlace", "0", {"unit_of_measurement": "g"})
+    await hass.async_block_till_done()
+    assert entry.runtime_data.data["job"]["total"] == 0
+    hass.states.async_set(P + "nazov_ulohy", "Big")
+    hass.states.async_set(P + "stav_tlace", "running")
+    hass.states.async_set(P + "priebeh_tlace", "50")
+    await hass.async_block_till_done()
+    hass.states.async_set(P + "priebeh_tlace", "100")
+    hass.states.async_set(P + "stav_tlace", "finish")
+    await hass.async_block_till_done()
+    rec = entry.runtime_data.data["prints"][0]
+    assert rec.get("missing") and rec["total_g"] == 0, rec
+    assert float(hass.states.get("sensor.filament_slot_1").state) == 796.5
+
+
+async def test_progress_reset_while_printing_then_weight_cleared(hass: HomeAssistant, bambu, tmp_path) -> None:
+    """The status is already running, progress is 0 and the stale grams are still there for a moment: they are taken back."""
+    entry = await setup(hass, bambu, {"gcode_dir": str(tmp_path)})
+    await svc(hass, "add_spool", SPOOL1)
+    await _after_last_print(hass, 3.46)
+    hass.states.async_set(P + "stav_tlace", "prepare")
+    await hass.async_block_till_done()
+    hass.states.async_set(P + "priebeh_tlace", "0")
+    hass.states.async_set(P + "stav_tlace", "running")
+    await hass.async_block_till_done()
+    assert entry.runtime_data.data["job"]["total"] == 3.46  # a repeated print looks the same at this point
+    hass.states.async_set(P + "vaha_tlace", "0", {"unit_of_measurement": "g"})
+    await hass.async_block_till_done()
+    job = entry.runtime_data.data["job"]
+    assert job["total"] == 0 and job["weights"] == {}
+
+
+async def test_prefix_file_does_not_override_printer_grams(hass: HomeAssistant, bambu, tmp_path) -> None:
+    """A repeated print: the printer's 10 g are right, the file 'Cube v2' only starts with the task name 'Cube'."""
+    make_3mf(tmp_path / "Cube v2.gcode.3mf", [(1, 600, [("PLA", "#000000", 99.0)])])
+    entry = await setup(hass, bambu, {"gcode_dir": str(tmp_path)})
+    await svc(hass, "add_spool", SPOOL1)
+    await _print(hass, grams=10.0, name="Cube")
+    await _finish(hass)
+    hass.states.async_set(P + "vaha_tlace", "10.0", {"AMS 1 Tray 1": 10.0, "unit_of_measurement": "g"})
+    hass.states.async_set(P + "priebeh_tlace", "100")
+    await hass.async_block_till_done()
+    await _print(hass, grams=10.0, name="Cube")
+    await _finish(hass)
+    rec = entry.runtime_data.data["prints"][0]
+    assert rec["total_g"] == 10.0 and "source" not in rec
+
+
+async def test_exact_file_replaces_clearly_different_stale_grams(hass: HomeAssistant, bambu, tmp_path) -> None:
+    make_3mf(tmp_path / "Big.gcode.3mf", [(1, 600, [("PLA", "#000000", 59.77)])])
+    entry = await setup(hass, bambu, {"gcode_dir": str(tmp_path)})
+    await svc(hass, "add_spool", SPOOL1)
+    await _after_last_print(hass, 3.46)
+    hass.states.async_set(P + "stav_tlace", "prepare")
+    await hass.async_block_till_done()
+    hass.states.async_set(P + "nazov_ulohy", "Big")
+    hass.states.async_set(P + "priebeh_tlace", "0")
+    hass.states.async_set(P + "stav_tlace", "running")
+    hass.states.async_set(P + "priebeh_tlace", "50")
+    await hass.async_block_till_done()
+    assert entry.runtime_data.data["job"]["total"] == 3.46
+    hass.states.async_set(P + "priebeh_tlace", "100")
+    hass.states.async_set(P + "stav_tlace", "finish")  # the weight never went to 0
+    await hass.async_block_till_done()
+    rec = entry.runtime_data.data["prints"][0]
+    assert rec["total_g"] == 59.77 and rec["source"] == {"file": "Big.gcode.3mf", "plate": 1}
+
+
+async def _corrupt_3mf(path):
+    import zipfile as zf
+
+    xml = b"<config>" + b'<plate><metadata key="index" value="1"/></plate>' * 3000 + b"</config>"
+    with zf.ZipFile(path, "w", zf.ZIP_DEFLATED) as z:
+        z.writestr("Metadata/slice_info.config", xml)
+    data = bytearray(path.read_bytes())
+    for i in range(60, 200):
+        data[i] ^= 0x5A
+    path.write_bytes(data)
+
+
+async def test_corrupt_file_does_not_lose_the_print(hass: HomeAssistant, bambu, tmp_path) -> None:
+    make_3mf(tmp_path / "Big.gcode.3mf", [(1, 600, [("PLA", "#000000", 59.77)])])
+    await _corrupt_3mf(tmp_path / "Bad.gcode.3mf")
+    entry = await setup(hass, bambu, {"gcode_dir": str(tmp_path)})
+    await svc(hass, "add_spool", SPOOL1)
+    await print_without_grams(hass, "Big")
+    assert entry.runtime_data.data["prints"][0]["total_g"] == 59.77
+    # nothing readable at all and the lookup itself fails: the print is still recorded as missing
+    (tmp_path / "Big.gcode.3mf").unlink()
+    with patch.object(type(entry.runtime_data), "_split_from_file", side_effect=OSError("boom")):
+        await print_without_grams(hass, "Again")
+    rec = entry.runtime_data.data["prints"][0]
+    assert rec["name"] == "Again" and rec["missing"] is True and entry.runtime_data.data["job"] is None
+
+
+async def test_project_3mf_does_not_shadow_sliced_file(hass: HomeAssistant, bambu, tmp_path) -> None:
+    import zipfile as zf
+
+    make_3mf(tmp_path / "Big.gcode.3mf", [(1, 600, [("PLA", "#000000", 59.77)])])
+    with zf.ZipFile(tmp_path / "Big.3mf", "w") as z:
+        z.writestr("Metadata/slice_info.config", "<config><header/></config>")
+    entry = await setup(hass, bambu, {"gcode_dir": str(tmp_path)})
+    await svc(hass, "add_spool", SPOOL1)
+    await print_without_grams(hass, "Big")
+    rec = entry.runtime_data.data["prints"][0]
+    assert rec["total_g"] == 59.77 and rec["source"] == {"file": "Big.gcode.3mf", "plate": 1}
+
+
+async def test_sliced_file_beats_gcode_beats_project_on_same_name(hass: HomeAssistant, bambu, tmp_path) -> None:
+    (tmp_path / "Big.gcode").write_text("; total filament weight [g] : 5\n")
+    make_3mf(tmp_path / "Big.3mf", [(1, 600, [("PLA", "#000000", 7.0)])])
+    entry = await setup(hass, bambu, {"gcode_dir": str(tmp_path)})
+    await svc(hass, "add_spool", SPOOL1)
+    await print_without_grams(hass, "Big")
+    assert entry.runtime_data.data["prints"][0]["source"]["file"] == "Big.gcode"
+
+
+async def test_nfd_task_name_matches_nfc_file(hass: HomeAssistant, bambu, tmp_path) -> None:
+    import unicodedata
+
+    make_3mf(tmp_path / unicodedata.normalize("NFC", "Držiak kábla.gcode.3mf"), [(1, 600, [("PLA", "#000000", 12.5)])])
+    entry = await setup(hass, bambu, {"gcode_dir": str(tmp_path)})
+    await svc(hass, "add_spool", SPOOL1)
+    await print_without_grams(hass, unicodedata.normalize("NFD", "Držiak kábla"))
+    rec = entry.runtime_data.data["prints"][0]
+    assert rec["total_g"] == 12.5 and not rec.get("missing")
+
+
+async def test_scan_skips_odd_names(tmp_path) -> None:
+    from custom_components.bambu_filament_organiser.manager import FilamentManager
+
+    make_3mf(tmp_path / "ok.gcode.3mf", [(1, 60, [("PLA", "#000000", 1.0)])])
+    bad = os.fsencode(str(tmp_path)) + b"/bad\xff.gcode.3mf"
+    with open(bad, "wb") as f:
+        f.write(b"x")
+    assert [n for n, _ in FilamentManager._scan_3mf(str(tmp_path))] == ["ok.gcode.3mf"]
+
+
+async def test_missing_print_uses_spools_of_the_time(hass: HomeAssistant, bambu, tmp_path) -> None:
+    make_3mf(tmp_path / "Later.gcode.3mf", [(1, 600, [("PLA", "#000000", 20.0)])])
+    entry = await setup(hass, bambu, {"gcode_dir": str(tmp_path)})
+    mgr = entry.runtime_data
+    first = (await svc(hass, "add_spool", SPOOL1))
+    await print_without_grams(hass, "Unknown")
+    rec = mgr.data["prints"][0]
+    assert rec["missing"] and rec["slots"] == {"1": mgr.data["slots"]["1"]}
+    old_id = rec["slots"]["1"]
+    await svc(hass, "add_spool", {**SPOOL1, "remaining_g": 500})  # a new spool goes into slot 1 afterwards
+    assert mgr.data["slots"]["1"] != old_id
+    await svc(hass, "edit_print", {"print_id": rec["id"], "file": "Later.gcode.3mf"})
+    assert mgr.data["spools"][old_id]["remaining_g"] == 780.0
+    assert mgr.data["prints"][0]["parts"][0]["spool_id"] == old_id
+
+
+async def test_edit_missing_print_by_hand_counts_once(hass: HomeAssistant, bambu, tmp_path) -> None:
+    make_3mf(tmp_path / "Other.gcode.3mf", [(1, 3000, [("PLA", "#000000", 40.0)])])
+    entry = await setup(hass, bambu, {"gcode_dir": str(tmp_path)})
+    mgr = entry.runtime_data
+    await svc(hass, "add_spool", SPOOL1)
+    events = []
+    hass.bus.async_listen("bambu_filament_organiser_print_recorded", events.append)
+    await print_without_grams(hass, "Unknown")
+    rec = mgr.data["prints"][0]
+    assert any(k.startswith("bambu_filament_organiser_gcode_") for k in notes(hass))
+    spool_id = mgr.data["slots"]["1"]
+    await svc(hass, "edit_print", {"print_id": rec["id"], "parts": [{"slot": "1", "spool": spool_id, "grams": 15}]})
+    await hass.async_block_till_done()
+    rec = mgr.data["prints"][0]
+    assert "missing" not in rec and rec["total_g"] == 15 and mgr.data["print_count"] == 1 and len(events) == 1
+    assert rec["id"] not in mgr.data["gcode_offer"] and not any(k.startswith("bambu_filament_organiser_gcode_") for k in notes(hass))
+    # editing again does not count again
+    await svc(hass, "edit_print", {"print_id": rec["id"], "parts": [{"slot": "1", "spool": spool_id, "grams": 16}]})
+    assert mgr.data["print_count"] == 1 and len(events) == 1
+    assert mgr.data["months"] and sum(m["prints"] for m in mgr.data["months"].values()) == 1
+
+
+async def test_file_choice_applies_result_state(hass: HomeAssistant, bambu, tmp_path) -> None:
+    make_3mf(tmp_path / "Other.gcode.3mf", [(1, 3000, [("PLA", "#000000", 40.0)])])
+    entry = await setup(hass, bambu, {"gcode_dir": str(tmp_path)})
+    mgr = entry.runtime_data
+    await svc(hass, "add_spool", SPOOL1)
+    await print_without_grams(hass, "Unknown")
+    rec = mgr.data["prints"][0]
+    await svc(hass, "edit_print", {"print_id": rec["id"], "file": "Other.gcode.3mf", "state": "failed"})
+    rec = mgr.data["prints"][0]
+    assert rec["state"] == "failed" and rec["total_g"] == 40.0 and rec["source"]["file"] == "Other.gcode.3mf"
+
+
+async def test_revert_without_id_skips_missing_and_cleans_offer(hass: HomeAssistant, bambu, tmp_path) -> None:
+    entry = await setup(hass, bambu, {"gcode_dir": str(tmp_path)})
+    mgr = entry.runtime_data
+    await svc(hass, "add_spool", SPOOL1)
+    await _print(hass, grams=10.0, name="Real")
+    await _finish(hass)
+    await print_without_grams(hass, "Unknown")
+    miss = mgr.data["prints"][0]
+    assert miss["missing"] and hass.states.get("sensor.filament_last_print").attributes["missing"] is True
+    await svc(hass, "revert_print", {})
+    assert mgr.data["prints"][1].get("reverted") and not miss.get("reverted")
+    assert float(hass.states.get("sensor.filament_slot_1").state) == 800.0
+    await svc(hass, "revert_print", {"print_id": miss["id"]})
+    assert miss["reverted"] and miss["id"] not in mgr.data["gcode_offer"]
+    assert not any(k.startswith("bambu_filament_organiser_gcode_") for k in notes(hass))

@@ -109,7 +109,7 @@
               "month_summary": "Mjesečni sažetak ispisa",
               "maint": "Potrebno održavanje pisača",
               "stock_check": "Vrijeme je za vaganje kolutova",
-              "gcode": "Izrezana datoteka nije pronađena"
+              "gcode": "Ispis bez grama"
             }
           }
         }
@@ -155,7 +155,7 @@
         "month_summary": "Mjesečni sažetak ispisa",
         "maint": "Potrebno održavanje pisača",
         "stock_check": "Vrijeme je za vaganje kolutova",
-        "gcode": "Izrezana datoteka nije pronađena"
+        "gcode": "Ispis bez grama"
       }
     },
     "print_state": {

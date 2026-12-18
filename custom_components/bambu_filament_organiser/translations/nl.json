@@ -109,7 +109,7 @@
               "month_summary": "Maandelijks printoverzicht",
               "maint": "Printeronderhoud nodig",
               "stock_check": "Tijd om spoelen te wegen",
-              "gcode": "Geslicet bestand niet gevonden"
+              "gcode": "Print zonder grammen"
             }
           }
         }
@@ -155,7 +155,7 @@
         "month_summary": "Maandelijks printoverzicht",
         "maint": "Printeronderhoud nodig",
         "stock_check": "Tijd om spoelen te wegen",
-        "gcode": "Geslicet bestand niet gevonden"
+        "gcode": "Print zonder grammen"
       }
     },
     "print_state": {

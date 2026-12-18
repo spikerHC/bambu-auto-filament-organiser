@@ -183,6 +183,7 @@ class LastPrintSensor(FilamentEntity, SensorEntity):
             "result": last.get("state"),
             "parts": last.get("parts"),
             "unassigned_g": last.get("unassigned_g"),
+            "missing": bool(last.get("missing")),
             "cost": last.get("cost"),
             "tracking": job is not None,
             "tracking_name": (job or {}).get("name"),

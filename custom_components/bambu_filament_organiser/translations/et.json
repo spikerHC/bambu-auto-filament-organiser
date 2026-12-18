@@ -109,7 +109,7 @@
               "month_summary": "Igakuine printide kokkuvõte",
               "maint": "Printeri hooldus on vajalik",
               "stock_check": "Aeg poole kaaluda",
-              "gcode": "Lõigatud faili ei leitud"
+              "gcode": "Print ilma grammideta"
             }
           }
         }
@@ -155,7 +155,7 @@
         "month_summary": "Igakuine printide kokkuvõte",
         "maint": "Printeri hooldus on vajalik",
         "stock_check": "Aeg poole kaaluda",
-        "gcode": "Lõigatud faili ei leitud"
+        "gcode": "Print ilma grammideta"
       }
     },
     "print_state": {

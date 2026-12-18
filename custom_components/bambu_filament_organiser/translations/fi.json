@@ -109,7 +109,7 @@
               "month_summary": "Kuukausittainen tulostusyhteenveto",
               "maint": "Tulostimen huolto erääntyy",
               "stock_check": "Aika punnita kelat",
-              "gcode": "Viipaloitua tiedostoa ei löytynyt"
+              "gcode": "Tulostus ilman grammoja"
             }
           }
         }
@@ -155,7 +155,7 @@
         "month_summary": "Kuukausittainen tulostusyhteenveto",
         "maint": "Tulostimen huolto erääntyy",
         "stock_check": "Aika punnita kelat",
-        "gcode": "Viipaloitua tiedostoa ei löytynyt"
+        "gcode": "Tulostus ilman grammoja"
       }
     },
     "print_state": {

@@ -109,7 +109,7 @@
               "month_summary": "Mēneša drukas kopsavilkums",
               "maint": "Jāveic printera apkope",
               "stock_check": "Laiks nosvērt spoles",
-              "gcode": "Sagrieztais fails nav atrasts"
+              "gcode": "Druka bez gramiem"
             }
           }
         }
@@ -155,7 +155,7 @@
         "month_summary": "Mēneša drukas kopsavilkums",
         "maint": "Jāveic printera apkope",
         "stock_check": "Laiks nosvērt spoles",
-        "gcode": "Sagrieztais fails nav atrasts"
+        "gcode": "Druka bez gramiem"
       }
     },
     "print_state": {

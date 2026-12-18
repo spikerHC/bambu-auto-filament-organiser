@@ -109,7 +109,7 @@
               "month_summary": "Rezumat lunar al imprimărilor",
               "maint": "Întreținerea imprimantei este scadentă",
               "stock_check": "Este timpul să cântărești bobinele",
-              "gcode": "Fișierul tăiat nu a fost găsit"
+              "gcode": "Imprimare fără grame"
             }
           }
         }
@@ -155,7 +155,7 @@
         "month_summary": "Rezumat lunar al imprimărilor",
         "maint": "Întreținerea imprimantei este scadentă",
         "stock_check": "Este timpul să cântărești bobinele",
-        "gcode": "Fișierul tăiat nu a fost găsit"
+        "gcode": "Imprimare fără grame"
       }
     },
     "print_state": {

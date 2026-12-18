@@ -109,7 +109,7 @@
               "month_summary": "每月列印彙總",
               "maint": "印表機需要保養",
               "stock_check": "該稱重料盤了",
-              "gcode": "找不到已切片檔案"
+              "gcode": "列印無克數"
             }
           }
         }
@@ -155,7 +155,7 @@
         "month_summary": "每月列印彙總",
         "maint": "印表機需要保養",
         "stock_check": "該稱重料盤了",
-        "gcode": "找不到已切片檔案"
+        "gcode": "列印無克數"
       }
     },
     "print_state": {

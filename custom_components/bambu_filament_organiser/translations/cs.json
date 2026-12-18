@@ -109,7 +109,7 @@
               "month_summary": "Měsíční souhrn tisku",
               "maint": "Údržba tiskárny je na řadě",
               "stock_check": "Čas zvážit cívky",
-              "gcode": "Slicovaný soubor nenalezen"
+              "gcode": "Tisk bez gramů"
             }
           }
         }
@@ -155,7 +155,7 @@
         "month_summary": "Měsíční souhrn tisku",
         "maint": "Údržba tiskárny je na řadě",
         "stock_check": "Čas zvážit cívky",
-        "gcode": "Slicovaný soubor nenalezen"
+        "gcode": "Tisk bez gramů"
       }
     },
     "print_state": {

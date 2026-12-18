@@ -109,7 +109,7 @@
               "month_summary": "Mesečni rezime štampe",
               "maint": "Potrebno je održavanje štampača",
               "stock_check": "Vreme je za vaganje kalemova",
-              "gcode": "Isečena datoteka nije pronađena"
+              "gcode": "Štampa bez grama"
             }
           }
         }
@@ -155,7 +155,7 @@
         "month_summary": "Mesečni rezime štampe",
         "maint": "Potrebno je održavanje štampača",
         "stock_check": "Vreme je za vaganje kalemova",
-        "gcode": "Isečena datoteka nije pronađena"
+        "gcode": "Štampa bez grama"
       }
     },
     "print_state": {

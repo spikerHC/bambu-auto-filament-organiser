@@ -154,7 +154,7 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
         if not call.data.get("printer"):
             mgr = next((m for m in get_inventory(hass).printers() if any(r["id"] == print_id for r in m.data["prints"])), mgr)
         if call.data.get("file"):
-            rec = await mgr.async_print_from_file(print_id, call.data["file"], call.data.get("plate"))
+            rec = await mgr.async_print_from_file(print_id, call.data["file"], call.data.get("plate"), call.data.get("state"))
         elif "parts" in call.data:
             rec = await mgr.async_edit_print(print_id, call.data["parts"], call.data.get("state"))
         else:

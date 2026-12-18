@@ -1984,6 +1984,11 @@ class FilamentOrganiserCard extends HTMLElement {
     const slots = d.slots || {}, active = (d.spools || []).filter(isActive);
     // a part without a spool gets the spool now in its slot as a suggestion
     const rows = (p.parts || []).map(x => ({slot: x.slot || "", spool: x.spool_id || "", code: x.code || "", grams: x.grams}));
+    // a print still waiting for its grams (1.6.2): one row per slot that printed, to type the grams by hand
+    if (p.missing && !rows.length) {
+      const was = p.slots || {};
+      (p.active?.length ? p.active : [""]).forEach(s => rows.push({slot: s, spool: was[s] && this.spool(was[s]) ? was[s] : "", code: "", grams: 0}));
+    }
     const suggest = rows.filter(r => !r.spool && r.slot && slots[r.slot]?.spool_id && this.spool(slots[r.slot].spool_id));
     suggest.forEach(r => { r.spool = slots[r.slot].spool_id; });
     const loose = Math.round(((p.unassigned_g || 0) - rows.filter(x => !x.spool).reduce((a, x) => a + x.grams, 0)) * 100) / 100;
@@ -2003,6 +2008,8 @@ class FilamentOrganiserCard extends HTMLElement {
         if (file) {
           const fd = {print_id: id, file}, plate = Math.floor(Number(dlg.querySelector("#pplate").value) || 0);
           if (plate > 0) fd.plate = plate;
+          const st0 = dlg.querySelector("#pst").value;
+          if (st0 !== (p.state || "finish")) fd.state = st0;
           const pj0 = dlg.querySelector("#proj");
           if (pj0 && pj0.value !== (p.project || "") && !(await this.call("set_print_project", {print_id: id, project: pj0.value || null}))) return;
           if (await this.call("edit_print", fd)) dlg.close();

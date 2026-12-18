@@ -109,7 +109,7 @@
               "month_summary": "Havi nyomtatási összesítő",
               "maint": "Nyomtatókarbantartás esedékes",
               "stock_check": "Ideje megmérni az orsókat",
-              "gcode": "A szeletelt fájl nem található"
+              "gcode": "Nyomtatás gramm nélkül"
             }
           }
         }
@@ -155,7 +155,7 @@
         "month_summary": "Havi nyomtatási összesítő",
         "maint": "Nyomtatókarbantartás esedékes",
         "stock_check": "Ideje megmérni az orsókat",
-        "gcode": "A szeletelt fájl nem található"
+        "gcode": "Nyomtatás gramm nélkül"
       }
     },
     "print_state": {

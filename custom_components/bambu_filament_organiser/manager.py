@@ -1153,6 +1153,8 @@ class FilamentManager:
         # last print (100 % after a finished one): they must not be taken for this print
         last = self.data.get("last_job") or {}
         stale: dict[str, Any] = {k: last[k] for k in ("total", "weights", "mapping") if k in last}
+        # only grams recorded at the end of the last print are known to be stale (1.6.2); readings taken now may be this print's
+        stale["last"] = "total" in stale
         if "total" not in stale or "mapping" not in stale:
             # not recorded for the last print (it ended in an older version): what the printer shows now may be its
             for key, value in self._readings().items():
@@ -1207,15 +1209,32 @@ class FilamentManager:
             return
         changed = data_changed = False
         stale = job.get("stale") or {}
+        printing = self._printing()
         weight = self._state(ROLE_WEIGHT)
         if _usable(weight):
             total = logic.num(weight.state) or 0.0
             breakdown = logic.weights_by_slot(dict(weight.attributes), self.rack)
-            if total > 0 and total != job["total"]:
+            # the print has not really started: the sensors may still show the last print (also when the progress
+            # was reset to 0 before the grams were cleared, so wait for the status too, 1.6.2)
+            pending = bool(stale.get("last")) and not job.get("went") and ("progress" in stale or not printing)
+            if pending and total > 0 and total == stale.get("total") and (not breakdown or breakdown == stale.get("weights")):
+                pass  # the grams of the last print, not of this one; taken below if the print really starts with them
+            elif total > 0 and total != job["total"]:
                 job["total"], changed = total, True
+                job["from_stale"] = total == stale.get("total")
                 if not breakdown and job["weights"] and job["weights"] == stale.get("weights"):
                     job["weights"] = {}  # the slots of the last print; this one has no breakdown
-            if breakdown and breakdown != job["weights"]:
+            elif (
+                total == 0
+                and job["total"] > 0
+                and job["total"] == stale.get("total")
+                and (pending or (job.get("from_stale") and printing and job["progress"] < 5))
+            ):
+                # the printer cleared the grams a moment after the status change: they were the last print's (1.6.2)
+                job["total"], job["from_stale"], changed = 0.0, False, True
+                if job["weights"] == stale.get("weights"):
+                    job["weights"] = {}
+            if breakdown and breakdown != job["weights"] and not (pending and breakdown == stale.get("weights")):
                 job["weights"], changed = breakdown, True
             data_changed = changed
         progress = self._state(ROLE_PROGRESS)
@@ -1228,6 +1247,14 @@ class FilamentManager:
                 else:
                     stale.pop("progress")
                     changed = True
+                    # a repeated print of the same file keeps the same grams on the sensor: they are this print's, but only
+                    # once the printer really prints (1.6.2); a later 0 g takes them back (see above)
+                    if printing and _usable(weight) and job["total"] == 0 and stale.get("total") and logic.num(weight.state) == stale["total"]:
+                        job["total"], job["from_stale"] = stale["total"], True
+                        bd = logic.weights_by_slot(dict(weight.attributes), self.rack)
+                        if bd:
+                            job["weights"] = bd
+                        data_changed = True
             if p is not None and p > job["progress"]:
                 job["progress"], changed = min(100.0, p), True
         task = self._state(ROLE_TASK)
@@ -1237,7 +1264,8 @@ class FilamentManager:
             mapping = task.attributes.get("ams_mapping")
             if isinstance(mapping, list) and mapping and mapping != job["mapping"]:
                 job["mapping"], changed, data_changed = list(mapping), True, True
-        printing = self._printing()
+        if printing and "progress" not in stale:
+            job["went"] = True  # really printing: from now on the grams the sensor shows are this print's
         gcode = self._gcode_name()
         if gcode and gcode != job.get("gcode") and (gcode != stale.get("gcode") or "progress" not in stale):
             job["gcode"], changed = gcode, True
@@ -1355,13 +1383,40 @@ class FilamentManager:
         split = logic.split_print(job.get("total"), job.get("weights") or {}, job.get("mapping"), job.get("active"), factor, self.trays, self.rack, job.get("seg"))
         file_src: dict[str, Any] | None = None
         missing = False
-        if self.gcode_dir and factor > 0 and sum(split.values()) <= 0:
-            # the printer reported no grams (print started from the screen or a card): read them from the sliced file
-            found = await self._split_from_file(job, factor, max(0.0, time.time() - (job.get("started") or time.time())))
+        duration = max(0.0, time.time() - (job.get("started") or time.time()))
+        stale = job.get("stale") or {}
+        if factor > 0 and sum(split.values()) <= 0:
+            # the printer reported no grams (print started from the screen or a card): read them from the sliced file, if a
+            # folder is set; either way the print stays in the history as `missing` (1.6.2, issue #26)
+            found = None
+            if self.gcode_dir:
+                try:
+                    found = await self._split_from_file(job, factor, duration)
+                except Exception:  # noqa: BLE001 - whatever the folder holds, the print must still be recorded
+                    _LOGGER.exception("Could not read the sliced files in %s", self.gcode_dir)
             if found:
                 split, file_src = found
             else:
                 missing = True
+        elif (
+            self.gcode_dir
+            and factor > 0
+            and job.get("total")
+            and job.get("total") == stale.get("total")
+            and stale.get("last")
+            and job.get("from_stale")
+            and (not job.get("weights") or job.get("weights") == stale.get("weights"))
+        ):
+            # the grams never changed during the job: they may be left over from the last print (1.6.2). A file with exactly
+            # the task name wins only when its grams differ clearly (> 10 %) from what the printer shows
+            try:
+                found = await self._split_from_file(job, factor, duration, True)
+            except Exception:  # noqa: BLE001
+                _LOGGER.exception("Could not read the sliced files in %s", self.gcode_dir)
+                found = None
+            printer_g = sum(split.values())
+            if found and abs(sum(found[0].values()) - printer_g) > 0.10 * printer_g:
+                split, file_src = found
         record = self._apply_usage(split, job.get("swaps") or [])
         ended = time.time()
         if job.get("started") and ended > job["started"]:
@@ -1397,14 +1452,27 @@ class FilamentManager:
         if file_src:
             record["source"] = file_src
         if missing:
-            record.update({"missing": True, "active": list(job.get("active") or []), "gcode": job.get("gcode") or ""})
+            record.update(
+                {"missing": True, "active": list(job.get("active") or []), "gcode": job.get("gcode") or "", "slots": dict(self.data["slots"])}
+            )
         # every attempt counts in the statistics; only prints with grams (or a file to look for) go into the history
         self._stat_add(record)
         logic.prune_days(self.data["days"])
         if missing:
             self.data["prints"].insert(0, record)
             del self.data["prints"][MAX_PRINTS:]
-            await self._offer_files(record, ended - (job.get("started") or ended))
+            if self.gcode_dir:
+                try:
+                    await self._offer_files(record, ended - (job.get("started") or ended))
+                except Exception:  # noqa: BLE001
+                    _LOGGER.exception("Could not offer sliced files for the print without grams")
+            else:
+                self._notify(
+                    f"gcode_{record['id']}",
+                    text(self.language, "nograms_title"),
+                    text(self.language, "nograms_body", job=record.get("name") or "?"),
+                    actions=[self._open_action()],
+                )
         elif record["total_g"] > 0:
             self.data["prints"].insert(0, record)
             del self.data["prints"][MAX_PRINTS:]
@@ -1445,8 +1513,14 @@ class FilamentManager:
         try:
             with os.scandir(folder) as it:
                 for e in it:
-                    if e.name.lower().endswith(SLICED_EXT) and e.is_file():
-                        out.append((e.name, e.stat().st_mtime))
+                    try:
+                        if not e.name.lower().endswith(SLICED_EXT):
+                            continue
+                        e.name.encode("utf-8")  # raises for names the file system holds as raw bytes
+                        if e.is_file():
+                            out.append((e.name, e.stat().st_mtime))
+                    except (OSError, ValueError):  # one odd entry must not hide the others
+                        continue
         except OSError:
             return []
         return sorted(out, key=lambda x: (-x[1], x[0]))
@@ -1481,7 +1555,11 @@ class FilamentManager:
         for name, mtime in files[:20]:
             cached = self._infos.get(name)
             if cached is None or cached[0] != mtime:
-                cached = self._infos[name] = (mtime, logic.read_sliced(os.path.join(folder, name)))
+                try:
+                    info = logic.read_sliced(os.path.join(folder, name))
+                except Exception:  # noqa: BLE001 - a damaged file is cached as unreadable
+                    info = {}
+                cached = self._infos[name] = (mtime, info)
             out[name] = cached[1]
         for name in [n for n in self._infos if n not in out]:
             del self._infos[name]
@@ -1500,31 +1578,43 @@ class FilamentManager:
         timed = [p for p in plates if p.get("prediction")]
         return min(timed, key=lambda p: abs(p["prediction"] - duration)) if timed and duration > 0 else None
 
-    async def _split_from_file(self, job: dict, factor: float, duration: float = 0.0) -> tuple[dict[str, float], dict[str, Any]] | None:
+    async def _split_from_file(self, job: dict, factor: float, duration: float = 0.0, by_name_only: bool = False) -> tuple[dict[str, float], dict[str, Any]] | None:
+        """Grams per slot from the sliced file of this job: by name (exact only with `by_name_only`), else by predicted time.
+
+        Only files that hold a plate with filaments take part (a project .3mf of the same name must not hide the sliced file);
+        a file that yields no grams is dropped and the next candidate tried (1.6.2)."""
         folder = self.gcode_dir
         files = await self.hass.async_add_executor_job(self._scan_3mf, folder)
         infos = await self.hass.async_add_executor_job(self._read_infos, folder, files)
-        names = [n for n, _ in files]
-        preds = {n: (self._best_plate(i, duration, job.get("name"), job.get("gcode"), n) or {}).get("prediction") for n, i in infos.items()}
-        name = logic.match_3mf(names, job.get("name"), job.get("gcode"), preds, duration)
-        auto = False
-        if not name:
-            entries = [{"name": n, "mtime": m, "prediction": preds.get(n)} for n, m in files[:20]]
-            name = logic.pick_by_time(entries, duration, time.time())
-            auto = bool(name)
+        usable = lambda i: any(p.get("filaments") for p in (i or {}).get("plates") or [])  # noqa: E731
+        # the newest 20 files are read; older ones are matched by name only and read when chosen
+        cands = [n for n, _ in files if n not in infos or usable(infos[n])]
+        preds = {n: (self._best_plate(i, duration, job.get("name"), job.get("gcode"), n) or {}).get("prediction") for n, i in infos.items() if usable(i)}
+        for _ in range(5):
+            name = logic.match_3mf(cands, job.get("name"), job.get("gcode"), preds, duration, exact_only=by_name_only)
+            if not name:
+                break
+            info = infos.get(name) or await self.hass.async_add_executor_job(logic.read_sliced, os.path.join(folder, name))
+            plate = self._plate_of(info, None, job.get("name"), job.get("gcode"), name)
+            got = self._file_split(plate, factor, job)
+            if got:
+                return got[0], {"file": name, "plate": plate["index"]}
+            cands.remove(name)
+        if by_name_only:
+            return None
+        entries = [{"name": n, "mtime": m, "prediction": preds.get(n)} for n, m in files[:20] if n in preds]
+        name = logic.pick_by_time(entries, duration, time.time())
         if not name:
             return None
-        info = infos.get(name) or await self.hass.async_add_executor_job(logic.read_sliced, os.path.join(folder, name))
-        if auto:
-            plate = self._best_plate(info, duration, job.get("name"), job.get("gcode"), name)
-        else:
-            plate = self._plate_of(info, None, job.get("name"), job.get("gcode"), name)
+        plate = self._best_plate(infos[name], duration, job.get("name"), job.get("gcode"), name)
+        got = self._file_split(plate, factor, job)
+        return (got[0], {"file": name, "plate": plate["index"], "auto": True}) if got else None
+
+    def _file_split(self, plate: dict | None, factor: float, job: dict) -> tuple[dict[str, float]] | None:
         if plate is None:
             return None
         split = logic.assign_3mf(plate["filaments"], factor, self._tray_infos(), job.get("active"))
-        if sum(split.values()) <= 0:
-            return None
-        return split, {"file": name, "plate": plate["index"], **({"auto": True} if auto else {})}
+        return (split,) if sum(split.values()) > 0 else None
 
     def _rank_files(self, folder: str, files: list[tuple[str, float]], duration: float) -> list[str]:
         infos = self._read_infos(folder, files)
@@ -1553,8 +1643,11 @@ class FilamentManager:
             actions=actions,
         )
 
-    async def async_print_from_file(self, print_id: str, file: str, plate: int | None = None) -> dict:
-        """Set the grams of a print from a sliced .gcode.3mf or .gcode in the configured folder."""
+    async def async_print_from_file(self, print_id: str, file: str, plate: int | None = None, state: str | None = None) -> dict:
+        """Set the grams of a print from a sliced .gcode.3mf or .gcode in the configured folder.
+
+        The spools are the ones that sat in the slots when the print ended (`slots` of the record), else the ones in the slots now.
+        `state` (Result) is applied like in `async_edit_print`; the grams keep the factor of the record."""
         folder = self.gcode_dir
         if not folder:
             raise ServiceValidationError(translation_domain=DOMAIN, translation_key="gcode_dir_off")
@@ -1569,22 +1662,12 @@ class FilamentManager:
         split = logic.assign_3mf(chosen["filaments"], rec.get("factor") if rec.get("factor") is not None else 1.0, self._tray_infos(), rec.get("active")) if chosen else {}
         if sum(split.values()) <= 0:
             raise ServiceValidationError(translation_domain=DOMAIN, translation_key="gcode_file_invalid")
-        parts = [
-            {"slot": "" if slot == UNASSIGNED else slot, "spool": None if slot == UNASSIGNED else self.data["slots"].get(slot), "grams": g}
-            for slot, g in split.items()
-        ]
-        was_missing = bool(rec.get("missing"))
-        rec = await self.async_edit_print(print_id, parts)
-        rec["source"] = {"file": name, "plate": chosen["index"]}
-        rec.pop("missing", None)
-        if was_missing:
-            self.data["print_count"] += 1
-            self.hass.bus.async_fire(EVENT_PRINT_RECORDED, deepcopy(rec))
-        self.data.get("gcode_offer", {}).pop(print_id, None)
-        self._dismiss(f"gcode_{print_id}")
-        self._save()
-        self._update()
-        return rec
+        slots = rec.get("slots") if isinstance(rec.get("slots"), dict) else self.data["slots"]
+        parts = []
+        for slot, g in split.items():
+            spool = None if slot == UNASSIGNED else slots.get(slot)
+            parts.append({"slot": "" if slot == UNASSIGNED else slot, "spool": spool if spool in self.data["spools"] else None, "grams": g})
+        return await self.async_edit_print(print_id, parts, state, source={"file": name, "plate": chosen["index"]})
 
     def _cost_line(self, cost: dict | None) -> str:
         if not cost or not cost.get("total"):
@@ -2618,9 +2701,13 @@ class FilamentManager:
 
     async def async_revert_print(self, print_id: str | None) -> dict:
         prints = self.data["prints"]
-        rec = next((p for p in prints if (print_id is None or p["id"] == print_id) and not p.get("reverted")), None)
+        # without an id the last print is meant: not one that still waits for its grams (1.6.2)
+        rec = next((p for p in prints if (p["id"] == print_id if print_id is not None else not p.get("missing")) and not p.get("reverted")), None)
         if rec is None:
             raise ServiceValidationError(translation_domain=DOMAIN, translation_key="print_not_found")
+        if rec.get("missing"):
+            self.data.get("gcode_offer", {}).pop(rec["id"], None)
+            self._dismiss(f"gcode_{rec['id']}")
         for part in rec.get("parts", []):
             spool = self.data["spools"].get(part.get("spool_id") or "")
             if spool is not None:
@@ -2631,8 +2718,12 @@ class FilamentManager:
         self._after_inventory_change()
         return rec
 
-    async def async_edit_print(self, print_id: str, parts: list[dict[str, Any]], state: str | None = None) -> dict:
+    async def async_edit_print(
+        self, print_id: str, parts: list[dict[str, Any]], state: str | None = None, source: dict[str, Any] | None = None
+    ) -> dict:
         """Correct a recorded print: which spool printed each part and how many grams.
+
+        A print that waited for its grams (`missing`) becomes a normal one as soon as it has some (1.6.2); `source` is the sliced file.
 
         The old spools get their grams back, the new ones lose them; costs and the month
         statistics follow. A part without a spool counts as filament without a slot.
@@ -2691,8 +2782,15 @@ class FilamentManager:
                 "cost": cost or rec.get("cost"),
                 "edited": True,
                 **({"state": state} if state else {}),
+                **({"source": source} if source else {}),
             }
         )
+        if rec.get("missing") and rec["total_g"] > 0:
+            rec.pop("missing", None)
+            self.data["print_count"] += 1
+            self.data.get("gcode_offer", {}).pop(print_id, None)
+            self._dismiss(f"gcode_{print_id}")
+            self.hass.bus.async_fire(EVENT_PRINT_RECORDED, deepcopy(rec))
         self._stat_add(rec)
         self._after_inventory_change()
         return rec
