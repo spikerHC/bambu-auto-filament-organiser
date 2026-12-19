@@ -17,6 +17,7 @@ function matNeeds(m) {
   return out;
 }
 const FINISHES = ["","matte","silk","wood","marble","stone","galaxy","rainbow","neon","clear","dual","tri","gradient"];
+const FINISH_EN = {matte: "Matte", silk: "Silk", wood: "Wood", marble: "Marble", stone: "Stone", galaxy: "Galaxy", rainbow: "Rainbow", neon: "Neon", clear: "Clear", dual: "Dual Color", tri: "Tri Color", gradient: "Gradient"};
 const ALL_SECTIONS = ["overview","printer","ams","code","low","shelf","history"];
 const RUNNING = ["running","pause","prepare","slicing","init"];
 // print states that need the user: shown as a coloured badge, banner and ring (amber paused, red failed)
@@ -904,15 +905,17 @@ class FilamentOrganiserCard extends HTMLElement {
       + `<option value="__newmat">${esc(t.newMaterial)}</option>`;
   }
   name(s) { return [s.color_name, s.product || s.material].filter(Boolean).join(" "); }
-  // "PLA Basic", else the material with its finish: "PLA Silk", "PETG matte"
+  // Product line names are never translated (issue #28): the product as entered, else the material with an
+  // English finish word ("PLA Matte"); a finish word in the material is kept as written, only capitalised
+  // like FINISH_EN, so "PLA matte", "PLA Matte" and PLA + finish matte land in the same group
   typeName(s) {
     const p = String(s.product || "").trim(); if (p) return p;
-    // the material without a finish word ("PLA Matte", "PLA Silk"), then the finish in the user's language,
-    // so a "PLA Matte" spool and a PLA spool with the matte finish land in the same group
+    const en = k => FINISH_EN[k] || k.charAt(0).toUpperCase() + k.slice(1);
     const words = String(s.material || "").trim().split(/\s+/).filter(Boolean);
-    let f = s.finish || "";
-    const rest = words.filter((w, i) => { const lw = w.toLowerCase(); if (i > 0 && FINISHES.includes(lw) && lw) { f ||= lw; return false; } return true; });
-    return [rest.join(" "), f ? this.finishName(f) : ""].filter(Boolean).join(" ");
+    let has = false;
+    const out = words.map((w, i) => { const lw = w.toLowerCase(); if (i > 0 && lw && FINISHES.includes(lw)) { has = true; return en(lw); } return w; });
+    if (!has && s.finish && FINISHES.includes(s.finish)) out.push(en(s.finish));
+    return out.join(" ");
   }
   stateName(s) { return s === "cancelled" ? this.t.cancelled : this.t.st[s] || s; }
   label(s) { return [s.code, this.name(s), s.brand].filter(Boolean).join(" · "); }
