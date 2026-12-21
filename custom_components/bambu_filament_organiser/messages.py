@@ -2301,7 +2301,7 @@ def text(language: str | None, key: str, **kwargs) -> str:
         return template
 
 
-def slot_label(language: str | None, slot: str) -> str:
+def slot_label(language: str | None, slot: str, multi: bool = False) -> str:
     if slot.startswith("ext"):
         return text(language, "ext") + (" 2" if slot == "ext2" else "")
     if slot.startswith("ht"):
@@ -2309,4 +2309,6 @@ def slot_label(language: str | None, slot: str) -> str:
     if "-" in slot:
         ams, tray = slot.split("-", 1)
         return f"AMS {ams} · " + text(language, "slot", n=tray)
+    if multi and slot.isdigit():
+        return "AMS 1 · " + text(language, "slot", n=slot)
     return text(language, "slot", n=slot)
