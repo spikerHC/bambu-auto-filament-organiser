@@ -354,7 +354,7 @@ class Inventory:
         actions = [
             {
                 "action": f"{TAG_ACTION}|{spool['id']}|{slot}|{m.entry.entry_id}",
-                "title": f"{m.printer_name} · {slot_label(lang, slot)}" if many else slot_label(lang, slot),
+                "title": f"{m.printer_name} · {m.slot_label(slot, lang)}" if many else m.slot_label(slot, lang),
             }
             for m, slot in self.tag_slots(spool)[: TAG_MAX_ACTIONS - 1]
         ]
@@ -864,6 +864,14 @@ class FilamentManager:
         return sorted(self.trays, key=order)
 
     @property
+    def multi_ams(self) -> bool:
+        """More than one AMS unit: first AMS slots are then labelled "AMS 1 · Slot n"."""
+        return any("-" in s or s.startswith("ht") for s in self.trays)
+
+    def slot_label(self, slot: str, lang: str | None = None) -> str:
+        return slot_label(self.language if lang is None else lang, slot, multi=self.multi_ams)
+
+    @property
     def is_primary(self) -> bool:
         """The first printer set up: it keeps the entity ids without a printer name and the inventory sensors."""
         return self.inv.primary_id() in (None, self.entry.entry_id)
@@ -1066,7 +1074,7 @@ class FilamentManager:
         due = [(slot, sp, d) for slot, sp, d in self.dry_due() if sp.get("dry_note") != sp.get("dried")]
         if not due:
             return
-        lines = [text(self.language, "dry_line", slot=slot_label(self.language, slot), spool=_spool_name(sp), days=str(d)) for slot, sp, d in due]
+        lines = [text(self.language, "dry_line", slot=self.slot_label(slot), spool=_spool_name(sp), days=str(d)) for slot, sp, d in due]
         for _slot, sp, _d in due:
             sp["dry_note"] = sp.get("dried")
         self._save()
@@ -1335,7 +1343,7 @@ class FilamentManager:
             text(
                 lang,
                 "short_line",
-                slot=slot_label(lang, slot),
+                slot=self.slot_label(slot, lang),
                 spool=_spool_name(self.spool_in_slot(slot)),
                 need=_g(need),
                 left=_g(left),
@@ -1686,7 +1694,7 @@ class FilamentManager:
             spool = self.data["spools"].get(part.get("spool_id") or "")
             if spool is not None:
                 lines.append(
-                    text(lang, "done_line", slot=slot_label(lang, part["slot"]), spool=_spool_name(spool), grams=f"{part['grams']:.1f}", left=_g(spool.get("remaining_g")))
+                    text(lang, "done_line", slot=self.slot_label(part["slot"], lang), spool=_spool_name(spool), grams=f"{part['grams']:.1f}", left=_g(spool.get("remaining_g")))
                 )
         if line := self._cost_line(record.get("cost")):
             lines.append(line)
@@ -1714,7 +1722,7 @@ class FilamentManager:
                     self._notify(
                         f"empty_{spool_id}",
                         text(self.language, "empty_title"),
-                        text(self.language, "empty_body", spool=_spool_name(spool), slot=slot_label(self.language, slot)),
+                        text(self.language, "empty_body", spool=_spool_name(spool), slot=self.slot_label(slot)),
                     )
         self.data["unassigned_g"] = round(self.data.get("unassigned_g", 0.0) + unassigned, 2)
         return {"parts": parts, "unassigned_g": round(unassigned, 2)}
@@ -1786,7 +1794,7 @@ class FilamentManager:
                         text(
                             self.language,
                             "auto_body",
-                            slot=slot_label(self.language, slot),
+                            slot=self.slot_label(slot),
                             type=info["type"],
                             color=color_txt,
                             spool=_spool_name(pick),
@@ -1812,7 +1820,7 @@ class FilamentManager:
             body = text(
                 self.language,
                 key,
-                slot=slot_label(self.language, slot),
+                slot=self.slot_label(slot),
                 type=info["type"],
                 color=color_txt,
                 spool=_spool_name(spool) if spool else "",
@@ -2131,7 +2139,7 @@ class FilamentManager:
         self._notify(
             "unassigned",
             text(lang, "past_title"),
-            text(lang, "past_body", n=str(len(past)), grams=_g(sum(g for _r, g in past)), slot=slot_label(lang, slot), spool=_spool_name(spool)),
+            text(lang, "past_body", n=str(len(past)), grams=_g(sum(g for _r, g in past)), slot=self.slot_label(slot, lang), spool=_spool_name(spool)),
             tag=True,
             actions=[{"action": f"{ACT}|past|{self.entry.entry_id}|{slot}|{spool['id']}", "title": text(lang, "act_past", code=spool.get("code") or _spool_name(spool))}],
         )
@@ -2868,7 +2876,7 @@ class FilamentManager:
             row = {**sp, "tare_eff": tare, "tare_src": src, "slot": self.slot_of(sp["id"]), "line": logic.line_key(sp)}
             here = None if row["slot"] else self.inv.where(sp["id"])
             if here:
-                row["elsewhere"] = f"{here[0].printer_name} · {slot_label(self.language, here[1])}"
+                row["elsewhere"] = f"{here[0].printer_name} · {here[0].slot_label(here[1], self.language)}"
             spools.append(row)
         return {
             "spools": spools,
@@ -2877,7 +2885,7 @@ class FilamentManager:
                     "spool_id": self.data["slots"].get(slot),
                     "tray": self.tray_info(slot),
                     "mismatch": self.mismatch.get(slot),
-                    "label": slot_label(self.language, slot),
+                    "label": self.slot_label(slot),
                 }
                 for slot in self.slots
             },

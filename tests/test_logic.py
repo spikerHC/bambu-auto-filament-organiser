@@ -829,3 +829,14 @@ def test_match_exact_only_and_extension_order():
     assert logic.match_3mf(both, "Big", None) == "Big.gcode.3mf"
     assert logic.match_3mf(["Big.3mf", "Big.gcode"], "Big", None) == "Big.gcode"
     assert logic.match_3mf(["Big.3mf", "Big 2.gcode.3mf"], "Big", None) == "Big.3mf"
+
+
+def test_slot_label_multi_ams():
+    from custom_components.bambu_filament_organiser.messages import slot_label
+
+    assert slot_label("en", "1") == "Slot 1"
+    assert slot_label("en", "1", multi=True) == "AMS 1 · Slot 1"
+    assert slot_label("en", "2-1", multi=True) == "AMS 2 · Slot 1"
+    assert slot_label("en", "2-1") == "AMS 2 · Slot 1"
+    assert slot_label("en", "ht1", multi=True) == "AMS HT 1"
+    assert slot_label("en", "ext", multi=True) == slot_label("en", "ext")
