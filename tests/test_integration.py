@@ -431,6 +431,15 @@ async def test_brand_change_code_printer_name_and_materials(hass: HomeAssistant,
     assert entry.runtime_data.printer_name == "Bambu Lab A1"
     dev.async_update_device(printer.id, name_by_user="Dielňa")
     assert entry.runtime_data.printer_name == "Dielňa"
+    # serials with letters beyond hex are skipped too
+    hass.config_entries.async_update_entry(entry, data={**entry.data, "printer_name": "22E8BJ590800123"})
+    assert entry.runtime_data.printer_name == "Dielňa"
+    # renaming the entry wins
+    old_title = entry.title
+    hass.config_entries.async_update_entry(entry, title="Druckbimbo")
+    assert entry.runtime_data.printer_name == "Druckbimbo"
+    hass.config_entries.async_update_entry(entry, title=old_title)
+    assert entry.runtime_data.printer_name == "Dielňa"
 
 
 async def test_discovery_big_printers(hass: HomeAssistant) -> None:
