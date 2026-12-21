@@ -840,3 +840,22 @@ def test_slot_label_multi_ams():
     assert slot_label("en", "2-1") == "AMS 2 · Slot 1"
     assert slot_label("en", "ht1", multi=True) == "AMS HT 1"
     assert slot_label("en", "ext", multi=True) == slot_label("en", "ext")
+
+
+def test_looks_like_serial() -> None:
+    assert logic.looks_like_serial("22E8BJ590800123")
+    assert logic.looks_like_serial("03919C431400319")
+    assert logic.looks_like_serial("anything-x", "ANYTHING-X")
+    assert logic.looks_like_serial(" 01s00c123456789 ", "01S00C123456789")
+    for name in ("Druckbimbo", "DRUCKBIMBO", "Bambu Lab A1", "P1S", "", "Dielňa"):
+        assert not logic.looks_like_serial(name)
+
+
+def test_custom_title() -> None:
+    n, serial = "Bambu Auto Filament Organiser", "22E8BJ590800123"
+    assert logic.custom_title(f"{n} ({serial})", serial, n) == ""
+    assert logic.custom_title("", serial, n) == ""
+    assert logic.custom_title("Druckbimbo", serial, n) == "Druckbimbo"
+    assert logic.custom_title(f"{n} (Druckbimbo)", serial, n) == ""
+    assert logic.custom_title(f"{n} (22E8BJ590800999)", serial, n) == ""
+    assert logic.custom_title(serial, serial, n) == ""

@@ -1704,3 +1704,22 @@ def assign_3mf(
                     continue
             add(UNASSIGNED, filaments[i])
     return {s: round(g, 2) for s, g in out.items() if round(g, 2) > 0}
+
+
+def looks_like_serial(name: str, serial: str | None = None) -> bool:
+    """True for a printer serial number (not a name): equals the serial or is 10+ capitals/digits with a digit."""
+    name = (name or "").strip()
+    if not name:
+        return False
+    if serial and name.casefold() == str(serial).strip().casefold():
+        return True
+    return bool(re.fullmatch(r"[0-9A-Z]{10,}", name)) and any(c.isdigit() for c in name)
+
+
+def custom_title(title: str, stored: str, name: str) -> str:
+    """The name the user gave by renaming the config entry, else ''."""
+    title = (title or "").strip()
+    # the title the config flow made is "<name> (<printer>)": not renamed by the user
+    if not title or (title.startswith(f"{name} (") and title.endswith(")")):
+        return ""
+    return "" if looks_like_serial(title) else title

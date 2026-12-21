@@ -31,6 +31,7 @@ from . import logic
 from .const import (
     BAMBU_DOMAIN,
     BRANDS,
+    NAME,
     PANEL_URL,
     CONF_3MF_DIR,
     CONF_AUTO_ASSIGN,
@@ -692,9 +693,12 @@ class FilamentManager:
 
     @property
     def printer_name(self) -> str:
-        """Name shown on the card: the printer's own name, not its serial number."""
+        """Name shown on the card, never a serial number: a renamed entry title, the stored name, the device name, its model."""
         name = str(self.entry.data.get("printer_name") or "").strip()
-        if name and not re.fullmatch(r"[0-9A-F]{10,}", name, re.I):
+        custom = logic.custom_title(self.entry.title, name, NAME)
+        if custom:
+            return custom
+        if name and not logic.looks_like_serial(name, self.entry.unique_id):
             return name
         ent_reg, dev_reg = er.async_get(self.hass), dr.async_get(self.hass)
         for entity_id in self.entities.values():
