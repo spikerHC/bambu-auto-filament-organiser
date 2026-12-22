@@ -147,7 +147,7 @@ window.SAMPLES = ["vase", "pot", "ball", "box"];
   }
   if (count) {
     const printing = (color, progress) => ({status: "running", progress, color});
-    const states = [printing("#C8202A", 62), {status: "idle", progress: 0, color: ""}, printing("#F4F4F2", 8), {status: "pause", progress: 41, color: "#2E8B57"}, printing("#161616", 90),
+    const states = [printing("#F5C518", 62), {status: "idle", progress: 0, color: ""}, printing("#F4F4F2", 8), {status: "pause", progress: 41, color: "#2E8B57"}, printing("#161616", 90),
       {status: "failed", progress: 0, color: ""}, printing("#2D6FE0", 33), {status: "idle", progress: 0, color: ""}, {status: "finish", progress: 0, color: ""}, printing("", 0)];
     const names = [D.printer.name, "P1S Workshop", "X1C", "H2D office", "A1 mini", "P2S", "Garage printer with a long name", "A1 kids", "X1E", "H2S"];
     D.entry_id = "a1";
