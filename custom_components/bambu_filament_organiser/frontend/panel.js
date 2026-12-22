@@ -1,8 +1,7 @@
-// Bambu Auto Filament Organiser – side panel: the dashboard card with every section
+// Bambu Auto Filament Organiser – side panel: the dashboard card with its default sections
 // same version query as this file, so an update never mixes old and new code
 import(new URL("./card.js" + new URL(import.meta.url).search, import.meta.url).href);
 
-const SECTIONS = ["overview", "printer", "ams", "code", "low", "shelf", "history"];
 const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"})[c]);
 const hexOf = c => Array.isArray(c) && c.length === 3 ? "#" + c.map(v => Math.max(0, Math.min(255, Math.round(+v || 0))).toString(16).padStart(2, "0")).join("") : "";
 const rgbOf = h => /^#[0-9a-f]{6}$/i.test(h || "") ? [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)) : undefined;
@@ -59,7 +58,7 @@ class FilamentOrganiserPanel extends HTMLElement {
   }
   set colors(c) { try { localStorage.setItem("bfo-panel-colors", JSON.stringify(c)); } catch (e) {} }
   _apply() {
-    const c = this.colors, cfg = {sections: SECTIONS, scheme: this.scheme};
+    const c = this.colors, cfg = {scheme: this.scheme};
     if (c.progress_color != null) cfg.progress_color = c.progress_color;
     if (c.active_spool_color != null) cfg.active_spool_color = c.active_spool_color;
     this.card.setConfig(cfg);

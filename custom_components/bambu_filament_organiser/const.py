@@ -29,6 +29,9 @@ DISPLAY_ROLES = (
     "remaining_time", "end_time", "nozzle_temp", "target_nozzle_temp", "bed_temp",
     "target_bed_temp", "current_layer", "total_layers", ROLE_GCODE,
 )
+# display roles that are image entities: the picture of the current print (optional)
+ROLE_COVER = "cover_image"
+IMAGE_ROLES = (ROLE_COVER,)
 REQUIRED_ROLES = (ROLE_STATUS, ROLE_WEIGHT)
 # tray roles are "tray:<slot>", e.g. "tray:1", "tray:2-3", "tray:ext"
 TRAY_PREFIX = "tray:"

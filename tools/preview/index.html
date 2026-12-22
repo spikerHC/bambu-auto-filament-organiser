@@ -4,7 +4,8 @@ ha-card{display:block;background:var(--card-background-color);border-radius:12px
 </style></head><body>
 <!-- Preview of the dashboard card with demo data, without Home Assistant.
      Serve the repository root:  python3 -m http.server 8766
-     Open:  http://localhost:8766/tools/preview/index.html?lang=sk&scheme=bambu   (lang: any file in translations/, scheme: default|bambu|bambu_light) -->
+     Open:  http://localhost:8766/tools/preview/index.html?lang=sk&scheme=bambu   (lang: any file in translations/, scheme: default|bambu|bambu_light;
+     also &sections=a,b and &cover=0, see below) -->
 <script src="demo.js"></script>
 <script>const A={PLA:"A",PETG:"G",ABS:"B",ASA:"S",TPU:"T",PA:"N",PC:"C",PVA:"V",PCTG:"L",PPA:"Q",PPS:"F",PP:"Y",POM:"M",PEEK:"K",PEKK:"J",PEI:"I",HIPS:"H",BVOH:"O",PET:"E"};window.DATA.materials=Object.entries(window.MATS).flatMap(([g,l])=>l.map(n=>({name:n,prefix:A[n.split(/[ +-]/)[0]]||n.slice(0,1),group:g})));</script>
 <script type="module">
@@ -15,7 +16,14 @@ await import(`${COMP}/frontend/card.js?${Date.now()}`);
 const get = (o, path) => path.split(".").reduce((a, k) => a && a[k], o);
 const localize = k => { const m = k.match(/^component\.bambu_filament_organiser\.(.*)$/); const v = m && get(window.EN, m[1]); return typeof v === "string" ? v : k; };
 const el = document.createElement("bambu-filament-organiser-card");
-el.setConfig(SCHEME ? {scheme: SCHEME} : {});
+// ?sections=a,b passes the card option `sections`; ?cover=0 takes the print picture away
+const cfg = SCHEME ? {scheme: SCHEME} : {};
+if (q.get("sections")) cfg.sections = q.get("sections").split(",");
+el.setConfig(cfg);
+if (q.get("cover") === "0") {
+  delete window.STATES["image.a1_cover_image"];
+  delete window.DATA.printer.entities.cover_image;
+}
 // ?status=pause|failed|… shows another print state
 if (q.get("status")) window.STATES["sensor.a1_print_status"] = {state: q.get("status")};
 el.hass = {language: LANG, states: window.STATES, localize, loadBackendTranslation: async () => {}, connection: {subscribeMessage: async cb => { setTimeout(() => cb(window.DATA), 30); return () => {}; }}, callService: async (dom, svc, data) => ({response: svc === "report" ? window.demoReport(data.month) : {}})};

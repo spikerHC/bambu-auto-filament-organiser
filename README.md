@@ -123,13 +123,13 @@ The integration brings its own card, nothing else to install. **Edit dashboard �
 
 ```yaml
 type: custom:bambu-filament-organiser-card
-sections: [overview, printer, ams, code, low, shelf, history]   # pick and order what you want
+# sections: [printer, ams, shelf]   # the default; code, low, history and overview can be added, all of them are in the ☰ menu too
 # title: Filament
 # history_rows: 50       # how many recent prints the list keeps
 # scheme: bambu          # default (Home Assistant), bambu (dark, green accent) or bambu_light
 # printer: P1S           # with several printers: always show this one (otherwise the card has a printer switch)
 # hide_external: true    # hide the external spool tile in the AMS section
-# progress_color: "#00ae42"          # colour of the progress percentage, ring and overview tile
+# progress_color: "#00ae42"          # colour of the progress percentage and overview tile
 # active_spool_color: filament       # frame of the printing spool: filament (its own colour) or a colour like "#2196f3"
 ```
 
@@ -152,12 +152,12 @@ active_spool_color: filament
 
 With `active_spool_color: filament` a very light (white) or very dark (black) filament gets a thin contrasting outline so the frame stays visible. The visual editor edits up to three steps; more can be written in YAML.
 
-- **overview**: four tiles at the top: filament in stock (spools and value), this month (grams, prints, cost), how many colours are running low, and the print running now (progress) or the last print.
-- **printer**: live progress, layer, time left and finish time, expected cost, the grams of the job per slot (on the spool / still needed), nozzle and bed temperature, and a warning when a spool will not have enough filament.
-- **ams**: every AMS slot and the external spool, drawn as real spools whose filament winds down as it runs out, with their finish (see [Spools that look like yours](#spools-that-look-like-yours)). Each slot glows in the colour of its filament, and a ring around the spool shows how much is left (green, orange under 35 %, red at the warning limit). The slot that is printing is highlighted. Warnings with "Is it …?" suggestions and *New spool from AMS*.
+- **overview**: four tiles: filament in stock (spools and value), this month (grams, prints, cost), how many colours are running low, and the print running now (progress) or the last print.
+- **printer**: the spool that feeds the print, getting smaller as it prints, and the picture of your model from ha-bambulab filling up with the percentage; layer, time left and finish time, expected cost, the grams of the job per slot (on the spool / still needed), nozzle and bed temperature, and a warning when a spool will not have enough filament. When nothing prints it is one thin line. The **+** button adds a spool, the **☰** button opens every function of the card.
+- **ams**: every AMS slot and the external spool, drawn as real spools whose filament winds down as it runs out, with their finish (see [Spools that look like yours](#spools-that-look-like-yours)). A bar under the spool shows how much is left (green, orange under 35 %, red at the warning limit). The slot that is printing is highlighted. Warnings with "Is it …?" suggestions and *New spool from AMS*.
 - **code**: type the code from the spool label (for example `A-BLA-BL-2`) to find the spool and put it into a slot with one tap. An unknown code opens *Add spool* with material and finish filled in from the code.
 - **low**: colours at or under the warning limit (material, colour name and finish, all brands together), and below them every single spool at or under its limit (*Almost empty spools*, in a slot or on the shelf), so you see a nearly empty spool even when another spool of the same colour is still full. Tap a spool to open it.
-- **shelf**: all spools grouped by material, brand, brand + type (Bambu Lab PLA Basic, SUNLU PLA+ 2.0 …) or colour, identical spools on one pile, with search and filters by material, brand and colour (white, grey, black, beige, brown, red … taken from the spool colour); tap a spool for details, weighing, editing and moving it to a slot. *Brands* and *Materials* edit code abbreviations and empty spool weights, *Templates* lists the spool templates (add a spool from one, rename, delete), *Export CSV* and *Import CSV* save and load the inventory, *Bambu Filament Manager* imports from the Bambu cloud, *Labels* prints the QR labels of many spools at once. In the spool details, *QR / NFC* shows and prints the label of one spool.
+- **shelf**: all spools, with *Show only these* when something runs low, grouped by material, brand, brand + type (Bambu Lab PLA Basic, SUNLU PLA+ 2.0 …) or colour, identical spools on one pile, with search and filters by material, brand and colour (white, grey, black, beige, brown, red … taken from the spool colour); tap a spool for details, weighing, editing and moving it to a slot. *Brands* and *Materials* edit code abbreviations and empty spool weights, *Templates* lists the spool templates (add a spool from one, rename, delete), *Export CSV* and *Import CSV* save and load the inventory, *Bambu Filament Manager* imports from the Bambu cloud, *Labels* prints the QR labels of many spools at once. In the spool details, *QR / NFC* shows and prints the label of one spool.
 - **history**: grams and cost of this month, recent prints with the grams per spool and the cost (on a wide screen the list scrolls next to the printer and AMS, on a phone it shows the last five with *Show more*), an **Edit** button (move the grams to the spool that really printed them, or correct them; grams that no spool got are marked and the spool now in the slot is suggested) and an undo button, and the **Statistics** button.
 
 | Statistics | Drying reminder and humidity |

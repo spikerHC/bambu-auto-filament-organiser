@@ -68,6 +68,7 @@ from .const import (
     DEFAULT_PERSISTENT,
     DEFAULT_PRINTER_POWER,
     DISPLAY_ROLES,
+    IMAGE_ROLES,
     DOMAIN,
     DONE_STATES,
     EXT,
@@ -679,9 +680,10 @@ class FilamentManager:
         self.mismatch: dict[str, dict] = {}
         self._unsubs: list = []
         entities: dict[str, str] = dict(entry.data.get(CONF_ENTITIES, {}))
-        self.display = {k: v for k, v in entities.items() if k in DISPLAY_ROLES and v}
+        shown = DISPLAY_ROLES + IMAGE_ROLES
+        self.display = {k: v for k, v in entities.items() if k in shown and v}
         self.entities = {
-            k: v for k, v in entities.items() if not k.startswith(TRAY_PREFIX) and k not in DISPLAY_ROLES and v
+            k: v for k, v in entities.items() if not k.startswith(TRAY_PREFIX) and k not in shown and v
         }
         self.trays: dict[str, str] = {
             k[len(TRAY_PREFIX):]: v for k, v in entities.items() if k.startswith(TRAY_PREFIX) and v

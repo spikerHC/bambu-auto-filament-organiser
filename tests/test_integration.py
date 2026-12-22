@@ -15,7 +15,7 @@ from homeassistant.util import dt as dt_util
 
 from custom_components.bambu_filament_organiser.const import DOMAIN
 
-from .conftest import P, set_tray
+from .conftest import SERIAL, P, set_tray
 
 D = DOMAIN
 
@@ -440,6 +440,43 @@ async def test_brand_change_code_printer_name_and_materials(hass: HomeAssistant,
     assert entry.runtime_data.printer_name == "Druckbimbo"
     hass.config_entries.async_update_entry(entry, title=old_title)
     assert entry.runtime_data.printer_name == "Dielňa"
+
+
+def add_image(hass: HomeAssistant, bambu, unique_id: str, object_id: str, translation_key: str | None = None) -> str:
+    from homeassistant.helpers import entity_registry as er
+
+    return er.async_get(hass).async_get_or_create(
+        "image", "bambu_lab", unique_id, config_entry=bambu, suggested_object_id=object_id, translation_key=translation_key
+    ).entity_id
+
+
+async def test_cover_image_is_found(hass: HomeAssistant, bambu, hass_ws_client) -> None:
+    """The picture of the print is found by unique id; other images are not used."""
+    add_image(hass, bambu, f"{SERIAL}_pick_image", "a1_vyber_objektov", "pick_image")
+    add_image(hass, bambu, f"{SERIAL}_p1p_camera", "a1_kamera", "p1p_camera")
+    cover = add_image(hass, bambu, f"{SERIAL}_cover_image", "a1_nahlad_tlace", "cover_image")
+    entry = await setup(hass, bambu)
+    assert entry.data["entities"]["cover_image"] == cover == "image.a1_nahlad_tlace"
+    client = await hass_ws_client(hass)
+    await client.send_json({"id": 1, "type": f"{D}/subscribe"})
+    assert (await client.receive_json())["success"]
+    data = (await client.receive_json())["event"]
+    assert data["printer"]["entities"]["cover_image"] == cover
+    # shown on the card only: its changes are not printer events
+    assert "cover_image" not in entry.runtime_data.entities
+
+
+async def test_cover_image_optional_and_added_on_next_start(hass: HomeAssistant, bambu) -> None:
+    add_image(hass, bambu, f"{SERIAL}_pick_image", "a1_vyber_objektov", "pick_image")
+    entry = await setup(hass, bambu)
+    assert "cover_image" not in entry.data["entities"]
+    assert "cover_image" not in entry.runtime_data.snapshot_for_panel()["printer"]["entities"]
+    # an existing set-up gets it on the next start; a unique id of another form falls back to the translation key
+    cover = add_image(hass, bambu, "something_else", "a1_obalka", "cover_image")
+    await hass.config_entries.async_reload(entry.entry_id)
+    await hass.async_block_till_done()
+    assert entry.data["entities"]["cover_image"] == cover
+    assert entry.runtime_data.snapshot_for_panel()["printer"]["entities"]["cover_image"] == cover
 
 
 async def test_discovery_big_printers(hass: HomeAssistant) -> None:
