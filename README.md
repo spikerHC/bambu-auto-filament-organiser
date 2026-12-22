@@ -117,7 +117,7 @@ It is tested on an A1 with AMS Lite; reports from other printers are welcome.
 
 ## Dashboard card
 
-The integration brings its own card, nothing else to install. **Edit dashboard → Add card → Bambu Auto Filament Organiser**. The card has a visual editor for the title, the colour scheme, the sections and the progress and printing spool colours. In YAML:
+The integration brings its own card, nothing else to install. **Edit dashboard → Add card → Bambu Auto Filament Organiser**. The card has a visual editor for the title, the colour scheme, the sections, hiding the external spool, and the progress and printing spool colours. In YAML:
 
 ![Dashboard card on a wide screen: overview tiles, live print with cost and grams per slot, AMS slots, spool code, colours running low, prints of the month and the spool shelf](https://raw.githubusercontent.com/spikerHC/bambu-auto-filament-organiser/main/docs/images/card-wide.png)
 
@@ -128,6 +128,7 @@ sections: [overview, printer, ams, code, low, shelf, history]   # pick and order
 # history_rows: 50       # how many recent prints the list keeps
 # scheme: bambu          # default (Home Assistant), bambu (dark, green accent) or bambu_light
 # printer: P1S           # with several printers: always show this one (otherwise the card has a printer switch)
+# hide_external: true    # hide the external spool tile in the AMS section
 # progress_color: "#00ae42"          # colour of the progress percentage, ring and overview tile
 # active_spool_color: filament       # frame of the printing spool: filament (its own colour) or a colour like "#2196f3"
 ```

@@ -859,3 +859,26 @@ def test_custom_title() -> None:
     assert logic.custom_title(f"{n} (Druckbimbo)", serial, n) == ""
     assert logic.custom_title(f"{n} (22E8BJ590800999)", serial, n) == ""
     assert logic.custom_title(serial, serial, n) == ""
+
+
+def test_late_end():
+    assert logic.late_end(1000, None, 50, 9999) == ("cancelled", 1000)
+    assert logic.late_end(1000, None, 100, 9999) == ("finish", 1000)
+    assert logic.late_end(1000, 2000, 99, 9999) == ("finish", 2000)
+    assert logic.late_end(1000, 2000, 0, 9999) == ("cancelled", 2000)
+    # half way after 1000 s: 1000 s were left
+    assert logic.late_end(1000, 2000, 50, 9999) == ("finish", 3000)
+    assert logic.late_end(1000, 2000, 50, 2950) == ("finish", 2950)
+    assert logic.late_end(1000, 2000, 50, 2500) == ("cancelled", 2000)
+    assert logic.late_end(1000, 2000, "x", 9999) == ("cancelled", 2000)
+    assert logic.late_end(None, None, None, 9999) == ("cancelled", 9999)
+    assert logic.late_end("x", 2000, 50, 9999) == ("finish", 2000)
+
+
+def test_trim_prints():
+    month_of = lambda ts: "now" if ts > 100 else "old"  # noqa: E731
+    prints = [{"id": 1, "ended": 1}, {"id": 2, "ended": 1}, {"id": 3, "ended": 1, "project": "p"}, {"id": 4, "ended": 1, "project": "gone"},
+              {"id": 5, "ended": 200}, {"id": 6, "ended": 200, "reverted": True, "project": "p"}, {"id": 7}]
+    same = prints
+    logic.trim_prints(prints, 2, {"p": {}}, {"now"}, month_of)
+    assert prints is same and [p["id"] for p in prints] == [1, 2, 3, 5]
