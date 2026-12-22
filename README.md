@@ -122,6 +122,8 @@ The integration brings its own card, nothing else to install. **Edit dashboard â
 
 ![Dashboard card on a wide screen: overview tiles, live print with cost and grams per slot, AMS slots, spool code, colours running low, prints of the month and the spool shelf](https://raw.githubusercontent.com/spikerHC/bambu-auto-filament-organiser/main/docs/images/card-wide.png)
 
+In the AMS section, point at a spool (or tap it; slide a finger to the next one) and it grows, turns and glows in its filament colour with its name and grams; click or tap it again for its details. An AMS with more than four slots shows them all at once. With several printers, the chips at the top show which ones print (in the colour of the filament, with the percent), and which are paused or failed.
+
 ```yaml
 type: custom:bambu-filament-organiser-card
 # sections: [printer, ams, shelf]   # the default; code, low, history and overview can be added, all of them are in the â˜° menu too

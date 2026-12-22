@@ -573,8 +573,16 @@ function reel(s, size = 96, opts = {}) {
     wind = "<i></i><u></u>";
   }
   if (opts.style) st.push(opts.style);
-  return `<span class="reel${face ? " f" : ""}${TEX[fin] ? ` tx-${fin}` : ""} ${opts.cls || ""}" style="${st.join(";")}" aria-hidden="true">${wind}</span>`;
+  return `<span class="reel${face ? " f" : ""}${TEX[fin] ? ` tx-${fin}` : ""}${MULTI[fin] ? " multi" : ""} ${opts.cls || ""}" style="${st.join(";")}" data-pct="${pct.toFixed(3)}" aria-hidden="true">${wind}</span>`;
 }
+
+// turn atlas of the popped AMS spool: 8 angles (frame 7 = front view, the same as the face spool), 8 fill levels
+// (rows 0-7 shading, 8-15 gloss); a square tile covers FX_W of the face spool's width, centred at 50 % / FX_Y
+const FX_LEVELS = [.06, .15, .28, .42, .56, .7, .85, 1], FX_W = .7875, FX_Y = .523, FX_SCALE = 1.45, FX_SWING = 1100;
+let fxImages = null, fxReady = false;
+const fxLoad = () => fxImages ||= Promise.all(["spool-turn-body", "spool-turn"].map(n => new Promise((ok, no) => { const im = new Image(); im.onload = ok; im.onerror = no; im.src = ASSET(n); })))
+  .then(() => { fxReady = true; }).catch(() => { fxImages = null; });
+const stillMotion = () => !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 
 // identical spools on one pile: the current one in front, up to two behind it, slightly darker.
 // The pile takes the box of a single spool (CSS), so the texts of a shelf row line up
@@ -717,7 +725,25 @@ const STYLE = `
   @container amsc (max-width:599px){.ams:not(.ht),.extbox{flex-basis:100%}.ams:not(.ht) .slots{grid-template-columns:repeat(var(--m),minmax(0,1fr))}.extbox .reel{width:96px!important}.extbox .amsfoot{display:none}}
   .fmrow{display:flex;gap:8px;align-items:center;margin:4px 0;flex-wrap:wrap}
 .fmline{display:flex;gap:4px 10px;align-items:center;flex-wrap:wrap;margin:2px 0 6px}.fmline .fmrow{margin:0}.fmlk{width:auto;max-width:100%;font-size:13px}
-  .psw{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 10px}
+  /* printer chips: a printing one glows softly in the colour of its filament; the text never blinks */
+  .psw{display:flex;gap:8px;flex-wrap:wrap;margin:-8px -8px 2px;padding:8px}
+  .psw .chip{position:relative;display:inline-flex;align-items:center;gap:7px;min-height:36px;flex:none;max-width:100%;--g:var(--bfo-accent)}
+  .psw .pn{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:16em}.psw b{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .psw .chip svg{width:16px;height:16px;flex:none}
+  .psw .pd{width:10px;height:10px;border-radius:50%;flex:none;background:var(--f,var(--bfo-accent));box-shadow:0 0 0 1.5px var(--card-background-color,#fff),0 0 0 3px #8c8c8c}
+  .psw .chip.run{border-color:var(--g)}
+  .psw .chip.run::after{content:"";position:absolute;inset:-1px;border-radius:inherit;pointer-events:none;box-shadow:0 0 0 1px var(--g),0 0 9px 2px var(--g);animation:bfo-pulse 2.4s ease-in-out infinite}
+  .psw .chip.pause{border-color:#f5a524;box-shadow:0 0 0 1px #f5a524}.psw .chip.pause svg{color:#f5a524}
+  .psw .chip.failed{border-color:var(--error-color,#db4437);box-shadow:0 0 0 1px var(--error-color,#db4437)}.psw .chip.failed svg{color:var(--error-color,#db4437)}
+  @keyframes bfo-pulse{0%,100%{opacity:.25}50%{opacity:.9}}
+  @media (prefers-reduced-motion:reduce){.psw .chip.run::after{animation:none;opacity:.7}}
+  @container (max-width:599px){
+    .psw{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain}.psw::-webkit-scrollbar{display:none}
+    .psw .chip{min-height:40px}
+    .psw.fr{-webkit-mask:linear-gradient(90deg,#000 calc(100% - 32px),transparent);mask:linear-gradient(90deg,#000 calc(100% - 32px),transparent)}
+    .psw.fl{-webkit-mask:linear-gradient(90deg,transparent,#000 32px);mask:linear-gradient(90deg,transparent,#000 32px)}
+    .psw.fl.fr{-webkit-mask:linear-gradient(90deg,transparent,#000 32px,#000 calc(100% - 32px),transparent);mask:linear-gradient(90deg,transparent,#000 32px,#000 calc(100% - 32px),transparent)}
+  }
   .drychip{display:inline-block;margin-top:4px;font-size:11px;font-weight:600;color:#b45309;background:rgba(245,158,11,.15);border-radius:8px;padding:1px 7px}
   .hum{font-size:12px;font-weight:500;color:var(--secondary-text-color)}.hum.hi{color:#e5484d;font-weight:700}
   .drow{display:flex;gap:6px}.drow input{flex:1;min-width:0}
@@ -758,9 +784,51 @@ const STYLE = `
   .slot .g{font-size:16px;font-weight:600;font-variant-numeric:tabular-nums}.slot .g.lo{color:var(--error-color,#db4437)}
   .slot .lvl{display:flex;align-items:center;gap:6px;width:100%;max-width:140px;font-size:11px}.slot .lvl .bar{flex:1;margin:0;height:5px}
   .slot .cd{font-size:11px}
-  .slot select{margin-top:auto;min-height:40px;font-size:13px;padding:6px 4px}
+  .slot select{min-height:40px;font-size:13px;padding:6px 4px}
   .warn{align-self:stretch;text-align:left;overflow-wrap:anywhere;font-size:12px;padding:8px;border-radius:8px;background:rgba(255,152,0,.14);border-left:3px solid #f0a020;display:flex;flex-direction:column;gap:6px}
   .warn.info{background:rgba(3,169,244,.10);border-left-color:#03a9f4}
+  /* more than four slots in one AMS */
+  .slot .hs,.slot .selc,.gwarns{display:none}
+  .slot .slw{position:relative;margin-top:auto;align-self:stretch}
+  .ams.g{min-width:min(100%,calc(var(--n) * 123px))}
+  .ams.g .slots{display:flex;flex-wrap:wrap;justify-content:center;align-items:stretch}
+  .ams.g .slot{box-sizing:border-box;flex:0 0 calc((100% - (var(--m) - 1) * 8px) / var(--m) - .02px)}
+  .amswrap.big-u .extbox{max-width:280px;margin:0 auto}
+  ${[5, 6, 7, 8, 9].map(n => `@container amsc (min-width:${n * 123}px){.ams.g.n${n}{--m:${n}!important}}`).join("")}
+  @container amsc (max-width:599px){
+    .ams.g .slots{gap:8px 4px}
+    .ams.g .slot{flex-basis:calc((100% - (var(--sm) - 1) * 4px) / var(--sm) - .02px);padding:6px 2px;gap:2px;font-size:11.5px;line-height:1.25}
+    .ams.g .hf,.ams.g .lvl,.ams.g .br,.ams.g .cd,.ams.g .rp,.ams.g .slot .warn{display:none}
+    .ams.g .hs{display:inline}.ams.g .hd{font-size:12px}
+    .ams.g .slot .g{font-size:14px}.ams.g .drychip{font-size:10px;padding:0 5px;margin-top:0}
+    .ams.g .slot .open .on{font-size:10px;padding:0 5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .ams.g .slot.mm{box-shadow:inset 0 0 0 2px #f0a020}
+    .ams.g .slot select{color:transparent;-webkit-appearance:none;appearance:none;padding:6px 0}
+    .ams.g .slot option{color:var(--primary-text-color)}
+    .ams.g .selc{display:flex;position:absolute;inset:0;align-items:center;justify-content:center;pointer-events:none;font-size:10px;white-space:nowrap;overflow:hidden;padding:0 2px}
+    .ams.g .gwarns{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+  }
+  /* the popped spool: an overlay of the card that takes no pointer events */
+  ha-card{position:relative}
+  .slot .open[data-fx]{touch-action:pan-y;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+  .slot .open.fxon>.reel{opacity:0}
+  .slot{transition:opacity .2s}.amswrap.popping .slot:not(.hot){opacity:.72}
+  .fxlayer{position:absolute;inset:0;overflow:hidden;overflow:clip}
+  .fxlayer,.fxlayer *{pointer-events:none}
+  .fxs{position:absolute;z-index:6;will-change:transform}
+  .fx .shade{position:absolute;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.28),transparent)}
+  .fx .halo{position:absolute;left:50%;top:52%;width:158%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;opacity:0;
+    background:radial-gradient(closest-side,color-mix(in srgb,var(--g) 85%,transparent) 25%,color-mix(in srgb,var(--g) 50%,transparent) 55%,transparent)}
+  .fxs>.reel{position:absolute;left:0;top:0}
+  .fx .tn{position:absolute;left:50%;top:${FX_Y * 100}%;width:${FX_W * 100}%;aspect-ratio:1;transform:translate(-50%,-50%);--x:100%}
+  .fx .tn b,.fx .tn i,.fx .tn u{position:absolute;inset:0}
+  .fx .tn b{background:url(${ASSET("spool-turn-body")}) var(--x) 0/800% 100%}
+  .fx .tn i{opacity:var(--a);background:url(${ASSET("spool-turn")}) var(--x) var(--y)/800% 1600%,var(--t) var(--tx,0) var(--ty,0)/var(--tw,auto) var(--th,auto),var(--c);background-blend-mode:multiply,normal,normal;
+    -webkit-mask:url(${ASSET("spool-turn")}) var(--x) var(--y)/800% 1600%;mask:url(${ASSET("spool-turn")}) var(--x) var(--y)/800% 1600%}
+  .fx .tn u{background:url(${ASSET("spool-turn")}) var(--x) var(--z)/800% 1600%;opacity:var(--h)}
+  .fxl{position:absolute;z-index:7;display:flex;flex-direction:column;align-items:center;text-align:center;box-sizing:border-box;width:max-content;padding:5px 11px;border-radius:11px;font-size:13px;line-height:1.3;overflow-wrap:anywhere;
+    background:var(--card-background-color,#fff);color:var(--primary-text-color);box-shadow:0 0 0 2px var(--g),0 5px 18px rgba(0,0,0,.3);opacity:0}
+  .fxl small{font-size:11px;color:var(--secondary-text-color)}
   .amsfoot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 12px;font-size:13px;color:var(--secondary-text-color);padding:6px 6px 0}.amsfoot:empty{display:none}
   /* code */
   .codebar{display:flex;gap:8px}
@@ -889,6 +957,8 @@ class FilamentOrganiserCard extends HTMLElement {
     this.attachShadow({mode: "open"});
     this._data = null; this._q = ""; this._mat = ""; this._brand = ""; this._by = (() => { try { return localStorage.getItem("bfo-group-by") || "mat"; } catch (e) { return "mat"; } })(); this._showEmpty = false; this._cg = ""; this._histAll = false; this._open = new Set(); this._dlg = null; this._err = ""; this._code = ""; this._codeRes = null;
     this._pics = new Map(); this._older = null; this._gq = ""; this._galAll = false;   // gallery: pictures as blob URLs per entry/print
+    this._pops = []; this._hot = null; this._raf = 0; this._pswLeft = 0;              // AMS spool effect, printer chips
+    this._fxListen();
   }
   static getStubConfig() { return {sections: [...DEFAULT_SECTIONS]}; }
   static getConfigElement() { return document.createElement(TAG + "-editor"); }
@@ -930,18 +1000,18 @@ class FilamentOrganiserCard extends HTMLElement {
     this._unsub = sub;
     sub.catch(e => { if (this._unsub === sub) this._unsub = null; this._err = e.message || String(e); this.render(); });
   }
-  connectedCallback() { if (this._hass) this._subscribe(); if (this._stale) { this._stale = false; this.render(); } if (this.shadowRoot.querySelector("ha-card")) this._observeLayout(); }
+  connectedCallback() { document.addEventListener("pointerdown", this._outside, true); if (this._hass) this._subscribe(); if (this._stale) { this._stale = false; this.render(); } if (this.shadowRoot.querySelector("ha-card")) this._observeLayout(); }
   _resubscribe() {
     if (!this._unsub) return;
     const u = this._unsub; this._unsub = null; Promise.resolve(u).then(f => f && f()).catch(() => {});
-    this._data = null; this._subscribe();
+    this._fxClear(); this._data = null; this._subscribe();
   }
   pickPrinter(id) {
     this._printer = id;
     try { localStorage.setItem("bfo-printer", id); } catch (e) { /* private mode */ }
     this._resubscribe(); this.render();
   }
-  disconnectedCallback() { this._ro?.disconnect(); this._dropPics(); if (this._unsub) { const u = this._unsub; this._unsub = null; Promise.resolve(u).then(f => f && f()).catch(() => {}); } }
+  disconnectedCallback() { document.removeEventListener("pointerdown", this._outside, true); this._fxClear(); this._ro?.disconnect(); this._dropPics(); if (this._unsub) { const u = this._unsub; this._unsub = null; Promise.resolve(u).then(f => f && f()).catch(() => {}); } }
   async call(service, data, ret = false) {
     if (PRINTER_SVCS.includes(service) && (this._data?.printers || []).length > 1 && this._data.entry_id) data = {...data, printer: this._data.entry_id};
     try {
@@ -1016,7 +1086,7 @@ class FilamentOrganiserCard extends HTMLElement {
     if (this._err) head += `<div class="err">${esc(this._err)}</div>`;
     if (!d) head += `<div class="muted">…</div>`;
     if (d && (d.printers || []).length > 1 && !this._config.printer)
-      head += `<div class="psw" role="tablist" aria-label="${esc(t.printersL)}">${d.printers.map(p => `<button class="chip ${p.entry_id === d.entry_id ? "on" : ""}" data-printer="${esc(p.entry_id)}" role="tab" aria-selected="${p.entry_id === d.entry_id}">${esc(p.name)}</button>`).join("")}</div>`;
+      head += `<div class="psw" role="tablist" aria-label="${esc(t.printersL)}">${d.printers.map(p => `<button class="chip ${p.entry_id === d.entry_id ? "on" : ""}" data-printer="${esc(p.entry_id)}" role="tab" aria-selected="${p.entry_id === d.entry_id}"><span class="pn">${esc(p.name)}</span></button>`).join("")}</div>`;
     if (d) {
       // Narrow: one column in the configured order. Wide: printer and AMS on the left,
       // code, low colours and prints on the right, the shelf across the whole width below.
@@ -1031,6 +1101,7 @@ class FilamentOrganiserCard extends HTMLElement {
     // a drop-down or field the user is using is not redrawn under the hand; it is done when the focus leaves
     const busy = r.activeElement && ["SELECT", "TEXTAREA"].includes(r.activeElement.tagName) ? r.activeElement : null;
     if (!this._focusHook) { this._focusHook = true; r.addEventListener("focusout", () => setTimeout(() => { if (this._later) { this._later = false; this.render(); } }, 0)); }
+    this._redraw = true;
     if (card && skel === this._skel) {
       this._keepScroll(() => {
         for (const c of cells) {
@@ -1053,9 +1124,51 @@ class FilamentOrganiserCard extends HTMLElement {
       this._skel = skel;
       this._observeLayout();
     }
+    this._redraw = false;
+    this._chips();
     this._fitHistory();
     const lv = r.getElementById("live"); if (lv && !lv._html && d) lv._html = this.liveHtml();
     this.bind();
+    this._fxSync();
+  }
+  // state of every printer on its chip; printing ones come first, then paused and failed, the rest as they are.
+  // The order follows the states only, never the percent, so a chip does not move under the finger
+  _chips() {
+    const row = this.shadowRoot.querySelector(".psw"), list = this._data?.printers;
+    if (!row || !list) return;
+    const t = this.t, chips = new Map([...row.children].map(el => [el.dataset.printer, el]));
+    const rank = p => p.status === "pause" || p.status === "failed" ? 1 : RUNNING.includes(p.status) ? 0 : 2;
+    for (const p of list) {
+      const el = chips.get(p.entry_id); if (!el) continue;
+      const k = rank(p), pct = k < 2 && p.status !== "failed" ? Math.round(num(p.progress) || 0) : null;
+      const sig = `${p.status}|${pct}|${p.color}|${t.printersL}`;
+      if (el._sig === sig) continue;
+      el._sig = sig;
+      el.classList.toggle("run", k === 0); el.classList.toggle("pause", p.status === "pause"); el.classList.toggle("failed", p.status === "failed");
+      if (k === 0 && p.color) el.style.setProperty("--g", glowOf(hex(p.color))); else el.style.removeProperty("--g");
+      if (k === 0 && p.color) el.style.setProperty("--f", hex(p.color)); else el.style.removeProperty("--f");
+      const mark = k === 0 ? `<i class="pd"></i>` : k === 1 ? ALERT_ICON[p.status] : "";
+      el.innerHTML = `${mark}<span class="pn">${esc(p.name)}</span>${pct === null ? "" : `<b>${pct} %</b>`}`;
+      el.setAttribute("aria-label", [p.name, p.status ? t.st[p.status] || p.status : "", pct === null ? "" : `${pct} %`].filter(Boolean).join(", "));
+    }
+    const want = list.map((p, i) => [rank(p), i, p.entry_id]).sort((a, b) => a[0] - b[0] || a[1] - b[1]).map(x => x[2]);
+    const focused = this.shadowRoot.activeElement;
+    if (want.join() !== [...row.children].map(el => el.dataset.printer).join()) {
+      for (const id of want) if (chips.has(id)) row.appendChild(chips.get(id));
+      if (focused && row.contains(focused)) focused.focus({preventScroll: true});
+    }
+    const fade = () => { const max = row.scrollWidth - row.clientWidth; row.classList.toggle("fl", row.scrollLeft > 1); row.classList.toggle("fr", row.scrollLeft < max - 1); };
+    if (!row._seen) {   // a new row: keep the place, and show the chosen printer (the page itself does not move)
+      row._seen = true;
+      row.scrollLeft = this._pswLeft;
+      const on = row.querySelector(".chip.on");
+      if (on) {
+        const a = on.getBoundingClientRect(), b = row.getBoundingClientRect();
+        if (a.left < b.left + 8) row.scrollLeft += a.left - b.left - 24; else if (a.right > b.right - 8) row.scrollLeft += a.right - b.right + 24;
+      }
+      row.onscroll = () => { this._pswLeft = row.scrollLeft; fade(); };
+    }
+    fade();
   }
   _renderLive() {
     // Home Assistant sends new states many times a second: redraw only when the text changed
@@ -1093,9 +1206,188 @@ class FilamentOrganiserCard extends HTMLElement {
     if (at?.tagName === "SELECT" && cell.contains(at)) { this._later = true; return; }
     const all = () => [...cell.querySelectorAll("button,select")], i = all().indexOf(at);
     const html = this.sec_ams();
+    this._redraw = true;
     this._keepScroll(() => { cell.innerHTML = html; cell._html = html; });
     this.bind(cell);
     if (i >= 0) all()[i]?.focus({preventScroll: true});
+    this._redraw = false;
+    this._fxSync();
+  }
+
+  // ---------------------------------------------------------------- AMS spool effect
+  // The popped spool is an overlay of the whole card (not of the tile): it survives live redraws of the AMS row,
+  // is not clipped by the tile and never takes a pointer event
+  _fxListen() {
+    const r = this.shadowRoot, spool = e => e.target?.closest?.(".open[data-fx]");
+    const mouse = e => e.pointerType === "mouse";
+    this._outside = e => { if (!e.composedPath().some(x => x.dataset?.fx)) this._unpop(); };
+    r.addEventListener("pointerover", e => {
+      if (e.target?.closest?.(".amswrap")) this._fxImages();
+      const b = spool(e);
+      if (b && mouse(e) && !b.contains(e.relatedTarget)) { this._mx = e.clientX; this._pop(b.dataset.fx); }
+    });
+    r.addEventListener("pointerout", e => { const b = spool(e); if (b && mouse(e) && !b.contains(e.relatedTarget) && b.dataset.fx === this._hot) this._unpop(); });
+    r.addEventListener("pointerdown", e => {
+      this._swallow = false;
+      const b = spool(e);
+      if (e.target?.closest?.(".amswrap")) this._fxImages();
+      this._tp = b && !mouse(e) ? {id: e.pointerId, x: e.clientX, y: e.clientY, slot: b.dataset.fx, was: this._hot === b.dataset.fx, slid: false} : null;
+    });
+    r.addEventListener("pointermove", e => {
+      if (mouse(e)) {
+        const b = spool(e), p = b && b.dataset.fx === this._hot && this._pops.find(x => x.slot === this._hot);
+        if (p && p.swung) { p.frame = Math.max(0, Math.min(7, p.frame + (e.clientX - this._mx) / Math.max(40, p.w) * 8)); this._fxDraw(p); }
+        this._mx = e.clientX;
+        return;
+      }
+      const g = this._tp; if (!g || g.id !== e.pointerId) return;
+      const dx = e.clientX - g.x, dy = e.clientY - g.y;
+      if (!g.slid && Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy)) g.slid = true;
+      if (!g.slid) return;
+      const under = r.elementFromPoint(e.clientX, e.clientY)?.closest?.(".slot")?.querySelector(".open[data-fx]");
+      if (under) this._pop(under.dataset.fx);
+    });
+    r.addEventListener("pointerup", e => {
+      const g = this._tp; this._tp = null;
+      if (!g || g.id !== e.pointerId) return;
+      // the first tap only shows the spool; a tap on the shown one opens its detail
+      this._swallow = g.slid || !g.was;
+      if (!g.slid) this._pop(g.slot);
+    });
+    r.addEventListener("pointercancel", () => { this._tp = null; });
+    r.addEventListener("click", e => { if (this._swallow && e.detail && spool(e)) { e.stopPropagation(); e.preventDefault(); } this._swallow = false; }, true);
+    r.addEventListener("focusin", e => { const b = spool(e); if (b && b.matches(":focus-visible")) { this._fxImages(); this._pop(b.dataset.fx); } });
+    r.addEventListener("focusout", e => { const b = spool(e); if (b && !this._redraw && b.dataset.fx === this._hot) this._unpop(); });
+  }
+  // the turn pictures are loaded only once somebody comes to the AMS; until then the spool is just enlarged
+  _fxImages() { if (!fxReady) fxLoad().then(() => { if (fxReady) { this._fxSync(); this._fxRun(); } }); }
+  _pop(slot) {
+    if (this._hot === slot || this._dlg) return;
+    for (const p of this._pops) p.to = 0;
+    this._hot = slot;
+    let p = this._pops.find(x => x.slot === slot);
+    if (!p) this._pops.push(p = {slot, T: 0, V: 0, frame: 7, t0: null, swung: false});
+    p.to = 1; p.t0 = null; p.swung = stillMotion();
+    this._fxSync();
+    this._fxRun();
+  }
+  _unpop() {
+    if (this._hot === null) return;
+    this._hot = null;
+    for (const p of this._pops) p.to = 0;
+    this._fxMark();
+    this._fxRun();
+  }
+  _fxDrop(p) {
+    p.el?.remove(); p.btn?.classList.remove("fxon");
+    this._pops = this._pops.filter(x => x !== p);
+    if (this._hot === p.slot) this._hot = null;
+    this._fxMark();
+  }
+  _fxClear() {
+    cancelAnimationFrame(this._raf); this._raf = 0; this._hot = null; this._tp = null;
+    for (const p of [...this._pops]) this._fxDrop(p);
+  }
+  // the neighbours of the popped spool step back a little
+  _fxMark() {
+    this.shadowRoot.querySelectorAll(".slot.hot,.amswrap.popping").forEach(x => x.classList.remove("hot", "popping"));
+    const b = this._hot !== null && this.shadowRoot.querySelector(`.open[data-fx="${this._hot}"]`);
+    if (b) { b.closest(".slot").classList.add("hot"); b.closest(".amswrap").classList.add("popping"); }
+  }
+  // (re)build the overlays over the spools as they are now: after a redraw, new grams or the pictures arriving
+  _fxSync() {
+    const card = this.shadowRoot.querySelector("ha-card");
+    for (const p of [...this._pops]) {
+      const btn = card?.querySelector(`.open[data-fx="${p.slot}"]`), reelEl = btn?.querySelector(".reel");
+      if (!reelEl) { this._fxDrop(p); continue; }
+      if (!p.el?.isConnected) {
+        p.el = document.createElement("div"); p.el.className = "fx"; p.el.setAttribute("aria-hidden", "true"); p.sig = "";
+        let layer = card.querySelector(":scope > .fxlayer");   // clips at the card's edge without making the card scroll
+        if (!layer) { layer = document.createElement("div"); layer.className = "fxlayer"; card.appendChild(layer); }
+        layer.appendChild(p.el);
+      }
+      p.btn = btn;
+      const label = this._fxLabel(p.slot), sig = [reelEl.outerHTML, label, fxReady].join("|");
+      btn.classList.remove("fxon");   // measure and read the spool as it rests
+      const a = reelEl.getBoundingClientRect(), c = card.getBoundingClientRect(), cs = getComputedStyle(reelEl);
+      const w = a.width, h = a.height, left = a.left - c.left - card.clientLeft, top = a.top - c.top - card.clientTop;
+      p.lvl = FX_LEVELS.reduce((best, v, i) => Math.abs(v - reelEl.dataset.pct) < Math.abs(FX_LEVELS[best] - reelEl.dataset.pct) ? i : best, 0);
+      if (p.sig !== sig) {
+        p.sig = sig;
+        let spin;
+        if (fxReady) {
+          const multi = reelEl.classList.contains("multi"), vars = ["--c", "--h", "--a", "--t"].map(k => `${k}:${cs.getPropertyValue(k).trim()}`);
+          // the colour texture of dual, tri and gradient filament keeps the place it has on the face spool
+          if (multi) vars.push(`--tx:${-(.5 - FX_W / 2) * w}px`, `--ty:${-(FX_Y * h - FX_W * w / 2)}px`, `--tw:${w}px`, `--th:${h}px`);
+          spin = `<span class="tn" style="${esc(vars.join(";"))}"><b></b>${reelEl.firstElementChild ? "<i></i><u></u>" : ""}</span>`;
+        } else spin = reelEl.outerHTML;
+        p.el.innerHTML = `<i class="shade"></i><div class="fxs"><i class="halo"></i>${spin}</div><div class="fxl">${label}</div>`;
+        const copy = p.el.querySelector(".fxs>.reel"); if (copy) copy.style.width = "100%";
+        const tn = p.el.querySelector(".tn"); if (tn && reelEl.style.filter) tn.style.filter = reelEl.style.filter;
+        p.el.style.setProperty("--g", btn.closest(".slot").style.getPropertyValue("--g") || "#8c8c8c");
+      }
+      btn.classList.add("fxon");
+      // grown, the spool stays inside the card: the outer ones move inwards
+      const room = card.clientWidth, half = w * FX_SCALE / 2, mid = left + w / 2;
+      p.w = w; p.rise = h * .12;
+      p.dx = Math.max(half + 2 - mid, Math.min(room - half - 2 - mid, 0));
+      const s = p.el.querySelector(".fxs");
+      Object.assign(s.style, {left: `${left}px`, top: `${top}px`, width: `${w}px`, height: `${h}px`});
+      // the floor shadow stays where the spool stood and fades as it lifts off
+      Object.assign(p.el.querySelector(".shade").style, {left: `${left + w * .12}px`, top: `${top + h * .86}px`, width: `${w * .8}px`, height: `${h * .13}px`});
+      // the name above the grown spool; below it only where there is no room above (it never takes clicks)
+      const l = p.el.querySelector(".fxl"); l.style.maxWidth = `${room - 8}px`; l.style.left = "0px";
+      const lw = l.offsetWidth, lh = l.offsetHeight;
+      let ly = top + h / 2 - p.rise - h * FX_SCALE * .4 - lh;
+      if (ly < 2) ly = top + h / 2 - p.rise + h * FX_SCALE * .42;
+      l.style.left = `${Math.max(4, Math.min(room - lw - 4, mid + p.dx - lw / 2))}px`; l.style.top = `${ly}px`;
+      this._fxDraw(p);
+    }
+    this._fxMark();
+  }
+  _fxLabel(slot) {
+    const info = this._data?.slots?.[slot] || {}, sp = this.spool(info.spool_id);
+    if (!sp) return `<b>${esc(info.tray?.type || "–")}</b>`;
+    const g = g0(this._job().grams(slot, sp));
+    return `<b>${esc([this.typeName(sp), sp.brand].filter(Boolean).join(" "))}</b><span>${sp.color_name ? `${esc(sp.color_name)} · ` : ""}${g}</span>${sp.code ? `<small class="mono">${esc(sp.code)}</small>` : ""}`;
+  }
+  _fxDraw(p) {
+    if (!p.el) return;
+    const T = p.T, o = Math.max(0, Math.min(1, T));
+    p.el.querySelector(".fxs").style.transform = `translate(${p.dx * T}px,${-p.rise * T}px) scale(${1 + (FX_SCALE - 1) * T})`;
+    p.el.querySelector(".halo").style.opacity = o;
+    p.el.querySelector(".shade").style.opacity = 1 - .6 * o;
+    const l = p.el.querySelector(".fxl"); l.style.opacity = p.to ? o : 0;
+    const tn = p.el.querySelector(".tn");
+    if (tn) {
+      const f = Math.round(p.frame);
+      tn.style.setProperty("--x", `${f / 7 * 100}%`); tn.style.setProperty("--y", `${p.lvl / 15 * 100}%`); tn.style.setProperty("--z", `${(p.lvl + 8) / 15 * 100}%`);
+      tn.dataset.f = f;
+    }
+  }
+  _fxRun() {
+    if (this._raf || !this._pops.length) return;
+    let last = performance.now();
+    const step = ts => {
+      const dt = Math.max(0, Math.min(.032, (ts - last) / 1000)), still = stillMotion();
+      last = ts; let go = false;
+      for (const p of [...this._pops]) {
+        if (still) { p.T = p.to; p.V = 0; p.frame = 7; }
+        else {   // a soft spring, and one swing towards the side view and back
+          p.V += ((p.to - p.T) * 170 - p.V * 21) * dt; p.T += p.V * dt;
+          if (p.to && !p.swung && fxReady) {
+            p.t0 ??= ts;
+            const u = Math.min(1, (ts - p.t0) / FX_SWING);
+            p.frame = 7 - 5 * (1 - Math.cos(2 * Math.PI * u)) / 2;
+            if (u < 1) go = true; else p.swung = true;
+          } else if (!p.to) p.frame += (7 - p.frame) * Math.min(1, dt * 14);
+        }
+        if (Math.abs(p.to - p.T) > .002 || Math.abs(p.V) > .02) go = true; else { p.T = p.to; p.V = 0; }
+        if (!p.to && !p.T) this._fxDrop(p); else this._fxDraw(p);
+      }
+      this._raf = go ? requestAnimationFrame(step) : 0;
+    };
+    this._raf = requestAnimationFrame(step);
   }
   // picture of the running print (cover_image of ha-bambulab), cropped to the object; loaded once per state of the
   // entity, a failed load is tried again only when the state or the signed address changes
@@ -1150,7 +1442,7 @@ class FilamentOrganiserCard extends HTMLElement {
   }
   _observeLayout() {
     if (!window.ResizeObserver) return;
-    this._ro ||= new ResizeObserver(() => requestAnimationFrame(() => this._fitHistory()));
+    this._ro ||= new ResizeObserver(() => requestAnimationFrame(() => { this._fitHistory(); this._fxSync(); }));
     this._ro.disconnect();
     const r = this.shadowRoot;
     for (const el of [r.querySelector(".lay > .col:not(.side)"), r.querySelector("ha-card")]) if (el) this._ro.observe(el);
@@ -1303,13 +1595,21 @@ class FilamentOrganiserCard extends HTMLElement {
 
   dryDue(s) { const n = num(this._data?.dry_days) || 0, a = daysSince(s?.dried); return n > 0 && a !== null && a >= n; }
 
+  // the question of a slot whose filament changed or is unknown
+  warnHtml(slot, info, name = "") {
+    const t = this.t, d = this._data, sp = this.spool(info.spool_id), mm = info.mismatch;
+    if (!mm) return "";
+    const cands = (mm.candidates || []).map(code => (d.spools || []).find(x => x.code === code)).filter(Boolean).slice(0, 2);
+    return `<div class="warn ${mm.problem ? "" : "info"}">${name ? `<span>${esc(name)}</span>` : ""}<b>${esc(sp ? fmt(t.changed, {n: sp.color_name || sp.code}) : fmt(t.unknown, {t: mm.type || ""}))}</b>
+          ${cands.map(c => `<button class="b s" data-pick="${esc(slot)}" data-id="${esc(c.id)}">${esc(fmt(t.isIt, {n: `${c.code} ${this.name(c)}`}))}</button>`).join("")}
+          <button class="b" data-fromams="${esc(slot)}">${t.addAms}</button></div>`;
+  }
   slotHtml(slot, info, job) {
-    const t = this.t, d = this._data, sp = this.spool(info.spool_id), tray = info.tray || {}, mm = info.mismatch;
+    const t = this.t, d = this._data, sp = this.spool(info.spool_id), tray = info.tray || {};
     const g = sp ? job.grams(slot, sp) : 0;
     const active = (d.spools || []).filter(isActive);
     const opts = `<option value="">${t.none}</option>` + active.concat(sp && !active.includes(sp) ? [sp] : [])
       .map(x => `<option value="${esc(x.id)}" ${sp && x.id === sp.id ? "selected" : ""}>${esc(this.label(x))} · ${g0(x === sp ? g : x.remaining_g)}</option>`).join("");
-    const cands = (mm?.candidates || []).map(code => (d.spools || []).find(x => x.code === code)).filter(Boolean).slice(0, 2);
     const ext = slot.startsWith("ext");
     const col = sp ? hex(sp.color) : !tray.empty && tray.color ? hex(tray.color) : "";
     // what is left of the spool: red under the low limit, orange under 35 %
@@ -1322,15 +1622,17 @@ class FilamentOrganiserCard extends HTMLElement {
     }
     const name = ext ? extName(t, slot) : info.label;
     const frame = tray.active ? activeFrame(this._config.active_spool_color, col) : "", sty = [col ? `--g:${glowOf(col)}` : "", frame].filter(Boolean).join(";");
-    return `<div class="slot ${tray.active ? "on" : ""}"${sty ? ` style="${sty}"` : ""}>
-      <div class="hd">${esc(name)}</div>
-      <button class="open" data-open="${esc(sp?.id || "")}" ${sp ? "" : "disabled"} title="${esc(sp ? this.label(sp) : name)}" aria-label="${esc(sp ? this.label(sp) : name)}">${reel(sp, "min(132px,100%)", {face: true, ams: tray.empty ? null : tray.color, finish: sp?.finish, g: sp ? g : undefined})}${tray.active ? `<span class="on">${t.printing}</span>` : ""}</button>
-      ${sp ? `<div class="g${low ? " lo" : ""}">${g0(g)}</div>${left}<div><b>${esc(this.typeName(sp))}</b> ${esc(sp.brand || "")}</div><div class="muted cd">${esc(sp.color_name || "")} <span class="mono">${esc(sp.code || "")}</span></div>${this.dryDue(sp) ? `<div class="drychip" title="${esc(t.dried)}: ${esc(sp.dried)}, ${esc(fmt(t.daysAgo, {n: daysSince(sp.dried)}))}">${t.dryDue}</div>` : ""}`
-           : `<div class="muted">${tray.empty ? "" : `<span class="dot" style="background:${hex(tray.color)}"></span> `}${t.reports}: ${tray.empty ? t.empty : esc(tray.type || "–")}</div>`}
-      ${mm ? `<div class="warn ${mm.problem ? "" : "info"}"><b>${esc(sp ? fmt(t.changed, {n: sp.color_name || sp.code}) : fmt(t.unknown, {t: mm.type || ""}))}</b>
-          ${cands.map(c => `<button class="b s" data-pick="${esc(slot)}" data-id="${esc(c.id)}">${esc(fmt(t.isIt, {n: `${c.code} ${this.name(c)}`}))}</button>`).join("")}
-          <button class="b" data-fromams="${esc(slot)}">${t.addAms}</button></div>` : ""}
-      <select data-assign="${esc(slot)}" aria-label="${esc(name)}">${opts}</select>
+    // a spool to show (also an unknown one in the colour the AMS reports) can be looked at; an empty slot cannot
+    const fx = !!sp || (!tray.empty && !!tray.color);
+    const bl = sp ? this.label(sp) : fx && tray.type ? `${name}: ${tray.type}` : name;
+    const short = String(name).split(" · ").pop();
+    return `<div class="slot ${tray.active ? "on" : ""}${info.mismatch ? " mm" : ""}"${sty ? ` style="${sty}"` : ""}>
+      <div class="hd"><span class="hf">${esc(name)}</span><span class="hs">${esc(short)}</span></div>
+      <button class="open" data-open="${esc(sp?.id || "")}"${fx ? ` data-fx="${esc(slot)}"` : " disabled"} title="${esc(bl)}" aria-label="${esc(bl)}">${reel(sp, "min(132px,100%)", {face: true, ams: tray.empty ? null : tray.color, finish: sp?.finish, g: sp ? g : undefined})}${tray.active ? `<span class="on">${t.printing}</span>` : ""}</button>
+      ${sp ? `<div class="g${low ? " lo" : ""}">${g0(g)}</div>${left}<div><b>${esc(this.typeName(sp))}</b> <span class="br">${esc(sp.brand || "")}</span></div><div class="muted cd">${esc(sp.color_name || "")} <span class="mono">${esc(sp.code || "")}</span></div>${this.dryDue(sp) ? `<div class="drychip" title="${esc(t.dried)}: ${esc(sp.dried)}, ${esc(fmt(t.daysAgo, {n: daysSince(sp.dried)}))}">${t.dryDue}</div>` : ""}`
+           : `<div class="muted">${tray.empty ? "" : `<span class="dot" style="background:${hex(tray.color)}"></span> `}<span class="rp">${t.reports}: </span>${tray.empty ? t.empty : esc(tray.type || "–")}</div>`}
+      ${this.warnHtml(slot, info)}
+      <div class="slw"><select data-assign="${esc(slot)}" aria-label="${esc(name)}">${opts}</select><span class="selc mono" aria-hidden="true">${esc(sp?.code || "—")}</span></div>
     </div>`;
   }
   sec_ams() {
@@ -1350,12 +1652,15 @@ class FilamentOrganiserCard extends HTMLElement {
     // the external spool gets an empty footer beside units that have one, so the drop-downs stay in one line
     const foot = many || ams.some(([, v]) => v.tray?.active);
     const unitBox = box => {
-      const feeding = box.slots.find(([, v]) => v.tray?.active), n = Math.min(4, box.slots.length);
-      return `<div class="ams${box.u.startsWith("HT") ? " ht" : ""}" style="--n:${n};--m:${Math.min(2, n)}"><div class="slots">${box.slots.map(([k, v]) => this.slotHtml(k, v, job)).join("")}</div>
+      // more than four slots (AMS 3P, 3H …): all in one row where it fits, else in centred rows
+      const feeding = box.slots.find(([, v]) => v.tray?.active), n = box.slots.length, big = n > 4;
+      const mid = n <= 6 ? 3 : n <= 8 ? 4 : 5, small = n <= 6 || n === 9 ? 3 : 4;
+      return `<div class="ams${box.u.startsWith("HT") ? " ht" : ""}${big ? ` g n${n}` : ""}" style="--n:${n};--m:${big ? mid : Math.min(2, n)}${big ? `;--sm:${small}` : ""}"><div class="slots">${box.slots.map(([k, v]) => this.slotHtml(k, v, job)).join("")}</div>
+        ${big && box.slots.some(([, v]) => v.mismatch) ? `<div class="gwarns">${box.slots.map(([k, v]) => this.warnHtml(k, v, v.label)).join("")}</div>` : ""}
         <div class="amsfoot">${many ? `<span>AMS ${esc(box.u)}</span>` : ""}${feeding ? `<span>${esc(fmt(t.feeds, {s: feeding[1].label}))}</span>` : ""}</div></div>`;
     };
     const hum = this._data.humidity;
-    return `<div class="sec"><h2>${this._config.hide_external === true ? "AMS" : t.ams}${hum ? `<span class="sp"></span><span class="hum ${hum.high ? "hi" : ""}" title="max ${esc(this._n(hum.max))} %">${t.humidity} ${esc(Math.round(hum.value))} %</span>` : ""}</h2><div class="amswrap${many ? " many" : ""}">
+    return `<div class="sec"><h2>${this._config.hide_external === true ? "AMS" : t.ams}${hum ? `<span class="sp"></span><span class="hum ${hum.high ? "hi" : ""}" title="max ${esc(this._n(hum.max))} %">${t.humidity} ${esc(Math.round(hum.value))} %</span>` : ""}</h2><div class="amswrap${many ? " many" : ""}${units.some(u => u.slots.length > 4) ? " big-u" : ""}">
       ${units.map(unitBox).join("")}
       ${ext.map(([k, v]) => `<div class="extbox">${this.slotHtml(k, v, job)}${foot ? `<div class="amsfoot" aria-hidden="true">&nbsp;</div>` : ""}</div>`).join("")}
     </div>${this._data.unassigned_g > 0 ? `<p class="muted">${g0(this._data.unassigned_g)} ${t.unassigned}</p>` : ""}</div>`;
@@ -1570,6 +1875,7 @@ class FilamentOrganiserCard extends HTMLElement {
   refreshCode() { if (this._codeRes?.spool) this._codeRes.spool = this.spool(this._codeRes.spool.id) || this._codeRes.spool; }
 
   dialog(html, onReady, section = false) {
+    this._fxClear();
     const dlg = this.shadowRoot.getElementById("dlg");
     dlg.innerHTML = `<div class="dlg">${html}</div>`;
     dlg.className = ""; dlg.onclick = dlg.onchange = null; // left from an earlier dialog in the same element

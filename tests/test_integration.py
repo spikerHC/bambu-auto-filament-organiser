@@ -3,17 +3,19 @@
 from __future__ import annotations
 
 import os
+from datetime import timedelta
 from unittest.mock import patch
 
 import pytest
 
 from homeassistant import config_entries
-from homeassistant.core import HomeAssistant
+from homeassistant.core import HomeAssistant, callback
 from homeassistant.data_entry_flow import FlowResultType
 from homeassistant.exceptions import ServiceValidationError
+from homeassistant.helpers.dispatcher import async_dispatcher_connect
 from homeassistant.util import dt as dt_util
 
-from custom_components.bambu_filament_organiser.const import DOMAIN
+from custom_components.bambu_filament_organiser.const import DOMAIN, SIGNAL_UPDATE
 
 from .conftest import SERIAL, P, set_tray
 
@@ -758,6 +760,15 @@ async def test_two_printers_share_the_inventory(hass: HomeAssistant, bambu) -> N
     assert a.find(spool["id"])["remaining_g"] == 770
     assert b.data["print_count"] == 1 and a.data["print_count"] == 0
     hass.states.async_set(q + "print_status", "idle")
+    # a card of the first printer hears of the second one's state (its chip)
+    pushed = []
+    unsub = async_dispatcher_connect(hass, SIGNAL_UPDATE, callback(lambda: pushed.append(a.snapshot_for_panel()["printers"][1]["status"])))
+    hass.states.async_set(q + "print_status", "pause")
+    await hass.async_block_till_done()
+    assert "pause" in pushed
+    hass.states.async_set(q + "print_status", "idle")
+    await hass.async_block_till_done()
+    unsub()
     # both printers print at the same time, each counts down only its own spools
     await svc(hass, "add_spool", {"material": "PLA", "color_name": "Biela", "color": "#FFFFFF", "remaining_g": 500, "slot": "2"})
     white = next(s for s in a.spools() if s["color_name"] == "Biela")
@@ -2235,3 +2246,60 @@ async def test_removed_maintenance_tasks_stay_removed(hass: HomeAssistant, bambu
     assert entry.runtime_data.data["maint"]
     await entry.runtime_data.inv.async_restore(empty_backup)
     assert entry.runtime_data.data["maint"] == {}
+
+
+async def test_printer_chips(hass: HomeAssistant, bambu, hass_ws_client) -> None:
+    """State, whole percent and feeding colour of every printer; another card hears of a change only when one differs."""
+    entry = await setup(hass, bambu)
+    manager = entry.runtime_data
+    await svc(hass, "add_spool", {"material": "PETG", "color_name": "Red", "color": "#CC1111", "slot": "3"})
+    client = await hass_ws_client(hass)
+    await client.send_json({"id": 1, "type": f"{D}/subscribe"})
+    assert (await client.receive_json())["success"]
+    chip = (await client.receive_json())["event"]["printers"][0]
+    assert (chip["status"], chip["progress"], chip["color"]) == ("idle", 0, "")
+
+    pushed = []
+    unsub = async_dispatcher_connect(hass, SIGNAL_UPDATE, callback(lambda: pushed.append(manager.chip())))
+
+    async def state(name, value, attrs=None):
+        hass.states.async_set(P + name, value, attrs)
+        await hass.async_block_till_done()
+
+    # preparing: the progress is still the last print's
+    await state("priebeh_tlace", "100")
+    await state("stav_tlace", "prepare")
+    assert manager.chip() == {"status": "prepare", "progress": 0, "color": ""}
+    assert pushed
+    await state("stav_tlace", "running")
+    assert manager.chip()["progress"] == 0  # 100 % of the last print (stale)
+    set_tray(hass, 3, "PETG", "#FF0000FF", active=True)
+    await hass.async_block_till_done()
+    assert manager.chip()["color"] == "#CC1111"  # the assigned spool, not what the AMS reports
+    await state("priebeh_tlace", "12")
+    assert manager.chip() == {"status": "running", "progress": 12, "color": "#CC1111"}
+
+    # nothing the chips show changed: no push
+    pushed.clear()
+    await state("aktivny_zasobnik", "none", {"something": 1})
+    await state("priebeh_tlace", "12", {"something": 1})
+    assert not pushed
+    await state("priebeh_tlace", "13")
+    assert pushed and pushed[-1]["progress"] == 13
+
+    # a slot without a spool: the colour the AMS reports
+    set_tray(hass, 3, "PETG", "#FF0000FF")
+    set_tray(hass, 2, "PLA", "#FFFFFFFF", active=True)
+    await hass.async_block_till_done()
+    assert manager.chip()["color"] == "#FFFFFF"
+
+    pushed.clear()
+    await state("stav_tlace", "pause")  # the state alone is pushed too
+    assert pushed and pushed[-1]["status"] == "pause" and pushed[-1]["progress"] == 13
+    await state("stav_tlace", "failed")
+    assert manager.chip() == {"status": "failed", "progress": 0, "color": ""}
+    with patch(f"custom_components.{D}.manager.dt_util.utcnow", return_value=dt_util.utcnow() + timedelta(hours=25)):
+        assert manager.chip()["status"] == "idle"
+    await state("stav_tlace", "unavailable")
+    assert manager.chip()["status"] == "offline"
+    unsub()

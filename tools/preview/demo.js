@@ -123,3 +123,36 @@ window.DATA.templates = [
   D.prints.forEach((p, i) => { if (!p.missing && i % 5 !== 3) p.pic = true; });
 })();
 window.SAMPLES = ["vase", "pot", "ball", "box"];
+
+// ?ams=7 (5, 6, 8, 9): a Bambu Lab P3C with that many slots in one AMS; ?printers=4 (10): several printers in different states; &warn=1 adds warnings
+(() => {
+  const q = new URLSearchParams(location.search), D = window.DATA, n = +q.get("ams") || 0, count = +q.get("printers") || 0;
+  if (n) {
+    const ids = ["d01", "d02", "d09", "d06", "d26", "d00", "d23", "d11", "d12"].slice(0, n);
+    D.slots = {};
+    ids.forEach((id, i) => {
+      const sp = D.spools.find(x => x.id === id);
+      D.slots[i + 1] = {spool_id: id, label: `Slot ${i + 1}`, tray: {type: sp.material, color: sp.color, active: i === 2}};
+    });
+    D.slots.ext = {spool_id: null, label: "External spool", tray: {type: "PETG", color: "#8844cc", empty: false}};
+    for (const sp of D.spools) sp.slot = ids.includes(sp.id) ? String(ids.indexOf(sp.id) + 1) : null;
+    D.spools.find(x => x.id === "d02").remaining_g = 620;
+    D.spools.find(x => x.id === "d06").remaining_g = 70;   // one running low
+    D.printer.name = "Bambu Lab P3C";
+    window.STATES["sensor.a1_print_weight"] = {state: "64.5", attributes: {"AMS 1 Tray 3": 46.2, "AMS 1 Tray 1": 18.3}};
+    if (q.get("warn")) {
+      D.slots[2].mismatch = {type: "PLA", problem: true, candidates: ["A-SUN-SUN"]};
+      const s5 = D.spools.find(x => x.id === ids[4]); s5.dried = "2026-09-01";
+    }
+  }
+  if (count) {
+    const printing = (color, progress) => ({status: "running", progress, color});
+    const states = [printing("#C8202A", 62), {status: "idle", progress: 0, color: ""}, printing("#F4F4F2", 8), {status: "pause", progress: 41, color: "#2E8B57"}, printing("#161616", 90),
+      {status: "failed", progress: 0, color: ""}, printing("#2D6FE0", 33), {status: "idle", progress: 0, color: ""}, {status: "finish", progress: 0, color: ""}, printing("", 0)];
+    const names = [D.printer.name, "P1S Workshop", "X1C", "H2D office", "A1 mini", "P2S", "Garage printer with a long name", "A1 kids", "X1E", "H2S"];
+    D.entry_id = "a1";
+    D.printers = names.slice(0, count).map((name, i) => ({entry_id: i ? `pr${i}` : "a1", name, ...states[i]}));
+  } else {
+    D.entry_id ||= "a1";
+  }
+})();

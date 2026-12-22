@@ -106,6 +106,7 @@ from .messages import slot_label, text
 
 _LOGGER = logging.getLogger(__name__)
 
+CHIP_FAILED = timedelta(hours=24)  # a failed print marks its printer's chip this long
 MAX_PRINTS = 300
 SLICED_EXT = (".3mf", ".gcode")  # sliced files read from the gcode_dir folder
 # 2: spool codes contain the brand abbreviation
@@ -700,6 +701,7 @@ class FilamentManager:
         self._lock = asyncio.Lock()
         self._pic_lock = asyncio.Lock()  # one file operation on the print pictures at a time, in order
         self._pic_busy = False  # the running print's picture is being fetched
+        self._chip_sent: dict[str, Any] | None = None  # state of the printer chip when the cards were last told
 
     # ------------------------------------------------------------ setup
 
@@ -1165,7 +1167,50 @@ class FilamentManager:
 
     @callback
     def _update(self) -> None:
+        self._chip_sent = self.chip()
         async_dispatcher_send(self.hass, SIGNAL_UPDATE)
+
+    def chip(self) -> dict[str, Any]:
+        """What the card's printer switcher shows of this printer: state, whole percent and the colour feeding now."""
+        st = self._state(ROLE_STATUS)
+        status = st.state.lower() if _usable(st) else "offline"
+        if status == "failed" and dt_util.utcnow() - st.last_changed > CHIP_FAILED:
+            status = "idle"  # an old failure is no news (the card's banner has the same limit)
+        progress, color = 0, ""
+        job = self.data["job"]
+        if status in RUNNING_STATES:
+            stale = (job or {}).get("stale") or {}
+            # while preparing, or until it changes, the progress is still the last print's (see _snapshot)
+            if status in PRINTING_STATES and "progress" not in stale:
+                sensor = self._state(ROLE_PROGRESS)
+                value = logic.num(sensor.state) if _usable(sensor) else None
+                if value is None:
+                    value = (job or {}).get("progress") or 0
+                progress = int(max(0, min(100, value)) + 0.5)
+            color = self._feeding_color()
+        return {"status": status, "progress": progress, "color": color}
+
+    def _feeding_color(self) -> str:
+        """Colour of the filament feeding now: of the spool assigned to that slot, else what the AMS reports."""
+        slot = None
+        for s in self.slots:
+            info = self.tray_info(s)
+            if info and info["active"]:
+                slot = s
+                break
+        tray = self._state(ROLE_ACTIVE_TRAY)
+        if slot is None and _usable(tray) and tray.state != "none":
+            ams = logic.num(tray.attributes.get("ams_index"))
+            if ams is not None:
+                found = logic.slot_from_unit(ams, logic.num(tray.attributes.get("tray_index")), self.trays, self.rack)
+                slot = found if found in self.trays else None
+        if slot is None:
+            return ""
+        spool = self.data["spools"].get(self.data["slots"].get(slot))
+        if spool:
+            return logic.hex_color(spool.get("color")) or ""
+        info = self.tray_info(slot)
+        return info["color"] or "" if info and not info["empty"] else ""
 
     # ------------------------------------------------------------ state changes
 
@@ -1188,6 +1233,9 @@ class FilamentManager:
             if not (_usable(old) and _usable(new) and old.state == new.state and old.attributes == new.attributes):
                 self._check_tray(slot, notify=True)
                 self._update()
+        # the chips of the other printers' cards: push when what they show of this one really changed
+        if self.chip() != self._chip_sent:
+            self._update()
 
     def _job_name(self) -> str | None:
         """Task name the printer shows now, None when it shows none."""
@@ -3185,7 +3233,7 @@ class FilamentManager:
             "fm": self._fm_known(),
             "gcode_on": bool(self.gcode_dir),
             "gcode_files": self.files_3mf(),
-            "printers": [{"entry_id": m.entry.entry_id, "name": m.printer_name} for m in self.inv.printers()],
+            "printers": [{"entry_id": m.entry.entry_id, "name": m.printer_name, **m.chip()} for m in self.inv.printers()],
             "printer": {
                 "name": self.printer_name,
                 "entities": {**self.display, **self.entities},
