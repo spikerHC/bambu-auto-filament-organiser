@@ -105,3 +105,21 @@ window.DATA.templates = [
   D.gcode_files = ["fantasmino.gcode.3mf", "Desk organizer.gcode.3mf", "Cable clips x12.gcode.3mf"];
   D.months = [{month: Object.keys(months).sort().pop(), grams: 1284.6, prints: 19, cost: 24.85, material: 22.9, energy: 1.95, kwh: 9.7}];
 })();
+
+// 1.7.0 gallery: older prints over several months, and a picture for most prints (sample-*.webp, served by the mock fetchWithAuth in index.html)
+(() => {
+  const D = window.DATA, now = Date.now() / 1000;
+  const names = ["Dragon egg", "Headphone stand with cable holder and a very long name that wraps", "Flower pot", "Spool winder", "Chess knight", "Wall bracket", "Lithophane lamp", "Pen holder"];
+  const spools = D.spools.filter(s => !s.archived && !s.empty).slice(0, 8);
+  for (let i = 0; i < 16; i++) {
+    const sp = spools[i % spools.length], g = 14 + (i * 41) % 160;
+    D.prints.push({id: `g${i}`, name: names[i % names.length], state: i === 5 ? "failed" : "finish", factor: 1, ended: now - (20 + i * 6) * 86400, total_g: g, unassigned_g: 0,
+      parts: [{spool_id: sp.id, code: sp.code, slot: "1", grams: g, material: sp.material, brand: sp.brand, color: sp.color, color_name: sp.color_name}],
+      cost: {material: +(g * .02).toFixed(2), energy: .05, kwh: .2, total: +(g * .02 + .05).toFixed(2), energy_source: "estimate"}});
+  }
+  // a print of a spool that was deleted since: the record keeps what it was
+  D.prints.push({id: "gx", name: "Old keychain", state: "finish", factor: 1, ended: now - 140 * 86400, total_g: 4.2, unassigned_g: 0,
+    parts: [{spool_id: "gone", code: "A-GRE-OLD", slot: "2", grams: 4.2, material: "PLA", brand: "Devil Design", color: "#2e9e5b", color_name: "Green"}], cost: {material: .08, energy: .02, kwh: .08, total: .1, energy_source: "estimate"}});
+  D.prints.forEach((p, i) => { if (!p.missing && i % 5 !== 3) p.pic = true; });
+})();
+window.SAMPLES = ["vase", "pot", "ball", "box"];
