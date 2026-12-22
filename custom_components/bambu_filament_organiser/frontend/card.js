@@ -556,11 +556,11 @@ function reel(s, size = 96, opts = {}) {
   const cs = s ? spoolColors(s, fin) : (opts.ams ? [hex(opts.ams)] : []);
   if (MULTI[fin] && cs.length < 2) fin = fin === "gradient" ? "" : "silk";
   const face = !!opts.face, st = [`width:${typeof size === "number" ? `${size}px` : size}`];
-  let wind = "", lvl = 0;
+  let wind = "";
   if (cs.length && pct > 0) {
     const pos = (x, y) => `${(x * 100).toFixed(2)}% ${(y * 100).toFixed(2)}%`;
     if (face) {
-      lvl = Math.max(1, Math.round(pct * 15));
+      const lvl = Math.max(1, Math.round(pct * 15));
       st.push(`--p:${pos(lvl % 8 / 7, (lvl >> 3) / 3)}`, `--q:${pos(lvl % 8 / 7, ((lvl >> 3) + 2) / 3)}`);
     } else {
       const e = EDGE_LEVELS.reduce((a, v, i) => Math.abs(v - pct) < Math.abs(EDGE_LEVELS[a] - pct) ? i : a, 0);
@@ -573,7 +573,7 @@ function reel(s, size = 96, opts = {}) {
     wind = "<i></i><u></u>";
   }
   if (opts.style) st.push(opts.style);
-  return `<span class="reel${face ? " f" : ""}${TEX[fin] ? ` tx-${fin}` : ""} ${opts.cls || ""}" style="${st.join(";")}" data-lvl="${lvl}" aria-hidden="true">${wind}</span>`;
+  return `<span class="reel${face ? " f" : ""}${TEX[fin] ? ` tx-${fin}` : ""} ${opts.cls || ""}" style="${st.join(";")}" aria-hidden="true">${wind}</span>`;
 }
 
 // identical spools on one pile: the current one in front, up to two behind it, slightly darker.
@@ -669,7 +669,7 @@ const STYLE = `
   .stw{container:st/inline-size;position:relative}
   .stage{position:relative;display:grid;grid-template-columns:minmax(0,36fr) minmax(0,36fr) minmax(0,28fr);grid-template-areas:"spool say mdl";align-items:center;column-gap:16px;max-width:1100px;margin:0 auto;padding-top:22px}
   .glow{position:absolute;pointer-events:none;width:80%;aspect-ratio:1;left:-22%;top:50%;transform:translateY(-50%);background:radial-gradient(closest-side,color-mix(in srgb,var(--g) var(--gl,17%),transparent) 25%,transparent)}
-  .glow.r{left:auto;right:-24%;opacity:.55}
+  .glow.m{width:80cqw;left:50%;transform:translate(-50%,-50%)}
   .big{grid-area:spool;position:relative;border:0;background:none;padding:0;min-width:0;width:100%;cursor:pointer;color:inherit}.big:disabled{cursor:default}.big .reel{display:block}
   .say{grid-area:say;position:relative;min-width:0;overflow-wrap:anywhere;padding-top:8px}
   .job{font-size:22px;font-weight:500;line-height:1.25;margin:10px 0 0}
@@ -683,13 +683,10 @@ const STYLE = `
   .obj .ghost{filter:grayscale(1);opacity:.2}
   .obj .done{clip-path:inset(var(--y) 0 0 0);transition:clip-path 1s}
   .obj .edge{position:absolute;left:6%;right:6%;top:var(--y);height:2px;margin-top:-1px;border-radius:2px;background:var(--f);box-shadow:0 0 8px 2px var(--f);opacity:.75;transition:top 1s}
-  .wire{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
-  .wire path{fill:none;stroke:var(--f);stroke-width:3.5;stroke-linecap:round}.wire path.o{stroke:var(--secondary-text-color);stroke-width:5.5;opacity:.45}
   @media (prefers-reduced-motion:reduce){.obj .done,.obj .edge{transition:none}}
   @container st (max-width:727px){
     .stage{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"spool mdl" "say say"}
-    .mdl{--mh:44cqw}.say{margin-top:8px}.glow{width:125%;top:28%}.glow.r{right:-45%}
-    .wire path{stroke-width:2.5}.wire path.o{stroke-width:4}
+    .mdl{--mh:44cqw}.say{margin-top:8px}.glow{width:125%;top:28%}.glow.m{width:125cqw;top:50%}
   }
   .facts{position:relative;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;max-width:1100px;margin:16px auto 0}
   .facts div{display:flex;flex-direction:column-reverse;justify-content:flex-end;min-width:0}
@@ -1041,7 +1038,6 @@ class FilamentOrganiserCard extends HTMLElement {
       this._observeLayout();
     }
     this._fitHistory();
-    this._fitLine();
     const lv = r.getElementById("live"); if (lv && !lv._html && d) lv._html = this.liveHtml();
     this.bind();
   }
@@ -1070,7 +1066,6 @@ class FilamentOrganiserCard extends HTMLElement {
       this.bind(fresh);
       if (focused) fresh.querySelector(".big")?.focus({preventScroll: true});
     });
-    this._fitLine();
     const pc = this.shadowRoot.querySelector('.cell[data-s="printer"]'); if (pc) pc._html = undefined;
   }
   // the AMS row follows the print too; redrawn only when its live grams changed
@@ -1085,30 +1080,6 @@ class FilamentOrganiserCard extends HTMLElement {
     this._keepScroll(() => { cell.innerHTML = html; cell._html = html; });
     this.bind(cell);
     if (i >= 0) all()[i]?.focus({preventScroll: true});
-  }
-  // the filament line, from the top of the winding on the big spool to the fill level of the model
-  _fitLine() {
-    const st = this.shadowRoot.querySelector("#live .stage");
-    if (!st) return;
-    const wire = st.querySelector(".wire"), sp = st.querySelector(".big .reel"), ob = st.querySelector(".obj");
-    const S = st.getBoundingClientRect(), R = sp.getBoundingClientRect(), O = ob.getBoundingClientRect(), lvl = num(sp.dataset.lvl) || 0;
-    let d = "";
-    if (S.width && R.width && lvl > 0) {
-      // radius of the winding in the spool picture, then the point on its top
-      const r = Math.sqrt(.1296 + lvl / 15 * .7353);
-      const x1 = R.left - S.left + R.width * .47, y1 = R.top - S.top + R.height * (274.5 - r * 213) / 524;
-      const x2 = O.left - S.left + O.width * .5, y2 = O.top - S.top + O.height * (1 - (num(ob.dataset.p) || 0) / 100);
-      const say = st.querySelector(".say").getBoundingClientRect(), f = n => n.toFixed(1);
-      if (say.top < R.bottom) {
-        // side by side: up from the spool, over the text, down to the model
-        const top = Math.min(y1 - 12, say.top - S.top - 12), a = say.left - S.left, b = say.right - S.left;
-        d = `M${f(x1)} ${f(y1)} C${f(x1 + (a - x1) * .3)} ${f(top)} ${f(x1 + (a - x1) * .6)} ${f(top)} ${f(a)} ${f(top)} L${f(b - (b - a) * .25)} ${f(top)} C${f(x2)} ${f(top)} ${f(x2)} ${f(top)} ${f(x2)} ${f(y2)}`;
-      } else {
-        const roof = Math.min(34, S.width * .06);
-        d = `M${f(x1)} ${f(y1)} C${f(x1 + (x2 - x1) * .35)} ${f(y1 - roof * .7)} ${f(x2)} ${f(Math.min(y1, y2) - roof)} ${f(x2)} ${f(y2)}`;
-      }
-    }
-    for (const p of wire.children) if (p.getAttribute("d") !== d) p.setAttribute("d", d);
   }
   // picture of the running print (cover_image of ha-bambulab), cropped to the object; loaded once per state of the
   // entity, a failed load is tried again only when the state or the signed address changes
@@ -1146,7 +1117,7 @@ class FilamentOrganiserCard extends HTMLElement {
   _model(p) {
     const img = this._cover(), label = fmt(this.t.modelPic, {p: Math.round(p)});
     const inner = img ? `<img class="ghost" src="${img.url}" alt=""><img class="done" src="${img.url}" alt="">` : CUBE("ghost") + CUBE("done");
-    return `<div class="mdl" role="img" aria-label="${esc(label)}"><div class="obj" data-p="${p}" style="--ar:${img ? (img.w / img.h).toFixed(4) : (200 / 220).toFixed(4)};--y:${(100 - p).toFixed(1)}%">${inner}<i class="edge"></i></div></div>`;
+    return `<div class="mdl" role="img" aria-label="${esc(label)}"><div class="glow m"></div><div class="obj" style="--ar:${img ? (img.w / img.h).toFixed(4) : (200 / 220).toFixed(4)};--y:${(100 - p).toFixed(1)}%">${inner}<i class="edge"></i></div></div>`;
   }
   // Wide layout: the prints list scrolls inside the height of the printer and AMS column,
   // so the shelf below starts right under the AMS and no empty space is left on the left.
@@ -1163,7 +1134,7 @@ class FilamentOrganiserCard extends HTMLElement {
   }
   _observeLayout() {
     if (!window.ResizeObserver) return;
-    this._ro ||= new ResizeObserver(() => requestAnimationFrame(() => { this._fitHistory(); this._fitLine(); }));
+    this._ro ||= new ResizeObserver(() => requestAnimationFrame(() => this._fitHistory()));
     this._ro.disconnect();
     const r = this.shadowRoot;
     for (const el of [r.querySelector(".lay > .col:not(.side)"), r.querySelector("ha-card")]) if (el) this._ro.observe(el);
@@ -1291,7 +1262,7 @@ class FilamentOrganiserCard extends HTMLElement {
     const bigLabel = sp ? `${this.label(sp)} · ${g0(now)}` : at ? this.slotName(at) : t.none;
     const what = sp ? `<b>${esc([this.typeName(sp), sp.brand].filter(Boolean).join(" "))}</b>${sp.color_name ? `, ${esc(sp.color_name)}` : ""}` : !tray.empty && tray.type ? `<b>${esc(tray.type)}</b>` : "";
     const fact = (v, l, cls = "") => `<div${cls}><dt>${esc(l)}</dt><dd>${v}</dd></div>`;
-    return `<div id="live"><div class="stw" style="--f:${col};--g:${glowOf(col)}"><div class="glow"></div><div class="glow r"></div><div class="stage">
+    return `<div id="live"><div class="stw" style="--f:${col};--g:${glowOf(col)}"><div class="glow"></div><div class="stage">
       <button class="big" data-open="${esc(sp?.id || "")}" ${sp ? "" : "disabled"} title="${esc(bigLabel)}" aria-label="${esc(bigLabel)}">${big}</button>
       <div class="say">${pill}
         <div class="job">${esc(task && !["unknown","unavailable"].includes(task) ? task : "–")}</div>
@@ -1301,7 +1272,6 @@ class FilamentOrganiserCard extends HTMLElement {
         ${what ? `<p class="fl">${what}${sp && running ? `<br>${esc(fmt(t.onSpool, {g: g0(now), r: g0(Math.max(0, now - job.still(at)))}))}` : ""}</p>` : ""}
       </div>
       ${this._model(p)}
-      <svg class="wire" aria-hidden="true"><path class="o"></path><path></path></svg>
     </div></div>
     <dl class="facts">
       ${fact(layers ? `${layer ?? "–"} / ${layers}` : "–", t.layer)}
