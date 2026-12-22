@@ -159,6 +159,7 @@ def _empty_data() -> dict[str, Any]:
         "last_job": {},
         "print_s": 0.0,  # seconds of printing in total (print hours)
         "maint": {},  # maintenance tasks, see logic.maint_status
+        "maint_v": 0,  # 1: the default tasks were already created once, removed ones stay removed (1.6.6)
         "gcode_offer": {},  # print id -> sliced file names offered on the phone (newest 10 prints)
     }
 
@@ -653,6 +654,19 @@ def _usable(state: State | None) -> bool:
     return state is not None and state.state not in (STATE_UNAVAILABLE, STATE_UNKNOWN)
 
 
+def _take(spool: dict, part: dict) -> None:
+    """Subtract a part's grams. A spool cannot go below zero: remember what it really gave (1.6.6)."""
+    before = logic.num(spool.get("remaining_g")) or 0.0
+    spool["remaining_g"] = round(max(0.0, before - part["grams"]), 1)
+    if before < part["grams"]:
+        part["taken"] = round(before - spool["remaining_g"], 2)
+
+
+def _give_back(spool: dict, part: dict) -> None:
+    taken = logic.num(part.get("taken"))
+    spool["remaining_g"] = round((logic.num(spool.get("remaining_g")) or 0.0) + (part["grams"] if taken is None else taken), 1)
+
+
 class FilamentManager:
     """Holds the inventory and turns printer events into grams per spool."""
 
@@ -676,6 +690,8 @@ class FilamentManager:
         self._infos: dict[str, tuple[float, dict]] = {}  # file name -> (mtime, logic.read_sliced result), newest 20 files
         self._files: list[str] = []  # .3mf and .gcode files in the gcode folder, newest first (refreshed by _refresh_files)
         self._files_at = 0.0
+        # events are handled one by one: closing a print awaits, and must not close or start a print twice (1.6.6)
+        self._lock = asyncio.Lock()
 
     # ------------------------------------------------------------ setup
 
@@ -765,8 +781,13 @@ class FilamentManager:
         self._check_summary()
         if self.gcode_dir and time.time() - self._files_at >= 55:
             self.hass.async_create_task(self._refresh_files())
-        if self.data["job"] is None:
+        job = self.data["job"]
+        # after a gap (printer offline, restart) this may be another print by now: no time or energy for this one
+        # until that is known; the next tick of the same print catches the energy up (1.6.6)
+        if job is None or job.get("gap"):
             return
+        if self._printing():
+            job["seen"] = time.time()
         self._energy_tick()
         self._ticks = getattr(self, "_ticks", 0) + 1
         if self._ticks % 5 == 0:
@@ -920,12 +941,14 @@ class FilamentManager:
                 ),
                 1,
             )
-        if not data.get("maint"):
-            hours = round((data.get("print_s") or 0.0) / 3600, 1)
-            data["maint"] = {
-                kind: {"id": kind, "kind": kind, "name": "", "every_h": float(every), "last_h": hours, "last_at": ""}
-                for kind, every in MAINT_DEFAULTS.items()
-            }
+        if not data.get("maint_v"):  # only once (1.6.6): tasks the user removed must not come back
+            if not data.get("maint"):
+                hours = round((data.get("print_s") or 0.0) / 3600, 1)
+                data["maint"] = {
+                    kind: {"id": kind, "kind": kind, "name": "", "every_h": float(every), "last_h": hours, "last_at": ""}
+                    for kind, every in MAINT_DEFAULTS.items()
+                }
+            data["maint_v"] = 1
 
     @staticmethod
     def _month(ts: float | None = None) -> str:
@@ -1043,13 +1066,18 @@ class FilamentManager:
             self.data["stats_v"] = 2
             self._save_own()
         # catch up with what happened while Home Assistant was off
-        status = self.hass.states.get(self.entities.get(ROLE_STATUS, ""))
-        if _usable(status):
-            state = status.state.lower()
-            if state in RUNNING_STATES and self.data["job"] is None:
-                self._start_job()
-            elif state in DONE_STATES and self.data["job"] is not None:
-                await self._finish_job(state)
+        async with self._lock:
+            if self.data["job"] is not None:
+                self.data["job"]["gap"] = True  # it may have ended, or another print may run by now (1.6.6)
+            status = self.hass.states.get(self.entities.get(ROLE_STATUS, ""))
+            if _usable(status) and not await self._close_gap():
+                state = status.state.lower()
+                if state in RUNNING_STATES and self.data["job"] is None:
+                    self._start_job()
+                elif state in DONE_STATES and self.data["job"] is not None:
+                    await self._finish_job(state)
+                elif state == "idle" and self.data["job"] is not None:
+                    await self._finish_job(late=True)
         for slot in self.slots:
             self._check_tray(slot, notify=False)
         self._update()
@@ -1134,10 +1162,12 @@ class FilamentManager:
         old: State | None = event.data["old_state"]
         role = next((r for r, e in self.entities.items() if e == entity_id), None)
 
-        if role == ROLE_STATUS:
-            await self._on_status(old, new)
-        elif role in (ROLE_WEIGHT, ROLE_PROGRESS, ROLE_TASK, ROLE_ACTIVE_TRAY):
-            self._snapshot()
+        async with self._lock:
+            handled = role in (ROLE_STATUS, ROLE_WEIGHT, ROLE_PROGRESS, ROLE_TASK) and await self._close_gap()
+            if role == ROLE_STATUS and not handled:
+                await self._on_status(old, new)
+            elif role in (ROLE_WEIGHT, ROLE_PROGRESS, ROLE_TASK, ROLE_ACTIVE_TRAY) and not handled:
+                self._snapshot()
         slot = next((s for s, e in self.trays.items() if e == entity_id), None)
         if slot is not None:
             if self.data["job"] is not None:
@@ -1146,8 +1176,40 @@ class FilamentManager:
                 self._check_tray(slot, notify=True)
                 self._update()
 
+    def _job_name(self) -> str | None:
+        """Task name the printer shows now, None when it shows none."""
+        task = self._state(ROLE_TASK)
+        return task.state if _usable(task) and task.state else None
+
+    async def _close_gap(self) -> bool:
+        """The printer is back after a gap: still the same print? If it shows another one, close the old print late and
+        start the new one (finishing it too when it is over already). Returns True when it did that (1.6.6)."""
+        job = self.data["job"]
+        status = self._state(ROLE_STATUS)
+        if job is None or not job.get("gap") or not _usable(status):
+            return False
+        state = status.state.lower()
+        if state not in RUNNING_STATES and state not in DONE_STATES:
+            return False
+        name = self._job_name()
+        known = bool(job.get("name") and job.get("went"))  # else there is no other print to tell it apart from
+        if known and name is None and self.entities.get(ROLE_TASK) and state not in DONE_STATES:
+            return False  # wait for the task name; a print that is over is finished as usual, not to lose it
+        if not known or name is None or name == job["name"]:
+            job.pop("gap")
+            self._save_own()
+            return False
+        await self._finish_job(late=True)
+        self._start_job()
+        if state in DONE_STATES:
+            await self._finish_job(state)
+        return True
+
     async def _on_status(self, old: State | None, new: State | None) -> None:
-        if not _usable(new):
+        if not _usable(new) or new.state.lower() == "offline":
+            if self.data["job"] is not None:
+                self.data["job"]["gap"] = True
+                self._save_own()
             return
         state = new.state.lower()
         if state in RUNNING_STATES:
@@ -1156,9 +1218,12 @@ class FilamentManager:
             self._snapshot()
         elif state in DONE_STATES and self.data["job"] is not None:
             await self._finish_job(state)
-        elif state == "idle" and self.data["job"] is not None and _usable(old) and old.state.lower() in RUNNING_STATES:
-            # stopped without passing through finish/failed: count what was printed
-            await self._finish_job("cancelled")
+        elif state == "idle" and self.data["job"] is not None:
+            if _usable(old) and old.state.lower() in RUNNING_STATES and not self.data["job"].get("gap"):
+                # stopped without passing through finish/failed: count what was printed
+                await self._finish_job("cancelled")
+            else:  # it ended while the printer was not reachable (1.6.6)
+                await self._finish_job(late=True)
 
     def _start_job(self) -> None:
         # until the print really starts, the printer still shows the progress and the grams of the
@@ -1219,9 +1284,16 @@ class FilamentManager:
         job = self.data["job"]
         if job is None:
             return
+        if job.get("gap") and self.entities.get(ROLE_TASK):
+            # after a gap the values belong to this print only while the task name says so (1.6.6)
+            name = self._job_name()
+            if name is None or (job.get("name") and job.get("went") and name != job["name"]):
+                return
         changed = data_changed = False
         stale = job.get("stale") or {}
         printing = self._printing()
+        if printing:
+            job["seen"] = time.time()  # for a print that ends unseen, see logic.late_end; saved with other changes
         weight = self._state(ROLE_WEIGHT)
         if _usable(weight):
             total = logic.num(weight.state) or 0.0
@@ -1368,12 +1440,21 @@ class FilamentManager:
             )
         return True
 
-    async def _finish_job(self, final_state: str) -> None:
-        self._snapshot()
+    async def _finish_job(self, final_state: str = "", late: bool = False) -> None:
+        """`late`: the print ended at some point we did not see; its state and end time are worked out (1.6.6)."""
         job = self.data["job"]
+        # late, the printer may already show another print: read it only when the task name is still this one's
+        read = not late or (job is not None and bool(job.get("name")) and self._job_name() == job["name"])
+        if read:
+            self._snapshot()
+        job = self.data["job"]
+        late_at: float | None = None
         if job is not None:
-            self._energy_tick()
-            shown = self._state(ROLE_PROGRESS)
+            if late:
+                final_state, late_at = logic.late_end(job.get("started"), job.get("seen"), job.get("progress"), time.time())
+            else:
+                self._energy_tick()
+            shown = self._state(ROLE_PROGRESS) if read else None
             shown = logic.num(shown.state) if _usable(shown) else None
             # what the printer keeps showing until the next print starts
             self.data["last_job"] = {
@@ -1395,7 +1476,7 @@ class FilamentManager:
         split = logic.split_print(job.get("total"), job.get("weights") or {}, job.get("mapping"), job.get("active"), factor, self.trays, self.rack, job.get("seg"))
         file_src: dict[str, Any] | None = None
         missing = False
-        duration = max(0.0, time.time() - (job.get("started") or time.time()))
+        duration = max(0.0, (late_at or time.time()) - (job.get("started") or late_at or time.time()))
         stale = job.get("stale") or {}
         if factor > 0 and sum(split.values()) <= 0:
             # the printer reported no grams (print started from the screen or a card): read them from the sliced file, if a
@@ -1430,7 +1511,7 @@ class FilamentManager:
             if found and abs(sum(found[0].values()) - printer_g) > 0.10 * printer_g:
                 split, file_src = found
         record = self._apply_usage(split, job.get("swaps") or [])
-        ended = time.time()
+        ended = late_at or time.time()
         if job.get("started") and ended > job["started"]:
             self.data["print_s"] = round((logic.num(self.data.get("print_s")) or 0.0) + ended - job["started"], 1)
         pairs = [(self.data["spools"].get(p["spool_id"]) if p["spool_id"] else None, p["grams"]) for p in record["parts"]]
@@ -1440,7 +1521,7 @@ class FilamentManager:
         for part, cost in zip(record["parts"], each):
             part["cost"] = cost
         kwh, _total_kwh, source = logic.energy_use(
-            job.get("started") or ended, ended, self.printer_power, job.get("energy_start"), self._energy_reading()
+            job.get("started") or ended, ended, self.printer_power, job.get("energy_start"), job.get("e_last") if late else self._energy_reading()
         )
         record["cost"] = self._cost(material, kwh, source, guessed, kwh, job)
         for part in record["parts"]:
@@ -1472,7 +1553,7 @@ class FilamentManager:
         logic.prune_days(self.data["days"])
         if missing:
             self.data["prints"].insert(0, record)
-            del self.data["prints"][MAX_PRINTS:]
+            self._trim_prints()
             if self.gcode_dir:
                 try:
                     await self._offer_files(record, ended - (job.get("started") or ended))
@@ -1487,7 +1568,7 @@ class FilamentManager:
                 )
         elif record["total_g"] > 0:
             self.data["prints"].insert(0, record)
-            del self.data["prints"][MAX_PRINTS:]
+            self._trim_prints()
             self.data["print_count"] += 1
             self.hass.bus.async_fire(EVENT_PRINT_RECORDED, deepcopy(record))
             if record["unassigned_g"] > 0:
@@ -1503,6 +1584,12 @@ class FilamentManager:
         self._update()
         if self.gcode_dir:
             self.hass.async_create_task(self._refresh_files())
+
+    def _trim_prints(self) -> None:
+        last_month = dt_util.now().replace(day=1) - timedelta(days=1)
+        logic.trim_prints(
+            self.data["prints"], MAX_PRINTS, self.data.get("projects") or {}, {self._month(), self._month(last_month.timestamp())}, self._month
+        )
 
     # ------------------------------------------------------------ sliced files (.gcode.3mf)
 
@@ -1720,8 +1807,9 @@ class FilamentManager:
                     parts.append({"slot": slot, "spool_id": None, "code": None, "grams": g})
                     continue
                 before = logic.num(spool.get("remaining_g")) or 0.0
-                spool["remaining_g"] = round(max(0.0, before - g), 1)
-                parts.append({"slot": slot, "spool_id": spool_id, "code": spool.get("code"), "grams": g})
+                part = {"slot": slot, "spool_id": spool_id, "code": spool.get("code"), "grams": g}
+                _take(spool, part)
+                parts.append(part)
                 if before > 0 and spool["remaining_g"] <= 0:
                     self._notify(
                         f"empty_{spool_id}",
@@ -2015,6 +2103,7 @@ class FilamentManager:
             base = {k: tpl[k] for k in TEMPLATE_FIELDS if tpl.get(k) not in (None, "")}
             fields = {**base, **{k: v for k, v in fields.items() if k != "template" and v is not None}}
         clean = self._clean(fields)
+        slot = self._valid_slot(fields["slot"]) if fields.get("slot") else None  # before anything is stored (1.6.6)
         spool: dict[str, Any] = {
             "id": uuid.uuid4().hex[:12],
             "brand": "",
@@ -2047,8 +2136,8 @@ class FilamentManager:
                 spool, list(self.data["spools"].values()), custom=self.data["brands"], mats=self.data["materials"]
             )
         self.data["spools"][spool["id"]] = spool
-        if fields.get("slot"):
-            self._set_slot(self._valid_slot(fields["slot"]), spool["id"])
+        if slot:
+            self._set_slot(slot, spool["id"])
         self._after_inventory_change()
         return spool
 
@@ -2059,9 +2148,15 @@ class FilamentManager:
         for key in ("net_g", "remaining_g"):
             if key in clean and clean[key] is None:
                 clean.pop(key)
-        spool.update(clean)
+        # check the slot and the weight before the spool changes: a refused call changes nothing (1.6.6)
+        slot = fields.get("slot")
+        slot = None if slot in (None, "", "none") else self._valid_slot(slot)
+        net = None
         if fields.get("gross_g") not in (None, ""):
-            spool["remaining_g"] = self._net_from_gross(spool, fields["gross_g"], fields.get("tare_g"))
+            net = self._net_from_gross({**spool, **clean}, fields["gross_g"], fields.get("tare_g"))
+        spool.update(clean)
+        if net is not None:
+            spool["remaining_g"] = net
             spool["estimate"] = False
             if spool["remaining_g"] > 0:
                 spool["empty"] = False
@@ -2089,11 +2184,10 @@ class FilamentManager:
         if spool.get("empty") or spool.get("archived"):
             self.inv.release(spool["id"])
         if "slot" in fields:
-            slot = fields["slot"]
-            if slot in (None, "", "none"):
+            if slot is None:
                 self.inv.release(spool["id"])
             else:
-                self._set_slot(self._valid_slot(slot), spool["id"])
+                self._set_slot(slot, spool["id"])
         self._after_inventory_change()
         return spool
 
@@ -2723,7 +2817,7 @@ class FilamentManager:
         for part in rec.get("parts", []):
             spool = self.data["spools"].get(part.get("spool_id") or "")
             if spool is not None:
-                spool["remaining_g"] = round((logic.num(spool.get("remaining_g")) or 0) + part["grams"], 1)
+                _give_back(spool, part)
         self.data["unassigned_g"] = round(max(0.0, self.data["unassigned_g"] - (rec.get("unassigned_g") or 0)), 2)
         rec["reverted"] = True
         self._stat_add(rec, -1)
@@ -2765,14 +2859,14 @@ class FilamentManager:
         for part in rec.get("parts", []):
             spool = self.data["spools"].get(part.get("spool_id") or "")
             if spool is not None:
-                spool["remaining_g"] = round((logic.num(spool.get("remaining_g")) or 0) + part["grams"], 1)
+                _give_back(spool, part)
         unassigned = 0.0
         for part in new_parts:
             spool = self.data["spools"].get(part["spool_id"] or "")
             if part["spool_id"] is None:
                 unassigned += part["grams"]
             elif spool is not None:
-                spool["remaining_g"] = round(max(0.0, (logic.num(spool.get("remaining_g")) or 0) - part["grams"]), 1)
+                _take(spool, part)
         material, guessed, each = logic.material_cost(
             [(self.data["spools"].get(p["spool_id"] or ""), p["grams"]) for p in new_parts], self.spools()
         )

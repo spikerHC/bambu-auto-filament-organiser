@@ -921,14 +921,21 @@ class FilamentOrganiserCard extends HTMLElement {
   label(s) { return [s.code, this.name(s), s.brand].filter(Boolean).join(" · "); }
   slotName(slot) { return (this._data?.slots?.[slot] || {}).label || slot; }
   st(e) { const id = this._data?.printer?.entities?.[e]; return id ? this._hass?.states?.[id] : undefined; }
+  // a number a person reads, with the decimal mark of the language; without d the number keeps its own decimals.
+  // Not for CSS, SVG, input values or anything sent back: those need the dot
+  _n(v, d) {
+    const n = num(v) || 0, o = d == null ? {maximumFractionDigits: 4} : {minimumFractionDigits: d, maximumFractionDigits: d};
+    try { return n.toLocaleString(this._hass?.language || "en", o); }
+    catch (e) { return d == null ? String(n) : n.toFixed(d); }
+  }
   money(v) {
     const cur = this._data?.currency || "EUR", n = num(v) || 0;
     try { return new Intl.NumberFormat(this._hass?.language || "en", {style: "currency", currency: cur, minimumFractionDigits: 2, maximumFractionDigits: 2}).format(n); }
-    catch (e) { return `${n.toFixed(2)} ${cur}`; }
+    catch (e) { return `${this._n(n, 2)} ${cur}`; }
   }
   costText(c) {
     const t = this.t;
-    return `${t.costMat} ${this.money(c.material)} · ${t.costEnergy} ${this.money(c.energy)} (${(num(c.kwh) || 0).toFixed(2)} kWh${c.energy_price_avg != null ? ` × ${num(c.energy_price_avg).toFixed(3)} ${esc(c.currency || this._data?.currency || "")}/kWh` : ""}, ${c.energy_source === "meter" ? t.measured : t.estimate})${c.price_guessed ? ` · ${t.guessed}` : ""}`;
+    return `${t.costMat} ${this.money(c.material)} · ${t.costEnergy} ${this.money(c.energy)} (${this._n(c.kwh, 2)} kWh${c.energy_price_avg != null ? ` × ${this._n(c.energy_price_avg, 3)} ${esc(c.currency || this._data?.currency || "")}/kWh` : ""}, ${c.energy_source === "meter" ? t.measured : t.estimate})${c.price_guessed ? ` · ${t.guessed}` : ""}`;
   }
   tareFor(brand, own, brandTare) {
     if (own !== "" && own != null && num(own) != null) return [num(own), "spool"];
@@ -1042,7 +1049,7 @@ class FilamentOrganiserCard extends HTMLElement {
 
   sec_overview() {
     const t = this.t, d = this._data, s = d.summary || {}, m = (d.months || [])[0] || {grams: 0, prints: 0, cost: 0}, low = d.low || [], few = this.lowSpools();
-    const mass = g => { const v = num(g) || 0; return v >= 1000 ? `${(v / 1000).toLocaleString(this._hass?.language, {minimumFractionDigits: 1, maximumFractionDigits: 1})} kg` : g0(v); };
+    const mass = g => { const v = num(g) || 0; return v >= 1000 ? `${this._n(v / 1000, 1)} kg` : g0(v); };
     const status = (this.st("print_status")?.state || "").toLowerCase(), running = RUNNING.includes(status) && d.job, alert = alertOf(this.st("print_status"));
     const last = (d.prints || []).find(p => !p.reverted);
     const tile = (label, value, sub, color, width = 100, cls = "") => `<div class="kpi${cls ? ` ${cls}` : ""}"><div class="l">${cls ? ALERT_ICON[cls] : ""}${esc(label)}</div><div class="v mono">${esc(value)}</div><div class="s" title="${esc(sub)}">${esc(sub) || "&nbsp;"}</div><i style="width:${width}%;background:${color}"></i></div>`;
@@ -1060,7 +1067,7 @@ class FilamentOrganiserCard extends HTMLElement {
 
   sec_printer() {
     const t = this.t, d = this._data, due = (d.maint || []).filter(x => x.due);
-    const mb = d.print_hours != null || (d.maint || []).length ? `<span class="sp"></span><button class="b s" data-maint="1" ${due.length ? `style="color:${ALERT_COLOR.pause}"` : ""} title="${esc(due.length ? due.map(x => this.maintName(x)).join("\n") : t.maintT)}">🔧 ${(num(d.print_hours) || 0).toFixed(1)} h</button>` : "";
+    const mb = d.print_hours != null || (d.maint || []).length ? `<span class="sp"></span><button class="b s" data-maint="1" ${due.length ? `style="color:${ALERT_COLOR.pause}"` : ""} title="${esc(due.length ? due.map(x => this.maintName(x)).join("\n") : t.maintT)}">🔧 ${this._n(d.print_hours, 1)} h</button>` : "";
     return `<div class="sec"><h2>${esc(d.printer?.name || t.printer)}${mb}</h2>${this.liveHtml()}</div>`;
   }
   liveHtml() {
@@ -1181,7 +1188,7 @@ class FilamentOrganiserCard extends HTMLElement {
         <div class="amsfoot"><span>${many ? "AMS " + esc(box.u) : "AMS"}</span><span>${feeding ? esc(fmt(t.feeds, {s: feeding[1].label})) : ""}</span></div></div>`;
     };
     const hum = this._data.humidity;
-    return `<div class="sec"><h2>${this._config.hide_external === true ? "AMS" : t.ams}${hum ? `<span class="sp"></span><span class="hum ${hum.high ? "hi" : ""}" title="max ${esc(hum.max)} %">${t.humidity} ${esc(Math.round(hum.value))} %</span>` : ""}</h2><div class="amswrap ${many || ext.length > 1 ? "many" : ""}">
+    return `<div class="sec"><h2>${this._config.hide_external === true ? "AMS" : t.ams}${hum ? `<span class="sp"></span><span class="hum ${hum.high ? "hi" : ""}" title="max ${esc(this._n(hum.max))} %">${t.humidity} ${esc(Math.round(hum.value))} %</span>` : ""}</h2><div class="amswrap ${many || ext.length > 1 ? "many" : ""}">
       ${units.map(unitBox).join("")}
       ${ext.map(([k, v]) => `<div class="extbox">${this.slotHtml(k, v)}</div>`).join("")}
     </div>${this._data.unassigned_g > 0 ? `<p class="muted">${g0(this._data.unassigned_g)} ${t.unassigned}</p>` : ""}</div>`;
@@ -1305,8 +1312,8 @@ class FilamentOrganiserCard extends HTMLElement {
     const list = (d.prints || []).slice(0, this._config.history_rows || 50);
     const rows = list.map(p => `<tr class="${p.reverted ? "off" : ""}">
       <td class="mono nw">${when(p.ended)}</td><td class="pn">${esc(p.name || "—")}<div class="muted">${p.state === "failed" || p.state === "cancelled" ? `<span class="xm${p.state === "cancelled" ? " c" : ""}">${esc(this.stateName(p.state))}</span>` : esc(this.stateName(p.state))}${p.factor < 1 ? ` · ${Math.round(p.factor * 100)} %` : ""}${p.edited ? ` · ${t.edited}` : ""}${p.project ? ` · ${esc(this.projName(p.project))}` : ""}</div>
-        <div class="parts mono">${(p.parts || []).filter(x => x.spool_id).map(x => `<span>${esc(x.code || "?")} ${x.grams.toFixed(1)} g</span>`).join("")}${p.missing && !p.reverted ? `<button class="nosp" data-pedit="${esc(p.id)}">${esc(t.grams_missing)}</button>` : ""}${p.unassigned_g > 0 ? (p.reverted ? `<span class="muted">${p.unassigned_g.toFixed(1)} g ${t.unassigned}</span>` : `<button class="nosp" data-pedit="${esc(p.id)}">${esc(fmt(t.noSpoolG, {g: p.unassigned_g.toFixed(1)}))}</button>`) : ""}</div></td>
-      <td class="mono nw" style="text-align:right"><b>${p.total_g.toFixed(1)}&nbsp;g</b>${p.cost ? `<div title="${esc(this.costText(p.cost))}">${this.money(p.cost.total)}</div>` : ""}</td>
+        <div class="parts mono">${(p.parts || []).filter(x => x.spool_id).map(x => `<span>${esc(x.code || "?")} ${this._n(x.grams, 1)} g</span>`).join("")}${p.missing && !p.reverted ? `<button class="nosp" data-pedit="${esc(p.id)}">${esc(t.grams_missing)}</button>` : ""}${p.unassigned_g > 0 ? (p.reverted ? `<span class="muted">${this._n(p.unassigned_g, 1)} g ${t.unassigned}</span>` : `<button class="nosp" data-pedit="${esc(p.id)}">${esc(fmt(t.noSpoolG, {g: this._n(p.unassigned_g, 1)}))}</button>`) : ""}</div></td>
+      <td class="mono nw" style="text-align:right"><b>${this._n(p.total_g, 1)}&nbsp;g</b>${p.cost ? `<div title="${esc(this.costText(p.cost))}">${this.money(p.cost.total)}</div>` : ""}</td>
       <td style="text-align:right">${p.reverted ? `<span class="muted">${t.reverted}</span>` : `<div class="pacts"><button class="b s" data-pedit="${esc(p.id)}">${t.edit}</button><button class="b s" data-revert="${esc(p.id)}">${t.revert}</button></div>`}</td></tr>`).join("");
     const m = (d.months || [])[0];
     const month = m ? `<div class="monthline"><b>${t.month}</b><span class="mono">${g0(m.grams)}</span><span class="mono">${this.money(m.cost)}</span><span class="muted">${m.prints} ${t.printsN}</span></div>` : "";
@@ -1376,7 +1383,7 @@ class FilamentOrganiserCard extends HTMLElement {
     this.dialog(`<h3>${esc(s.code)} · ${esc(this.name(s))}</h3>
       <div class="detail">${reel(s, 110, {finish: s.finish})}<div class="kv">
         ${row(this.field("remaining_g"), `${g0(s.remaining_g)} / ${g0(s.net_g)}${s.estimate ? ` (${t.estimate})` : ""}`)}${row(this.field("brand"), s.brand)}${row(this.field("product"), s.product)}${row(this.field("finish"), s.finish ? this.finishName(s.finish) : "")}${row(t.dried, s.dried ? `${s.dried} (${fmt(t.daysAgo, {n: daysSince(s.dried)})})` : "")}
-        ${row(this.field("slot"), s.slot ? this.slotName(s.slot) : "")}${row(this.field("tare_g"), `${g0(s.tare_eff)} · ${t.tareSrc[s.tare_src] || ""}`)}${row(this.field("price"), s.price != null ? `${s.price} €` : "")}
+        ${row(this.field("slot"), s.slot ? this.slotName(s.slot) : "")}${row(this.field("tare_g"), `${g0(s.tare_eff)} · ${t.tareSrc[s.tare_src] || ""}`)}${row(this.field("price"), s.price != null ? `${this._n(s.price)} €` : "")}
         ${row(this.field("location"), s.location)}${row(this.field("note"), s.note)}</div></div>
       <div class="form"><label class="full">${t.toSlot}<select id="slot"><option value="">${t.none}</option>${Object.entries(this._data.slots || {}).map(([k, v]) => `<option value="${esc(k)}" ${s.slot === k ? "selected" : ""}>${esc(v.label)}</option>`).join("")}</select></label></div>
       <div class="dacts"><span class="left"><button class="b s" id="w">${t.weigh}</button><button class="b s" id="e">${t.edit}</button><button class="b s" id="q">${t.label}</button><button class="b s" id="tpl">${t.saveTpl}</button></span><button class="b s" id="c">${t.close}</button></div>`, dlg => {
@@ -1593,7 +1600,7 @@ class FilamentOrganiserCard extends HTMLElement {
           <label class="ck" id="c3w"><input type="checkbox" name="use3" style="width:auto" ${xs[1] ? "checked" : ""}>${esc(t.third)}</label><input name="c3" type="color" value="${hex(xs[1] || "#ffffff")}">${reel({...s, remaining_g: 1000, net_g: 1000}, 44, {cls: "xprev"})}</div>
         ${f("net_g", "number", `min="0" step="1"`)}${f("remaining_g", "number", `min="0" step="0.1"`)}
         <label>${esc(t.gross)}<input name="gross_g" type="number" min="0" step="1" inputmode="decimal"></label>
-        ${f("tare_g", "number", `min="0" step="1" placeholder="${esc(s.tare_eff ?? "")}"`)}
+        ${f("tare_g", "number", `min="0" step="1" placeholder="${esc(s.tare_eff != null ? this._n(s.tare_eff) : "")}"`)}
         <div class="scale full" id="wres"></div>
         ${f("price", "number", `min="0" step="0.01"`)}${f("low_g", "number", `min="0" step="10" placeholder="${esc(this._data.threshold)}"`)}
         ${f("location", "text", "")}
@@ -1642,7 +1649,7 @@ class FilamentOrganiserCard extends HTMLElement {
       E.nb_tare.oninput = () => scale();
       const scale = () => {
         const [tv, src] = isNew() ? this.tareFor(null, E.tare_g.value, E.nb_tare.value) : this.tareFor(E.brand.value, E.tare_g.value);
-        E.tare_g.placeholder = String(tv);
+        E.tare_g.placeholder = this._n(tv);
         if (E.gross_g.value === "") { wres.className = "scale full muted"; wres.textContent = t.scaleHint; return; }
         const r = Math.max(0, Math.round((Number(E.gross_g.value) - tv) * 10) / 10);
         E.remaining_g.value = r;
@@ -1719,7 +1726,7 @@ class FilamentOrganiserCard extends HTMLElement {
       dlg.querySelectorAll("[data-b]").forEach(el => el.onclick = () => {
         const b = this.brand(el.dataset.b); if (!b) return;
         bn.value = b.name; ba.value = b.abbr; touched = true;
-        bt.value = b.tare_src === "brand" ? b.tare : ""; bt.placeholder = String(b.tare); hint(); ba.focus();
+        bt.value = b.tare_src === "brand" ? b.tare : ""; bt.placeholder = this._n(b.tare); hint(); ba.focus();
       });
       dlg.querySelector("#cancel").onclick = () => dlg.close();
       dlg.querySelector("#save").onclick = async () => {
@@ -2039,7 +2046,7 @@ class FilamentOrganiserCard extends HTMLElement {
     return (this._data?.spools || []).filter(isActive).map(s => ({s, n: daysSince(s.weighed)})).filter(x => x.n == null || x.n > days)
       .sort((a, b) => (a.n == null ? 1e9 : 0) - (b.n == null ? 1e9 : 0) || (b.n ?? 0) - (a.n ?? 0) || String(a.s.code).localeCompare(String(b.s.code)));
   }
-  _hrs(v) { return (Math.round((num(v) || 0) * 10) / 10).toLocaleString(this._hass?.language || "en", {minimumFractionDigits: 1, maximumFractionDigits: 1}); }
+  _hrs(v) { return this._n(Math.round((num(v) || 0) * 10) / 10, 1); }
   _err_(dlg) { dlg.querySelectorAll(".err").forEach(x => x.remove()); if (this._err) dlg.querySelector(".dacts").insertAdjacentHTML("beforebegin", `<div class="err">${esc(this._err)}</div>`); }
 
   openMaint() {
@@ -2235,7 +2242,7 @@ class FilamentOrganiserCard extends HTMLElement {
       <h2>${esc(t.reportTotal)}</h2><table><tr><td>${tot.prints} ${esc(t.printsN)} · ${g0(tot.grams)} · ${this._hrs(tot.hours)} h</td><td class="n">${esc(t.costMat)} ${this.money(tot.material)}</td><td class="n">${esc(t.costEnergy)} ${this.money(tot.energy)}</td><td class="n"><b>${this.money(tot.total)}</b></td></tr></table>
       ${sec(t.byMat, rep.by_material)}${sec(t.byBrand, rep.by_brand)}${sec(t.projects, rep.by_project, true)}
       <h2>${esc(t.printsN)}</h2><table><tr><th>${esc(t.dateL)}</th><th>${esc(t.printer)}</th><th>${esc(t.history)}</th><th class="n">${esc(t.gramsL)}</th><th class="n">${esc(t.hoursH)}</th><th class="n">${esc(t.costMat)}</th><th class="n">${esc(t.costEnergy)}</th><th class="n">${esc(t.reportTotal)}</th></tr>
-      ${(rep.prints || []).map(p => `<tr><td class="n">${esc(this._rday(p.ended))}</td><td>${esc(p.printer)}</td><td>${esc(p.name || "—")}${p.project ? `<div class="m">${esc(p.project)}</div>` : ""}</td><td class="n">${(num(p.grams) || 0).toFixed(1)}</td><td class="n">${(num(p.hours) || 0).toFixed(2)}</td><td class="n">${this.money(p.material)}</td><td class="n">${this.money(p.energy)}</td><td class="n">${this.money(p.total)}</td></tr>`).join("")}</table>`;
+      ${(rep.prints || []).map(p => `<tr><td class="n">${esc(this._rday(p.ended))}</td><td>${esc(p.printer)}</td><td>${esc(p.name || "—")}${p.project ? `<div class="m">${esc(p.project)}</div>` : ""}</td><td class="n">${this._n(p.grams, 1)}</td><td class="n">${this._n(p.hours, 2)}</td><td class="n">${this.money(p.material)}</td><td class="n">${this.money(p.energy)}</td><td class="n">${this.money(p.total)}</td></tr>`).join("")}</table>`;
     printHtml(css, body);
   }
 

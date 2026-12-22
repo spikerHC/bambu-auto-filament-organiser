@@ -981,6 +981,25 @@ def energy_use(
     return used, used + rate * (remaining_h or 0.0), source
 
 
+def late_end(started: Any, seen: Any, progress: Any, now: float) -> tuple[str, float]:
+    """How and when a print ended that was last seen at `seen` with `progress` %, when we only learn now that it is over.
+
+    It finished when there was clearly time for the rest (90 % of it at the same pace), else it was stopped when last seen.
+    Never seen printing: it ends where it started."""
+    seen, started, p = num(seen), num(started), num(progress) or 0.0
+    if started is None:
+        started = seen if seen is not None else now
+    last = started if seen is None else min(now, max(started, seen))
+    if p >= 99:
+        return "finish", last
+    if p <= 0 or seen is None:
+        return "cancelled", last
+    remaining = (last - started) * (100 - p) / p
+    if last + 0.9 * remaining <= now:
+        return "finish", min(now, last + remaining)
+    return "cancelled", last
+
+
 POWER_GAP_S = 900  # s; a longer gap between two power readings (Home Assistant was off) is not counted
 
 
@@ -1350,6 +1369,16 @@ def stale_spools(spools: list[dict], today: Any, days: int) -> list[dict]:
         if d is None or d > days:
             out.append({"id": s.get("id"), "code": s.get("code"), "days": d})
     return sorted(out, key=lambda r: (0, 0, str(r["code"])) if r["days"] is None else (1, -r["days"], str(r["code"])))
+
+
+def trim_prints(prints: list[dict], limit: int, projects: dict, months: set[str], month_of: Any) -> None:
+    """Cut the history to `limit` prints (newest first, in place). Older ones stay while a project's costs or the
+    monthly report need them: not reverted, and in an existing project or ended in one of `months`."""
+    prints[limit:] = [
+        r
+        for r in prints[limit:]
+        if not r.get("reverted") and (r.get("project") in projects or bool(r.get("ended")) and month_of(r["ended"]) in months)
+    ]
 
 
 def report(month: str, printers: list[tuple[str, list[dict]]], projects: dict, month_of: Any) -> dict:

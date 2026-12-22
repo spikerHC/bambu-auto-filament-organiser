@@ -1926,3 +1926,275 @@ async def test_revert_without_id_skips_missing_and_cleans_offer(hass: HomeAssist
     await svc(hass, "revert_print", {"print_id": miss["id"]})
     assert miss["reverted"] and miss["id"] not in mgr.data["gcode_offer"]
     assert not any(k.startswith("bambu_filament_organiser_gcode_") for k in notes(hass))
+
+
+# ---- 1.6.6: prints that end unseen, clamped grams, long histories, refused calls, maintenance defaults
+
+
+async def _spool(hass, **kw):
+    data = {"material": "PLA", "color_name": "Black", "color": "#000000", "remaining_g": 800, "slot": "1", **kw}
+    return (await svc(hass, "add_spool", data, True))["spool"]
+
+
+async def _set(hass, key, value, attrs=None):
+    hass.states.async_set(P + key, str(value), attrs)
+    await hass.async_block_till_done()
+
+
+async def _begin(hass, name, grams, progress=50):
+    await _set(hass, "stav_tlace", "prepare")
+    await _set(hass, "nazov_ulohy", name, {"ams_mapping": [{"ams": 0, "tray": 0}]})
+    await _set(hass, "priebeh_tlace", 0)
+    await _set(hass, "stav_tlace", "running")
+    await _set(hass, "vaha_tlace", grams, {"AMS 1 Tray 1": grams})
+    await _set(hass, "priebeh_tlace", progress)
+
+
+async def _lose_printer(hass):
+    for key in ("stav_tlace", "nazov_ulohy", "vaha_tlace", "priebeh_tlace"):
+        await _set(hass, key, "unavailable")
+
+
+def _history(entry):
+    return [(r["name"], r["total_g"]) for r in reversed(entry.runtime_data.data["prints"])]
+
+
+@pytest.mark.parametrize("gap", ["unavailable", "unknown", "offline"])
+async def test_print_that_ended_while_printer_was_gone_is_closed_on_idle(hass: HomeAssistant, bambu, gap) -> None:
+    entry = await setup(hass, bambu)
+    await _spool(hass)
+    await _begin(hass, "A", 100, 90)
+    await _set(hass, "stav_tlace", gap)
+    await _set(hass, "stav_tlace", "idle")
+    assert entry.runtime_data.data["job"] is None
+    assert _history(entry) == [("A", 100)]
+
+
+async def test_print_that_ended_during_restart_is_closed(hass: HomeAssistant, bambu) -> None:
+    entry = await setup(hass, bambu)
+    await _spool(hass)
+    await _begin(hass, "A", 100, 90)
+    await hass.config_entries.async_unload(entry.entry_id)
+    await _set(hass, "stav_tlace", "idle")
+    await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    await _begin(hass, "B", 30)
+    await _set(hass, "stav_tlace", "finish")
+    assert _history(entry) == [("A", 100), ("B", 30)]
+
+
+async def test_restart_while_unavailable_then_idle(hass: HomeAssistant, bambu) -> None:
+    entry = await setup(hass, bambu)
+    await _spool(hass)
+    await _begin(hass, "A", 100, 90)
+    await hass.config_entries.async_unload(entry.entry_id)
+    await _lose_printer(hass)
+    await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    assert entry.runtime_data.data["job"] is not None
+    await _set(hass, "stav_tlace", "idle")
+    assert entry.runtime_data.data["job"] is None
+    assert _history(entry) == [("A", 100)]
+
+
+async def test_next_print_running_after_restart_is_not_merged(hass: HomeAssistant, bambu) -> None:
+    entry = await setup(hass, bambu)
+    await _spool(hass)
+    await _begin(hass, "A", 100, 90)
+    await hass.config_entries.async_unload(entry.entry_id)
+    await _set(hass, "nazov_ulohy", "B", {"ams_mapping": [{"ams": 0, "tray": 0}]})
+    await _set(hass, "vaha_tlace", 30, {"AMS 1 Tray 1": 30})
+    await _set(hass, "priebeh_tlace", 10)
+    await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    await _set(hass, "priebeh_tlace", 100)
+    await _set(hass, "stav_tlace", "finish")
+    assert _history(entry) == [("A", 100), ("B", 30)]
+
+
+async def test_next_print_already_finished_at_start(hass: HomeAssistant, bambu) -> None:
+    entry = await setup(hass, bambu)
+    spool = await _spool(hass)
+    await _begin(hass, "A", 100, 90)
+    await hass.config_entries.async_unload(entry.entry_id)
+    await _set(hass, "nazov_ulohy", "B", {"ams_mapping": [{"ams": 0, "tray": 0}]})
+    await _set(hass, "vaha_tlace", 30, {"AMS 1 Tray 1": 30})
+    await _set(hass, "priebeh_tlace", 100)
+    await _set(hass, "stav_tlace", "finish")
+    await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    assert _history(entry) == [("A", 100), ("B", 30)]
+    assert entry.runtime_data.data["job"] is None
+    assert entry.runtime_data.data["spools"][spool["id"]]["remaining_g"] == 670
+
+
+async def test_gap_in_the_middle_of_a_print_keeps_one_print(hass: HomeAssistant, bambu) -> None:
+    entry = await setup(hass, bambu)
+    await _spool(hass)
+    await _begin(hass, "A", 100, 40)
+    await _lose_printer(hass)
+    await _set(hass, "priebeh_tlace", 60)
+    await _set(hass, "vaha_tlace", 100, {"AMS 1 Tray 1": 100})
+    await _set(hass, "stav_tlace", "running")
+    await _set(hass, "nazov_ulohy", "A", {"ams_mapping": [{"ams": 0, "tray": 0}]})
+    await _set(hass, "priebeh_tlace", 80)
+    job = entry.runtime_data.data["job"]
+    assert not job.get("gap") and job["progress"] == 80
+    await _set(hass, "stav_tlace", "finish")
+    assert _history(entry) == [("A", 100)]
+
+
+@pytest.mark.parametrize("state", ["running", "finish"])
+async def test_other_print_after_gap_in_any_event_order(hass: HomeAssistant, bambu, state) -> None:
+    entry = await setup(hass, bambu)
+    await _spool(hass)
+    await _begin(hass, "A", 100, 90)
+    await _lose_printer(hass)
+    await _set(hass, "vaha_tlace", 30, {"AMS 1 Tray 1": 30})
+    await _set(hass, "priebeh_tlace", 10 if state == "running" else 100)
+    await _set(hass, "stav_tlace", state)
+    if state == "running":
+        assert entry.runtime_data.data["job"]["total"] == 100  # nothing of the next print in the old one
+    await _set(hass, "nazov_ulohy", "B", {"ams_mapping": [{"ams": 0, "tray": 0}]})
+    if state == "finish":
+        return  # the task name came after "finish": see test_finish_without_task_name_after_gap_keeps_the_print
+    assert entry.runtime_data.data["job"]["name"] == "B"
+    await _set(hass, "priebeh_tlace", 100)
+    await _set(hass, "stav_tlace", "finish")
+    assert _history(entry) == [("A", 100), ("B", 30)]
+
+
+async def test_other_print_task_name_before_status(hass: HomeAssistant, bambu) -> None:
+    entry = await setup(hass, bambu)
+    await _spool(hass)
+    await _begin(hass, "A", 100, 90)
+    await _lose_printer(hass)
+    await _set(hass, "nazov_ulohy", "B", {"ams_mapping": [{"ams": 0, "tray": 0}]})
+    await _set(hass, "vaha_tlace", 30, {"AMS 1 Tray 1": 30})
+    await _set(hass, "priebeh_tlace", 100)
+    assert entry.runtime_data.data["job"]["total"] == 100
+    await _set(hass, "stav_tlace", "finish")
+    assert _history(entry) == [("A", 100), ("B", 30)]
+
+
+async def test_finish_without_task_name_after_gap_keeps_the_print(hass: HomeAssistant, bambu) -> None:
+    entry = await setup(hass, bambu)
+    await _spool(hass)
+    await _begin(hass, "A", 100, 90)
+    await _lose_printer(hass)
+    await _set(hass, "stav_tlace", "finish")
+    assert entry.runtime_data.data["job"] is None
+    assert _history(entry) == [("A", 100)]
+
+
+async def test_job_stuck_for_days_adds_no_print_hours(hass: HomeAssistant, bambu) -> None:
+    hass.states.async_set("sensor.plug_energy", "10.0", {"unit_of_measurement": "kWh", "device_class": "energy"})
+    entry = await setup(hass, bambu, {"energy_price": 0.25, "energy_sensor": "sensor.plug_energy"})
+    await _spool(hass)
+    await _begin(hass, "A", 100, 50)
+    mgr = entry.runtime_data
+    job = mgr.data["job"]
+    hass.states.async_set("sensor.plug_energy", "10.1", {"unit_of_measurement": "kWh"})
+    mgr._on_minute(None)
+    await _lose_printer(hass)
+    job["started"] -= 5 * 86400
+    job["seen"] = job["started"] + 3600
+    hass.states.async_set("sensor.plug_energy", "17.0", {"unit_of_measurement": "kWh"})  # used during the gap
+    mgr._on_minute(None)
+    await _set(hass, "stav_tlace", "idle")
+    rec = mgr.data["prints"][0]
+    assert rec["state"] == "finish" and rec["ended"] - rec["started"] == pytest.approx(7200, abs=1)
+    assert mgr.data["print_s"] == pytest.approx(7200, abs=1)
+    assert rec["cost"]["kwh"] == pytest.approx(0.1)
+
+
+async def test_revert_after_clamp_gives_back_only_what_was_taken(hass: HomeAssistant, bambu) -> None:
+    entry = await setup(hass, bambu)
+    spool = await _spool(hass, remaining_g=10)
+    await _begin(hass, "A", 40)
+    await _set(hass, "stav_tlace", "finish")
+    data = entry.runtime_data.data
+    assert data["spools"][spool["id"]]["remaining_g"] == 0 and data["prints"][0]["parts"][0]["taken"] == 10
+    await svc(hass, "revert_print")
+    assert data["spools"][spool["id"]]["remaining_g"] == 10
+
+
+async def test_edit_after_clamp_and_revert_after_clamping_edit(hass: HomeAssistant, bambu) -> None:
+    entry = await setup(hass, bambu)
+    first = await _spool(hass, remaining_g=10)
+    other = await _spool(hass, color_name="Red", slot="2", remaining_g=25)
+    await _begin(hass, "A", 40)
+    await _set(hass, "stav_tlace", "finish")
+    data = entry.runtime_data.data
+    pid = data["prints"][0]["id"]
+    await svc(hass, "edit_print", {"print_id": pid, "parts": [{"slot": "1", "spool": other["id"], "grams": 40}]})
+    assert data["spools"][first["id"]]["remaining_g"] == 10
+    assert data["spools"][other["id"]]["remaining_g"] == 0 and data["prints"][0]["parts"][0]["taken"] == 25
+    assert data["prints"][0]["total_g"] == 40
+    await svc(hass, "revert_print", {"print_id": pid})
+    assert data["spools"][other["id"]]["remaining_g"] == 25
+
+
+async def test_revert_of_record_without_taken(hass: HomeAssistant, bambu) -> None:
+    entry = await setup(hass, bambu)
+    spool = await _spool(hass)
+    await _begin(hass, "A", 40)
+    await _set(hass, "stav_tlace", "finish")
+    data = entry.runtime_data.data
+    assert "taken" not in data["prints"][0]["parts"][0]
+    await svc(hass, "revert_print")
+    assert data["spools"][spool["id"]]["remaining_g"] == 800
+
+
+async def test_long_history_keeps_project_and_recent_prints(hass: HomeAssistant, bambu) -> None:
+    entry = await setup(hass, bambu)
+    await _spool(hass, price=20)
+    project = (await svc(hass, "save_project", {"name": "P", "active": True}, True))["project"]
+    await _begin(hass, "A", 100)
+    await _set(hass, "stav_tlace", "finish")
+    await svc(hass, "save_project", {"project": project["id"], "active": False}, True)
+    mgr = entry.runtime_data
+    cost = mgr.projects()[0]["cost"]
+    rec = mgr.data["prints"][0]
+    old = {**rec, "project": None, "ended": rec["ended"] - 100 * 86400}
+    recent = {**rec, "project": None}
+    mgr.data["prints"][:0] = [{**recent, "id": f"r{i}"} for i in range(299)] + [{**old, "id": "old"}, {**recent, "id": "new"}, {**recent, "id": "undone", "reverted": True}]
+    await _begin(hass, "B", 5)
+    await _set(hass, "stav_tlace", "finish")
+    ids = [r["id"] for r in mgr.data["prints"]]
+    assert "new" in ids and "old" not in ids and "undone" not in ids and rec["id"] == ids[-1]
+    assert len(ids) == 302 and mgr.projects()[0]["cost"] == cost
+
+
+async def test_invalid_slot_or_weight_changes_nothing(hass: HomeAssistant, bambu) -> None:
+    entry = await setup(hass, bambu)
+    data = entry.runtime_data.data
+    with pytest.raises(ServiceValidationError):
+        await _spool(hass, slot="9")
+    assert data["spools"] == {}
+    spool = await _spool(hass)
+    before = dict(data["spools"][spool["id"]])
+    with pytest.raises(ServiceValidationError):
+        await svc(hass, "update_spool", {"spool": spool["id"], "brand": "X", "slot": "9"})
+    assert data["spools"][spool["id"]] == before
+    with pytest.raises(ServiceValidationError):
+        await entry.runtime_data.async_update_spool(spool["id"], {"brand": "X", "gross_g": "-5"})
+    assert data["spools"][spool["id"]] == before
+
+
+async def test_removed_maintenance_tasks_stay_removed(hass: HomeAssistant, bambu) -> None:
+    entry = await setup(hass, bambu)
+    old_backup = entry.runtime_data.inv.backup()
+    for task in list(entry.runtime_data.data["maint"]):
+        await svc(hass, "remove_maintenance", {"task": task})
+    await hass.config_entries.async_reload(entry.entry_id)
+    await hass.async_block_till_done()
+    assert entry.runtime_data.data["maint"] == {}
+    empty_backup = entry.runtime_data.inv.backup()
+    # a backup from before 1.6.6 has no flag: without tasks it gets the defaults once
+    old_backup["printers"][0]["data"].pop("maint_v", None)
+    old_backup["printers"][0]["data"]["maint"] = {}
+    await entry.runtime_data.inv.async_restore(old_backup)
+    assert entry.runtime_data.data["maint"]
+    await entry.runtime_data.inv.async_restore(empty_backup)
+    assert entry.runtime_data.data["maint"] == {}
