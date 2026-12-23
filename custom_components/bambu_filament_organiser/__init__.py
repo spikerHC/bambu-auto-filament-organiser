@@ -8,8 +8,10 @@ from typing import Any
 
 import voluptuous as vol
 
+from aiohttp import web
+
 from homeassistant.components import frontend, panel_custom, websocket_api
-from homeassistant.components.http import StaticPathConfig
+from homeassistant.components.http import KEY_HASS, HomeAssistantView, StaticPathConfig
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant, ServiceCall, ServiceResponse, SupportsResponse, callback
 from homeassistant.exceptions import ServiceValidationError
@@ -18,6 +20,7 @@ from homeassistant.helpers.dispatcher import async_dispatcher_connect
 from homeassistant.helpers.typing import ConfigType
 from homeassistant.loader import async_get_integration
 
+from . import pictures
 from .const import (
     CONF_BAMBU_ENTRY,
     CONF_ENTITIES,
@@ -419,7 +422,42 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
     )
 
     websocket_api.async_register_command(hass, ws_subscribe)
+    websocket_api.async_register_command(hass, ws_prints)
+    hass.http.register_view(PictureView())
     return True
+
+
+class PictureView(HomeAssistantView):
+    """The stored picture of a print; the card fetches it with the user's token."""
+
+    url = f"/api/{DOMAIN}/picture/{{entry_id}}/{{print_id}}"
+    name = f"api:{DOMAIN}:picture"
+    requires_auth = True
+
+    async def get(self, request: web.Request, entry_id: str, print_id: str) -> web.Response:
+        hass = request.app[KEY_HASS]
+        target = pictures.path(hass, entry_id, print_id)  # None for anything but plain ids
+        if target is None or print_id == pictures.JOB or entry_id not in get_inventory(hass).managers:
+            return web.Response(status=404)
+        data = await hass.async_add_executor_job(pictures.read, target)
+        if data is None:
+            return web.Response(status=404)
+        return web.Response(body=data, content_type="image/webp", headers={"Cache-Control": "private, max-age=31536000"})
+
+
+@websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/prints", vol.Optional("printer"): cv.string})
+@callback
+def ws_prints(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict) -> None:
+    """The whole print history of one printer (the snapshot has only the newest 50): the card's gallery."""
+    try:
+        try:
+            mgr = _manager(hass, msg.get("printer"))
+        except ServiceValidationError:
+            mgr = _manager(hass)
+    except ServiceValidationError:
+        connection.send_error(msg["id"], "not_loaded", "Bambu Auto Filament Organiser is not set up")
+        return
+    connection.send_result(msg["id"], {"entry_id": mgr.entry.entry_id, "prints": mgr.data["prints"]})
 
 
 @websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/subscribe", vol.Optional("printer"): cv.string})
@@ -477,6 +515,13 @@ async def async_unload_entry(hass: HomeAssistant, entry: FilamentConfigEntry) ->
         if not get_inventory(hass).managers:
             frontend.async_remove_panel(hass, PANEL_URL, warn_if_unknown=False)
     return ok
+
+
+async def async_remove_entry(hass: HomeAssistant, entry: ConfigEntry) -> None:
+    """A removed printer takes its print pictures with it."""
+    folder = pictures.folder(hass, entry.entry_id)
+    if folder:
+        await hass.async_add_executor_job(pictures.remove_folder, folder)
 
 
 async def _register_panel(hass: HomeAssistant) -> None:

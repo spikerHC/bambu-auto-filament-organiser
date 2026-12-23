@@ -7,7 +7,15 @@ import re
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import device_registry as dr, entity_registry as er
 
-from .const import BAMBU_DOMAIN, DISPLAY_ROLES, EXT, PRINTER_ROLES, REQUIRED_ROLES, TRAY_PREFIX
+from .const import (
+    BAMBU_DOMAIN,
+    DISPLAY_ROLES,
+    EXT,
+    IMAGE_ROLES,
+    PRINTER_ROLES,
+    REQUIRED_ROLES,
+    TRAY_PREFIX,
+)
 from .logic import slot_id
 
 _TRAY_UID = re.compile(r"_AMS_(?P<ams>.+)_tray_(?P<tray>\d+)$")
@@ -40,11 +48,20 @@ def discover(hass: HomeAssistant, bambu_entry_id: str, serial: str | None) -> di
     dev_reg = dr.async_get(hass)
     found: dict[str, str] = {}
     trays: list[tuple[str, int, str, str | None]] = []  # (ams serial, tray, entity_id, ams number)
+    images: dict[str, str] = {}  # image roles found by translation key only
 
     for entry in er.async_entries_for_config_entry(ent_reg, bambu_entry_id):
-        if entry.domain != "sensor" or entry.disabled_by is not None:
+        if entry.domain not in ("sensor", "image") or entry.disabled_by is not None:
             continue
         uid = entry.unique_id or ""
+        if entry.domain == "image":
+            # only the cover of the print, never the pick image or camera snapshots
+            for role in IMAGE_ROLES:
+                if (serial and uid == f"{serial}_{role}") or (not serial and uid.endswith(f"_{role}")):
+                    found.setdefault(role, entry.entity_id)
+                elif entry.translation_key == role:
+                    images.setdefault(role, entry.entity_id)
+            continue
         for role in PRINTER_ROLES + DISPLAY_ROLES:
             if (serial and uid == f"{serial}_{role}") or (not serial and uid.endswith(f"_{role}")):
                 found.setdefault(role, entry.entity_id)
@@ -59,6 +76,9 @@ def discover(hass: HomeAssistant, bambu_entry_id: str, serial: str | None) -> di
         m = _EXT_UID.search(uid)
         if m:
             found[TRAY_PREFIX + EXT + m.group("n")] = entry.entity_id
+
+    for role, entity_id in images.items():
+        found.setdefault(role, entity_id)
 
     # AMS numbers come from the device name (…_AMS_1); a rack AMS (…_AMS_3H) gets the next free
     # number after the regular units; otherwise fall back to the order of serials

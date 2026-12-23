@@ -1,8 +1,7 @@
-// Bambu Auto Filament Organiser – side panel: the dashboard card with every section
+// Bambu Auto Filament Organiser – side panel: the dashboard card with its default sections
 // same version query as this file, so an update never mixes old and new code
 import(new URL("./card.js" + new URL(import.meta.url).search, import.meta.url).href);
 
-const SECTIONS = ["overview", "printer", "ams", "code", "low", "shelf", "history"];
 const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"})[c]);
 const hexOf = c => Array.isArray(c) && c.length === 3 ? "#" + c.map(v => Math.max(0, Math.min(255, Math.round(+v || 0))).toString(16).padStart(2, "0")).join("") : "";
 const rgbOf = h => /^#[0-9a-f]{6}$/i.test(h || "") ? [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)) : undefined;
@@ -50,6 +49,9 @@ class FilamentOrganiserPanel extends HTMLElement {
     this.shadowRoot.getElementById("menu").onclick = () => this.dispatchEvent(new Event("hass-toggle-menu", {bubbles: true, composed: true}));
     this.shadowRoot.getElementById("look").onclick = () => this._toggleLook();
   }
+  // the look chosen in a card (or here): the select follows
+  connectedCallback() { window.addEventListener("bfo-look", this._onLook ||= () => { if (!this.shadowRoot.querySelector(".pop").hidden) this._renderLook(); }); }
+  disconnectedCallback() { window.removeEventListener("bfo-look", this._onLook); }
   // colour scheme of the panel, remembered in this browser
   _paint() { const sc = this.scheme; if (sc && sc !== "default") this.setAttribute("scheme", sc); else this.removeAttribute("scheme"); }
   get scheme() { try { return localStorage.getItem("bfo-scheme") || "default"; } catch (e) { return "default"; } }
@@ -59,7 +61,7 @@ class FilamentOrganiserPanel extends HTMLElement {
   }
   set colors(c) { try { localStorage.setItem("bfo-panel-colors", JSON.stringify(c)); } catch (e) {} }
   _apply() {
-    const c = this.colors, cfg = {sections: SECTIONS, scheme: this.scheme};
+    const c = this.colors, cfg = {scheme: this.scheme};
     if (c.progress_color != null) cfg.progress_color = c.progress_color;
     if (c.active_spool_color != null) cfg.active_spool_color = c.active_spool_color;
     this.card.setConfig(cfg);
@@ -77,7 +79,7 @@ class FilamentOrganiserPanel extends HTMLElement {
     };
     if (Card.colorFields) {
       const t = Card.texts(this._hass.language), look = this.shadowRoot.getElementById("look");
-      look.title = `${t.pcL} · ${t.acL}`;
+      look.title = `${t.lookL} · ${t.pcL} · ${t.acL}`;
       look.setAttribute("aria-label", look.title);
       look.style.display = "block";
     }
@@ -98,6 +100,7 @@ class FilamentOrganiserPanel extends HTMLElement {
     const color = (id, rgb, fallback) => `<input type="color" id="${id}" value="${hexOf(rgb) || fallback}" aria-label="${esc(t.colorL)}">`;
     const fmt = (s, n) => String(s).replace("{n}", n);
     pop.innerHTML = `
+      <label>${esc(t.lookL)}<select id="cardlook">${opt(["new", "classic"], Card.userLook(), {new: t.lookNew, classic: t.lookClassic})}</select></label>
       <label>${esc(t.pcL)}<select id="pc_mode">${opt(["accent", "fixed", "thresholds"], f.pc_mode, t.pcMode)}</select></label>
       ${f.pc_mode === "fixed" ? `<label class="row"><span>${esc(t.colorL)}</span>${color("pc_color", f.pc_color, "#00ae42")}</label>` : ""}
       ${f.pc_mode === "thresholds" ? [0, 1, 2].map(i => `<div class="row"><label>${esc(fmt(t.stepFrom, i + 1))}<input type="number" id="pc_v${i}" min="0" max="100" step="1" value="${esc(f[`pc_v${i}`])}"></label>${color(`pc_c${i}`, f[`pc_c${i}`], "#888888")}</div>`).join("")
@@ -106,7 +109,8 @@ class FilamentOrganiserPanel extends HTMLElement {
       ${f.ac_mode === "custom" ? `<label class="row"><span>${esc(t.colorL)}</span>${color("ac_color", f.ac_color, "#2196f3")}</label>` : ""}
       <div class="end"><button id="done">${esc(t.close)}</button></div>`;
     pop.querySelector("#done").onclick = () => this._toggleLook(false);
-    pop.querySelectorAll("select,input").forEach(el => {
+    pop.querySelector("#cardlook").onchange = e => Card.setLook(e.target.value, this._hass);
+    pop.querySelectorAll("select:not(#cardlook),input").forEach(el => {
       el.addEventListener("change", () => {
         const v = el.type === "color" ? rgbOf(el.value) : el.type === "checkbox" ? el.checked : el.type === "number" ? Number(el.value) : el.value;
         this.colors = Card.colorConfig({[el.id]: v}, this.colors);

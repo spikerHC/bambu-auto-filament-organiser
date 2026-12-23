@@ -27,7 +27,7 @@ from homeassistant.util import dt as dt_util
 from homeassistant.helpers.storage import Store
 from homeassistant.util import slugify
 
-from . import logic
+from . import logic, pictures
 from .const import (
     BAMBU_DOMAIN,
     BRANDS,
@@ -68,6 +68,7 @@ from .const import (
     DEFAULT_PERSISTENT,
     DEFAULT_PRINTER_POWER,
     DISPLAY_ROLES,
+    IMAGE_ROLES,
     DOMAIN,
     DONE_STATES,
     EXT,
@@ -77,6 +78,7 @@ from .const import (
     PRINTING_STATES,
     ROLE_GCODE,
     ROLE_ACTIVE_TRAY,
+    ROLE_COVER,
     ROLE_PROGRESS,
     ROLE_STATUS,
     ROLE_TASK,
@@ -104,6 +106,7 @@ from .messages import slot_label, text
 
 _LOGGER = logging.getLogger(__name__)
 
+CHIP_FAILED = timedelta(hours=24)  # a failed print marks its printer's chip this long
 MAX_PRINTS = 300
 SLICED_EXT = (".3mf", ".gcode")  # sliced files read from the gcode_dir folder
 # 2: spool codes contain the brand abbreviation
@@ -160,6 +163,7 @@ def _empty_data() -> dict[str, Any]:
         "print_s": 0.0,  # seconds of printing in total (print hours)
         "maint": {},  # maintenance tasks, see logic.maint_status
         "maint_v": 0,  # 1: the default tasks were already created once, removed ones stay removed (1.6.6)
+        "last_pic": "",  # state of the cover image entity stored for the last print with a picture (1.7.0)
         "gcode_offer": {},  # print id -> sliced file names offered on the phone (newest 10 prints)
     }
 
@@ -639,6 +643,8 @@ class Inventory:
             m._save_own()
         self.save()
         for m in printers:
+            # backups hold no pictures: keep the flags and files only where both are there
+            await m._sync_pictures()
             m._update()
         return {"spools": len(self.data["spools"]), "printers": restored, "before": before}
 
@@ -679,9 +685,10 @@ class FilamentManager:
         self.mismatch: dict[str, dict] = {}
         self._unsubs: list = []
         entities: dict[str, str] = dict(entry.data.get(CONF_ENTITIES, {}))
-        self.display = {k: v for k, v in entities.items() if k in DISPLAY_ROLES and v}
+        shown = DISPLAY_ROLES + IMAGE_ROLES
+        self.display = {k: v for k, v in entities.items() if k in shown and v}
         self.entities = {
-            k: v for k, v in entities.items() if not k.startswith(TRAY_PREFIX) and k not in DISPLAY_ROLES and v
+            k: v for k, v in entities.items() if not k.startswith(TRAY_PREFIX) and k not in shown and v
         }
         self.trays: dict[str, str] = {
             k[len(TRAY_PREFIX):]: v for k, v in entities.items() if k.startswith(TRAY_PREFIX) and v
@@ -692,6 +699,9 @@ class FilamentManager:
         self._files_at = 0.0
         # events are handled one by one: closing a print awaits, and must not close or start a print twice (1.6.6)
         self._lock = asyncio.Lock()
+        self._pic_lock = asyncio.Lock()  # one file operation on the print pictures at a time, in order
+        self._pic_busy = False  # the running print's picture is being fetched
+        self._chip_sent: dict[str, Any] | None = None  # state of the printer chip when the cards were last told
 
     # ------------------------------------------------------------ setup
 
@@ -781,6 +791,7 @@ class FilamentManager:
         self._check_summary()
         if self.gcode_dir and time.time() - self._files_at >= 55:
             self.hass.async_create_task(self._refresh_files())
+        self._want_picture()
         job = self.data["job"]
         # after a gap (printer offline, restart) this may be another print by now: no time or energy for this one
         # until that is known; the next tick of the same print catches the energy up (1.6.6)
@@ -1065,6 +1076,10 @@ class FilamentManager:
             logic.backfill_outcomes(self.data["months"], self.data["days"], self.data["prints"], self.data["spools"], self._month, self._day)
             self.data["stats_v"] = 2
             self._save_own()
+        await self._sync_pictures()
+        cover = self.display.get(ROLE_COVER)
+        if cover:
+            self._unsubs.append(async_track_state_change_event(self.hass, [cover], self._on_cover))
         # catch up with what happened while Home Assistant was off
         async with self._lock:
             if self.data["job"] is not None:
@@ -1152,7 +1167,50 @@ class FilamentManager:
 
     @callback
     def _update(self) -> None:
+        self._chip_sent = self.chip()
         async_dispatcher_send(self.hass, SIGNAL_UPDATE)
+
+    def chip(self) -> dict[str, Any]:
+        """What the card's printer switcher shows of this printer: state, whole percent and the colour feeding now."""
+        st = self._state(ROLE_STATUS)
+        status = st.state.lower() if _usable(st) else "offline"
+        if status == "failed" and dt_util.utcnow() - st.last_changed > CHIP_FAILED:
+            status = "idle"  # an old failure is no news (the card's banner has the same limit)
+        progress, color = 0, ""
+        job = self.data["job"]
+        if status in RUNNING_STATES:
+            stale = (job or {}).get("stale") or {}
+            # while preparing, or until it changes, the progress is still the last print's (see _snapshot)
+            if status in PRINTING_STATES and "progress" not in stale:
+                sensor = self._state(ROLE_PROGRESS)
+                value = logic.num(sensor.state) if _usable(sensor) else None
+                if value is None:
+                    value = (job or {}).get("progress") or 0
+                progress = int(max(0, min(100, value)) + 0.5)
+            color = self._feeding_color()
+        return {"status": status, "progress": progress, "color": color}
+
+    def _feeding_color(self) -> str:
+        """Colour of the filament feeding now: of the spool assigned to that slot, else what the AMS reports."""
+        slot = None
+        for s in self.slots:
+            info = self.tray_info(s)
+            if info and info["active"]:
+                slot = s
+                break
+        tray = self._state(ROLE_ACTIVE_TRAY)
+        if slot is None and _usable(tray) and tray.state != "none":
+            ams = logic.num(tray.attributes.get("ams_index"))
+            if ams is not None:
+                found = logic.slot_from_unit(ams, logic.num(tray.attributes.get("tray_index")), self.trays, self.rack)
+                slot = found if found in self.trays else None
+        if slot is None:
+            return ""
+        spool = self.data["spools"].get(self.data["slots"].get(slot))
+        if spool:
+            return logic.hex_color(spool.get("color")) or ""
+        info = self.tray_info(slot)
+        return info["color"] or "" if info and not info["empty"] else ""
 
     # ------------------------------------------------------------ state changes
 
@@ -1175,6 +1233,9 @@ class FilamentManager:
             if not (_usable(old) and _usable(new) and old.state == new.state and old.attributes == new.attributes):
                 self._check_tray(slot, notify=True)
                 self._update()
+        # the chips of the other printers' cards: push when what they show of this one really changed
+        if self.chip() != self._chip_sent:
+            self._update()
 
     def _job_name(self) -> str | None:
         """Task name the printer shows now, None when it shows none."""
@@ -1239,6 +1300,9 @@ class FilamentManager:
         stale["gcode"] = last.get("gcode") if "gcode" in last else self._gcode_name()
         stale["progress"] = logic.num(last.get("progress")) if logic.num(last.get("progress")) is not None else 100.0
         self.data["job"] = {
+            # the cover entity may still show the last print's picture: remember what it shows now (see _picture_state)
+            "pic_before": self._cover_state(),
+            "prev_name": last.get("name"),
             "stale": stale,
             "started": time.time(),
             "name": None,
@@ -1254,6 +1318,7 @@ class FilamentManager:
             "e_kwh": 0.0,
             "e_cost": 0.0,
         }
+        self._picture_task(self._clear_job_picture())
         self._snapshot()
         self._save()
         self._update()
@@ -1377,6 +1442,7 @@ class FilamentManager:
         if changed:
             self._save()
             self._update()
+        self._want_picture()
 
     def _job_data_fresh(self, job: dict, printing: bool) -> bool:
         """True once the grams and slots belong to this print, not to the last one the printer still shows."""
@@ -1463,6 +1529,7 @@ class FilamentManager:
                 "mapping": job.get("mapping") or [],
                 "progress": shown if shown is not None else job.get("progress") or 0.0,
                 "gcode": job.get("gcode") or (job.get("stale") or {}).get("gcode"),
+                "name": job.get("name"),
             }
         self.data["job"] = None
         if job is None:
@@ -1582,14 +1649,165 @@ class FilamentManager:
         self._check_maint()
         self._save()
         self._update()
+        # the picture comes after the record is stored, in the background: it can never stop or delay it
+        try:
+            if any(r is record for r in self.data["prints"]):
+                # never fetched after a late close: the entity may show another print by now
+                wanted = None if late or job.get("pic") else self._picture_state(job)
+                self._picture_task(self._keep_picture(job, record, wanted))
+            else:
+                self._picture_task(self._clear_job_picture())
+        except Exception:  # noqa: BLE001
+            _LOGGER.exception("Could not keep the picture of the print")
         if self.gcode_dir:
             self.hass.async_create_task(self._refresh_files())
 
     def _trim_prints(self) -> None:
         last_month = dt_util.now().replace(day=1) - timedelta(days=1)
+        with_pic = {r["id"] for r in self.data["prints"] if r.get("pic")}
         logic.trim_prints(
             self.data["prints"], MAX_PRINTS, self.data.get("projects") or {}, {self._month(), self._month(last_month.timestamp())}, self._month
         )
+        gone = with_pic - {r["id"] for r in self.data["prints"]}
+        if gone:
+            self._picture_task(self._delete_pictures(gone))
+
+    # ------------------------------------------------------------ pictures of the prints (1.7.0)
+
+    def _cover_state(self) -> str | None:
+        """State of the cover image entity (the time of its picture), None without a picture."""
+        entity_id = self.display.get(ROLE_COVER)
+        state = self.hass.states.get(entity_id) if entity_id else None
+        return state.state if _usable(state) else None
+
+    def _picture_state(self, job: dict) -> str | None:
+        """The cover entity's state when its picture belongs to this print and is not stored yet, else None.
+
+        ha-bambulab shows the previous print's picture until the new one arrives, so the state it had before this job,
+        or the one stored for the last print, does not count. A repeated print of the same file never changes it: past
+        10 % with the last print's name, the picture is taken as this print's."""
+        value = self._cover_state()
+        if value is None or value == job.get("pic"):
+            return None
+        if value in (job.get("pic_before"), self.data.get("last_pic")):
+            same = job.get("name") and job["name"] == job.get("prev_name")
+            if job.get("pic") or not same or (job.get("progress") or 0) <= 10:
+                return None
+        return value
+
+    @callback
+    def _want_picture(self) -> None:
+        """Fetch the picture of the running print once it really prints, once per state of the cover entity."""
+        job = self.data["job"]
+        if self._pic_busy or job is None or job.get("gap") or not job.get("went") or not self._printing():
+            return
+        value = self._picture_state(job)
+        if value is None:
+            return
+        tries = job.get("pic_tries")
+        if tries and tries[0] == value and tries[1] >= 3:
+            return
+        job["pic_tries"] = [value, tries[1] + 1 if tries and tries[0] == value else 1]
+        self._pic_busy = True
+        self._picture_task(self._capture_picture(job, value))
+
+    @callback
+    def _on_cover(self, _event: Event) -> None:
+        self._want_picture()
+
+    def _picture_task(self, coro: Any) -> None:
+        self.entry.async_create_task(self.hass, coro, f"{DOMAIN}_picture")
+
+    async def _fetch_picture(self, value: str) -> bytes | None:
+        """The shrunk picture of the cover entity, only if it still is the one of state `value`."""
+        try:
+            from homeassistant.components.image import async_get_image
+
+            image = await async_get_image(self.hass, self.display[ROLE_COVER], 10)
+            if self._cover_state() != value:
+                return None
+            return await self.hass.async_add_executor_job(pictures.shrink, image.content)
+        except Exception as err:  # noqa: BLE001
+            _LOGGER.debug("No picture of the print: %s", err)
+            return None
+
+    async def _capture_picture(self, job: dict, value: str) -> None:
+        """Store the running print's picture as job.webp."""
+        try:
+            async with self._pic_lock:
+                if self.data["job"] is not job:
+                    return
+                data = await self._fetch_picture(value)
+                target = pictures.path(self.hass, self.entry.entry_id, pictures.JOB)
+                if data is None or target is None:
+                    return
+                # if the job ended meanwhile, its _keep_picture waits for the lock and takes the file
+                await self.hass.async_add_executor_job(pictures.write, target, data)
+                job["pic"] = value
+                if self.data["job"] is job:
+                    self._save_own()
+        except Exception:  # noqa: BLE001
+            _LOGGER.debug("Could not store the picture of the print", exc_info=True)
+        finally:
+            self._pic_busy = False
+
+    async def _keep_picture(self, job: dict, record: dict, wanted: str | None) -> None:
+        """A print went into the history: job.webp (or, for a short print, one fetch now) becomes its picture."""
+        try:
+            async with self._pic_lock:
+                source = pictures.path(self.hass, self.entry.entry_id, pictures.JOB)
+                target = pictures.path(self.hass, self.entry.entry_id, record["id"])
+                if source is None or target is None:
+                    return
+                kept = bool(job.get("pic")) and await self.hass.async_add_executor_job(pictures.rename, source, target)
+                value = job.get("pic")
+                if not kept and wanted:
+                    data = await self._fetch_picture(wanted)
+                    if data is not None:
+                        await self.hass.async_add_executor_job(pictures.write, target, data)
+                        kept, value = True, wanted
+                if not kept:
+                    await self.hass.async_add_executor_job(pictures.remove, source)
+                    return
+                if not any(r is record for r in self.data["prints"]):  # trimmed or restored meanwhile
+                    await self.hass.async_add_executor_job(pictures.remove, target)
+                    return
+                record["pic"] = True
+                self.data["last_pic"] = value
+                self._save_own()
+            self._update()
+        except Exception:  # noqa: BLE001
+            _LOGGER.debug("Could not keep the picture of the print", exc_info=True)
+
+    async def _clear_job_picture(self) -> None:
+        await self._delete_pictures({pictures.JOB})
+
+    async def _delete_pictures(self, names: set[str]) -> None:
+        try:
+            async with self._pic_lock:
+                targets = [pictures.path(self.hass, self.entry.entry_id, str(n)) for n in names]
+                await self.hass.async_add_executor_job(pictures.remove, *targets)
+        except Exception:  # noqa: BLE001
+            _LOGGER.debug("Could not delete print pictures", exc_info=True)
+
+    async def _sync_pictures(self) -> None:
+        """Delete files without a print (and drop `pic` of prints without a file): at set-up and after a restore."""
+        try:
+            base = pictures.folder(self.hass, self.entry.entry_id)
+            if base is None:
+                return
+            async with self._pic_lock:
+                keep = {str(r.get("id")) for r in self.data["prints"] if r.get("pic")}
+                job = self.data["job"]
+                if job is not None and job.get("pic"):
+                    keep.add(pictures.JOB)
+                found = await self.hass.async_add_executor_job(pictures.cleanup, base, keep)
+                for record in self.data["prints"]:
+                    if record.get("pic") and str(record.get("id")) not in found:
+                        record.pop("pic")
+                        self._save_own()
+        except Exception:  # noqa: BLE001
+            _LOGGER.warning("Could not tidy up the print pictures", exc_info=True)
 
     # ------------------------------------------------------------ sliced files (.gcode.3mf)
 
@@ -3015,7 +3233,7 @@ class FilamentManager:
             "fm": self._fm_known(),
             "gcode_on": bool(self.gcode_dir),
             "gcode_files": self.files_3mf(),
-            "printers": [{"entry_id": m.entry.entry_id, "name": m.printer_name} for m in self.inv.printers()],
+            "printers": [{"entry_id": m.entry.entry_id, "name": m.printer_name, **m.chip()} for m in self.inv.printers()],
             "printer": {
                 "name": self.printer_name,
                 "entities": {**self.display, **self.entities},

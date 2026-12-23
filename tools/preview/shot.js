@@ -1,5 +1,5 @@
 // Screenshot of the card preview and a layout check.
-// Needs the preview served (see index.html) and Playwright:  node tools/preview/shot.js [lang] [scheme] [width] [out.png] [print status] [dialog[:mode[:dim]]]  (dialog: stats or print, e.g. stats:week:col)
+// Needs the preview served (see index.html) and Playwright:  node tools/preview/shot.js [lang] [scheme] [width] [out.png] [print status] [dialog[:mode[:dim]]]  (dialog: stats, print or gallery, e.g. stats:week:col)
 // Prints page errors and buttons that stick out of the card; exits 1 when there are any.
 const { chromium } = require("playwright");
 (async () => {

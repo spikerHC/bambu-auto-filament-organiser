@@ -3,6 +3,8 @@
 import unicodedata
 import zipfile
 
+import pytest
+
 from custom_components.bambu_filament_organiser import logic
 
 
@@ -182,11 +184,36 @@ def test_every_language_is_complete() -> None:
         assert set(table) == set(messages.MESSAGES["en"]), lang
         for k, v in messages.MESSAGES["en"].items():
             assert sorted(ph.findall(table[k])) == sorted(ph.findall(v)), (lang, k)
-    # the card has a text table for every language (zh-Hans uses zh, nn uses nb)
-    card = (folder.parent / "frontend" / "card.js").read_text(encoding="utf-8")
-    for key in ["en", "de", "fr", "sk", "cs", "pl", "ru", "es", "zh", "ja", "it", "ro", "pt", '"pt-BR"', "nl", "sv", "da", "nb", "fi", "is",
-                "uk", "hu", "ko", '"zh-Hant"', "tr", "hr", "sl", "sr", '"sr-Latn"', "bg", "el", "lt", "lv", "et", "ca", "vi", "id", "th"]:
-        assert f"\n  {key}: {{title:" in card, key
+    # both looks of the card have a text table for every language (zh-Hans uses zh, nn uses nb)
+    for name in ("card.js", "card-classic.js"):
+        card = (folder.parent / "frontend" / name).read_text(encoding="utf-8")
+        for key in ["en", "de", "fr", "sk", "cs", "pl", "ru", "es", "zh", "ja", "it", "ro", "pt", '"pt-BR"', "nl", "sv", "da", "nb", "fi", "is",
+                    "uk", "hu", "ko", '"zh-Hant"', "tr", "hr", "sl", "sr", '"sr-Latn"', "bg", "el", "lt", "lv", "et", "ca", "vi", "id", "th"]:
+            assert f"\n  {key}: {{title:" in card, (name, key)
+
+
+@pytest.mark.parametrize("name", ["card.js", "card-classic.js"])
+def test_card_texts_have_the_same_keys(name) -> None:
+    """Every language of a card's text table has the keys of English (the table is read by node)."""
+    import json
+    import shutil
+    import subprocess
+    from pathlib import Path
+
+    node = shutil.which("node")
+    if not node:
+        pytest.skip("node not installed")
+    card = Path(__file__).parent.parent / "custom_components" / "bambu_filament_organiser" / "frontend" / name
+    script = r"""
+const s = require("fs").readFileSync(process.argv[1], "utf8");
+const a = s.indexOf("const L = {"), b = s.indexOf("\n};\n", a);
+const keys = (o, p = "") => Object.entries(o).flatMap(([k, v]) => typeof v === "object" ? keys(v, p + k + ".") : [p + k]);
+console.log(JSON.stringify(Object.fromEntries(Object.entries(eval("(" + s.slice(a + 10, b + 2) + ")")).map(([l, t]) => [l, keys(t).sort()]))));
+"""
+    tables = json.loads(subprocess.run([node, "-e", script, str(card)], capture_output=True, text=True, check=True).stdout)
+    assert len(tables) == 38
+    for lang, keys in tables.items():
+        assert keys == tables["en"], (name, lang)
 
 
 def test_new_languages_pick_the_right_table() -> None:
@@ -882,3 +909,16 @@ def test_trim_prints():
     same = prints
     logic.trim_prints(prints, 2, {"p": {}}, {"now"}, month_of)
     assert prints is same and [p["id"] for p in prints] == [1, 2, 3, 5]
+
+
+def test_classic_card_is_a_separate_element():
+    """The classic look must not take over the public element, the editor or the card picker."""
+    from pathlib import Path
+
+    frontend = Path(__file__).parent.parent / "custom_components" / "bambu_filament_organiser" / "frontend"
+    classic = (frontend / "card-classic.js").read_text(encoding="utf-8")
+    assert 'const TAG = "bambu-filament-organiser-card-classic";' in classic
+    assert classic.count("customElements.define(") == 1
+    assert "customCards" not in classic
+    card = (frontend / "card.js").read_text(encoding="utf-8")
+    assert 'new URL("./card-classic.js" + new URL(import.meta.url).search, import.meta.url)' in card
