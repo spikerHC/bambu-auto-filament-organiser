@@ -70,6 +70,7 @@
           "humidity_sensor": "Senzor vlage (neobvezno)",
           "humidity_max": "Najvišja vlaga (%)",
           "stock_check_days": "Opomnik za pregled zaloge po (dneh)",
+          "camera_entity": "Kamera v tiskalniku (neobvezno)",
           "gcode_dir": "Mapa z razrezanimi datotekami (.gcode.3mf ali .gcode, neobvezno)"
         },
         "data_description": {
@@ -90,6 +91,7 @@
           "humidity_sensor": "Vlaga pri vašem filamentu, npr. vlaga AMS ali senzor v škatli za sušenje. Prikazana je na kartici, z obvestilom, ko je previsoka.",
           "humidity_max": "Nad to vlago prejmete obvestilo.",
           "stock_check_days": "Enkrat na teden vas opomni, naj stehtate tuljave, ki jih ni bilo tehtanih toliko dni. 0 izklopi.",
+          "camera_entity": "Majhna slika s te kamere na kartici, medtem ko tiskalnik tiska, osvežena približno enkrat na minuto. Tapnite jo za prikaz v živo. Pustite prazno za izklop.",
           "gcode_dir": "Ko se tiskanje zažene na tiskalniku in Home Assistant ne dobi gramov, se grami preberejo iz razrezane datoteke .gcode.3mf ali .gcode v tej mapi. Ime je lahko skrajšano; če se nobeno ime ne ujema, se samodejno uporabi edina nedavna datoteka (iz zadnjih 24 ur) z ustreznim časom tiskanja. V Bambu Studiu jo izvozite tja (\"Export plate sliced file\" ali \"Export G-code\"). Mapa mora biti navedena v allowlist_external_dirs. Pustite prazno za izklop."
         },
         "sections": {

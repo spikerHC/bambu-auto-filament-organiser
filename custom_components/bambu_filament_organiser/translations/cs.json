@@ -70,6 +70,7 @@
           "humidity_sensor": "Senzor vlhkosti (nepovinné)",
           "humidity_max": "Nejvyšší vlhkost (%)",
           "stock_check_days": "Připomenutí kontroly skladu po (dnech)",
+          "camera_entity": "Kamera v tiskárně (nepovinné)",
           "gcode_dir": "Složka se slicovanými soubory (.gcode.3mf nebo .gcode, volitelné)"
         },
         "data_description": {
@@ -90,6 +91,7 @@
           "humidity_sensor": "Vlhkost u filamentu, např. vlhkost AMS nebo senzor v suchém boxu. Zobrazí se v kartě a při vysoké vlhkosti přijde upozornění.",
           "humidity_max": "Nad touto vlhkostí přijde upozornění.",
           "stock_check_days": "Jednou týdně připomene zvážit cívky, které nebyly zvážené tolik dní. 0 připomínku vypne.",
+          "camera_entity": "Malý obrázek z této kamery v kartě, zatímco tiskárna tiskne, obnovovaný zhruba jednou za minutu. Klepnutím na něj otevřete živý obraz. Když pole necháte prázdné, funkce se vypne.",
           "gcode_dir": "Když se tisk spustí z tiskárny a Home Assistant nedostane gramy, gramy se přečtou ze slicovaného souboru .gcode.3mf nebo .gcode v této složce. Název může být zkrácený; pokud žádný název nesedí, použije se automaticky jediný nedávný soubor (z posledních 24 hodin) s odpovídající dobou tisku. V Bambu Studio ho tam exportujte (\"Export plate sliced file\" nebo \"Export G-code\"). Složka musí být uvedena v allowlist_external_dirs. Když ji necháte prázdnou, funkce se vypne."
         },
         "sections": {

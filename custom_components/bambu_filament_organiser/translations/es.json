@@ -70,6 +70,7 @@
           "humidity_sensor": "Sensor de humedad (opcional)",
           "humidity_max": "Humedad máxima (%)",
           "stock_check_days": "Recordatorio de control de existencias tras (días)",
+          "camera_entity": "Cámara en la impresora (opcional)",
           "gcode_dir": "Carpeta con archivos laminados (.gcode.3mf o .gcode, opcional)"
         },
         "data_description": {
@@ -90,6 +91,7 @@
           "humidity_sensor": "Humedad junto al filamento, p. ej. la humedad del AMS o un sensor en tu caja seca. Se muestra en la tarjeta, con una notificación cuando es demasiado alta.",
           "humidity_max": "Por encima de esta humedad recibes una notificación.",
           "stock_check_days": "Te recuerda una vez por semana pesar las bobinas que no se han pesado en este número de días. 0 lo desactiva.",
+          "camera_entity": "Una pequeña imagen de esta cámara en la tarjeta mientras la impresora imprime, actualizada aproximadamente una vez por minuto. Tóquela para ver en directo. Déjelo vacío para desactivarlo.",
           "gcode_dir": "Cuando una impresión se inicia desde la impresora y Home Assistant no recibe los gramos, estos se leen del archivo .gcode.3mf o .gcode laminado de esta carpeta. El nombre puede estar abreviado; si ningún nombre coincide, se usa automáticamente el único archivo reciente (de las últimas 24 horas) cuyo tiempo de impresión coincide. En Bambu Studio expórtelo allí (\"Export plate sliced file\" o \"Export G-code\"). La carpeta debe figurar en allowlist_external_dirs. Déjela vacía para desactivarlo."
         },
         "sections": {

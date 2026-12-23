@@ -174,6 +174,38 @@ def weights_by_slot(attributes: dict | None, rack: int | None = None) -> dict[st
     return out
 
 
+_WEIGHT_KEY = re.compile(r"\s*(ams(\s+ht)?\s+\d+(\s+tray\s+\d+)?|ams\s+3[hp]\s+tray\s+\d+|external spool(\s*\d)?)\s*", re.I)
+
+
+def is_weight_key(key: Any) -> bool:
+    return _WEIGHT_KEY.fullmatch(str(key)) is not None
+
+
+def trace_attrs(role: str, attributes: Any) -> dict[str, Any]:
+    """The attributes of a printer entity that matter for counting grams, numbers only (for the diagnostics)."""
+    a = attributes or {}
+
+    def number(v: Any) -> Any:
+        if v is None:
+            return None
+        n = num(v)
+        if n is None or not math.isfinite(n):
+            return "other"
+        return v if isinstance(v, int) else n
+
+    if role == "print_weight":
+        return {str(k): number(v) for k, v in a.items() if is_weight_key(k)}
+    if role == "subtask_name" and isinstance(a.get("ams_mapping"), (list, tuple)):
+        return {
+            "ams_mapping": [
+                {k: number(m[k]) for k in ("ams", "tray") if k in m} if isinstance(m, dict) else number(m) for m in a["ams_mapping"]
+            ]
+        }
+    if role == "active_tray":
+        return {k: number(a[k]) for k in ("ams_index", "tray_index") if k in a}
+    return {}
+
+
 def split_print(
     total: float | None,
     breakdown: dict[str, float],
@@ -1237,6 +1269,55 @@ def shortfalls(split: dict[str, float], remaining: dict[str, float | None]) -> l
         if slot != UNASSIGNED and left is not None and need > 0 and left < need:
             out.append((slot, round(need, 1), round(left, 1)))
     return out
+
+
+SUB_COLOR = 20  # colour distance for a substitute spool; much stricter than COLOR_MATCH, dark grey must not replace black
+
+
+def _filament_kind(spool: dict) -> tuple[str, frozenset[str]]:
+    """(material, finishes); a finish word inside the material counts as the finish ('PLA Matte' is PLA, matte)."""
+    material = " ".join(str(spool.get("material") or "").upper().split())
+    finishes = {str(spool.get("finish") or "").strip().lower()}
+    if material in MAT_FINISH:
+        finishes.add(MAT_FINISH[material])
+        material = material.rsplit(" ", 1)[0]
+    return material, frozenset(finishes - {""})
+
+
+def same_filament(a: dict, b: dict) -> bool:
+    """Spool b can replace spool a in a print: same material, finish and colours."""
+    if _filament_kind(a) != _filament_kind(b):
+        return False
+    d = color_distance(a.get("color"), b.get("color"))
+    if d > SUB_COLOR:
+        name = deacc(a.get("color_name")).strip()
+        unknown = not hex_color(a.get("color")) or not hex_color(b.get("color"))
+        if not name or name != deacc(b.get("color_name")).strip() or not (unknown or d <= COLOR_MATCH):
+            return False
+    x, y = (extra_colors(s.get("colors")).split(",") for s in (a, b))
+    return len(x) == len(y) and all(not c or color_distance(c, e) <= COLOR_MATCH for c, e in zip(x, y))
+
+
+def substitutes(spools: list[dict], spool: dict, need: float, exclude: set[str]) -> list[dict]:
+    """Spools that can print `need` grams instead of `spool`, best first: same brand and product, then same brand,
+    then any; within a group the one with the least filament (open spools are used up first)."""
+    brand, product = (deacc(spool.get(k)).strip() for k in ("brand", "product"))
+
+    def order(s: dict) -> tuple:
+        group = 2 if deacc(s.get("brand")).strip() != brand else 0 if deacc(s.get("product")).strip() == product else 1
+        return group, num(s.get("remaining_g")), str(s.get("code") or "")
+
+    out = [
+        s
+        for s in spools
+        if is_active(s)
+        and s.get("id") != spool.get("id")
+        and s.get("id") not in exclude
+        and (num(s.get("remaining_g")) or 0) > 0
+        and num(s.get("remaining_g")) >= need
+        and same_filament(spool, s)
+    ]
+    return sorted(out, key=order)
 
 
 # ---------------------------------------------------------------- backup

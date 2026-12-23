@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+from collections import deque
 import json
 import os
 from copy import deepcopy
@@ -34,6 +35,8 @@ from .const import (
     NAME,
     PANEL_URL,
     CONF_3MF_DIR,
+    CONF_CAMERA,
+    ROLE_CAMERA,
     CONF_AUTO_ASSIGN,
     CONF_CHECK_PRINT,
     CONF_COUNT_FAILED,
@@ -109,6 +112,8 @@ _LOGGER = logging.getLogger(__name__)
 CHIP_FAILED = timedelta(hours=24)  # a failed print marks its printer's chip this long
 MAX_PRINTS = 300
 SLICED_EXT = (".3mf", ".gcode")  # sliced files read from the gcode_dir folder
+TRACE_ROLES = (ROLE_STATUS, ROLE_WEIGHT, ROLE_PROGRESS, ROLE_TASK, ROLE_ACTIVE_TRAY, ROLE_GCODE)
+TRACE_LEN = 400
 # 2: spool codes contain the brand abbreviation
 CODES_VERSION = 2
 EVENT_PRINT_RECORDED = f"{DOMAIN}_print_recorded"
@@ -702,6 +707,7 @@ class FilamentManager:
         self._pic_lock = asyncio.Lock()  # one file operation on the print pictures at a time, in order
         self._pic_busy = False  # the running print's picture is being fetched
         self._chip_sent: dict[str, Any] | None = None  # state of the printer chip when the cards were last told
+        self.trace: deque[dict[str, Any]] = deque(maxlen=TRACE_LEN)  # last printer events, memory only (diagnostics)
 
     # ------------------------------------------------------------ setup
 
@@ -1057,6 +1063,9 @@ class FilamentManager:
             self.hass.async_create_task(self._refresh_files())
         watched = [e for e in self.entities.values() if e] + list(self.trays.values())
         self._unsubs.append(async_track_state_change_event(self.hass, watched, self._on_change))
+        gcode_entity = self.display.get(ROLE_GCODE)
+        if gcode_entity:  # not needed to count, only for the trace
+            self._unsubs.append(async_track_state_change_event(self.hass, [gcode_entity], self._trace_change))
         # a new month starts the monthly sensors from zero; a new day may need a drying reminder
         self._unsubs.append(async_track_time_change(self.hass, self._on_midnight, hour=0, minute=0, second=5))
         # the energy of a running print is summed minute by minute at the price of that minute
@@ -1214,7 +1223,23 @@ class FilamentManager:
 
     # ------------------------------------------------------------ state changes
 
+    @callback
+    def _trace_change(self, event: Event[EventStateChangedData]) -> None:
+        """Keep what the printer sent, for the diagnostics."""
+        try:
+            entity_id, old, new = event.data["entity_id"], event.data["old_state"], event.data["new_state"]
+            role = next((r for r, e in {**self.display, **self.entities}.items() if e == entity_id and r in TRACE_ROLES), None)
+            if role is None:
+                return
+            attrs = logic.trace_attrs(role, new.attributes if new else None)
+            if old and new and old.state == new.state and attrs == logic.trace_attrs(role, old.attributes):
+                return
+            self.trace.append({"time": event.time_fired.timestamp(), "role": role, "state": new.state if new else None, "attributes": attrs})
+        except Exception:  # noqa: BLE001 - the trace must never get in the way of counting
+            _LOGGER.debug("Could not trace an event", exc_info=True)
+
     async def _on_change(self, event: Event[EventStateChangedData]) -> None:
+        self._trace_change(event)
         entity_id = event.data["entity_id"]
         new: State | None = event.data["new_state"]
         old: State | None = event.data["old_state"]
@@ -1318,6 +1343,7 @@ class FilamentManager:
             "e_kwh": 0.0,
             "e_cost": 0.0,
         }
+        self.trace.append({"time": time.time(), "role": "job", "state": "start"})
         self._picture_task(self._clear_job_picture())
         self._snapshot()
         self._save()
@@ -1456,6 +1482,60 @@ class FilamentManager:
         # no grams per slot: the slots come from the AMS mapping, which also changes a moment later
         return not job["mapping"] or job["mapping"] != stale.get("mapping")
 
+    def substitutes(self, split: dict[str, float], short: list[str]) -> dict[str, dict]:
+        """slot -> a spool that can print what is still left for this slot of the running print.
+
+        Not offered: spools in the slots this print uses, spools in a printer that is printing, and one spool twice."""
+        rest = 1 - min(100.0, (self.data["job"] or {}).get("progress") or 0) / 100
+        exclude = {self.data["slots"].get(s) for s in split}
+        for m in self.inv.printers():
+            if m is not self and m.data["job"] is not None:
+                exclude.update(m.data["slots"].values())
+        out: dict[str, dict] = {}
+        for slot in self.slots:
+            spool = self.spool_in_slot(slot) if slot in short else None
+            found = logic.substitutes(self.spools(), spool, split[slot] * rest, exclude) if spool else []
+            if found:
+                out[slot] = found[0]
+                exclude.add(found[0]["id"])
+        return out
+
+    def _place(self, spool: dict, lang: str) -> str:
+        """Where a spare spool is: the slot it sits in, else its storage location ("" when not known)."""
+        here = self.inv.where(spool["id"])
+        if here is None:
+            return str(spool.get("location") or "")
+        mgr, slot = here
+        label = mgr.slot_label(slot, lang)
+        return label if mgr is self else f"{mgr.printer_name} · {label}"
+
+    def _subs(self) -> dict[str, str]:
+        """slot -> spool id of a substitute, for every slot whose spool has less than the running print still needs."""
+        job = self.data["job"]
+        if job is None or not self._job_data_fresh(job, self._printing()):
+            return {}
+        split = logic.split_print(job.get("total"), job.get("weights") or {}, job.get("mapping"), job.get("active"), 1.0, self.trays, self.rack, job.get("seg"))
+        if (job.get("progress") or 0) >= 100:
+            return {}
+        short = []
+        for slot, need in split.items():
+            spool = self.spool_in_slot(slot)
+            left = logic.num(spool.get("remaining_g")) if spool else None
+            if left is None:
+                continue
+            # the card compares "stored - used since the last swap" with "still to print"; progress cancels out
+            swapped = next((logic.num(s.get("progress")) or 0 for s in reversed(job.get("swaps") or []) if s.get("slot") == slot), 0)
+            if left < need * (1 - swapped / 100):
+                short.append(slot)
+        return {slot: spool["id"] for slot, spool in self.substitutes(split, short).items()}
+
+    def _panel_subs(self) -> dict[str, str]:
+        try:
+            return self._subs()
+        except Exception:  # noqa: BLE001 - a hint must never break the card
+            _LOGGER.exception("Could not look for substitute spools")
+            return {}
+
     def _check_enough(self, job: dict) -> bool:
         """When a print starts: warn when a spool has less filament than the print needs.
 
@@ -1481,22 +1561,28 @@ class FilamentManager:
                 self._dismiss("not_enough")
             return True
         lang = self.language
-        lines = [
-            text(
-                lang,
-                "short_line",
-                slot=self.slot_label(slot, lang),
-                spool=_spool_name(self.spool_in_slot(slot)),
-                need=_g(need),
-                left=_g(left),
-                miss=_g(need - left),
+        subs = self.substitutes(split, slots)
+        lines, event_slots = [], []
+        for slot, need, left in short:
+            lines.append(
+                text(
+                    lang,
+                    "short_line",
+                    slot=self.slot_label(slot, lang),
+                    spool=_spool_name(self.spool_in_slot(slot)),
+                    need=_g(need),
+                    left=_g(left),
+                    miss=_g(need - left),
+                )
             )
-            for slot, need, left in short
-        ]
-        self.hass.bus.async_fire(
-            EVENT_NOT_ENOUGH,
-            {"job": job.get("name"), "slots": [{"slot": s, "needed_g": n, "left_g": l} for s, n, l in short]},
-        )
+            item: dict[str, Any] = {"slot": slot, "needed_g": need, "left_g": left}
+            if sub := subs.get(slot):
+                grams, place = logic.num(sub.get("remaining_g")) or 0.0, self._place(sub, lang)
+                name = " · ".join(x for x in (_spool_name(sub), f"{_g(grams)} g", place) if x)
+                lines.append(text(lang, "short_sub", spool=name))
+                item["substitute"] = {"id": sub["id"], "code": sub.get("code"), "left_g": round(grams, 1), "place": place}
+            event_slots.append(item)
+        self.hass.bus.async_fire(EVENT_NOT_ENOUGH, {"job": job.get("name"), "slots": event_slots})
         if self.options.get(CONF_CHECK_PRINT, DEFAULT_CHECK_PRINT):
             self._notify(
                 "not_enough",
@@ -1534,6 +1620,7 @@ class FilamentManager:
         self.data["job"] = None
         if job is None:
             return
+        self.trace.append({"time": time.time(), "role": "job", "state": final_state, "late": late, "name": job.get("name")})
         if final_state == "finish":
             factor = 1.0
         elif self.options.get(CONF_COUNT_FAILED, DEFAULT_COUNT_FAILED):
@@ -3217,6 +3304,7 @@ class FilamentManager:
             "print_count": self.data["print_count"],
             "job": self.data["job"],
             "job_cost": self.job_cost(),
+            "subs": self._panel_subs(),
             "months": self.month_stats(),
             "stats": self.stats(),
             "dry_days": int(self.options.get(CONF_DRY_DAYS, DEFAULT_DRY_DAYS) or 0),
@@ -3236,7 +3324,7 @@ class FilamentManager:
             "printers": [{"entry_id": m.entry.entry_id, "name": m.printer_name, **m.chip()} for m in self.inv.printers()],
             "printer": {
                 "name": self.printer_name,
-                "entities": {**self.display, **self.entities},
+                "entities": {**self.display, **self.entities, **({ROLE_CAMERA: cam} if (cam := self.options.get(CONF_CAMERA)) else {})},
                 "trays": self.trays,
             },
         }
