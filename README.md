@@ -15,14 +15,16 @@ No helpers, no automations, no YAML: install it from HACS, pick your printer, ad
 
 ![A print runs to the end: the grams come off the spools in the AMS, the colours running low and the print history update](https://raw.githubusercontent.com/spikerHC/bambu-auto-filament-organiser/main/docs/images/live-print.gif)
 
-## New in 1.5.0
+## New in 1.7.0
 
-- **Print statistics:** costs per week, month and year in a bar chart (filament and electricity apart), success rate, failed and cancelled prints with the filament and money they wasted, the most expensive prints and the most used colours. New sensors for the costs of this week and year, the waste and the success rate of this month, and an optional monthly summary notification.
-- **Projects for people who print for sale:** group prints into a project and see its filament, electricity and other costs, the selling price with your margin, the price per piece and the profit.
-- **Monthly report** as CSV or PDF for your bookkeeping, and **price per kg** by brand and filament type.
-- **Printer maintenance:** print hours per printer and reminders to clean the build plate, lubricate the rods, check the nozzle or do your own tasks.
-- **Stock check:** spools you have not weighed for a long time are listed for a quick weigh-in.
-- **18 new languages**, 38 in total.
+- **A new look for the card.** What is printing comes first: the spool that feeds the print gets smaller as you print, and the picture of your model fills up with the percentage. Spools are drawn as transparent 3D spools in the real colour of your filament.
+- **The old look stays.** Switch between the new and the classic look any time, both do the same things. See [New or classic look](#new-or-classic-look).
+- **Spools in the AMS come alive.** Point at one, or tap it on the phone: it grows, turns and glows in its filament colour. An AMS with 5 to 9 slots shows them all at once.
+- **Several printers at a glance.** A printing printer glows in the colour of its filament and shows the percent; paused and failed ones are marked.
+- **Gallery of prints.** A wall of model pictures with the spools, grams and price of each print.
+- **Every function in one menu** behind the **☰** button, and **+** adds a spool in one tap.
+
+What changed in older versions is in the [releases](https://github.com/spikerHC/bambu-auto-filament-organiser/releases).
 
 ## Installation
 
@@ -62,8 +64,7 @@ Copy `custom_components/bambu_filament_organiser` from the [latest release](http
 3. **During the print** the energy is added up every minute (from the energy meter, the power sensor or the average power) at the electricity price of that minute. If you swap a spool in a slot, the grams are split between the old and the new spool by progress.
 4. **The print ends.** The grams are split per slot (see [How the grams are found](#how-the-grams-are-found)) and subtracted from the spool assigned to each slot. A failed or cancelled print subtracts only the printed part, by progress. The print is recorded with its cost (filament from the spool prices plus energy), the monthly statistics are updated, the low stock limits are checked, and the optional *Print finished* notification goes out.
 5. **Between prints** it compares what the AMS reports with the inventory: a spool that matches exactly is assigned by itself, anything else gives a warning with suggestions. QR/NFC labels, the camera, the scale and the Filament Manager import keep the inventory right.
-6. **Storage.** Everything lives in Home Assistant's own storage (`.storage/bambu_filament_organiser`), shared by all printers: spools, brands, templates. Each printer keeps its own slots, prints and statistics. The card gets live updates over the Home Assistant websocket. Camera pictures are processed on the phone and never stored or sent.
-
+6. **Storage.** Everything lives in Home Assistant's own storage (`.storage/bambu_filament_organiser`), shared by all printers: spools, brands, templates. Each printer keeps its own slots, prints and statistics. The card gets live updates over the Home Assistant websocket. The pictures of your printed models for the gallery are small files in `config/bambu_filament_organiser/pictures`. What the phone camera sees when it reads a colour is processed on the phone and never stored or sent.
 
 ## What it does
 
@@ -83,6 +84,7 @@ Copy `custom_components/bambu_filament_organiser` from the [latest release](http
 - **Time-of-use and dynamic tariffs.** Instead of one fixed price, pick an entity with the current electricity price (Tempo, peak/off-peak, Tibber, Octopus Agile, Nord Pool, ENTSO-E, a template sensor or an `input_number`). The energy of a print is added up minute by minute at the price of that minute, so a print that runs through a tariff change is counted right. Prices per kWh, MWh, Wh and in cents work. When the entity has no number, the fixed price is used. The print record shows the average price (`energy_price_avg`) and where it came from (`energy_price_source`: `entity` or `fixed`).
 - **Drying reminder and humidity.** Set the date a spool was dried in the spool editor (*Today* button). With *Drying reminder after (days)* in the options, a spool in the AMS dried longer ago gets a *Dry it* mark on the card and one notification. Pick a humidity sensor (the AMS humidity or a sensor in your dry box) to see it on the card and get a notification above your limit.
 - **Statistics.** On the card, **Statistics** shows a week, a month, a year or all time: the cost with filament and electricity apart in a bar chart (tap a bar to open that period), grams, prints, the success rate, failed and cancelled prints and the filament and money they wasted, split by material, brand, colour or printer, plus the most expensive prints. In *Edit* on a print you can set its result (finished, failed, cancelled). Sensors give the grams and costs of this month, the costs of this week and this year, the waste and the success rate of this month, ready for statistics graphs and automations.
+- **Prints started on the printer.** A print started from the printer screen often comes without grams. It is still recorded, marked *Grams missing*, and you can type the grams in or read them from the sliced file. See [Prints without grams](#prints-without-grams).
 - **Gallery of prints.** The ☰ menu (and the grid button next to *Prints*) opens a wall of model pictures, newest first and grouped by month, each with its spools, grams, price and date; search it by name, material, brand or colour, and tap a print to edit it. The picture is the one ha-bambulab shows during the print, saved small in `config/bambu_filament_organiser/pictures`. Pictures start with prints made after the update; older prints show a plain cube. Backup files do not contain them.
 - **Projects.** Group prints into a project, for example an order for a customer: it shows the filament and electricity costs, your other costs (packaging, labour …), the selling price with your margin, the price per piece and the profit. Choose *New prints go to* and every new print lands in that project; older prints can be moved in *Edit*.
 - **Monthly report.** Prints, grams, hours and costs of a month per material, brand and project, as CSV (Excel, Numbers) or PDF.
@@ -118,13 +120,15 @@ It is tested on an A1 with AMS Lite; reports from other printers are welcome.
 
 ## Dashboard card
 
-The integration brings its own card, nothing else to install. **Edit dashboard → Add card → Bambu Auto Filament Organiser**. The card has a visual editor for the title, the look, the colour scheme, the sections, hiding the external spool, and the progress and printing spool colours. In YAML:
+The integration brings its own card, nothing else to install. **Edit dashboard → Add card → Bambu Auto Filament Organiser**. The card has a visual editor for the title, the look, the colour scheme, the sections, hiding the external spool, and the progress and printing spool colours.
 
 ![Dashboard card on a wide screen: overview tiles, live print with cost and grams per slot, AMS slots, spool code, colours running low, prints of the month and the spool shelf, with every section turned on](https://raw.githubusercontent.com/spikerHC/bambu-auto-filament-organiser/main/docs/images/card-wide.png)
 
 In the AMS section, point at a spool (or tap it; slide a finger to the next one) and it grows, turns and glows in its filament colour with its name and grams; click or tap it again for its details. An AMS with more than four slots shows them all at once. With several printers, the chips at the top show which ones print (in the colour of the filament, with the percent), and which are paused or failed.
 
 ![An AMS with seven slots and the external spool: the spool of slot 4 has grown and glows green, with its name and grams above it](https://raw.githubusercontent.com/spikerHC/bambu-auto-filament-organiser/main/docs/images/ams-7.png)
+
+The same options in YAML, all of them optional:
 
 ```yaml
 type: custom:bambu-filament-organiser-card
@@ -170,7 +174,7 @@ With `active_spool_color: filament` a very light (white) or very dark (black) fi
 |---|---|
 | <img src="https://raw.githubusercontent.com/spikerHC/bambu-auto-filament-organiser/main/docs/images/stats.png" alt="Statistics: grams and cost per material for one month" width="380"> | <img src="https://raw.githubusercontent.com/spikerHC/bambu-auto-filament-organiser/main/docs/images/ams-dry.png" alt="AMS slots with a Dry it mark on a spool dried long ago and the humidity in red" width="420"> |
 
-The *Filament* side panel shows the same card with every section. Its header has a colour scheme picker and a 🎨 button for the look (new or classic), the progress colour and the frame of the printing spool (the `progress_color` and `active_spool_color` options); the panel remembers them in this browser.
+The *Filament* side panel shows the same card. Its header has a colour scheme picker and a 🎨 button for the look (new or classic), the progress colour and the frame of the printing spool (the `progress_color` and `active_spool_color` options); the panel remembers them in this browser.
 
 | Phone | Spool code | Spool editor with the scale |
 |---|---|---|
@@ -179,6 +183,8 @@ The *Filament* side panel shows the same card with every section. Its header has
 The *Bambu dark* colour scheme:
 
 ![The card in the Bambu dark colour scheme](https://raw.githubusercontent.com/spikerHC/bambu-auto-filament-organiser/main/docs/images/card-bambu.png)
+
+The gallery of prints:
 
 <img src="https://raw.githubusercontent.com/spikerHC/bambu-auto-filament-organiser/main/docs/images/gallery.png" alt="Gallery of prints: model pictures with the spools, grams, price and date of each print" width="520">
 
@@ -191,7 +197,7 @@ Since 1.7.0 the card has a new look. If you liked the old one better, switch bac
 - The choice is remembered for your Home Assistant user, on every device (other devices pick it up when the page is reloaded), for all cards and the panel.
 - To fix one card to one look, use **Look** in its visual editor, or `look: new` / `look: classic` in YAML; the switch is then hidden on that card.
 
-Both looks do the same things, only the appearance differs: the classic one looks like the card of 1.6.6, and it has the gallery of prints, the live grams, the state of every printer and *Running low* on the shelf too. [Tell me on GitHub](https://github.com/spikerHC/bambu-auto-filament-organiser/issues) which one you prefer, and what you miss.
+Both looks do the same things, only the appearance differs: the classic one looks like the card of 1.6.6, and it has the gallery of prints, the live grams, the state of every printer and *Running low* on the shelf too. It has no **☰** menu: where this page says **☰**, the classic card has buttons above the spool shelf and next to *Prints*. [Tell me on GitHub](https://github.com/spikerHC/bambu-auto-filament-organiser/issues) which one you prefer, and what you miss.
 
 <img src="https://raw.githubusercontent.com/spikerHC/bambu-auto-filament-organiser/main/docs/images/classic.png" alt="The classic look of the card with the Try the new look button under it" width="520">
 
@@ -358,6 +364,15 @@ The code is created when you leave the code field empty. Brands of your own get 
 5. otherwise the grams are recorded as *without slot* and you get a notification.
 
 The grams are an estimate: the slicer weight is calculated, not measured, and a stopped print is counted by its progress (time, not filament). For an exact check, put the spool on a kitchen scale and use **Weigh** in the spool details; the empty spool weight is subtracted and the remaining grams are set to the real value. When a print was counted on the wrong spool or on none (nobody entered the spool), **Edit** in the print history moves its grams to the right spool, also days later; a wrong print can also be taken back with the undo button.
+
+### Prints without grams
+
+When you start a print on the printer screen (from its memory, a USB drive or an SD card), it often reports no grams at all. Such a print is not lost: it is in *Prints* with the mark *Grams missing*, and you get a notification. There are two ways to complete it with **Edit**:
+
+- **Type the grams** for each slot that was active during the print.
+- **Read them from the sliced file.** In Bambu Studio export the plate (*Export plate sliced file*, `.gcode.3mf`, or *Export G-code*, `.gcode`) into a folder Home Assistant can read, list that folder in `allowlist_external_dirs` and enter it in the options as *Folder with sliced files*. From then on the file of a print without grams is looked up by its name, also a shortened one, or, when no name fits, by the print time. When it cannot tell, the notification on your phone offers up to three likely files and one tap finishes the job.
+
+As soon as the grams are known, they are subtracted from the spools that were in the slots, like for any other print.
 
 ## Limitations
 
