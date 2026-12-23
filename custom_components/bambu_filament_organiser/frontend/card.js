@@ -703,8 +703,14 @@ const STYLE = `
   .pcam span{position:absolute;right:6px;bottom:6px;padding:1px 6px;border-radius:6px;font-size:11px;color:#fff;background:rgba(0,0,0,.55)}
   @container st (max-width:727px){
     .stage{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"spool mdl" "say say"}
-    .stage.wc{grid-template-areas:"spool mdl" "say cam"}.wc .mdl{--mh:min(44cqw,210px);align-self:center}.wc .pcam{align-self:start;margin-top:8px}
     .mdl{--mh:44cqw}.say{margin-top:8px}.glow{width:125%;top:28%}.glow.m{width:125cqw;top:50%}
+    /* with the camera: percent and time left beside it, everything else over the full width */
+    .stage.wc{grid-template-areas:none;grid-template-rows:auto auto auto auto 1fr;row-gap:0}.wc .say{display:contents}
+    .wc .say>*{position:relative;grid-column:1/-1;align-self:start;min-width:0}
+    .wc .big{grid-area:1/1}.wc .mdl{grid-area:1/2;--mh:min(44cqw,210px);align-self:center}
+    .wc .say>.pill{grid-row:2;justify-self:start;margin-top:16px}.wc .job{grid-row:3}
+    .wc .pct{grid-area:4/1;font-size:clamp(40px,15cqw,64px)}.wc .tm{grid-area:5/1}
+    .wc .pcam{grid-area:4/2/span 2;align-self:center}.wc .alertbar{grid-row:6}.wc .fl{grid-row:7}
   }
   .facts{position:relative;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;max-width:1100px;margin:16px auto 0}
   .facts div{display:flex;flex-direction:column-reverse;justify-content:flex-end;min-width:0}
