@@ -72,7 +72,7 @@ Copy `custom_components/bambu_filament_organiser` from the [latest release](http
 - **Spool swapped during a print?** Change the spool of the slot while printing and the grams are split between the old and the new spool by print progress.
 - **Inventory in Home Assistant.** A *Filament* panel in the sidebar lists your spools (brand, material, colour, finish, net weight, remaining, empty spool weight, price, location, note) with short codes like `A-BLA-BL` (black PLA from Bambu Lab) or `G-RED-SUN-2` (second full spool of red PETG from Sunlu). About 50 well known brands are built in, and you can add your own.
 - **Every common material.** Everyday materials, engineering materials for enclosed printers, high-temperature and support materials, plus materials of your own. The spool editor tells you when a material needs an enclosed printer, a hardened nozzle or drying.
-- **Spool templates.** Buying the same filament again in another colour? Tap *Save as template* in the spool details: the template keeps the brand, material, finish, net weight, price and empty spool weight. *Add spool → From template* then fills all of that in, and you only pick the colour and its name; the code follows as usual (`B-YEL-GEM`, `B-RED-GEM`). *Templates* on the shelf renames or deletes them. All printers share the templates.
+- **Spool templates.** Buying the same filament again in another colour? Tap *Save as template* in the spool details: the template keeps the brand, material, finish, net weight, price and empty spool weight. *Add spool → From template* then fills all of that in, and you only pick the colour and its name; the code follows as usual (`B-YEL-GEM`, `B-RED-GEM`). **☰** → *Templates* renames or deletes them. All printers share the templates.
 - **Weigh a spool.** Put it on a kitchen scale and type the weight; the empty spool weight is subtracted (known values for Bambu Lab 250 g, Sunlu 200 g, Prusament 193 g, eSun 220 g, Alzament 146 g, otherwise 200 g; you can save your own per brand).
 - **Spool put into the AMS without the inventory?** If the AMS reports a filament that does not match the spool in the inventory, you get a notification and a problem sensor turns on. The card suggests matching spools ("Is it …?"), and when exactly one spool in stock matches, it is assigned automatically.
 - **It remembers your spools.** When you pick a spool for a slot by hand, the colour the AMS reports (and the RFID chip of a Bambu Lab spool) is remembered, so next time the same spool is recognised exactly, even when you have several of the same colour. A spool added from the AMS gets the Bambu colour name and brand when the AMS reports them.
@@ -86,9 +86,9 @@ Copy `custom_components/bambu_filament_organiser` from the [latest release](http
 - **Gallery of prints.** The ☰ menu (and the grid button next to *Prints*) opens a wall of model pictures, newest first and grouped by month, each with its spools, grams, price and date; search it by name, material, brand or colour, and tap a print to edit it. The picture is the one ha-bambulab shows during the print, saved small in `config/bambu_filament_organiser/pictures`. Pictures start with prints made after the update; older prints show a plain cube. Backup files do not contain them.
 - **Projects.** Group prints into a project, for example an order for a customer: it shows the filament and electricity costs, your other costs (packaging, labour …), the selling price with your margin, the price per piece and the profit. Choose *New prints go to* and every new print lands in that project; older prints can be moved in *Edit*.
 - **Monthly report.** Prints, grams, hours and costs of a month per material, brand and project, as CSV (Excel, Numbers) or PDF.
-- **Price per kg.** *€/kg* on the spool shelf compares brands and filament types by the price and net weight of your spools.
+- **Price per kg.** **☰** → *Price per kg* compares brands and filament types by the price and net weight of your spools.
 - **Printer maintenance.** Print hours are counted per printer. The 🔧 dialog next to the printer has reminders to clean the build plate (every 25 h), lubricate the rods (200 h) and check the nozzle (500 h), with your own intervals and tasks. A due task sends a notification with a *Done* button and turns on a problem sensor.
-- **Stock check.** Spools not weighed for a long time (60 days by default, set in the options) are listed in *Stock check* on the spool shelf: type the weight from the scale or confirm *Still right*. A notification reminds you once a week.
+- **Stock check.** Spools not weighed for a long time (60 days by default, set in the options) are listed in *Stock check* (a button on the spool shelf and in **☰**): type the weight from the scale or confirm *Still right*. A notification reminds you once a week.
 - **Filament type.** Besides the material, every spool can have its exact product line (*Filament type*: PLA Basic, PLA Tough+, PLA+ 2.0 …). The material stays the base one, so AMS pairing, codes and statistics do not depend on it. See [Filament type and brand + type](#filament-type-and-brand--type).
 - **Colour from the camera.** In the spool editor, *From camera* reads the filament colour with the phone camera and suggests a colour name. See [Colour from the camera](#colour-from-the-camera).
 - **Low filament warnings** when the total of one colour (all spools of the same material, colour and finish) drops to 200 g (configurable), as a Home Assistant notification and on your phone through the Home Assistant app.
@@ -118,14 +118,17 @@ It is tested on an A1 with AMS Lite; reports from other printers are welcome.
 
 ## Dashboard card
 
-The integration brings its own card, nothing else to install. **Edit dashboard → Add card → Bambu Auto Filament Organiser**. The card has a visual editor for the title, the colour scheme, the sections, hiding the external spool, and the progress and printing spool colours. In YAML:
+The integration brings its own card, nothing else to install. **Edit dashboard → Add card → Bambu Auto Filament Organiser**. The card has a visual editor for the title, the look, the colour scheme, the sections, hiding the external spool, and the progress and printing spool colours. In YAML:
 
-![Dashboard card on a wide screen: overview tiles, live print with cost and grams per slot, AMS slots, spool code, colours running low, prints of the month and the spool shelf](https://raw.githubusercontent.com/spikerHC/bambu-auto-filament-organiser/main/docs/images/card-wide.png)
+![Dashboard card on a wide screen: overview tiles, live print with cost and grams per slot, AMS slots, spool code, colours running low, prints of the month and the spool shelf, with every section turned on](https://raw.githubusercontent.com/spikerHC/bambu-auto-filament-organiser/main/docs/images/card-wide.png)
 
 In the AMS section, point at a spool (or tap it; slide a finger to the next one) and it grows, turns and glows in its filament colour with its name and grams; click or tap it again for its details. An AMS with more than four slots shows them all at once. With several printers, the chips at the top show which ones print (in the colour of the filament, with the percent), and which are paused or failed.
 
+![An AMS with seven slots and the external spool: the spool of slot 4 has grown and glows green, with its name and grams above it](https://raw.githubusercontent.com/spikerHC/bambu-auto-filament-organiser/main/docs/images/ams-7.png)
+
 ```yaml
 type: custom:bambu-filament-organiser-card
+# look: classic          # new or classic for this card; without it each user chooses (see below)
 # sections: [printer, ams, shelf]   # the default; code, low, history and overview can be added, all of them are in the ☰ menu too
 # title: Filament
 # history_rows: 50       # how many recent prints the list keeps
@@ -160,14 +163,14 @@ With `active_spool_color: filament` a very light (white) or very dark (black) fi
 - **ams**: every AMS slot and the external spool, drawn as real spools whose filament winds down as it runs out, with their finish (see [Spools that look like yours](#spools-that-look-like-yours)). A bar under the spool shows how much is left (green, orange under 35 %, red at the warning limit). The slot that is printing is highlighted. Warnings with "Is it …?" suggestions and *New spool from AMS*.
 - **code**: type the code from the spool label (for example `A-BLA-BL-2`) to find the spool and put it into a slot with one tap. An unknown code opens *Add spool* with material and finish filled in from the code.
 - **low**: colours at or under the warning limit (material, colour name and finish, all brands together), and below them every single spool at or under its limit (*Almost empty spools*, in a slot or on the shelf), so you see a nearly empty spool even when another spool of the same colour is still full. Tap a spool to open it.
-- **shelf**: all spools, with *Show only these* when something runs low, grouped by material, brand, brand + type (Bambu Lab PLA Basic, SUNLU PLA+ 2.0 …) or colour, identical spools on one pile, with search and filters by material, brand and colour (white, grey, black, beige, brown, red … taken from the spool colour); tap a spool for details, weighing, editing and moving it to a slot. *Brands* and *Materials* edit code abbreviations and empty spool weights, *Templates* lists the spool templates (add a spool from one, rename, delete), *Export CSV* and *Import CSV* save and load the inventory, *Bambu Filament Manager* imports from the Bambu cloud, *Labels* prints the QR labels of many spools at once. In the spool details, *QR / NFC* shows and prints the label of one spool.
+- **shelf**: all spools, with *Show only these* when something runs low, grouped by material, brand, brand + type (Bambu Lab PLA Basic, SUNLU PLA+ 2.0 …) or colour, identical spools on one pile, with search and filters by material, brand and colour (white, grey, black, beige, brown, red … taken from the spool colour); tap a spool for details, weighing, editing and moving it to a slot. Buttons on the shelf open the camera, the spool code, *Import CSV*, *Export CSV* and *Bambu Filament Manager*; **☰** *All functions* has the rest: *Brands* and *Materials* (code abbreviations and empty spool weights), *Templates* (add a spool from one, rename, delete), *Labels* (QR labels of many spools at once), *Backup* and more. In the spool details, *QR / NFC* shows and prints the label of one spool.
 - **history**: grams and cost of this month, recent prints with the grams per spool and the cost (on a wide screen the list scrolls next to the printer and AMS, on a phone it shows the last five with *Show more*), an **Edit** button (move the grams to the spool that really printed them, or correct them; grams that no spool got are marked and the spool now in the slot is suggested) and an undo button, and the **Statistics** button.
 
 | Statistics | Drying reminder and humidity |
 |---|---|
 | <img src="https://raw.githubusercontent.com/spikerHC/bambu-auto-filament-organiser/main/docs/images/stats.png" alt="Statistics: grams and cost per material for one month" width="380"> | <img src="https://raw.githubusercontent.com/spikerHC/bambu-auto-filament-organiser/main/docs/images/ams-dry.png" alt="AMS slots with a Dry it mark on a spool dried long ago and the humidity in red" width="420"> |
 
-The *Filament* side panel shows the same card with every section. Its header has a colour scheme picker and a 🎨 button for the progress colour and the frame of the printing spool (the `progress_color` and `active_spool_color` options); the panel remembers them in this browser.
+The *Filament* side panel shows the same card with every section. Its header has a colour scheme picker and a 🎨 button for the look (new or classic), the progress colour and the frame of the printing spool (the `progress_color` and `active_spool_color` options); the panel remembers them in this browser.
 
 | Phone | Spool code | Spool editor with the scale |
 |---|---|---|
@@ -177,9 +180,24 @@ The *Bambu dark* colour scheme:
 
 ![The card in the Bambu dark colour scheme](https://raw.githubusercontent.com/spikerHC/bambu-auto-filament-organiser/main/docs/images/card-bambu.png)
 
+<img src="https://raw.githubusercontent.com/spikerHC/bambu-auto-filament-organiser/main/docs/images/gallery.png" alt="Gallery of prints: model pictures with the spools, grams, price and date of each print" width="520">
+
+### New or classic look
+
+Since 1.7.0 the card has a new look. If you liked the old one better, switch back any time, as often as you like; your spools, prints and settings are the same in both.
+
+- **In the card:** **☰** → *Classic look* (at the end of the menu). Under the classic card, *Try the new look* brings you back.
+- **In the side panel:** **🎨** → *Look*.
+- The choice is remembered for your Home Assistant user, on every device (other devices pick it up when the page is reloaded), for all cards and the panel.
+- To fix one card to one look, use **Look** in its visual editor, or `look: new` / `look: classic` in YAML; the switch is then hidden on that card.
+
+Both looks do the same things, only the appearance differs: the classic one looks like the card of 1.6.6, and it has the gallery of prints, the live grams, the state of every printer and *Running low* on the shelf too. [Tell me on GitHub](https://github.com/spikerHC/bambu-auto-filament-organiser/issues) which one you prefer, and what you miss.
+
+<img src="https://raw.githubusercontent.com/spikerHC/bambu-auto-filament-organiser/main/docs/images/classic.png" alt="The classic look of the card with the Try the new look button under it" width="520">
+
 ### Spools that look like yours
 
-Every spool is drawn as a reusable spool with four windows. The wound filament shrinks with the grams that are left, and its surface shows the finish you set in the spool editor:
+Every spool is drawn as a transparent reusable spool (the classic look keeps its spool with four windows). The wound filament shrinks with the grams that are left, and its surface shows the finish you set in the spool editor:
 
 - **Matte, Silk, Wood, Marble, Stone, Galaxy, Rainbow, Neon, Clear**: each with its own texture (speckles, sheen, wood grain, veins, glitter …).
 - **Dual colour** and **Tri-colour**: coextruded silk filament with two or three colours side by side along the strand.
@@ -251,7 +269,7 @@ The phone that scans a spool label always gets its question, whatever the settin
 
 ## Backup and restore
 
-*Backup* in the spool shelf downloads the whole inventory as one JSON file: spools, brands, materials, templates and, for each printer, the slots, prints and monthly statistics. *Restore from a backup* in the same dialog loads such a file back; the current state is saved first as `before-restore-….json`, so a wrong file can be undone. Every night at 3:30 a backup file is also written to `config/bambu_filament_organiser/backups` (the last 7 are kept), and Home Assistant backups contain the inventory as well. The actions `backup` (returns the backup, or saves a file with `save_file: true`) and `restore` do the same from automations. *Export CSV* / *Import CSV* remain for editing the spools in a spreadsheet.
+**☰** → *Backup* downloads the whole inventory as one JSON file: spools, brands, materials, templates and, for each printer, the slots, prints and monthly statistics. *Restore from a backup* in the same dialog loads such a file back; the current state is saved first as `before-restore-….json`, so a wrong file can be undone. Every night at 3:30 a backup file is also written to `config/bambu_filament_organiser/backups` (the last 7 are kept), and Home Assistant backups contain the inventory as well. The actions `backup` (returns the backup, or saves a file with `save_file: true`) and `restore` do the same from automations. *Export CSV* / *Import CSV* remain for editing the spools in a spreadsheet.
 
 ## Energy and print cost
 
@@ -269,7 +287,7 @@ The price per kWh is the fixed price in the options, or an entity with the curre
 2. Or write the tag shown under the code (for example `bfo-a1b2c3d4e5f6`) to an NFC sticker in Home Assistant: **Settings → Tags → Add tag**, enter the tag as its id, open it in the Home Assistant app on your phone and choose **Write tag**.
 3. When you put the spool into the AMS, scan the label with the Home Assistant app. A notification on the phone that scanned it lists the slots (the free slot that reports the same material first). Tap the slot and the spool is assigned.
 
-**All labels at once.** When you set up your stock, tap **Labels** on the shelf. All spools in stock are ticked (untick the ones you do not need) and you choose the layout: an **A4 sheet** with 3 × 8 labels to cut apart (or to print on A4 sticker paper), or a **label printer** with one 62 × 29 mm label per spool. Each label has the QR code, the spool code, the colours, the name, the brand and the weight.
+**All labels at once.** When you set up your stock, open **☰** → *Labels*. All spools in stock are ticked (untick the ones you do not need) and you choose the layout: an **A4 sheet** with 3 × 8 labels to cut apart (or to print on A4 sticker paper), or a **label printer** with one 62 × 29 mm label per spool. Each label has the QR code, the spool code, the colours, the name, the brand and the weight.
 
 ![An A4 sheet of spool labels with QR codes](https://raw.githubusercontent.com/spikerHC/bambu-auto-filament-organiser/main/docs/images/labels-sheet.png)
 
@@ -289,7 +307,7 @@ Spools that look like ones you already have (same material, colour and brand) ar
 
 **Exact filament type.** The import keeps the product line of each entry as its *Filament type*; see [Filament type and brand + type](#filament-type-and-brand--type).
 
-**Daily check.** Turn on *Check the Bambu Filament Manager every day* in the options. Once a day (10:00) new spools there are looked for. Nothing is added on its own: you get a notification with an **Add them** button on your phone, or you add them on the shelf as above. Each spool is offered only once.
+**Daily check.** Turn on *Check the Bambu Filament Manager every day* in the options. Once a day (10:00) new spools there are looked for. Nothing is added on its own: you get a notification with an **Add them** button on your phone, or you add them from the card as above. Each spool is offered only once.
 
 ## Spool codes
 
@@ -301,7 +319,7 @@ Spools that look like ones you already have (same material, colour and brand) ar
 - **Brand:** the brand abbreviation (BL = Bambu Lab, PRU = Prusament, POL = Polymaker, SUN = Sunlu …), left out for spools without a brand.
 - A second full spool of the same colour and brand gets `-2`.
 
-The code is created when you leave the code field empty. Brands of your own get an abbreviation made from the name, which you can change under **Brands** on the shelf or with the `set_brand` action. When you pick another brand for a spool with an automatic code, the code follows (`A-ORA` becomes `A-ORA-ALZ`); the old code printed on a label still finds the spool.
+The code is created when you leave the code field empty. Brands of your own get an abbreviation made from the name, which you can change under **☰** → *Brands* or with the `set_brand` action. When you pick another brand for a spool with an automatic code, the code follows (`A-ORA` becomes `A-ORA-ALZ`); the old code printed on a label still finds the spool.
 
 ## Entities
 

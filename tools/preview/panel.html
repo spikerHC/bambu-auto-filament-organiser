@@ -16,6 +16,6 @@ const localize = k => { const m = k.match(/^component\.bambu_filament_organiser\
 const el = document.createElement("bambu-filament-organiser-panel");
 document.body.appendChild(el);
 el.narrow = innerWidth < 870;
-el.hass = {language: LANG, states: window.STATES, localize, loadBackendTranslation: async () => {}, connection: {subscribeMessage: async cb => { setTimeout(() => cb(window.DATA), 30); return () => {}; }}, callService: async (dom, svc, data) => ({response: svc === "report" ? window.demoReport(data.month) : {}})};
+el.hass = {language: LANG, states: window.STATES, localize, callWS: async m => m.type === "frontend/get_user_data" ? {value: JSON.parse(localStorage.getItem("preview-user-data") || "null")} : (localStorage.setItem("preview-user-data", JSON.stringify(m.value)), {}), loadBackendTranslation: async () => {}, connection: {subscribeMessage: async cb => { setTimeout(() => cb(window.DATA), 30); return () => {}; }}, callService: async (dom, svc, data) => ({response: svc === "report" ? window.demoReport(data.month) : {}})};
 window.panel = () => el.shadowRoot;
 </script></body></html>
