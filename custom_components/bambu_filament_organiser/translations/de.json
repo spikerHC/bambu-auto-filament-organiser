@@ -70,6 +70,7 @@
           "humidity_sensor": "Feuchtigkeitssensor (optional)",
           "humidity_max": "Höchste Luftfeuchtigkeit (%)",
           "stock_check_days": "Erinnerung an die Bestandskontrolle nach (Tagen)",
+          "camera_entity": "Kamera im Drucker (optional)",
           "gcode_dir": "Ordner mit gesliceten Dateien (.gcode.3mf oder .gcode, optional)"
         },
         "data_description": {
@@ -90,6 +91,7 @@
           "humidity_sensor": "Luftfeuchtigkeit beim Filament, z. B. die AMS-Feuchtigkeit oder ein Sensor in der Trockenbox. Wird in der Karte angezeigt, mit Benachrichtigung bei zu hoher Feuchtigkeit.",
           "humidity_max": "Über diesem Wert kommt eine Benachrichtigung.",
           "stock_check_days": "Erinnert dich einmal pro Woche daran, Spulen zu wiegen, die so viele Tage nicht gewogen wurden. 0 schaltet es aus.",
+          "camera_entity": "Ein kleines Bild dieser Kamera auf der Karte, während der Drucker druckt, etwa einmal pro Minute aktualisiert. Tippen Sie darauf für die Live-Ansicht. Leer lassen, um die Funktion auszuschalten.",
           "gcode_dir": "Wird ein Druck am Drucker gestartet und Home Assistant bekommt keine Gramm-Angaben, werden die Gramm aus der gesliceten .gcode.3mf- oder .gcode-Datei in diesem Ordner gelesen. Der Name darf gekürzt sein; passt kein Name, wird automatisch die einzige neuere Datei (der letzten 24 Stunden) mit passender Druckzeit verwendet. Exportieren Sie sie in Bambu Studio dorthin („Export plate sliced file“ oder „Export G-code“). Der Ordner muss in allowlist_external_dirs eingetragen sein. Leer lassen, um die Funktion auszuschalten."
         },
         "sections": {

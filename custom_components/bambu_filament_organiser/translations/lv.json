@@ -70,6 +70,7 @@
           "humidity_sensor": "Mitruma sensors (neobligāti)",
           "humidity_max": "Augstākais mitrums (%)",
           "stock_check_days": "Krājumu pārbaudes atgādinājums pēc (dienām)",
+          "camera_entity": "Kamera printerī (neobligāti)",
           "gcode_dir": "Mape ar sagrieztajiem failiem (.gcode.3mf vai .gcode, neobligāti)"
         },
         "data_description": {
@@ -90,6 +91,7 @@
           "humidity_sensor": "Mitrums pie jūsu filamenta, piem., AMS mitrums vai sensors žāvēšanas kastē. Rādīts kartītē, ar paziņojumu, ja tas ir pārāk augsts.",
           "humidity_max": "Virs šī mitruma saņemat paziņojumu.",
           "stock_check_days": "Reizi nedēļā atgādina nosvērt spoles, kas nav svērtas tik dienu. 0 izslēdz.",
+          "camera_entity": "Neliels attēls no šīs kameras kartītē, kamēr printeris drukā, atjaunināts aptuveni reizi minūtē. Pieskarieties tam, lai skatītos tiešraidi. Atstājiet tukšu, lai izslēgtu.",
           "gcode_dir": "Ja drukāšana tiek sākta no printera un Home Assistant nesaņem gramus, grami tiek nolasīti no šīs mapes sagrieztā .gcode.3mf vai .gcode faila. Nosaukums var būt saīsināts; ja neviens nosaukums nesakrīt, automātiski tiek izmantots vienīgais nesenais fails (pēdējo 24 stundu laikā) ar atbilstošu drukāšanas laiku. Bambu Studio to eksportējiet uz turieni („Export plate sliced file” vai „Export G-code”). Mapei jābūt norādītai allowlist_external_dirs. Atstājiet tukšu, lai izslēgtu."
         },
         "sections": {

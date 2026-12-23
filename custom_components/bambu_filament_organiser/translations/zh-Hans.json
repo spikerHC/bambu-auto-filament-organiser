@@ -70,6 +70,7 @@
           "humidity_sensor": "湿度传感器（可选）",
           "humidity_max": "最高湿度（%）",
           "stock_check_days": "库存检查提醒（天数）",
+          "camera_entity": "打印机内的摄像头（可选）",
           "gcode_dir": "已切片文件所在文件夹（.gcode.3mf 或 .gcode，可选）"
         },
         "data_description": {
@@ -90,6 +91,7 @@
           "humidity_sensor": "耗材处的湿度，例如 AMS 湿度或干燥箱中的传感器。显示在卡片上，湿度过高时发送通知。",
           "humidity_max": "高于此湿度时发送通知。",
           "stock_check_days": "每周提醒一次，称重超过这么多天未称重的料盘。0 表示关闭。",
+          "camera_entity": "打印机打印时，在卡片上显示来自此摄像头的小图，大约每分钟刷新一次。点按小图可查看实时画面。留空则关闭此功能。",
           "gcode_dir": "当打印从打印机上启动且 Home Assistant 未获得克数时，将从此文件夹中已切片的 .gcode.3mf 或 .gcode 文件读取克数。文件名可以被缩短；如果没有名称匹配，则自动使用唯一一个打印时间相符的近期文件（最近 24 小时内）。请在 Bambu Studio 中将其导出到该文件夹（“Export plate sliced file” 或 “Export G-code”）。该文件夹必须列在 allowlist_external_dirs 中。留空则关闭此功能。"
         },
         "sections": {

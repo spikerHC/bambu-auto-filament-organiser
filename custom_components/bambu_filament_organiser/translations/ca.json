@@ -70,6 +70,7 @@
           "humidity_sensor": "Sensor d'humitat (opcional)",
           "humidity_max": "Humitat màxima (%)",
           "stock_check_days": "Recordatori de revisió d'estoc després de (dies)",
+          "camera_entity": "Càmera a la impressora (opcional)",
           "gcode_dir": "Carpeta amb els fitxers laminats (.gcode.3mf o .gcode, opcional)"
         },
         "data_description": {
@@ -90,6 +91,7 @@
           "humidity_sensor": "Humitat al costat del filament, p. ex. la humitat de l'AMS o un sensor a la caixa assecadora. Es mostra a la targeta, amb una notificació quan és massa alta.",
           "humidity_max": "Per sobre d'aquesta humitat reps una notificació.",
           "stock_check_days": "Et recorda un cop per setmana que pesis les bobines que no s'han pesat en tants dies. 0 ho desactiva.",
+          "camera_entity": "Una petita imatge d'aquesta càmera a la targeta mentre la impressora imprimeix, actualitzada aproximadament un cop per minut. Toqueu-la per veure-ho en directe. Deixeu-ho buit per desactivar-ho.",
           "gcode_dir": "Quan una impressió s'inicia des de la impressora i Home Assistant no rep els grams, els grams es llegeixen del fitxer .gcode.3mf o .gcode laminat d'aquesta carpeta. El nom pot estar abreujat; si cap nom coincideix, s'utilitza automàticament l'únic fitxer recent (de les últimes 24 hores) amb un temps d'impressió coincident. A Bambu Studio exporteu-lo allà (\"Export plate sliced file\" o \"Export G-code\"). La carpeta ha de constar a allowlist_external_dirs. Deixeu-ho buit per desactivar-ho."
         },
         "sections": {

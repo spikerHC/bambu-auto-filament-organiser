@@ -59,6 +59,8 @@ CONF_HUMIDITY_MAX = "humidity_max"
 DEFAULT_FM_DAILY = False
 DEFAULT_DRY_DAYS = 0
 CONF_3MF_DIR = "gcode_dir"  # folder with sliced .gcode.3mf files, read when the printer reports no grams ("" = off)
+CONF_CAMERA = "camera_entity"  # camera or image entity shown on the card ("" = off)
+ROLE_CAMERA = "camera"
 CONF_STOCK_DAYS = "stock_check_days"  # remind to weigh spools not weighed for this many days (0 = off)
 DEFAULT_STOCK_DAYS = 60
 # printer maintenance: print hours between two times a task is due

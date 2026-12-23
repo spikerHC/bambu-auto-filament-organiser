@@ -70,6 +70,7 @@
           "humidity_sensor": "Kosteusanturi (valinnainen)",
           "humidity_max": "Suurin kosteus (%)",
           "stock_check_days": "Varastotarkistuksen muistutus (päivää)",
+          "camera_entity": "Kamera tulostimessa (valinnainen)",
           "gcode_dir": "Viipaloitujen tiedostojen kansio (.gcode.3mf tai .gcode, valinnainen)"
         },
         "data_description": {
@@ -90,6 +91,7 @@
           "humidity_sensor": "Kosteus filamentin luona, esim. AMS:n kosteus tai kuivauslaatikon anturi. Näytetään kortilla, ja saat ilmoituksen, kun se on liian korkea.",
           "humidity_max": "Tätä kosteampana saat ilmoituksen.",
           "stock_check_days": "Muistuttaa kerran viikossa punnitsemaan kelat, joita ei ole punnittu näin moneen päivään. 0 poistaa muistutuksen käytöstä.",
+          "camera_entity": "Pieni kuva tästä kamerasta kortilla tulostimen tulostaessa, päivitetään noin kerran minuutissa. Napauta kuvaa nähdäksesi suoran näkymän. Jätä tyhjäksi poistaaksesi toiminnon käytöstä.",
           "gcode_dir": "Kun tulostus käynnistetään tulostimesta eikä Home Assistant saa grammoja, grammat luetaan tämän kansion viipaloidusta .gcode.3mf- tai .gcode-tiedostosta. Nimi saa olla lyhennetty; jos mikään nimi ei täsmää, käytetään automaattisesti ainoaa viimeaikaista tiedostoa (viimeisen 24 tunnin ajalta), jonka tulostusaika täsmää. Vie tiedosto Bambu Studiossa tähän kansioon (\"Export plate sliced file\" tai \"Export G-code\"). Kansion on oltava listattuna kohdassa allowlist_external_dirs. Jätä tyhjäksi poistaaksesi toiminnon käytöstä."
         },
         "sections": {

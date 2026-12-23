@@ -5,7 +5,7 @@ ha-card{display:block;background:var(--card-background-color);border-radius:12px
 <!-- Preview of the dashboard card with demo data, without Home Assistant.
      Serve the repository root:  python3 -m http.server 8766
      Open:  http://localhost:8766/tools/preview/index.html?lang=sk&scheme=bambu   (lang: any file in translations/, scheme: default|bambu|bambu_light;
-     also &sections=a,b, &cover=0 and &look=classic, see below; &keep=1 keeps the look chosen before) -->
+     also &sections=a,b, &cover=0, &camera=1 and &look=classic, see below; &keep=1 keeps the look chosen before) -->
 <script src="demo.js"></script>
 <script>// Home Assistant's per user storage
 window.userData = async m => {
@@ -33,6 +33,11 @@ el.setConfig(cfg);
 if (q.get("cover") === "0") {
   delete window.STATES["image.a1_cover_image"];
   delete window.DATA.printer.entities.cover_image;
+}
+// ?camera=1 sets a camera picture (option camera_entity)
+if (q.get("camera") === "1") {
+  window.STATES["camera.a1_camera"] = {state: "streaming", attributes: {entity_picture: "sample-camera.webp"}};
+  window.DATA.printer.entities.camera = "camera.a1_camera";
 }
 // ?status=pause|failed|… shows another print state
 if (q.get("status")) window.STATES["sensor.a1_print_status"] = {state: q.get("status")};

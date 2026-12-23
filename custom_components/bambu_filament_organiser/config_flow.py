@@ -25,6 +25,7 @@ from .const import (
     CONF_STOCK_DAYS,
     CONF_HUMIDITY_SENSOR,
     CONF_HUMIDITY_MAX,
+    CONF_CAMERA,
     DEFAULT_FM_DAILY,
     DEFAULT_DRY_DAYS,
     DEFAULT_STOCK_DAYS,
@@ -309,6 +310,9 @@ class FilamentOrganiserOptionsFlow(OptionsFlow):
                 vol.Required(CONF_HUMIDITY_MAX, default=opts[CONF_HUMIDITY_MAX]): selector.NumberSelector(
                     selector.NumberSelectorConfig(min=0, max=100, step=1, unit_of_measurement="%", mode=selector.NumberSelectorMode.BOX)
                 ),
+                vol.Optional(
+                    CONF_CAMERA, description={"suggested_value": opts.get(CONF_CAMERA) or None}
+                ): selector.EntitySelector(selector.EntitySelectorConfig(domain=["camera", "image"])),
                 vol.Optional(CONF_3MF_DIR, description={"suggested_value": opts.get(CONF_3MF_DIR) or ""}): selector.TextSelector(),
             }
         )
