@@ -922,3 +922,72 @@ def test_classic_card_is_a_separate_element():
     assert "customCards" not in classic
     card = (frontend / "card.js").read_text(encoding="utf-8")
     assert 'new URL("./card-classic.js" + new URL(import.meta.url).search, import.meta.url)' in card
+
+
+def _sp(**kw):
+    return {"id": kw.pop("id", "a"), "code": "A", "brand": "", "material": "PLA", "product": "", "finish": "", "color": "#000000", "color_name": "", "remaining_g": 500, **kw}
+
+
+def test_same_filament_material_and_finish():
+    same = logic.same_filament
+    assert same(_sp(), _sp(material="pla "))
+    assert same(_sp(material="PLA Matte"), _sp(finish="matte"))
+    assert same(_sp(material="PLA  matte", finish="matte"), _sp(finish="matte"))
+    for other in ({"material": "PLA+"}, {"material": "PLA-CF"}, {"material": "PETG"}, {"finish": "matte"}, {"finish": "silk"}):
+        assert not same(_sp(), _sp(**other)), other
+    assert not same(_sp(material="PETG"), _sp(material="PETG HF"))
+    assert not same(_sp(finish="matte"), _sp(finish="silk"))
+    assert not same(_sp(material="PLA Silk"), _sp(material="PLA Silk", finish="dual"))
+
+
+def test_same_filament_color():
+    same = logic.same_filament
+    assert logic.SUB_COLOR == 20
+    assert same(_sp(), _sp(color="#0A0A0A"))
+    assert not same(_sp(), _sp(color="#404040"))  # dark grey is not black
+    # the same colour name allows a slightly different measured colour, or an unknown one
+    assert same(_sp(color_name="Čierna"), _sp(color_name=" cierna ", color="#303030"))
+    assert not same(_sp(color_name="Čierna"), _sp(color_name="cierna", color="#909090"))
+    assert same(_sp(color_name="Red", color=""), _sp(color_name="red", color="#FF0000"))
+    assert not same(_sp(color=""), _sp(color="#000000"))
+    assert not same(_sp(color=""), _sp(color=""))
+
+
+def test_same_filament_multi_color():
+    same = logic.same_filament
+    a = _sp(finish="dual", colors="#FF0000")
+    assert same(a, _sp(finish="dual", colors="#F01010"))
+    assert not same(a, _sp(finish="dual", colors="#0000FF"))
+    assert not same(a, _sp(finish="dual"))
+    two = _sp(finish="tri", colors="#FF0000,#00FF00")
+    assert not same(two, _sp(finish="tri", colors="#00FF00,#FF0000"))
+
+
+def test_substitutes():
+    spool = _sp(id="me", brand="Sunlu", product="PLA+ 2.0", remaining_g=10)
+    spools = [
+        spool,
+        _sp(id="other", code="D", brand="eSun", remaining_g=60),
+        _sp(id="brand", code="C", brand="sunlu", remaining_g=70),
+        _sp(id="best2", code="B", brand="Sunlu", product="PLA+ 2.0", remaining_g=900),
+        _sp(id="best", code="Z", brand="Sunlu", product="pla+ 2.0", remaining_g=80),
+        _sp(id="tie", code="A", brand="eSun", remaining_g=60),
+        _sp(id="small", brand="Sunlu", remaining_g=49),
+        _sp(id="arch", brand="Sunlu", archived=True),
+        _sp(id="empty", brand="Sunlu", empty=True),
+        _sp(id="excl", brand="Sunlu"),
+        _sp(id="white", color="#FFFFFF"),
+    ]
+    got = logic.substitutes(spools, spool, 50, {"excl"})
+    assert [s["id"] for s in got] == ["best", "best2", "brand", "tie", "other"]
+    assert logic.substitutes([_sp(id="z", remaining_g=0)], spool, 0, set()) == []
+
+
+def test_trace_attrs():
+    weights = {"AMS 1 Tray 2": "3.5", "AMS HT 1": 1, "AMS 3H Tray 4": 2, "External Spool 2": 4, "unit_of_measurement": "g", "friendly_name": "x"}
+    assert logic.trace_attrs("print_weight", weights) == {"AMS 1 Tray 2": 3.5, "AMS HT 1": 1.0, "AMS 3H Tray 4": 2.0, "External Spool 2": 4.0}
+    assert logic.trace_attrs("subtask_name", {"ams_mapping": [None, 5, {"ams": 0, "tray": 1, "name": "x"}, "x"], "other": 1}) == {
+        "ams_mapping": [None, 5, {"ams": 0, "tray": 1}, "other"]
+    }
+    assert logic.trace_attrs("active_tray", {"ams_index": 0, "tray_index": 2, "name": "x"}) == {"ams_index": 0, "tray_index": 2}
+    assert logic.trace_attrs("print_status", {"a": 1}) == {}

@@ -260,7 +260,7 @@ Notifications go to the Home Assistant notification list (*Notifications in Home
 
 What they tell you:
 
-- **Not enough filament**: the print, every short slot with its spool, the grams on the spool, the grams the print needs and how much is missing, and the expected cost of the print. It is taken back when it no longer holds.
+- **Not enough filament**: the print, every short slot with its spool, the grams on the spool, the grams the print needs and how much is missing, and the expected cost of the print. When another spool of the same material and colour has enough, the warning names it and says where it is; the card shows it under the short slot, and a click opens that spool. The warning is taken back when it no longer holds.
 - **Print finished** (or *Print stopped*): the print, its grams and time, how much each spool used and has left, and the cost (filament and energy).
 - **Running low**: the colour, its code, the grams left in stock and your limit.
 - **Monthly summary** (on the 1st at 9:00): last month's prints, grams, costs (filament and energy), success rate, failed and cancelled prints and the waste.
@@ -353,7 +353,7 @@ The code is created when you leave the code field empty. Brands of your own get 
 
 - `bambu_filament_organiser_print_recorded` after every counted print
 - `bambu_filament_organiser_low_filament` when a colour drops under the limit
-- `bambu_filament_organiser_not_enough_filament` when a print starts and a spool has less filament than it needs, again if other slots turn out short while it starts (`job`, `slots` with `slot`, `needed_g`, `left_g`)
+- `bambu_filament_organiser_not_enough_filament` when a print starts and a spool has less filament than it needs, again if other slots turn out short while it starts (`job`, `slots` with `slot`, `needed_g`, `left_g` and, when another spool of the same filament has enough, `substitute`)
 
 ## How the grams are found
 
@@ -382,6 +382,10 @@ As soon as the grams are known, they are subtracted from the spools that were in
 ## Help and feedback
 
 Found a bug or missing a feature? Open an [issue](https://github.com/spikerHC/bambu-auto-filament-organiser/issues). Corrections to the translations are welcome too.
+
+For a bug, attach the diagnostics file to the issue: **Settings → Devices & services → Bambu Auto Filament Organiser → ⋮** next to the printer → **Download diagnostics**. Best do it right after the problem, before you restart Home Assistant: the record of what the printer reported is kept in memory only.
+
+The file holds what is needed to find the problem, such as settings, the state of slots, spools and recent prints, and that record. Names of prints and files are replaced; serial numbers, notes, locations and phone names are left out. The code, brand, type and colour name of each spool are in it as you typed them. Home Assistant itself adds system information to the file, including your time zone and the list of installed custom integrations, so look through it before you post it.
 
 ## Support
 

@@ -156,3 +156,12 @@ window.SAMPLES = ["vase", "pot", "ball", "box"];
     D.entry_id ||= "a1";
   }
 })();
+
+// &short=1: the spool of the printing slot has too little for the print, and another spool of the same filament has enough (snapshot `subs`)
+(() => {
+  if (!new URLSearchParams(location.search).get("short")) return;
+  const D = window.DATA, sl = Object.keys(D.slots).find(k => D.slots[k].tray?.active), sp = D.spools.find(x => x.id === D.slots[sl].spool_id);
+  sp.remaining_g = 30;
+  D.spools.push({...sp, id: "sub1", code: `${sp.code}-2`, remaining_g: 640, slot: null, location: "Drawer 2, dry box"});
+  D.subs = {[sl]: "sub1"};
+})();

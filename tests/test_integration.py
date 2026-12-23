@@ -708,9 +708,9 @@ async def test_spool_templates(hass: HomeAssistant, bambu) -> None:
         await svc(hass, "add_spool", {"template": "Gembird ABS", "color": "#000000"})
 
 
-async def test_two_printers_share_the_inventory(hass: HomeAssistant, bambu) -> None:
+async def _two_printers(hass: HomeAssistant, bambu):
+    """The A1 and a P1S with one AMS: (first entry, second entry, entity id prefix of the second)."""
     from homeassistant.helpers import device_registry as dr, entity_registry as er
-
     from pytest_homeassistant_custom_component.common import MockConfigEntry
 
     first = await setup(hass, bambu)
@@ -737,6 +737,15 @@ async def test_two_printers_share_the_inventory(hass: HomeAssistant, bambu) -> N
     assert result["type"] is FlowResultType.CREATE_ENTRY
     second = result["result"]
     await hass.async_block_till_done()
+    return first, second, q
+
+
+async def test_two_printers_share_the_inventory(hass: HomeAssistant, bambu) -> None:
+    from homeassistant.helpers import device_registry as dr, entity_registry as er
+
+    from pytest_homeassistant_custom_component.common import MockConfigEntry
+
+    first, second, q = await _two_printers(hass, bambu)
     a, b = first.runtime_data, second.runtime_data
     assert a.is_primary and not b.is_primary and b.prefix == "p1s"
     # entities of the second printer carry its name; the inventory sensors exist once
@@ -2303,3 +2312,84 @@ async def test_printer_chips(hass: HomeAssistant, bambu, hass_ws_client) -> None
     await state("stav_tlace", "unavailable")
     assert manager.chip()["status"] == "offline"
     unsub()
+
+
+async def test_not_enough_offers_a_substitute(hass: HomeAssistant, bambu) -> None:
+    calls, events = [], []
+
+    async def fake_notify(call):
+        calls.append(call.data)
+
+    hass.services.async_register("notify", "mobile_app_iphone", fake_notify)
+    hass.bus.async_listen("bambu_filament_organiser_not_enough_filament", lambda e: events.append(e.data))
+    entry = await setup(hass, bambu, {"notify_targets": ["mobile_app_iphone"]})
+    mgr = entry.runtime_data
+
+    async def add(**kw):
+        return (await svc(hass, "add_spool", {"material": "PLA", "color_name": "Čierna", "color": "#000000", **kw}, True))["spool"]
+
+    a = await add(remaining_g=20, slot="1")
+    b = await add(remaining_g=30, slot="2")
+    full = await add(remaining_g=900, location="Box 3")
+    assert mgr.snapshot_for_panel()["subs"] == {}
+    hass.states.async_set(P + "stav_tlace", "running")
+    hass.states.async_set(P + "vaha_tlace", "90", {"AMS 1 Tray 1": 40, "AMS 1 Tray 2": 50})
+    hass.states.async_set(P + "priebeh_tlace", "1")
+    await hass.async_block_till_done()
+    # two slots of the same filament are short and there is one spare spool: it is offered once
+    slots = {s["slot"]: s for s in events[0]["slots"]}
+    assert slots["1"]["substitute"] == {"id": full["id"], "code": full["code"], "left_g": 900.0, "place": "Box 3"}
+    assert slots["2"] == {"slot": "2", "needed_g": 50.0, "left_g": 30.0}
+    assert calls[-1]["message"].count(f"{full['code']} Čierna PLA · 900 g · Box 3") == 1
+    before = {s["id"]: s["remaining_g"] for s in mgr.spools()}
+    assert mgr.snapshot_for_panel()["subs"] == {"1": full["id"]}
+    assert {s["id"]: s["remaining_g"] for s in mgr.spools()} == before
+
+    # only what is still to be printed matters for the replacement
+    hass.states.async_set(P + "priebeh_tlace", "80")
+    await hass.async_block_till_done()
+    await svc(hass, "update_spool", {"spool": full["id"], "remaining_g": 9, "location": ""})
+    assert mgr.snapshot_for_panel()["subs"] == {"1": full["id"]}  # 8 g still to print from slot 1
+    await svc(hass, "update_spool", {"spool": full["id"], "remaining_g": 7})
+    assert mgr.snapshot_for_panel()["subs"] == {}
+    # after a spool change in the slot, the new spool only needs what comes after it
+    await svc(hass, "update_spool", {"spool": full["id"], "remaining_g": 900})
+    await svc(hass, "assign_slot", {"slot": "1", "spool": full["id"]})
+    await svc(hass, "assign_slot", {"slot": "2", "spool": a["id"]})
+    assert mgr.snapshot_for_panel()["subs"] == {}  # slot 2 has 20 g for the last 10 g, slot 1 has plenty
+    assert b["id"] not in mgr.data["slots"].values()
+
+
+async def test_substitute_skips_a_printing_printer(hass: HomeAssistant, bambu) -> None:
+    events = []
+    hass.bus.async_listen("bambu_filament_organiser_not_enough_filament", lambda e: events.append(e.data))
+    first, second, q = await _two_printers(hass, bambu)
+    mgr, other = first.runtime_data, second.runtime_data
+
+    async def add(**kw):
+        return (await svc(hass, "add_spool", {"material": "PLA", "color_name": "Čierna", "color": "#000000", **kw}, True))["spool"]
+
+    await add(remaining_g=20, slot="1")
+    busy = await add(remaining_g=100)
+    await svc(hass, "assign_slot", {"slot": "3", "spool": busy["id"], "printer": "P1S"})
+
+    async def print_40():
+        events.clear()
+        hass.states.async_set(P + "stav_tlace", "running")
+        hass.states.async_set(P + "vaha_tlace", "40", {"AMS 1 Tray 1": 40})
+        hass.states.async_set(P + "priebeh_tlace", "1")
+        await hass.async_block_till_done()
+        got = events[0]["slots"][0]
+        hass.states.async_set(P + "stav_tlace", "failed")
+        hass.states.async_set(P + "vaha_tlace", "0")
+        hass.states.async_set(P + "priebeh_tlace", "0")
+        await hass.async_block_till_done()
+        await svc(hass, "update_spool", {"spool": mgr.data["slots"]["1"], "remaining_g": 20})
+        return got
+
+    # in an idle printer it may be taken from there
+    assert (await print_40())["substitute"]["place"] == f"{other.printer_name} · {other.slot_label('3')}"
+    hass.states.async_set(q + "print_status", "running")
+    await hass.async_block_till_done()
+    assert other.data["job"] is not None
+    assert "substitute" not in await print_40()
