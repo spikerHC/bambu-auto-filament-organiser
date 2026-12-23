@@ -70,6 +70,7 @@
           "humidity_sensor": "Nem sensörü (isteğe bağlı)",
           "humidity_max": "En yüksek nem (%)",
           "stock_check_days": "Stok kontrolü hatırlatması (gün)",
+          "camera_entity": "Yazıcıdaki kamera (isteğe bağlı)",
           "gcode_dir": "Dilimlenmiş dosyaların klasörü (.gcode.3mf veya .gcode, isteğe bağlı)"
         },
         "data_description": {
@@ -90,6 +91,7 @@
           "humidity_sensor": "Filamentinizin bulunduğu yerdeki nem, ör. AMS nemi veya kurutma kutunuzdaki bir sensör. Kartta gösterilir, çok yüksek olduğunda bildirim gönderilir.",
           "humidity_max": "Bu nemin üzerinde bildirim alırsınız.",
           "stock_check_days": "Bu kadar gündür tartılmamış makaralar için haftada bir hatırlatır. 0 kapatır.",
+          "camera_entity": "Yazıcı baskı yaparken bu kameradan küçük bir görüntü kartta gösterilir ve yaklaşık dakikada bir yenilenir. Canlı görüntü için üzerine dokunun. Kapatmak için boş bırakın.",
           "gcode_dir": "Baskı yazıcıdan başlatıldığında ve Home Assistant gramları alamadığında, gramlar bu klasördeki dilimlenmiş .gcode.3mf veya .gcode dosyasından okunur. Ad kısaltılmış olabilir; hiçbir ad eşleşmezse, baskı süresi uyan tek yeni dosya (son 24 saat) otomatik olarak kullanılır. Bambu Studio'da dosyayı oraya dışa aktarın (\"Export plate sliced file\" veya \"Export G-code\"). Klasör allowlist_external_dirs içinde listelenmiş olmalıdır. Kapatmak için boş bırakın."
         },
         "sections": {

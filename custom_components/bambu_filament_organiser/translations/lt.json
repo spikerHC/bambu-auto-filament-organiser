@@ -70,6 +70,7 @@
           "humidity_sensor": "Drėgmės jutiklis (nebūtina)",
           "humidity_max": "Didžiausia drėgmė (%)",
           "stock_check_days": "Atsargų patikros priminimas po (dienų)",
+          "camera_entity": "Kamera spausdintuve (nebūtina)",
           "gcode_dir": "Aplankas su supjaustytais failais (.gcode.3mf arba .gcode, neprivaloma)"
         },
         "data_description": {
@@ -90,6 +91,7 @@
           "humidity_sensor": "Drėgmė prie jūsų gijos, pvz., AMS drėgmė ar jutiklis džiovinimo dėžėje. Rodoma kortelėje, su pranešimu, kai per didelė.",
           "humidity_max": "Viršijus šią drėgmę gaunate pranešimą.",
           "stock_check_days": "Kartą per savaitę primena pasverti rites, kurios nebuvo sveriamos tiek dienų. 0 išjungia.",
+          "camera_entity": "Mažas vaizdas iš šios kameros kortelėje, kol spausdintuvas spausdina, atnaujinamas maždaug kartą per minutę. Palieskite jį, kad pamatytumėte tiesioginį vaizdą. Palikite tuščią, kad išjungtumėte.",
           "gcode_dir": "Kai spauda pradedama spausdintuve ir Home Assistant negauna gramų, gramai nuskaitomi iš supjaustyto .gcode.3mf arba .gcode failo šiame aplanke. Pavadinimas gali būti sutrumpintas; jei joks pavadinimas neatitinka, automatiškai naudojamas vienintelis neseniai sukurtas failas (per pastarąsias 24 valandas), kurio spausdinimo laikas atitinka. Bambu Studio programoje eksportuokite jį ten („Export plate sliced file“ arba „Export G-code“). Aplankas turi būti išvardytas allowlist_external_dirs. Palikite tuščią, kad išjungtumėte."
         },
         "sections": {

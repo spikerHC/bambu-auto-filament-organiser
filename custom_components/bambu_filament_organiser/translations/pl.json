@@ -70,6 +70,7 @@
           "humidity_sensor": "Czujnik wilgotności (opcjonalnie)",
           "humidity_max": "Najwyższa wilgotność (%)",
           "stock_check_days": "Przypomnienie o kontroli zapasów po (dniach)",
+          "camera_entity": "Kamera w drukarce (opcjonalnie)",
           "gcode_dir": "Folder z pociętymi plikami (.gcode.3mf lub .gcode, opcjonalnie)"
         },
         "data_description": {
@@ -90,6 +91,7 @@
           "humidity_sensor": "Wilgotność przy filamencie, np. wilgotność AMS lub czujnik w suchym pudełku. Pokazywana na karcie, z powiadomieniem, gdy jest za wysoka.",
           "humidity_max": "Powyżej tej wilgotności przychodzi powiadomienie.",
           "stock_check_days": "Raz w tygodniu przypomina o zważeniu szpul, które nie były ważone przez tyle dni. 0 wyłącza przypomnienie.",
+          "camera_entity": "Mały obraz z tej kamery na karcie podczas drukowania, odświeżany mniej więcej raz na minutę. Dotknij go, aby zobaczyć podgląd na żywo. Pozostaw puste, aby wyłączyć.",
           "gcode_dir": "Gdy wydruk zostanie uruchomiony z drukarki, a Home Assistant nie otrzyma gramów, gramy zostaną odczytane z pociętego pliku .gcode.3mf lub .gcode w tym folderze. Nazwa może być skrócona; jeśli żadna nazwa nie pasuje, automatycznie użyty zostanie jedyny ostatni plik (z ostatnich 24 godzin) o pasującym czasie druku. W Bambu Studio wyeksportuj go tam (\"Export plate sliced file\" lub \"Export G-code\"). Folder musi być wpisany w allowlist_external_dirs. Pozostaw puste, aby wyłączyć."
         },
         "sections": {

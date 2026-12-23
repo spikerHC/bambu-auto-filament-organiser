@@ -70,6 +70,7 @@
           "humidity_sensor": "Vochtigheidssensor (optioneel)",
           "humidity_max": "Hoogste luchtvochtigheid (%)",
           "stock_check_days": "Herinnering voorraadcontrole na (dagen)",
+          "camera_entity": "Camera in de printer (optioneel)",
           "gcode_dir": "Map met geslicete bestanden (.gcode.3mf of .gcode, optioneel)"
         },
         "data_description": {
@@ -90,6 +91,7 @@
           "humidity_sensor": "Luchtvochtigheid bij je filament, bijv. de AMS-vochtigheid of een sensor in je droogbox. Getoond op de kaart, met een melding als die te hoog is.",
           "humidity_max": "Boven deze luchtvochtigheid krijg je een melding.",
           "stock_check_days": "Herinnert je een keer per week aan het wegen van spoelen die al zo veel dagen niet zijn gewogen. 0 zet het uit.",
+          "camera_entity": "Een klein beeld van deze camera op de kaart terwijl de printer print, ongeveer eens per minuut vernieuwd. Tik erop voor het livebeeld. Laat leeg om dit uit te schakelen.",
           "gcode_dir": "Als een print vanaf de printer wordt gestart en Home Assistant geen grammen krijgt, worden de grammen gelezen uit het geslicete .gcode.3mf- of .gcode-bestand in deze map. De naam mag ingekort zijn; komt geen enkele naam overeen, dan wordt automatisch het enige recente bestand (van de laatste 24 uur) met een passende printtijd gebruikt. Exporteer het in Bambu Studio naar deze map (\"Export plate sliced file\" of \"Export G-code\"). De map moet in allowlist_external_dirs staan. Laat leeg om dit uit te schakelen."
         },
         "sections": {

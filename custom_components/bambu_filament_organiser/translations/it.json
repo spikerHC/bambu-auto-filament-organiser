@@ -70,6 +70,7 @@
           "humidity_sensor": "Sensore di umidità (facoltativo)",
           "humidity_max": "Umidità massima (%)",
           "stock_check_days": "Promemoria controllo scorte dopo (giorni)",
+          "camera_entity": "Telecamera nella stampante (facoltativa)",
           "gcode_dir": "Cartella dei file elaborati (.gcode.3mf o .gcode, facoltativa)"
         },
         "data_description": {
@@ -90,6 +91,7 @@
           "humidity_sensor": "Umidità vicino al filamento, ad es. l'umidità dell'AMS o un sensore nel tuo dry box. Mostrata sulla scheda, con una notifica quando è troppo alta.",
           "humidity_max": "Oltre questa umidità ricevi una notifica.",
           "stock_check_days": "Ti ricorda una volta a settimana di pesare le bobine non pesate da questo numero di giorni. 0 lo disattiva.",
+          "camera_entity": "Una piccola immagine di questa telecamera sulla scheda mentre la stampante stampa, aggiornata circa una volta al minuto. Toccala per la vista in diretta. Lascia vuoto per disattivare.",
           "gcode_dir": "Quando una stampa viene avviata dalla stampante e Home Assistant non riceve i grammi, i grammi vengono letti dal file .gcode.3mf o .gcode elaborato in questa cartella. Il nome può essere abbreviato; se nessun nome corrisponde, viene usato automaticamente l'unico file recente (delle ultime 24 ore) con un tempo di stampa corrispondente. In Bambu Studio esportalo lì (\"Export plate sliced file\" o \"Export G-code\"). La cartella deve essere elencata in allowlist_external_dirs. Lascia vuoto per disattivare."
         },
         "sections": {

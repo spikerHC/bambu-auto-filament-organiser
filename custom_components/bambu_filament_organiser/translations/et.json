@@ -70,6 +70,7 @@
           "humidity_sensor": "Niiskusandur (valikuline)",
           "humidity_max": "Suurim niiskus (%)",
           "stock_check_days": "Laoseisu kontrolli meeldetuletus pärast (päeva)",
+          "camera_entity": "Kaamera printeris (valikuline)",
           "gcode_dir": "Lõigatud failide kaust (.gcode.3mf või .gcode, valikuline)"
         },
         "data_description": {
@@ -90,6 +91,7 @@
           "humidity_sensor": "Niiskus teie filamendi juures, nt AMS-i niiskus või andur kuivatuskastis. Kuvatakse kaardil, liiga kõrge korral saadetakse teavitus.",
           "humidity_max": "Sellest niiskusest kõrgemal saate teavituse.",
           "stock_check_days": "Tuletab kord nädalas meelde kaaluda poole, mida pole nii mitu päeva kaalutud. 0 lülitab välja.",
+          "camera_entity": "Väike pilt sellest kaamerast kaardil, kuni printer prindib, uuendatakse umbes kord minutis. Otsepildi nägemiseks puuduta seda. Jäta tühjaks, et välja lülitada.",
           "gcode_dir": "Kui printimine käivitatakse printerist ja Home Assistant ei saa grammid kätte, loetakse grammid selle kausta lõigatud .gcode.3mf või .gcode failist. Nimi võib olla lühendatud; kui ükski nimi ei sobi, kasutatakse automaatselt ainsat hiljutist faili (viimase 24 tunni jooksul) sobiva printimisajaga. Ekspordi see Bambu Studios sinna („Export plate sliced file” või „Export G-code”). Kaust peab olema loetletud allowlist_external_dirs all. Jäta tühjaks, et välja lülitada."
         },
         "sections": {

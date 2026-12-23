@@ -70,6 +70,7 @@
           "humidity_sensor": "Rakaskynjari (valfrjálst)",
           "humidity_max": "Hámarksrakastig (%)",
           "stock_check_days": "Áminning um birgðaathugun eftir (daga)",
+          "camera_entity": "Myndavél í prentaranum (valfrjálst)",
           "gcode_dir": "Mappa með skornum skrám (.gcode.3mf eða .gcode, valfrjálst)"
         },
         "data_description": {
@@ -90,6 +91,7 @@
           "humidity_sensor": "Rakastig við filamentið, t.d. raki í AMS eða skynjari í þurrkboxinu þínu. Sýnt á spjaldinu, með tilkynningu þegar það er of hátt.",
           "humidity_max": "Yfir þessu rakastigi færðu tilkynningu.",
           "stock_check_days": "Minnir þig einu sinni í viku á að vigta kefli sem hafa ekki verið vigtuð í þennan fjölda daga. 0 slekkur á þessu.",
+          "camera_entity": "Lítil mynd frá þessari myndavél á spjaldinu meðan prentarinn prentar, uppfærð um það bil einu sinni á mínútu. Ýttu á hana til að sjá beint streymi. Hafðu tómt til að slökkva á þessu.",
           "gcode_dir": "Þegar prentun er ræst frá prentaranum og Home Assistant fær engin grömm eru grömmin lesin úr skornu .gcode.3mf eða .gcode skránni í þessari möppu. Nafnið má vera stytt; ef ekkert nafn passar er sjálfkrafa notuð eina nýlega skráin (frá síðustu 24 klukkustundum) með samsvarandi prenttíma. Fluttu hana þangað út í Bambu Studio („Export plate sliced file“ eða „Export G-code“). Mappan þarf að vera skráð í allowlist_external_dirs. Hafðu tómt til að slökkva á þessu."
         },
         "sections": {

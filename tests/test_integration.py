@@ -244,6 +244,20 @@ async def test_options_flow(hass: HomeAssistant, bambu) -> None:
     assert hass.states.get("sensor.filament_low").attributes["limit_g"] == 300
 
 
+async def test_camera_option(hass: HomeAssistant, bambu) -> None:
+    """The card gets the camera only when one is chosen; the options flow saves and clears it."""
+    entry = await setup(hass, bambu)
+    base = {"low_threshold": 300, "notify_targets": [], "persistent_notification": True, "auto_assign": False, "count_failed": True}
+    assert "camera" not in entry.runtime_data.snapshot_for_panel()["printer"]["entities"]
+    for extra, shown in (({"camera_entity": "camera.p2s_camera"}, "camera.p2s_camera"), ({}, None)):
+        result = await hass.config_entries.options.async_init(entry.entry_id)
+        result = await hass.config_entries.options.async_configure(result["flow_id"], {**base, **extra})
+        assert result["type"] is FlowResultType.CREATE_ENTRY
+        await hass.async_block_till_done()
+        assert entry.options.get("camera_entity") == shown
+        assert entry.runtime_data.snapshot_for_panel()["printer"]["entities"].get("camera") == shown
+
+
 async def test_panel_websocket_and_names(hass: HomeAssistant, bambu, hass_ws_client) -> None:
     await setup(hass, bambu)
     await svc(hass, "add_spool", {"material": "PLA", "color_name": "Čierna", "color": "#000000", "slot": "1"})

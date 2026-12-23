@@ -28,6 +28,7 @@ async def _private_setup(hass: HomeAssistant, bambu, tmp_path):
     hass.states.async_set("sensor.janin_zasuvka", "12.5", {"unit_of_measurement": "kWh"})
     hass.states.async_set("sensor.cena_domu", "0.21", {"unit_of_measurement": "EUR/kWh"})
     hass.states.async_set("sensor.vlhkost_spalna", "unavailable", {})
+    hass.states.async_set("camera.janina_kamera", "idle", {"access_token": "SECRETTOKEN"})
     entry = await setup(
         hass,
         bambu,
@@ -36,6 +37,7 @@ async def _private_setup(hass: HomeAssistant, bambu, tmp_path):
             "energy_price_entity": "sensor.cena_domu",
             "humidity_sensor": "sensor.vlhkost_spalna",
             "power_sensor": "sensor.janin_prikon",
+            "camera_entity": "camera.janina_kamera",
             "gcode_dir": str(folder),
             "notify_targets": ["mobile_app_janin_iphone"],
             "notify_by_kind": {"low": ["mobile_app_petrov_telefon", "mobile_app_janin_iphone"]},
@@ -72,7 +74,7 @@ async def _private_setup(hass: HomeAssistant, bambu, tmp_path):
 def _private(hass: HomeAssistant, tmp_path) -> list[str]:
     return [
         SERIAL, AMS_SERIAL, NAME, "darcek", "janu", "janin", "petrov", "tajn", "tlaciaren", "zasuvka", "cena_domu", "vlhkost", "spalna",
-        "novak", "sablona", TAG, "SECRETTOKEN", "image_proxy", "mobile_app", "sensor.", "image.", str(tmp_path), "vlastny",
+        "novak", "sablona", TAG, "SECRETTOKEN", "image_proxy", "mobile_app", "sensor.", "image.", "camera.", "access_token", str(tmp_path), "vlastny",
         str(hass.config.latitude), str(hass.config.longitude), str(hass.config.time_zone),
     ]
 
@@ -106,6 +108,7 @@ async def test_diagnostics_hold_no_private_data(hass: HomeAssistant, bambu, tmp_
     assert result["printer"]["slots"] == ["1", "2", "3", "4", "ext"] and result["printer"]["printers"] == 1
     assert result["options"]["energy_sensor"] == {"set": True, "state": "12.5", "unit": "kWh"}
     assert result["options"]["humidity_sensor"]["state"] == "unavailable"
+    assert result["options"]["camera_entity"]["set"] is True
     assert result["options"]["notify_targets"] == 1 and result["options"]["notify_by_kind"] == {"low": 2}
     assert result["trays"]["1"]["name"] == "other" and result["trays"]["2"]["name"] == "Generic PLA"
     assert result["trays"]["1"]["tag"] == "tag1" and result["trays"]["1"]["spool"] == spool["id"]

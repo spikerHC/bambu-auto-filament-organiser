@@ -35,6 +35,8 @@ from .const import (
     NAME,
     PANEL_URL,
     CONF_3MF_DIR,
+    CONF_CAMERA,
+    ROLE_CAMERA,
     CONF_AUTO_ASSIGN,
     CONF_CHECK_PRINT,
     CONF_COUNT_FAILED,
@@ -3322,7 +3324,7 @@ class FilamentManager:
             "printers": [{"entry_id": m.entry.entry_id, "name": m.printer_name, **m.chip()} for m in self.inv.printers()],
             "printer": {
                 "name": self.printer_name,
-                "entities": {**self.display, **self.entities},
+                "entities": {**self.display, **self.entities, **({ROLE_CAMERA: cam} if (cam := self.options.get(CONF_CAMERA)) else {})},
                 "trays": self.trays,
             },
         }

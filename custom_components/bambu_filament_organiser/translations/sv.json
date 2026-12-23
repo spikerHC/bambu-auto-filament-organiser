@@ -70,6 +70,7 @@
           "humidity_sensor": "Fuktsensor (valfritt)",
           "humidity_max": "Högsta luftfuktighet (%)",
           "stock_check_days": "Påminnelse om lagerkontroll efter (dagar)",
+          "camera_entity": "Kamera i skrivaren (valfritt)",
           "gcode_dir": "Mapp med slicade filer (.gcode.3mf eller .gcode, valfritt)"
         },
         "data_description": {
@@ -90,6 +91,7 @@
           "humidity_sensor": "Luftfuktigheten vid ditt filament, t.ex. AMS-fukten eller en sensor i din torklåda. Visas på kortet, med en avisering när den är för hög.",
           "humidity_max": "Över den här luftfuktigheten får du en avisering.",
           "stock_check_days": "Påminner dig en gång i veckan om att väga spolar som inte har vägts på så många dagar. 0 stänger av den.",
+          "camera_entity": "En liten bild från den här kameran på kortet medan skrivaren skriver ut, uppdaterad ungefär en gång i minuten. Tryck på den för livebilden. Lämna tomt för att stänga av.",
           "gcode_dir": "När en utskrift startas från skrivaren och Home Assistant inte får några gram läses gramvikten från den slicade .gcode.3mf- eller .gcode-filen i den här mappen. Namnet får vara förkortat; om inget namn stämmer används automatiskt den enda senaste filen (från de senaste 24 timmarna) med en matchande utskriftstid. Exportera den dit i Bambu Studio (\"Export plate sliced file\" eller \"Export G-code\"). Mappen måste finnas i allowlist_external_dirs. Lämna tomt för att stänga av."
         },
         "sections": {
