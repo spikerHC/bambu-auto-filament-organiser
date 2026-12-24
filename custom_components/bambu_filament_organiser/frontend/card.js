@@ -512,8 +512,11 @@ function fromCode(code, mats) {
 }
 
 // Spool pictures (spool-*.webp next to this file): a transparent spool and on it the winding, a neutral shading
-// tinted with the filament colour. Edge view: 10 fill levels, face view: 16; the lower half of each atlas holds the highlights.
+// tinted with the filament colour. Edge view: 10 fill levels, face view: 16; one small picture per level (never one large
+// atlas, iOS reloads the page), its upper half the shading and its lower half the highlights.
 const ASSET = n => new URL(`./${n}.webp${new URL(import.meta.url).search}`, import.meta.url).href;
+// for a custom property in a style attribute: single quotes, as the attribute has the double ones
+const imURL = n => `url('${ASSET(n).replace(/'/g, "%27")}')`;
 const svgURI = s => `url('data:image/svg+xml,${encodeURIComponent(s).replace(/'/g, "%27")}')`;
 // stitched noise tile: speckles and veins of a finish
 const noise = (freq, matrix) => svgURI(`<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='${freq}' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='${matrix}'/></filter><rect width='120' height='120' filter='url(#n)'/></svg>`);
@@ -559,14 +562,9 @@ function reel(s, size = 96, opts = {}) {
   const face = !!opts.face, st = [`width:${typeof size === "number" ? `${size}px` : size}`];
   let wind = "";
   if (cs.length && pct > 0) {
-    const pos = (x, y) => `${(x * 100).toFixed(2)}% ${(y * 100).toFixed(2)}%`;
-    if (face) {
-      const lvl = Math.max(1, Math.round(pct * 15));
-      st.push(`--p:${pos(lvl % 8 / 7, (lvl >> 3) / 3)}`, `--q:${pos(lvl % 8 / 7, ((lvl >> 3) + 2) / 3)}`);
-    } else {
-      const e = EDGE_LEVELS.reduce((a, v, i) => Math.abs(v - pct) < Math.abs(EDGE_LEVELS[a] - pct) ? i : a, 0);
-      st.push(`--p:${pos(e / 9, 0)}`, `--q:${pos(e / 9, 1)}`);
-    }
+    const lvl = face ? Math.max(1, Math.round(pct * 15))
+      : EDGE_LEVELS.reduce((a, v, i) => Math.abs(v - pct) < Math.abs(EDGE_LEVELS[a] - pct) ? i : a, 0);
+    st.push(`--im:${imURL(`spool-${face ? "face" : "edge"}-${lvl}`)}`);
     st.push(`--c:${lifted(cs[0])}`, `--h:${GLOSS[fin] ?? .5}`);
     if (!s) st.push("--a:.38"); else if (fin === "clear") st.push("--a:.5");
     if (MULTI[fin]) st.push(`--t:${multiTex(cs.map(lifted), fin, face)}`);
@@ -577,12 +575,28 @@ function reel(s, size = 96, opts = {}) {
   return `<span class="reel${face ? " f" : ""}${TEX[fin] ? ` tx-${fin}` : ""}${MULTI[fin] ? " multi" : ""} ${opts.cls || ""}" style="${st.join(";")}" data-pct="${pct.toFixed(3)}" aria-hidden="true">${wind}</span>`;
 }
 
-// turn atlas of the popped AMS spool: 8 angles (frame 7 = front view, the same as the face spool), 8 fill levels
-// (rows 0-7 shading, 8-15 gloss); a square tile covers FX_W of the face spool's width, centred at 50 % / FX_Y
+// turn pictures of the popped AMS spool, one per fill level (8): 8 angles (frame 7 = front view, the same as the face
+// spool), shading above gloss; a square tile covers FX_W of the face spool's width, centred at 50 % / FX_Y
 const FX_LEVELS = [.06, .15, .28, .42, .56, .7, .85, 1], FX_W = .7875, FX_Y = .523, FX_SCALE = 1.45, FX_SWING = 1100;
-let fxImages = null, fxReady = false;
-const fxLoad = () => fxImages ||= Promise.all(["spool-turn-body", "spool-turn"].map(n => new Promise((ok, no) => { const im = new Image(); im.onload = ok; im.onerror = no; im.src = ASSET(n); })))
-  .then(() => { fxReady = true; }).catch(() => { fxImages = null; });
+// loaded and decoded pictures by name, the least recently used first; only a few levels are held besides the body
+const FX_BODY = "spool-turn-body", FX_KEEP = 4, fxPics = new Map(), fxDone = new Set();
+const fxNames = lvl => lvl === undefined ? [FX_BODY] : [FX_BODY, `spool-turn-${lvl}`];
+const fxReady = lvl => fxNames(lvl).every(n => fxDone.has(n));
+// resolves to the image, or to null when it failed (and can be tried again)
+const fxLoad = n => {
+  let pic = fxPics.get(n);
+  fxPics.delete(n);
+  pic ||= new Promise(ok => {
+    const im = new Image(), done = () => { if (fxPics.has(n)) fxDone.add(n); ok(im); };
+    im.onload = () => im.decode ? im.decode().then(done, done) : done();
+    im.onerror = () => { fxPics.delete(n); ok(null); };
+    im.src = ASSET(n);
+  });
+  fxPics.set(n, pic);
+  const levels = [...fxPics.keys()].filter(k => k !== FX_BODY);
+  if (levels.length > FX_KEEP) { fxPics.delete(levels[0]); fxDone.delete(levels[0]); }
+  return pic;
+};
 const stillMotion = () => !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 
 // identical spools on one pile: the current one in front, up to two behind it, slightly darker.
@@ -617,10 +631,8 @@ const STYLE = `
   .reel{position:relative;display:inline-block;flex:none;vertical-align:middle;aspect-ratio:336/344;background:url(${ASSET("spool-edge-body")}) 0 0/100% 100%;--t:none;--h:.5;--a:1}
   .reel.f{aspect-ratio:560/524;background-image:url(${ASSET("spool-face-body")})}
   .reel i,.reel u{position:absolute;inset:0;opacity:var(--a)}
-  .reel i{background:url(${ASSET("spool-edge")}) var(--p)/1000% 200%,var(--t),var(--c);background-blend-mode:multiply,normal,normal;-webkit-mask:url(${ASSET("spool-edge")}) var(--p)/1000% 200%;mask:url(${ASSET("spool-edge")}) var(--p)/1000% 200%}
-  .reel u{background:url(${ASSET("spool-edge")}) var(--q)/1000% 200%;opacity:var(--h)}
-  .reel.f i{background:url(${ASSET("spool-face")}) var(--p)/800% 400%,var(--t),var(--c);background-blend-mode:multiply,normal,normal;-webkit-mask:url(${ASSET("spool-face")}) var(--p)/800% 400%;mask:url(${ASSET("spool-face")}) var(--p)/800% 400%}
-  .reel.f u{background:url(${ASSET("spool-face")}) var(--q)/800% 400%}
+  .reel i{background:var(--im) 0 0/100% 200%,var(--t),var(--c);background-blend-mode:multiply,normal,normal;-webkit-mask:var(--im) 0 0/100% 200%;mask:var(--im) 0 0/100% 200%}
+  .reel u{background:var(--im) 0 100%/100% 200%;opacity:var(--h)}
   ${Object.entries(TEX).map(([k, v]) => `.reel.tx-${k}{--t:${v}}`).join("")}
   .pile{position:relative;display:block;flex:none;aspect-ratio:336/344}.pile .reel{position:absolute;left:0;bottom:0}.reel.back{filter:brightness(.72) saturate(.85)}
   .sp-item .cnt{display:inline-block;background:var(--bfo-accent);color:#fff;border-radius:9px;padding:0 6px;font-size:10.5px;font-weight:700;margin-left:4px;vertical-align:1px}
@@ -842,9 +854,9 @@ const STYLE = `
   .fx .tn{position:absolute;left:50%;top:${FX_Y * 100}%;width:${FX_W * 100}%;aspect-ratio:1;transform:translate(-50%,-50%);--x:100%}
   .fx .tn b,.fx .tn i,.fx .tn u{position:absolute;inset:0}
   .fx .tn b{background:url(${ASSET("spool-turn-body")}) var(--x) 0/800% 100%}
-  .fx .tn i{opacity:var(--a);background:url(${ASSET("spool-turn")}) var(--x) var(--y)/800% 1600%,var(--t) var(--tx,0) var(--ty,0)/var(--tw,auto) var(--th,auto),var(--c);background-blend-mode:multiply,normal,normal;
-    -webkit-mask:url(${ASSET("spool-turn")}) var(--x) var(--y)/800% 1600%;mask:url(${ASSET("spool-turn")}) var(--x) var(--y)/800% 1600%}
-  .fx .tn u{background:url(${ASSET("spool-turn")}) var(--x) var(--z)/800% 1600%;opacity:var(--h)}
+  .fx .tn i{opacity:var(--a);background:var(--im) var(--x) 0/800% 200%,var(--t) var(--tx,0) var(--ty,0)/var(--tw,auto) var(--th,auto),var(--c);background-blend-mode:multiply,normal,normal;
+    -webkit-mask:var(--im) var(--x) 0/800% 200%;mask:var(--im) var(--x) 0/800% 200%}
+  .fx .tn u{background:var(--im) var(--x) 100%/800% 200%;opacity:var(--h)}
   .fxl{position:absolute;z-index:7;display:flex;flex-direction:column;align-items:center;text-align:center;box-sizing:border-box;width:max-content;padding:5px 11px;border-radius:11px;font-size:13px;line-height:1.3;overflow-wrap:anywhere;
     background:var(--card-background-color,#fff);color:var(--primary-text-color);box-shadow:0 0 0 2px var(--g),0 5px 18px rgba(0,0,0,.3);opacity:0}
   .fxl small{font-size:11px;color:var(--secondary-text-color)}
@@ -1413,8 +1425,11 @@ class FilamentOrganiserCard extends HTMLElement {
     r.addEventListener("focusin", e => { const b = spool(e); if (b && b.matches(":focus-visible")) { this._fxImages(); this._pop(b.dataset.fx); } });
     r.addEventListener("focusout", e => { const b = spool(e); if (b && !this._redraw && b.dataset.fx === this._hot) this._unpop(); });
   }
-  // the turn pictures are loaded only once somebody comes to the AMS; until then the spool is just enlarged
-  _fxImages() { if (!fxReady) fxLoad().then(() => { if (fxReady) { this._fxSync(); this._fxRun(); } }); }
+  // the turn pictures are loaded only once somebody comes to the AMS (the body) and pops a spool (its fill level);
+  // until then the spool is just enlarged
+  _fxImages(lvl) {
+    if (!fxReady(lvl)) Promise.all(fxNames(lvl).map(fxLoad)).then(ims => { if (ims.every(Boolean)) { this._fxSync(); this._fxRun(); } });
+  }
   _pop(slot) {
     if (this._hot === slot || this._dlg) return;
     for (const p of this._pops) p.to = 0;
@@ -1461,19 +1476,25 @@ class FilamentOrganiserCard extends HTMLElement {
         layer.appendChild(p.el);
       }
       p.btn = btn;
-      const label = this._fxLabel(p.slot), sig = [reelEl.outerHTML, label, fxReady].join("|");
+      p.lvl = FX_LEVELS.reduce((best, v, i) => Math.abs(v - reelEl.dataset.pct) < Math.abs(FX_LEVELS[best] - reelEl.dataset.pct) ? i : best, 0);
+      // an empty spool has no winding and needs the body only
+      const lvl = reelEl.firstElementChild ? p.lvl : undefined;
+      p.ready = fxReady(lvl);
+      // asked for the popped spool only, so the ones fading out cannot push each other out of the cache
+      if (!p.ready && p.to) this._fxImages(lvl);
+      const label = this._fxLabel(p.slot), sig = [reelEl.outerHTML, label, p.ready].join("|");
       btn.classList.remove("fxon");   // measure and read the spool as it rests
       const a = reelEl.getBoundingClientRect(), c = card.getBoundingClientRect(), cs = getComputedStyle(reelEl);
       const w = a.width, h = a.height, left = a.left - c.left - card.clientLeft, top = a.top - c.top - card.clientTop;
-      p.lvl = FX_LEVELS.reduce((best, v, i) => Math.abs(v - reelEl.dataset.pct) < Math.abs(FX_LEVELS[best] - reelEl.dataset.pct) ? i : best, 0);
       if (p.sig !== sig) {
         p.sig = sig;
         let spin;
-        if (fxReady) {
+        if (p.ready) {
           const multi = reelEl.classList.contains("multi"), vars = ["--c", "--h", "--a", "--t"].map(k => `${k}:${cs.getPropertyValue(k).trim()}`);
+          if (lvl !== undefined) vars.push(`--im:${imURL(`spool-turn-${lvl}`)}`);
           // the colour texture of dual, tri and gradient filament keeps the place it has on the face spool
           if (multi) vars.push(`--tx:${-(.5 - FX_W / 2) * w}px`, `--ty:${-(FX_Y * h - FX_W * w / 2)}px`, `--tw:${w}px`, `--th:${h}px`);
-          spin = `<span class="tn" style="${esc(vars.join(";"))}"><b></b>${reelEl.firstElementChild ? "<i></i><u></u>" : ""}</span>`;
+          spin = `<span class="tn" style="${esc(vars.join(";"))}"><b></b>${lvl === undefined ? "" : "<i></i><u></u>"}</span>`;
         } else spin = reelEl.outerHTML;
         p.el.innerHTML = `<i class="shade"></i><div class="fxs"><i class="halo"></i>${spin}</div><div class="fxl">${label}</div>`;
         const copy = p.el.querySelector(".fxs>.reel"); if (copy) copy.style.width = "100%";
@@ -1515,7 +1536,7 @@ class FilamentOrganiserCard extends HTMLElement {
     const tn = p.el.querySelector(".tn");
     if (tn) {
       const f = Math.round(p.frame);
-      tn.style.setProperty("--x", `${f / 7 * 100}%`); tn.style.setProperty("--y", `${p.lvl / 15 * 100}%`); tn.style.setProperty("--z", `${(p.lvl + 8) / 15 * 100}%`);
+      tn.style.setProperty("--x", `${f / 7 * 100}%`);
       tn.dataset.f = f;
     }
   }
@@ -1529,7 +1550,7 @@ class FilamentOrganiserCard extends HTMLElement {
         if (still) { p.T = p.to; p.V = 0; p.frame = 7; }
         else {   // a soft spring, and one swing towards the side view and back
           p.V += ((p.to - p.T) * 170 - p.V * 21) * dt; p.T += p.V * dt;
-          if (p.to && !p.swung && fxReady) {
+          if (p.to && !p.swung && p.ready) {
             p.t0 ??= ts;
             const u = Math.min(1, (ts - p.t0) / FX_SWING);
             p.frame = 7 - 5 * (1 - Math.cos(2 * Math.PI * u)) / 2;
