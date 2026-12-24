@@ -572,22 +572,25 @@ function reel(s, size = 96, opts = {}) {
     wind = "<i></i><u></u>";
   }
   if (opts.style) st.push(opts.style);
-  return `<span class="reel${face ? " f" : ""}${TEX[fin] ? ` tx-${fin}` : ""}${MULTI[fin] ? " multi" : ""} ${opts.cls || ""}" style="${st.join(";")}" data-pct="${pct.toFixed(3)}" aria-hidden="true">${wind}</span>`;
+  // the popped spool is painted on a canvas and takes the finish and the colours from here
+  const tx = `${TEX[fin] || MULTI[fin] ? ` data-fin="${fin}"` : ""}${MULTI[fin] ? ` data-cs="${cs.map(lifted)}"` : ""}`;
+  return `<span class="reel${face ? " f" : ""}${TEX[fin] ? ` tx-${fin}` : ""}${MULTI[fin] ? " multi" : ""} ${opts.cls || ""}" style="${st.join(";")}"${tx} data-pct="${pct.toFixed(3)}" aria-hidden="true">${wind}</span>`;
 }
 
 // turn pictures of the popped AMS spool, one per fill level (8): 8 angles (frame 7 = front view, the same as the face
 // spool), shading above gloss; a square tile covers FX_W of the face spool's width, centred at 50 % / FX_Y
 const FX_LEVELS = [.06, .15, .28, .42, .56, .7, .85, 1], FX_W = .7875, FX_Y = .523, FX_SCALE = 1.45, FX_SWING = 1100;
 // loaded and decoded pictures by name, the least recently used first; only a few levels are held besides the body
-const FX_BODY = "spool-turn-body", FX_KEEP = 4, fxPics = new Map(), fxDone = new Set();
+const FX_BODY = "spool-turn-body", FX_KEEP = 4, fxPics = new Map(), fxDone = new Map();
 const fxNames = lvl => lvl === undefined ? [FX_BODY] : [FX_BODY, `spool-turn-${lvl}`];
-const fxReady = lvl => fxNames(lvl).every(n => fxDone.has(n));
+// `fin`: the finish of the winding, which may need its noise tile too
+const fxReady = (lvl, fin) => fxNames(lvl).every(n => fxDone.has(n)) && (!fxNoisy(lvl, fin) || fxNoises.has(fin));
 // resolves to the image, or to null when it failed (and can be tried again)
 const fxLoad = n => {
   let pic = fxPics.get(n);
   fxPics.delete(n);
   pic ||= new Promise(ok => {
-    const im = new Image(), done = () => { if (fxPics.has(n)) fxDone.add(n); ok(im); };
+    const im = new Image(), done = () => { if (fxPics.has(n)) fxDone.set(n, im); ok(im); };
     im.onload = () => im.decode ? im.decode().then(done, done) : done();
     im.onerror = () => { fxPics.delete(n); ok(null); };
     im.src = ASSET(n);
@@ -597,6 +600,102 @@ const fxLoad = n => {
   if (levels.length > FX_KEEP) { fxPics.delete(levels[0]); fxDone.delete(levels[0]); }
   return pic;
 };
+// noise tiles of the finishes, decoded once
+const fxNoises = new Map(), fxNoiseWait = new Map();
+const fxNoisy = (lvl, fin) => lvl !== undefined && !!TEX[fin]?.startsWith("url(");
+const fxNoise = fin => {
+  if (!fxNoiseWait.has(fin)) fxNoiseWait.set(fin, new Promise(ok => {
+    const im = new Image(), done = () => { fxNoises.set(fin, im); ok(im); };
+    im.onload = () => im.decode ? im.decode().then(done, done) : done();
+    im.onerror = () => { fxNoiseWait.delete(fin); ok(null); };
+    im.src = TEX[fin].slice(5, -2);
+  }));
+  return fxNoiseWait.get(fin);
+};
+// CSS blends gradient stops with premultiplied alpha, a canvas does not: the steps between two stops are filled in.
+// A stop is [position 0…1, r, g, b, alpha]
+const fxStops = (grad, stops) => stops.forEach((b, i) => {
+  const a = stops[i - 1];
+  if (a && a[4] !== b[4] && b[0] > a[0]) for (let k = 1; k < 8; k++) {
+    const u = k / 8, al = a[4] + (b[4] - a[4]) * u;
+    const rgb = [1, 2, 3].map(j => Math.round(al ? (a[j] * a[4] * (1 - u) + b[j] * b[4] * u) / al : b[j]));
+    grad.addColorStop(a[0] + (b[0] - a[0]) * u, `rgba(${rgb},${al})`);
+  }
+  grad.addColorStop(Math.max(0, Math.min(1, b[0])), `rgba(${b.slice(1)})`);
+});
+// a CSS linear gradient at `deg` over a box of w × h: its line spans the box
+const fxLinear = (ctx, w, h, deg, stops) => {
+  const a = deg * Math.PI / 180, x = Math.sin(a), y = -Math.cos(a), r = (Math.abs(w * x) + Math.abs(h * y)) / 2;
+  const g = ctx.createLinearGradient(w / 2 - x * r, h / 2 - y * r, w / 2 + x * r, h / 2 + y * r);
+  fxStops(g, stops);
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, w, h);
+};
+const fxOpaque = (at, c) => [at, ...rgbOf(c), 1];
+// The finish texture over one tile of `T` css px, the same as on the face spool of w × h css px (see TEX and multiTex)
+function fxTexture(ctx, fin, cs, T, w, h) {
+  if (fxNoisy(0, fin)) {
+    for (let y = 0; y < T; y += 120) for (let x = 0; x < T; x += 120) ctx.drawImage(fxNoises.get(fin), x, y, 120, 120);
+  } else if (fin === "silk") {
+    // one period is 19 % of the gradient line
+    const stops = [];
+    for (let k = 0; k < 6; k++) for (const [at, v, al] of [[0, 255, 0], [5, 255, 0], [9, 255, .55], [14, 0, .22], [19, 255, 0]]) stops.push([(k * 19 + at) / 114, v, v, v, al]);
+    const a = 104 * Math.PI / 180, x = Math.sin(a), y = -Math.cos(a), len = T * (Math.abs(x) + Math.abs(y));
+    const x0 = T / 2 - x * len / 2, y0 = T / 2 - y * len / 2;
+    const g = ctx.createLinearGradient(x0, y0, x0 + x * len * 1.14, y0 + y * len * 1.14);
+    fxStops(g, stops);
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, T, T);
+  } else if (fin === "rainbow") {
+    fxLinear(ctx, T, T, 100, [["#ff3b30", 0], ["#ff9500", .2], ["#ffcc00", .35], ["#34c759", .52], ["#0a84ff", .68], ["#5e5ce6", .82], ["#bf5af2", 1]].map(([c, at]) => fxOpaque(at, c)));
+  } else if (MULTI[fin]) {
+    // the tile's place on the face spool
+    ctx.translate(-(.5 - FX_W / 2) * w, -(FX_Y * h - FX_W * w / 2));
+    const cx = .42 * w, cy = .5 * h, R = Math.hypot(Math.max(cx, w - cx), cy), n = cs.length;
+    const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, R);
+    if (fin === "gradient") cs.forEach((c, i) => g.addColorStop((14 + i * 24 / (n - 1)) / 100, c));
+    else for (let k = 0; k * 1.6 < 100; k++) {
+      g.addColorStop(k * 1.6 / 100, cs[k % n]);
+      g.addColorStop(Math.min(1, (k + 1) * 1.6 / 100), cs[k % n]);
+    }
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, w, h);
+  }
+}
+const fxFree = cv => { if (cv) cv.width = cv.height = 0; };
+const fxCanvas = (w, h) => { const cv = document.createElement("canvas"); cv.width = w; cv.height = h; return cv; };
+// All 8 angles of the popped spool on one strip, painted once: WebKit repaints a moved background or mask without
+// the picture while it decodes it, so during the swing the strip is only moved. Null without a 2d context (iOS over
+// its canvas memory limit).
+function fxStrip(o) {
+  const strip = fxCanvas(2400, 300), ctx = strip.getContext("2d");
+  if (!ctx) { fxFree(strip); return null; }
+  ctx.drawImage(fxDone.get(FX_BODY), 0, 0, 2400, 300);
+  if (o.lvl === undefined) return strip;
+  const tile = fxCanvas(300, 300), wind = fxCanvas(2400, 300), tc = tile.getContext("2d"), wc = wind.getContext("2d");
+  if (tc && wc) {
+    const T = FX_W * o.w;
+    tc.scale(300 / T, 300 / T);
+    tc.fillStyle = o.c;
+    tc.fillRect(0, 0, T, T);
+    fxTexture(tc, o.fin, o.cs, T, o.w, o.h);
+    for (let i = 0; i < 8; i++) wc.drawImage(tile, i * 300, 0);
+    // the picture of a level: shading above gloss; the shading's alpha is also the outline of the winding
+    const pic = fxDone.get(`spool-turn-${o.lvl}`), pw = pic.naturalWidth, ph = pic.naturalHeight / 2;
+    for (const op of ["multiply", "destination-in"]) {
+      wc.globalCompositeOperation = op;
+      wc.drawImage(pic, 0, 0, pw, ph, 0, 0, 2400, 300);
+    }
+    ctx.globalAlpha = o.a;
+    ctx.drawImage(wind, 0, 0);
+    ctx.globalAlpha = o.gloss;
+    ctx.drawImage(pic, 0, ph, pw, ph, 0, 0, 2400, 300);
+  }
+  fxFree(tile); fxFree(wind);
+  if (tc && wc) return strip;
+  fxFree(strip);
+  return null;
+}
 const stillMotion = () => !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 
 // identical spools on one pile: the current one in front, up to two behind it, slightly darker.
@@ -851,12 +950,8 @@ const STYLE = `
   .fx .halo{position:absolute;left:50%;top:52%;width:158%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;opacity:0;
     background:radial-gradient(closest-side,color-mix(in srgb,var(--g) 85%,transparent) 25%,color-mix(in srgb,var(--g) 50%,transparent) 55%,transparent)}
   .fxs>.reel{position:absolute;left:0;top:0}
-  .fx .tn{position:absolute;left:50%;top:${FX_Y * 100}%;width:${FX_W * 100}%;aspect-ratio:1;transform:translate(-50%,-50%);--x:100%}
-  .fx .tn b,.fx .tn i,.fx .tn u{position:absolute;inset:0}
-  .fx .tn b{background:url(${ASSET("spool-turn-body")}) var(--x) 0/800% 100%}
-  .fx .tn i{opacity:var(--a);background:var(--im) var(--x) 0/800% 200%,var(--t) var(--tx,0) var(--ty,0)/var(--tw,auto) var(--th,auto),var(--c);background-blend-mode:multiply,normal,normal;
-    -webkit-mask:var(--im) var(--x) 0/800% 200%;mask:var(--im) var(--x) 0/800% 200%}
-  .fx .tn u{background:var(--im) var(--x) 100%/800% 200%;opacity:var(--h)}
+  .fx .tn{position:absolute;left:50%;top:${FX_Y * 100}%;width:${FX_W * 100}%;aspect-ratio:1;transform:translate(-50%,-50%);overflow:hidden}
+  .fx .tn canvas{position:absolute;left:0;top:0;width:800%;height:100%;will-change:transform}
   .fxl{position:absolute;z-index:7;display:flex;flex-direction:column;align-items:center;text-align:center;box-sizing:border-box;width:max-content;padding:5px 11px;border-radius:11px;font-size:13px;line-height:1.3;overflow-wrap:anywhere;
     background:var(--card-background-color,#fff);color:var(--primary-text-color);box-shadow:0 0 0 2px var(--g),0 5px 18px rgba(0,0,0,.3);opacity:0}
   .fxl small{font-size:11px;color:var(--secondary-text-color)}
@@ -1427,8 +1522,8 @@ class FilamentOrganiserCard extends HTMLElement {
   }
   // the turn pictures are loaded only once somebody comes to the AMS (the body) and pops a spool (its fill level);
   // until then the spool is just enlarged
-  _fxImages(lvl) {
-    if (!fxReady(lvl)) Promise.all(fxNames(lvl).map(fxLoad)).then(ims => { if (ims.every(Boolean)) { this._fxSync(); this._fxRun(); } });
+  _fxImages(lvl, fin) {
+    if (!fxReady(lvl, fin)) Promise.all([...fxNames(lvl).map(fxLoad), ...(fxNoisy(lvl, fin) ? [fxNoise(fin)] : [])]).then(ims => { if (ims.every(Boolean)) { this._fxSync(); this._fxRun(); } });
   }
   _pop(slot) {
     if (this._hot === slot || this._dlg) return;
@@ -1448,7 +1543,7 @@ class FilamentOrganiserCard extends HTMLElement {
     this._fxRun();
   }
   _fxDrop(p) {
-    p.el?.remove(); p.btn?.classList.remove("fxon");
+    fxFree(p.el?.querySelector("canvas")); p.el?.remove(); p.btn?.classList.remove("fxon");
     this._pops = this._pops.filter(x => x !== p);
     if (this._hot === p.slot) this._hot = null;
     this._fxMark();
@@ -1470,6 +1565,7 @@ class FilamentOrganiserCard extends HTMLElement {
       const btn = card?.querySelector(`.open[data-fx="${p.slot}"]`), reelEl = btn?.querySelector(".reel");
       if (!reelEl) { this._fxDrop(p); continue; }
       if (!p.el?.isConnected) {
+        fxFree(p.el?.querySelector("canvas"));
         p.el = document.createElement("div"); p.el.className = "fx"; p.el.setAttribute("aria-hidden", "true"); p.sig = "";
         let layer = card.querySelector(":scope > .fxlayer");   // clips at the card's edge without making the card scroll
         if (!layer) { layer = document.createElement("div"); layer.className = "fxlayer"; card.appendChild(layer); }
@@ -1479,26 +1575,25 @@ class FilamentOrganiserCard extends HTMLElement {
       p.lvl = FX_LEVELS.reduce((best, v, i) => Math.abs(v - reelEl.dataset.pct) < Math.abs(FX_LEVELS[best] - reelEl.dataset.pct) ? i : best, 0);
       // an empty spool has no winding and needs the body only
       const lvl = reelEl.firstElementChild ? p.lvl : undefined;
-      p.ready = fxReady(lvl);
+      const fin = reelEl.dataset.fin;
+      p.ready = fxReady(lvl, fin);
       // asked for the popped spool only, so the ones fading out cannot push each other out of the cache
-      if (!p.ready && p.to) this._fxImages(lvl);
-      const label = this._fxLabel(p.slot), sig = [reelEl.outerHTML, label, p.ready].join("|");
+      if (!p.ready && p.to) this._fxImages(lvl, fin);
+      const label = this._fxLabel(p.slot);
       btn.classList.remove("fxon");   // measure and read the spool as it rests
       const a = reelEl.getBoundingClientRect(), c = card.getBoundingClientRect(), cs = getComputedStyle(reelEl);
       const w = a.width, h = a.height, left = a.left - c.left - card.clientLeft, top = a.top - c.top - card.clientTop;
+      // the size too: the textures are painted for it
+      const sig = [reelEl.outerHTML, label, p.ready, Math.round(w)].join("|");
       if (p.sig !== sig) {
         p.sig = sig;
-        let spin;
-        if (p.ready) {
-          const multi = reelEl.classList.contains("multi"), vars = ["--c", "--h", "--a", "--t"].map(k => `${k}:${cs.getPropertyValue(k).trim()}`);
-          if (lvl !== undefined) vars.push(`--im:${imURL(`spool-turn-${lvl}`)}`);
-          // the colour texture of dual, tri and gradient filament keeps the place it has on the face spool
-          if (multi) vars.push(`--tx:${-(.5 - FX_W / 2) * w}px`, `--ty:${-(FX_Y * h - FX_W * w / 2)}px`, `--tw:${w}px`, `--th:${h}px`);
-          spin = `<span class="tn" style="${esc(vars.join(";"))}"><b></b>${lvl === undefined ? "" : "<i></i><u></u>"}</span>`;
-        } else spin = reelEl.outerHTML;
-        p.el.innerHTML = `<i class="shade"></i><div class="fxs"><i class="halo"></i>${spin}</div><div class="fxl">${label}</div>`;
+        const v = k => cs.getPropertyValue(k).trim();
+        const strip = p.ready && w ? fxStrip({lvl, fin, cs: reelEl.dataset.cs?.split(","), w, h, c: v("--c"), a: +v("--a"), gloss: +v("--h")}) : null;
+        fxFree(p.el.querySelector("canvas"));
+        p.el.innerHTML = `<i class="shade"></i><div class="fxs"><i class="halo"></i>${strip ? '<span class="tn"></span>' : reelEl.outerHTML}</div><div class="fxl">${label}</div>`;
         const copy = p.el.querySelector(".fxs>.reel"); if (copy) copy.style.width = "100%";
-        const tn = p.el.querySelector(".tn"); if (tn && reelEl.style.filter) tn.style.filter = reelEl.style.filter;
+        const tn = p.el.querySelector(".tn");
+        if (tn) { tn.appendChild(strip); tn.style.filter = reelEl.style.filter; }
         p.el.style.setProperty("--g", btn.closest(".slot").style.getPropertyValue("--g") || "#8c8c8c");
       }
       btn.classList.add("fxon");
@@ -1536,7 +1631,7 @@ class FilamentOrganiserCard extends HTMLElement {
     const tn = p.el.querySelector(".tn");
     if (tn) {
       const f = Math.round(p.frame);
-      tn.style.setProperty("--x", `${f / 7 * 100}%`);
+      tn.firstElementChild.style.transform = `translateX(${-f * 12.5}%)`;
       tn.dataset.f = f;
     }
   }
