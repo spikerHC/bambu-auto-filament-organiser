@@ -75,7 +75,7 @@
         },
         "data_description": {
           "low_threshold": "Totalt antal gram av en färg (alla spolar med samma material, färg och yta) då du får en varning.",
-          "notify_targets": "Aviseringstjänster för Home Assistant-appen i din telefon, t.ex. mobile_app_iphone.",
+          "notify_targets": "Dit aviseringarna skickas: Home Assistant-appen i din telefon, t.ex. mobile_app_iphone, eller en notify-entitet, till exempel en Telegram-chatt. Notify-entiteter får ren text utan knappar.",
           "persistent_notification": "Visa varningar i aviseringslistan i Home Assistant.",
           "notify_kinds": "Välj de aviseringar du vill ha. Utskrift klar är av tills du slår på den.",
           "auto_assign": "När AMS rapporterar ett filament som tydligt matchar en spole i lager sätts den spolen i facket av sig själv.",
@@ -97,7 +97,7 @@
         "sections": {
           "notify_by_kind": {
             "name": "Aviseringsmål per typ",
-            "description": "Lämna en typ tom för att skicka den till mobilaviseringarna ovan. Välj andra notify-tjänster för att skicka den typen någon annanstans.",
+            "description": "Lämna en typ tom för att skicka den till mobilaviseringarna ovan. Välj andra notify-tjänster eller -entiteter för att skicka den typen någon annanstans.",
             "data": {
               "low": "Filamentet tar slut",
               "not_enough": "För lite filament för en utskrift",

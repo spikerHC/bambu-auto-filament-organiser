@@ -75,7 +75,7 @@
         },
         "data_description": {
           "low_threshold": "Součet gramů jedné barvy (všechny cívky stejného materiálu, barvy a povrchu), při kterém přijde upozornění.",
-          "notify_targets": "Notify služby aplikace Home Assistant v telefonu, např. mobile_app_iphone.",
+          "notify_targets": "Kam chodí upozornění: do aplikace Home Assistant v telefonu, např. mobile_app_iphone, nebo do notify entity, třeba chatu v Telegramu. Notify entity dostávají prostý text bez tlačítek.",
           "persistent_notification": "Zobrazit upozornění v seznamu oznámení Home Assistant.",
           "notify_kinds": "Vyberte notifikace, které chcete dostávat. Dokončený tisk je vypnutý, dokud ho nezapnete.",
           "auto_assign": "Když AMS hlásí filament, který jasně odpovídá jedné cívce ze skladu, vloží ji do slotu sám.",
@@ -97,7 +97,7 @@
         "sections": {
           "notify_by_kind": {
             "name": "Cíle notifikací podle typu",
-            "description": "Typ nechte prázdný a půjde do mobilních notifikací výše. Vyberte jiné notify služby a ten typ půjde jinam.",
+            "description": "Typ nechte prázdný a půjde do mobilních notifikací výše. Vyberte jiné notify služby nebo entity a ten typ půjde jinam.",
             "data": {
               "low": "Filament dochází",
               "not_enough": "Na tisk nebude dost filamentu",

@@ -75,7 +75,7 @@
         },
         "data_description": {
           "low_threshold": "Totalt antall gram av én farge (alle spoler med samme materiale, farge og overflate) der du får et varsel.",
-          "notify_targets": "Varslingstjenester for Home Assistant-appen på telefonen din, f.eks. mobile_app_iphone.",
+          "notify_targets": "Hvor varslene sendes: Home Assistant-appen på telefonen din, f.eks. mobile_app_iphone, eller en notify-entitet, for eksempel en Telegram-chat. Notify-entiteter får ren tekst uten knapper.",
           "persistent_notification": "Vis advarsler i varsellisten i Home Assistant.",
           "notify_kinds": "Velg varslene du vil ha. Utskrift ferdig er av til du slår den på.",
           "auto_assign": "Når AMS melder et filament som tydelig passer med én spole på lager, settes den spolen på plassen av seg selv.",
@@ -97,7 +97,7 @@
         "sections": {
           "notify_by_kind": {
             "name": "Varslingsmottakere per type",
-            "description": "La en type stå tom for å sende den til mobilvarslene over. Velg andre notify-tjenester for å sende typen et annet sted.",
+            "description": "La en type stå tom for å sende den til mobilvarslene over. Velg andre notify-tjenester eller -entiteter for å sende typen et annet sted.",
             "data": {
               "low": "Filamentet tar slutt",
               "not_enough": "For lite filament til en utskrift",

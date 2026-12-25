@@ -75,7 +75,7 @@
         },
         "data_description": {
           "low_threshold": "Grammi totali di un colore (tutte le bobine con lo stesso materiale, colore e finitura) sotto cui ricevi un avviso.",
-          "notify_targets": "Servizi di notifica dell'app Home Assistant sul tuo telefono, ad es. mobile_app_iphone.",
+          "notify_targets": "Dove arrivano le notifiche: all'app Home Assistant sul tuo telefono, ad es. mobile_app_iphone, o a un'entità notify, come una chat di Telegram. Le entità notify ricevono testo semplice senza pulsanti.",
           "persistent_notification": "Mostra gli avvisi nell'elenco delle notifiche di Home Assistant.",
           "notify_kinds": "Scegli le notifiche che vuoi ricevere. Stampa terminata è disattivata finché non la attivi.",
           "auto_assign": "Quando l'AMS segnala un filamento che corrisponde chiaramente a una bobina in magazzino, mette da solo quella bobina nello slot.",
@@ -97,7 +97,7 @@
         "sections": {
           "notify_by_kind": {
             "name": "Destinatari delle notifiche per tipo",
-            "description": "Lascia vuoto un tipo per inviarlo alle notifiche mobili qui sopra. Scegli altri servizi notify per inviare quel tipo altrove.",
+            "description": "Lascia vuoto un tipo per inviarlo alle notifiche mobili qui sopra. Scegli altri servizi o entità notify per inviare quel tipo altrove.",
             "data": {
               "low": "Filamento in esaurimento",
               "not_enough": "Filamento insufficiente per una stampa",

@@ -75,7 +75,7 @@
         },
         "data_description": {
           "low_threshold": "Súčet gramov jednej farby (všetky cievky rovnakého materiálu, farby a povrchu), pri ktorom príde upozornenie.",
-          "notify_targets": "Notify služby aplikácie Home Assistant v telefóne, napr. mobile_app_iphone.",
+          "notify_targets": "Kam chodia upozornenia: do aplikácie Home Assistant v telefóne, napr. mobile_app_iphone, alebo do notify entity, napríklad chatu v Telegrame. Notify entity dostávajú obyčajný text bez tlačidiel.",
           "persistent_notification": "Zobraziť upozornenia v zozname oznámení Home Assistant.",
           "notify_kinds": "Vyberte notifikácie, ktoré chcete dostávať. Skončená tlač je vypnutá, kým ju nezapnete.",
           "auto_assign": "Keď AMS hlási filament, ktorý jasne zodpovedá jednej cievke zo skladu, vloží ju do slotu sám.",
@@ -97,7 +97,7 @@
         "sections": {
           "notify_by_kind": {
             "name": "Ciele notifikácií podľa typu",
-            "description": "Typ nechajte prázdny a pôjde do mobilných notifikácií vyššie. Vyberte iné notify služby a ten typ pôjde inam.",
+            "description": "Typ nechajte prázdny a pôjde do mobilných notifikácií vyššie. Vyberte iné notify služby alebo entity a ten typ pôjde inam.",
             "data": {
               "low": "Filament dochádza",
               "not_enough": "Na tlač nebude dosť filamentu",

@@ -75,7 +75,7 @@
         },
         "data_description": {
           "low_threshold": "Total en gramos de un color (todas las bobinas del mismo material, color y acabado) a partir del cual recibes un aviso.",
-          "notify_targets": "Servicios notify de la app Home Assistant del móvil, p. ej. mobile_app_iphone.",
+          "notify_targets": "Adónde van las notificaciones: a la app Home Assistant del móvil, p. ej. mobile_app_iphone, o a una entidad notify, como un chat de Telegram. Las entidades notify reciben texto sin formato y sin botones.",
           "persistent_notification": "Mostrar los avisos en la lista de notificaciones de Home Assistant.",
           "notify_kinds": "Elige las notificaciones que quieres. Impresión terminada está desactivada hasta que la actives.",
           "auto_assign": "Cuando el AMS indica un filamento que coincide claramente con una bobina del inventario, la coloca sola en la ranura.",
@@ -97,7 +97,7 @@
         "sections": {
           "notify_by_kind": {
             "name": "Destinos de notificación por tipo",
-            "description": "Deja un tipo vacío para enviarlo a las notificaciones móviles de arriba. Elige otros servicios notify para enviar ese tipo a otro sitio.",
+            "description": "Deja un tipo vacío para enviarlo a las notificaciones móviles de arriba. Elige otros servicios o entidades notify para enviar ese tipo a otro sitio.",
             "data": {
               "low": "Filamento escaso",
               "not_enough": "No hay suficiente filamento para una impresión",

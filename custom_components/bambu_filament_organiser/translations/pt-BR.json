@@ -75,7 +75,7 @@
         },
         "data_description": {
           "low_threshold": "Total de gramas de uma cor (todos os carretéis do mesmo material, cor e acabamento) a partir do qual você recebe um aviso.",
-          "notify_targets": "Serviços de notificação do app Home Assistant no seu celular, por ex. mobile_app_iphone.",
+          "notify_targets": "Para onde vão as notificações: o app Home Assistant no seu celular, por ex. mobile_app_iphone, ou uma entidade notify, como um chat do Telegram. As entidades notify recebem texto simples, sem botões.",
           "persistent_notification": "Mostra os avisos na lista de notificações do Home Assistant.",
           "notify_kinds": "Escolha as notificações que você quer receber. Impressão concluída fica desligada até você ligar.",
           "auto_assign": "Quando o AMS informa um filamento que corresponde claramente a um carretel do estoque, coloca esse carretel no slot sozinho.",
@@ -97,7 +97,7 @@
         "sections": {
           "notify_by_kind": {
             "name": "Destinos das notificações por tipo",
-            "description": "Deixe um tipo vazio para enviá-lo às notificações móveis acima. Escolha outros serviços notify para enviar esse tipo para outro lugar.",
+            "description": "Deixe um tipo vazio para enviá-lo às notificações móveis acima. Escolha outros serviços ou entidades notify para enviar esse tipo para outro lugar.",
             "data": {
               "low": "Filamento acabando",
               "not_enough": "Filamento insuficiente para uma impressão",

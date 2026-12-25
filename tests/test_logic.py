@@ -991,3 +991,11 @@ def test_trace_attrs():
     }
     assert logic.trace_attrs("active_tray", {"ams_index": 0, "tray_index": 2, "name": "x"}) == {"ams_index": 0, "tray_index": 2}
     assert logic.trace_attrs("print_status", {"a": 1}) == {}
+
+
+def test_telegram_escape():
+    assert logic.telegram_escape("vase_v2 *x* `y` [z] (a-1.5)!", "markdown") == "vase\\_v2 \\*x\\* \\`y\\` \\[z] (a-1.5)!"
+    assert logic.telegram_escape("a\\b _*[]()~`>#+-=|{}.!", "markdownv2") == "a\\\\b " + "".join("\\" + c for c in "_*[]()~`>#+-=|{}.!")
+    assert logic.telegram_escape('<a & "b"> _', "html") == '&lt;a &amp; "b"&gt; _'
+    for mode in ("plain_text", "", "other"):
+        assert logic.telegram_escape("vase_v2 <&>", mode) == "vase_v2 <&>"

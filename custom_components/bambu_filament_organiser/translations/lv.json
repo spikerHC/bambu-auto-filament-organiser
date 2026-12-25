@@ -75,7 +75,7 @@
         },
         "data_description": {
           "low_threshold": "Vienas krāsas kopējie grami (visas tā paša materiāla, krāsas un virsmas spoles), pie kuriem saņemat brīdinājumu.",
-          "notify_targets": "Home Assistant lietotnes paziņojumu pakalpojumi jūsu tālrunī, piem., mobile_app_iphone.",
+          "notify_targets": "Kur tiek sūtīti paziņojumi: uz Home Assistant lietotni jūsu tālrunī, piem., mobile_app_iphone, vai uz paziņojumu entītiju, piemēram, Telegram tērzēšanu. Paziņojumu entītijas saņem vienkāršu tekstu bez pogām.",
           "persistent_notification": "Rādīt brīdinājumus Home Assistant paziņojumu sarakstā.",
           "notify_kinds": "Izvēlieties vēlamos paziņojumus. “Druka pabeigta” ir izslēgts, līdz to ieslēdzat.",
           "auto_assign": "Kad AMS ziņo par filamentu, kas skaidri atbilst vienai spolei krājumā, šī spole pati tiek ievietota slotā.",
@@ -97,7 +97,7 @@
         "sections": {
           "notify_by_kind": {
             "name": "Paziņojumu adresāti pēc veida",
-            "description": "Atstājiet veidu tukšu, lai to sūtītu uz mobilajiem paziņojumiem augstāk. Izvēlieties citus paziņojumu pakalpojumus, lai šo veidu sūtītu citur.",
+            "description": "Atstājiet veidu tukšu, lai to sūtītu uz mobilajiem paziņojumiem augstāk. Izvēlieties citus paziņojumu pakalpojumus vai entītijas, lai šo veidu sūtītu citur.",
             "data": {
               "low": "Filaments beidzas",
               "not_enough": "Drukai nepietiek filamenta",

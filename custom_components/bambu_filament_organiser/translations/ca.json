@@ -75,7 +75,7 @@
         },
         "data_description": {
           "low_threshold": "Grams totals d'un color (totes les bobines del mateix material, color i acabat) als quals reps un avís.",
-          "notify_targets": "Serveis de notificació de l'app de Home Assistant al teu telèfon, p. ex. mobile_app_iphone.",
+          "notify_targets": "On van les notificacions: a l'app de Home Assistant al teu telèfon, p. ex. mobile_app_iphone, o a una entitat de notificació, com ara un xat de Telegram. Les entitats de notificació reben text sense format i sense botons.",
           "persistent_notification": "Mostra els avisos a la llista de notificacions de Home Assistant.",
           "notify_kinds": "Tria les notificacions que vulguis. «Impressió acabada» està desactivada fins que l'activis.",
           "auto_assign": "Quan l'AMS informa d'un filament que coincideix clarament amb una bobina de l'inventari, aquesta bobina es posa sola a la ranura.",
@@ -97,7 +97,7 @@
         "sections": {
           "notify_by_kind": {
             "name": "Destinataris de notificacions per tipus",
-            "description": "Deixa un tipus buit perquè vagi a les notificacions mòbils de dalt. Tria altres serveis de notificació per enviar aquest tipus a un altre lloc.",
+            "description": "Deixa un tipus buit perquè vagi a les notificacions mòbils de dalt. Tria altres serveis o entitats de notificació per enviar aquest tipus a un altre lloc.",
             "data": {
               "low": "S'acaba el filament",
               "not_enough": "No hi ha prou filament per a la impressió",

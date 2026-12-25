@@ -75,7 +75,7 @@
         },
         "data_description": {
           "low_threshold": "Samlet antal gram af én farve (alle spoler med samme materiale, farve og overflade), hvor du får en advarsel.",
-          "notify_targets": "Notifikationstjenester for Home Assistant-appen på din telefon, f.eks. mobile_app_iphone.",
+          "notify_targets": "Hvor notifikationerne sendes hen: Home Assistant-appen på din telefon, f.eks. mobile_app_iphone, eller en notify-enhed, f.eks. en Telegram-chat. Notify-enheder får ren tekst uden knapper.",
           "persistent_notification": "Vis advarsler på notifikationslisten i Home Assistant.",
           "notify_kinds": "Vælg de notifikationer, du vil have. Print færdigt er slået fra, indtil du slår det til.",
           "auto_assign": "Når AMS melder et filament, der tydeligt passer til én spole på lager, sættes den spole selv på pladsen.",
@@ -97,7 +97,7 @@
         "sections": {
           "notify_by_kind": {
             "name": "Notifikationsmodtagere pr. type",
-            "description": "Lad en type være tom for at sende den til mobilnotifikationerne ovenfor. Vælg andre notify-tjenester for at sende typen et andet sted hen.",
+            "description": "Lad en type være tom for at sende den til mobilnotifikationerne ovenfor. Vælg andre notify-tjenester eller -enheder for at sende typen et andet sted hen.",
             "data": {
               "low": "Filament ved at slippe op",
               "not_enough": "For lidt filament til et print",

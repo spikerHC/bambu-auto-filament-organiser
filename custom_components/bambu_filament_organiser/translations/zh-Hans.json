@@ -75,7 +75,7 @@
         },
         "data_description": {
           "low_threshold": "同一颜色（材料、颜色和表面相同的所有料盘）的总克数降到此值时发出提醒。",
-          "notify_targets": "手机上 Home Assistant 应用的通知服务，例如 mobile_app_iphone。",
+          "notify_targets": "通知的发送目标：手机上的 Home Assistant 应用（例如 mobile_app_iphone），或 notify 实体（如 Telegram 聊天）。notify 实体只收到不带按钮的纯文本。",
           "persistent_notification": "在 Home Assistant 通知列表中显示提醒。",
           "notify_kinds": "选择你需要的通知。“打印完成”默认关闭，需要手动开启。",
           "auto_assign": "当 AMS 报告的耗材与库存中的某个料盘明确匹配时，自动将该料盘放入槽位。",
@@ -97,7 +97,7 @@
         "sections": {
           "notify_by_kind": {
             "name": "按类型设置通知目标",
-            "description": "某个类型留空时，发送到上面的移动通知。选择其他 notify 服务可将该类型发送到别处。",
+            "description": "某个类型留空时，发送到上面的移动通知。选择其他 notify 服务或实体可将该类型发送到别处。",
             "data": {
               "low": "耗材即将用完",
               "not_enough": "打印所需耗材不足",

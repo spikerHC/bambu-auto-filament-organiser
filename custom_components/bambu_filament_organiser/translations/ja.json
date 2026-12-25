@@ -75,7 +75,7 @@
         },
         "data_description": {
           "low_threshold": "1 色（素材・色・仕上げが同じすべてのスプール）の合計グラム数がこの値になると警告します。",
-          "notify_targets": "スマホの Home Assistant アプリの通知サービス。例：mobile_app_iphone。",
+          "notify_targets": "通知の送り先：スマホの Home Assistant アプリ（例：mobile_app_iphone）、または Telegram のチャットなどの notify エンティティ。notify エンティティにはボタンのないプレーンテキストが届きます。",
           "persistent_notification": "Home Assistant の通知一覧に警告を表示します。",
           "notify_kinds": "受け取りたい通知を選んでください。「印刷完了」はオンにするまでオフです。",
           "auto_assign": "AMS が報告したフィラメントが在庫のスプール 1 つと明確に一致する場合、そのスプールを自動でスロットに割り当てます。",
@@ -97,7 +97,7 @@
         "sections": {
           "notify_by_kind": {
             "name": "種類ごとの通知先",
-            "description": "空欄の種類は上のモバイル通知に送られます。別の notify サービスを選ぶと、その種類を別の宛先に送ります。",
+            "description": "空欄の種類は上のモバイル通知に送られます。別の notify サービスまたはエンティティを選ぶと、その種類を別の宛先に送ります。",
             "data": {
               "low": "フィラメント残量わずか",
               "not_enough": "印刷にフィラメントが足りない",

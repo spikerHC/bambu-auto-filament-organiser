@@ -75,7 +75,7 @@
         },
         "data_description": {
           "low_threshold": "Total grams of one colour (all spools of the same material, colour and finish) at which you get a warning.",
-          "notify_targets": "Notify services of the Home Assistant app on your phone, e.g. mobile_app_iphone.",
+          "notify_targets": "Where notifications go: the Home Assistant app on your phone, e.g. mobile_app_iphone, or a notify entity such as a Telegram chat. Notify entities get plain text without buttons.",
           "persistent_notification": "Show warnings in the Home Assistant notification list.",
           "notify_kinds": "Pick the notifications you want. Print finished is off until you turn it on.",
           "auto_assign": "When the AMS reports a filament that clearly matches one spool in stock, put that spool into the slot by itself.",
@@ -97,7 +97,7 @@
         "sections": {
           "notify_by_kind": {
             "name": "Notification targets per type",
-            "description": "Leave a type empty to send it to the mobile notifications above. Pick other notify services to send that type somewhere else.",
+            "description": "Leave a type empty to send it to the mobile notifications above. Pick other notify services or entities to send that type somewhere else.",
             "data": {
               "low": "Filament running low",
               "not_enough": "Not enough filament for a print",

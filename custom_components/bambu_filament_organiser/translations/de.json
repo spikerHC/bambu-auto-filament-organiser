@@ -75,7 +75,7 @@
         },
         "data_description": {
           "low_threshold": "Gesamtgramm einer Farbe (alle Spulen mit gleichem Material, Farbe und Oberfläche), ab der gewarnt wird.",
-          "notify_targets": "Notify-Dienste der Home-Assistant-App auf dem Handy, z. B. mobile_app_iphone.",
+          "notify_targets": "Wohin die Benachrichtigungen gehen: an die Home-Assistant-App auf dem Handy, z. B. mobile_app_iphone, oder an eine Notify-Entität wie einen Telegram-Chat. Notify-Entitäten erhalten reinen Text ohne Schaltflächen.",
           "persistent_notification": "Warnungen in der Benachrichtigungsliste von Home Assistant anzeigen.",
           "notify_kinds": "Wählen Sie die Benachrichtigungen, die Sie möchten. Druck fertig ist aus, bis Sie es einschalten.",
           "auto_assign": "Wenn das AMS ein Filament meldet, das eindeutig zu einer Spule im Lager passt, wird diese Spule selbst in den Slot gesetzt.",
@@ -97,7 +97,7 @@
         "sections": {
           "notify_by_kind": {
             "name": "Benachrichtigungsziele pro Typ",
-            "description": "Lassen Sie einen Typ leer, geht er an die mobilen Benachrichtigungen oben. Wählen Sie andere Notify-Dienste, um diesen Typ woanders hinzuschicken.",
+            "description": "Lassen Sie einen Typ leer, geht er an die mobilen Benachrichtigungen oben. Wählen Sie andere Notify-Dienste oder -Entitäten, um diesen Typ woanders hinzuschicken.",
             "data": {
               "low": "Filament wird knapp",
               "not_enough": "Nicht genug Filament für einen Druck",

@@ -75,7 +75,7 @@
         },
         "data_description": {
           "low_threshold": "Skupni grami ene barve (vse tuljave istega materiala, barve in površine), pri katerih prejmete opozorilo.",
-          "notify_targets": "Storitve obveščanja aplikacije Home Assistant na vašem telefonu, npr. mobile_app_iphone.",
+          "notify_targets": "Kam gredo obvestila: v aplikacijo Home Assistant na vašem telefonu, npr. mobile_app_iphone, ali na entiteto za obveščanje, na primer klepet v Telegramu. Entitete za obveščanje prejmejo navadno besedilo brez gumbov.",
           "persistent_notification": "Prikaži opozorila na seznamu obvestil Home Assistanta.",
           "notify_kinds": "Izberite želena obvestila. Tiskanje končano je izklopljeno, dokler ga ne vklopite.",
           "auto_assign": "Ko AMS sporoči filament, ki se jasno ujema z eno tuljavo na zalogi, se ta tuljava sama postavi v režo.",
@@ -97,7 +97,7 @@
         "sections": {
           "notify_by_kind": {
             "name": "Cilji obvestil po vrsti",
-            "description": "Pustite vrsto prazno, da gre na mobilna obvestila zgoraj. Izberite druge storitve obveščanja, da to vrsto pošljete drugam.",
+            "description": "Pustite vrsto prazno, da gre na mobilna obvestila zgoraj. Izberite druge storitve ali entitete za obveščanje, da to vrsto pošljete drugam.",
             "data": {
               "low": "Filamenta zmanjkuje",
               "not_enough": "Premalo filamenta za tisk",
