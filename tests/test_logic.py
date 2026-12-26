@@ -377,6 +377,24 @@ def test_filament_manager_pairs_a_spool_whose_entry_was_replaced() -> None:
     assert {r["fm_id"]: r["spool_id"] for r in plan["linked"]} == {"f9": "o2"}
 
 
+def test_brand_spelling():
+    known = ["eSun", "Bambu Lab", "esun"]
+    assert logic.brand_spelling(" eSUN ", known) == "eSun"  # the first match wins
+    assert logic.brand_spelling("BAMBU LAB", iter(known)) == "Bambu Lab"
+    assert logic.brand_spelling("  Moja Firma ", known) == "Moja Firma"
+    assert logic.brand_spelling(None, known) == ""
+    assert logic.brand_spelling("   ", known) == ""
+
+
+def test_unify_brands():
+    spools = [{"brand": "eSUN", "code": "x"}, {"brand": "Acme"}, {"brand": "ACME "}, {"brand": None}, {}]
+    templates = [{"brand": "acme"}, {"brand": "ESUN"}, {"brand": ""}, {}]
+    assert logic.unify_brands(spools, templates, ["eSun"]) == 4
+    assert spools == [{"brand": "eSun", "code": "x"}, {"brand": "Acme"}, {"brand": "Acme"}, {"brand": None}, {}]
+    assert templates == [{"brand": "Acme"}, {"brand": "eSun"}, {"brand": ""}, {}]
+    assert logic.unify_brands(spools, templates, ["eSun"]) == 0
+
+
 def test_known_empty_spool_weights() -> None:
     assert logic.tare_for({"brand": "Alzament"}, {}) == (146.0, "web")
     assert logic.tare_for({"brand": "alzament"}, {"Alzament": 150}) == (150.0, "brand")

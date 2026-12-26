@@ -291,6 +291,12 @@ class Inventory:
                 if not sp.get("weighed"):
                     sp["weighed"] = today
             data["weighed_v"] = 1
+        # one spelling per brand (issue #45): the card groups by the exact string
+        logic.unify_brands(
+            (data.get("spools") or {}).values(),
+            (data.get("templates") or {}).values(),
+            list(BRANDS) + list(data.get("brands") or {}),
+        )
 
     def save(self) -> None:
         self.store.async_delay_save(lambda: self.data, 1)
@@ -2390,7 +2396,8 @@ class FilamentManager:
     def slot_of(self, spool_id: str) -> str | None:
         return next((s for s, sid in self.data["slots"].items() if sid == spool_id), None)
 
-    def _clean(self, fields: dict[str, Any]) -> dict[str, Any]:
+    def _clean(self, fields: dict[str, Any], skip: str | None = None) -> dict[str, Any]:
+        """Checked spool fields. `skip`: the spool being edited, its own spelling of the brand does not count."""
         out: dict[str, Any] = {}
         for key, kind in SPOOL_FIELDS.items():
             if key not in fields:
@@ -2409,6 +2416,10 @@ class FilamentManager:
                 out[key] = bool(value)
             else:
                 out[key] = str(value).strip()
+        if out.get("brand"):
+            # the same order as brands(): known, own, spools
+            others = [str(s.get("brand") or "").strip() for s in self.data["spools"].values() if s.get("id") != skip]
+            out["brand"] = logic.brand_spelling(out["brand"], [*BRANDS, *self.data["brands"], *others])
         if "color" in out and out["color"]:
             out["color"] = logic.hex_color(out["color"]) or "#888888"
         if "finish" in out and out["finish"] not in FINISHES:
@@ -2471,7 +2482,7 @@ class FilamentManager:
     async def async_update_spool(self, ident: str, fields: dict[str, Any]) -> dict:
         spool = self._require(ident)
         before = dict(spool)
-        clean = self._clean(fields)
+        clean = self._clean(fields, skip=spool["id"])
         for key in ("net_g", "remaining_g"):
             if key in clean and clean[key] is None:
                 clean.pop(key)
@@ -2656,6 +2667,8 @@ class FilamentManager:
                 )
         self.data["brands"] = {k: v for k, v in self.data["brands"].items() if k.lower() != name.lower()}
         self.data["brands"][name] = abbr
+        # a new spelling of an own brand renames its spools and templates
+        logic.unify_brands(self.data["spools"].values(), self.data["templates"].values(), [*BRANDS, *self.data["brands"]])
         if tare is not None:
             self.data["tares"] = {k: v for k, v in self.data["tares"].items() if k.lower() != name.lower()}
             self.data["tares"][name] = round(float(tare), 1)
