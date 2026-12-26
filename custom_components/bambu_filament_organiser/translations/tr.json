@@ -75,7 +75,7 @@
         },
         "data_description": {
           "low_threshold": "Bir rengin (aynı malzeme, renk ve yüzeydeki tüm makaralar) uyarı aldığınız toplam gram miktarı.",
-          "notify_targets": "Telefonunuzdaki Home Assistant uygulamasının bildirim servisleri, ör. mobile_app_iphone.",
+          "notify_targets": "Bildirimlerin gideceği yer: telefonunuzdaki Home Assistant uygulaması, ör. mobile_app_iphone, veya Telegram sohbeti gibi bir bildirim varlığı. Bildirim varlıkları düğmesiz düz metin alır.",
           "persistent_notification": "Uyarıları Home Assistant bildirim listesinde göster.",
           "notify_kinds": "İstediğiniz bildirimleri seçin. Baskı bitti siz açana kadar kapalıdır.",
           "auto_assign": "AMS, stoktaki bir makarayla açıkça eşleşen bir filament bildirdiğinde o makarayı kendiliğinden yuvaya koy.",
@@ -97,7 +97,7 @@
         "sections": {
           "notify_by_kind": {
             "name": "Türe göre bildirim hedefleri",
-            "description": "Bir türü yukarıdaki mobil bildirimlere göndermek için boş bırakın. O türü başka yere göndermek için başka bildirim servisleri seçin.",
+            "description": "Bir türü yukarıdaki mobil bildirimlere göndermek için boş bırakın. O türü başka yere göndermek için başka bildirim servisleri veya varlıkları seçin.",
             "data": {
               "low": "Filament azalıyor",
               "not_enough": "Baskı için yeterli filament yok",

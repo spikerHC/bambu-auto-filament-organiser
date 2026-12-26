@@ -7,12 +7,17 @@ from datetime import timedelta
 from unittest.mock import patch
 
 import pytest
+from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 from homeassistant import config_entries
+from homeassistant.components.notify import NotifyEntity, NotifyEntityFeature
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.data_entry_flow import FlowResultType
 from homeassistant.exceptions import ServiceValidationError
+from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.dispatcher import async_dispatcher_connect
+from homeassistant.helpers.entity_component import DATA_INSTANCES
+from homeassistant.setup import async_setup_component
 from homeassistant.util import dt as dt_util
 
 from custom_components.bambu_filament_organiser.const import DOMAIN, SIGNAL_UPDATE
@@ -2473,3 +2478,126 @@ async def test_substitute_skips_a_printing_printer(hass: HomeAssistant, bambu) -
     await hass.async_block_till_done()
     assert other.data["job"] is not None
     assert "substitute" not in await print_40()
+
+
+async def _notify_setup(hass, bambu, options):
+    """The real notify component, two phone / legacy actions and two real notify entities (with and without a title)."""
+    assert await async_setup_component(hass, "notify", {})
+    legacy: list[tuple[str, dict]] = []
+
+    async def fake(call):
+        legacy.append((call.service, dict(call.data)))
+
+    for name in ("mobile_app_phone", "telegram"):
+        hass.services.async_register("notify", name, fake)
+    chat, plain = _Chat("my_chat", NotifyEntityFeature.TITLE), _Chat("plain", NotifyEntityFeature(0))
+    await hass.data[DATA_INSTANCES]["notify"].async_add_entities([chat, plain])
+    entry = await setup(hass, bambu, options)
+    return entry.runtime_data, legacy, chat, plain
+
+
+class _Chat(NotifyEntity):
+    def __init__(self, name, features) -> None:
+        self.entity_id = f"notify.{name}"
+        self._attr_name = name
+        self._attr_supported_features = features
+        self.sent: list[tuple[str, str | None]] = []
+
+    async def async_send_message(self, message: str, title: str | None = None) -> None:
+        self.sent.append((message, title))
+
+
+async def test_notify_entities_and_actions(hass: HomeAssistant, bambu) -> None:
+    """1.9.0: targets can be notify entities (issue #43); notify actions get the same data as before."""
+    targets = ["mobile_app_phone", "notify.telegram", "notify.my_chat", "notify.plain"]
+    mgr, legacy, chat, plain = await _notify_setup(hass, bambu, {"notify_targets": targets, "persistent_notification": False})
+    mgr._notify("dry", "Title", "vase_v2", tag=True, actions=[{"action": "A", "title": "B"}])
+    await hass.async_block_till_done()
+    assert legacy == [
+        ("mobile_app_phone", {"title": "Title", "message": "vase_v2", "data": {"tag": f"{D}_dry", "actions": [{"action": "A", "title": "B"}]}}),
+        ("telegram", {"title": "Title", "message": "vase_v2"}),
+    ]
+    assert chat.sent == [("vase_v2", "Title")]
+    assert plain.sent == [("Title\nvase_v2", None)]
+    assert hass.states.get("notify.my_chat").state != "unknown"
+
+    legacy.clear()
+    mgr.notify_action("fm_new", "T", "m", [{"action": "A", "title": "B"}])
+    mgr.notify_action("fm_new", "T2", "m2", [])
+    mgr._dismiss("dry")
+    await hass.async_block_till_done()
+    assert legacy == [
+        ("mobile_app_phone", {"title": "T", "message": "m", "data": {"actions": [{"action": "A", "title": "B"}], "tag": f"{D}_fm_new"}}),
+        ("telegram", {"title": "T", "message": "m"}),
+        ("mobile_app_phone", {"title": "T2", "message": "m2"}),
+        ("telegram", {"title": "T2", "message": "m2"}),
+        ("mobile_app_phone", {"message": "clear_notification", "data": {"tag": f"{D}_dry"}}),
+    ]
+    assert len(chat.sent) == 3 and len(plain.sent) == 3
+    # a tag scan asks with buttons, so entities never get it
+    assert mgr.inv._tag_targets(None) == ["mobile_app_phone", "telegram"]
+
+
+async def test_notify_action_wins_and_missing_entities(hass: HomeAssistant, bambu) -> None:
+    """An action shadows an entity of its name; per type targets; unavailable and missing ones only warn."""
+    options = {"notify_targets": ["mobile_app_phone"], "notify_by_kind": {"dry": ["notify.gone", "notify.plain", "notify.my_chat", "telegram"]}}
+    mgr, legacy, chat, plain = await _notify_setup(hass, bambu, options)
+    same = _Chat("telegram", NotifyEntityFeature.TITLE)
+    await hass.data[DATA_INSTANCES]["notify"].async_add_entities([same])
+    hass.states.async_set("notify.plain", "unavailable")
+    with patch("custom_components.bambu_filament_organiser.manager._LOGGER.warning") as warning:
+        mgr._notify("dry", "t", "m")
+        await hass.async_block_till_done()
+    assert legacy == [("telegram", {"title": "t", "message": "m"})] and same.sent == []
+    assert chat.sent == [("m", "t")] and plain.sent == []
+    assert [c.args[1] for c in warning.call_args_list] == ["gone", "notify.plain"]
+
+
+@pytest.mark.parametrize(("parse_mode", "expected"), [(None, "vase\\_v2"), ("markdown", "vase\\_v2"), ("plain_text", "vase_v2")])
+async def test_notify_telegram_bot_entity_is_escaped(hass: HomeAssistant, bambu, parse_mode, expected) -> None:
+    """The entity of a Telegram bot: text is escaped for the parse mode of the bot."""
+    sent: list[dict] = []
+
+    async def fake(call):
+        sent.append(dict(call.data))
+
+    hass.services.async_register("notify", "send_message", fake)
+    bot = MockConfigEntry(domain="telegram_bot", options={"parse_mode": parse_mode} if parse_mode else {})
+    bot.add_to_hass(hass)
+    er.async_get(hass).async_get_or_create("notify", "telegram_bot", "1_2", config_entry=bot, suggested_object_id="bot_chat")
+    hass.states.async_set("notify.bot_chat", "unknown", {"supported_features": int(NotifyEntityFeature.TITLE)})
+    entry = await setup(hass, bambu, {"notify_targets": ["notify.bot_chat"]})
+    entry.runtime_data._notify("dry", "vase_v2", "Print vase_v2 done")
+    await hass.async_block_till_done()
+    assert sent == [{"entity_id": "notify.bot_chat", "title": expected, "message": f"Print {expected} done"}]
+
+
+async def test_options_flow_offers_notify_entities(hass: HomeAssistant, bambu) -> None:
+    hass.services.async_register("notify", "mobile_app_phone", lambda call: None)
+    hass.services.async_register("notify", "alexa", lambda call: None)
+    registry = er.async_get(hass)
+    registry.async_get_or_create("notify", "mobile_app", "p", suggested_object_id="phone")
+    registry.async_get_or_create("notify", "telegram_bot", "c", suggested_object_id="my_chat")
+    hass.states.async_set("notify.phone", "unknown", {"friendly_name": "Phone"})
+    hass.states.async_set("notify.my_chat", "unknown", {"friendly_name": "My chat"})
+    hass.states.async_set("notify.alexa", "unknown", {"friendly_name": "Same name as an action"})
+    entry = await setup(hass, bambu, {"notify_targets": ["gone"]})
+
+    result = await hass.config_entries.options.async_init(entry.entry_id)
+    fields = {str(k): v for k, v in result["data_schema"].schema.items()}
+    expected = [
+        {"value": "mobile_app_phone", "label": "mobile_app_phone"},
+        {"value": "alexa", "label": "alexa"},
+        {"value": "gone", "label": "gone"},
+        {"value": "notify.my_chat", "label": "My chat (notify.my_chat)"},
+    ]
+    assert fields["notify_targets"].config["options"] == expected
+    per_type = {str(k): v for k, v in fields["notify_by_kind"].schema.schema.items()}
+    assert per_type["dry"].config["options"] == expected
+
+    base = {"low_threshold": 300, "persistent_notification": True, "auto_assign": False, "count_failed": True}
+    result = await hass.config_entries.options.async_configure(
+        result["flow_id"], {**base, "notify_targets": ["notify.my_chat"], "notify_by_kind": {"dry": ["notify.my_chat"]}}
+    )
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    assert result["data"]["notify_targets"] == ["notify.my_chat"] and result["data"]["notify_by_kind"]["dry"] == ["notify.my_chat"]

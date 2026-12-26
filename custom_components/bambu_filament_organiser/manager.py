@@ -14,6 +14,7 @@ from typing import Any
 import uuid
 
 from homeassistant.components import persistent_notification
+from homeassistant.components.notify import NotifyEntityFeature
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import STATE_UNAVAILABLE, STATE_UNKNOWN
 from homeassistant.core import Event, EventStateChangedData, HomeAssistant, State, callback
@@ -175,6 +176,36 @@ def _empty_data() -> dict[str, Any]:
 
 # kept once for all printers; everything else (slots, job, prints, months …) belongs to one printer
 SHARED_KEYS = ("spools", "tares", "low_notified", "brands", "materials", "templates", "codes_v", "fm_last", "fm_seen", "fm_offer", "ordered", "low_snooze", "projects", "active_project", "stock_notified", "weighed_v")
+
+
+def _send_notice(hass: HomeAssistant, target: str, title: str, message: str, phone_data: dict | None = None) -> None:
+    """Send to one notify target: a notify.<name> action, else the notify entity of that name.
+    phone_data (buttons, tag) only goes to the Home Assistant app (mobile_app_* actions)."""
+    name = target.split(".", 1)[-1]
+    if hass.services.has_service("notify", name):
+        data: dict[str, Any] = {"title": title, "message": message}
+        if phone_data and name.startswith("mobile_app_"):
+            data["data"] = phone_data
+        hass.async_create_task(hass.services.async_call("notify", name, data, blocking=False))
+        return
+    entity_id = f"notify.{name}"
+    state = hass.states.get(entity_id)
+    if state is None:
+        _LOGGER.warning("Notify action or entity notify.%s not found", name)
+        return
+    if state.state == STATE_UNAVAILABLE:  # "unknown" only means nothing was sent yet
+        _LOGGER.warning("Notify entity %s is unavailable", entity_id)
+        return
+    registered = er.async_get(hass).async_get(entity_id)
+    if registered is not None and registered.platform == "telegram_bot":
+        bot = hass.config_entries.async_get_entry(registered.config_entry_id or "")
+        mode = (bot.options.get("parse_mode") if bot else None) or "markdown"
+        title, message = logic.telegram_escape(title, mode), logic.telegram_escape(message, mode)
+    if state.attributes.get("supported_features", 0) & NotifyEntityFeature.TITLE:
+        data = {"title": title, "message": message}
+    else:  # Home Assistant would silently drop the title
+        data = {"message": f"{title}\n{message}"}
+    hass.async_create_task(hass.services.async_call("notify", "send_message", data, target={"entity_id": entity_id}, blocking=False))
 
 
 class PrinterData(dict):
@@ -384,7 +415,8 @@ class Inventory:
             self.hass.async_create_task(self.hass.services.async_call("notify", service, data, blocking=False))
 
     def _tag_targets(self, device_id: str | None) -> list[str]:
-        """The phone that scanned the tag, otherwise the configured notify targets."""
+        """The phone that scanned the tag, otherwise the configured notify targets.
+        Notify actions only: the question needs buttons, which notify entities do not have."""
         if device_id:
             device = dr.async_get(self.hass).async_get(device_id)
             if device is not None:
@@ -2282,7 +2314,7 @@ class FilamentManager:
         return kind is None or kind in (self.options.get(CONF_NOTIFY_KINDS, DEFAULT_NOTIFY_KINDS) or [])
 
     def notify_targets(self, notice_id: str) -> list[str]:
-        """notify services for this notice: the ones set for its type, else the general ones."""
+        """notify actions and entities for this notice: the ones set for its type, else the general ones."""
         kind = logic.notice_kind(notice_id)
         own = (self.options.get(CONF_NOTIFY_BY_KIND) or {}).get(kind) if kind else None
         return list(own or self.options.get(CONF_NOTIFY_TARGETS, []) or [])
@@ -2293,13 +2325,9 @@ class FilamentManager:
             return
         if self.options.get(CONF_PERSISTENT, DEFAULT_PERSISTENT):
             persistent_notification.async_create(self.hass, message, title=title, notification_id=f"{DOMAIN}_{notice_id}")
+        phone_data = {"actions": actions, "tag": f"{DOMAIN}_{notice_id}"} if actions else None
         for target in self.notify_targets(notice_id):
-            service = target.split(".", 1)[-1]
-            if self.hass.services.has_service("notify", service):
-                data = {"title": title, "message": message}
-                if actions and service.startswith("mobile_app_"):
-                    data["data"] = {"actions": actions, "tag": f"{DOMAIN}_{notice_id}"}
-                self.hass.async_create_task(self.hass.services.async_call("notify", service, data, blocking=False))
+            _send_notice(self.hass, target, title, message, phone_data)
 
     def _open_action(self) -> dict:
         """Phone notification button that opens the Filament side panel."""
@@ -2314,17 +2342,11 @@ class FilamentManager:
             persistent_notification.async_create(
                 self.hass, message, title=title, notification_id=f"{DOMAIN}_{notice_id}"
             )
+        phone_data: dict[str, Any] | None = {"tag": f"{DOMAIN}_{notice_id}"} if tag or actions else None
+        if actions:
+            phone_data["actions"] = actions
         for target in self.notify_targets(notice_id):
-            service = target.split(".", 1)[-1]
-            if not self.hass.services.has_service("notify", service):
-                _LOGGER.warning("Notify service notify.%s not found", service)
-                continue
-            data: dict[str, Any] = {"title": title, "message": message}
-            if (tag or actions) and service.startswith("mobile_app_"):
-                data["data"] = {"tag": f"{DOMAIN}_{notice_id}"}
-                if actions:
-                    data["data"]["actions"] = actions
-            self.hass.async_create_task(self.hass.services.async_call("notify", service, data, blocking=False))
+            _send_notice(self.hass, target, title, message, phone_data)
 
     def _dismiss(self, notice_id: str) -> None:
         """Take back a notification sent with tag=True."""

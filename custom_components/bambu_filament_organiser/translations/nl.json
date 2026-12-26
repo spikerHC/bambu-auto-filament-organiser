@@ -75,7 +75,7 @@
         },
         "data_description": {
           "low_threshold": "Totaal aantal grammen van één kleur (alle spoelen met hetzelfde materiaal, dezelfde kleur en afwerking) waarbij je een waarschuwing krijgt.",
-          "notify_targets": "Meldingsdiensten van de Home Assistant-app op je telefoon, bijv. mobile_app_iphone.",
+          "notify_targets": "Waar meldingen heen gaan: de Home Assistant-app op je telefoon, bijv. mobile_app_iphone, of een notify-entiteit, zoals een Telegram-chat. Notify-entiteiten krijgen platte tekst zonder knoppen.",
           "persistent_notification": "Waarschuwingen tonen in de meldingenlijst van Home Assistant.",
           "notify_kinds": "Kies de meldingen die je wilt. Print klaar staat uit tot je het aanzet.",
           "auto_assign": "Als de AMS een filament meldt dat duidelijk bij één spoel uit de voorraad past, wordt die spoel vanzelf in het slot gezet.",
@@ -97,7 +97,7 @@
         "sections": {
           "notify_by_kind": {
             "name": "Meldingsdoelen per type",
-            "description": "Laat een type leeg om het naar de mobiele meldingen hierboven te sturen. Kies andere notify-diensten om dat type ergens anders heen te sturen.",
+            "description": "Laat een type leeg om het naar de mobiele meldingen hierboven te sturen. Kies andere notify-diensten of -entiteiten om dat type ergens anders heen te sturen.",
             "data": {
               "low": "Filament raakt op",
               "not_enough": "Te weinig filament voor een print",

@@ -75,7 +75,7 @@
         },
         "data_description": {
           "low_threshold": "Yhden värin grammat yhteensä (kaikki kelat, joilla on sama materiaali, väri ja pinta), joiden kohdalla saat varoituksen.",
-          "notify_targets": "Puhelimesi Home Assistant -sovelluksen ilmoituspalvelut, esim. mobile_app_iphone.",
+          "notify_targets": "Minne ilmoitukset lähetetään: puhelimesi Home Assistant -sovellukseen, esim. mobile_app_iphone, tai notify-entiteettiin, kuten Telegram-keskusteluun. Notify-entiteetit saavat pelkkää tekstiä ilman painikkeita.",
           "persistent_notification": "Näytä varoitukset Home Assistantin ilmoitusluettelossa.",
           "notify_kinds": "Valitse haluamasi ilmoitukset. Tulostus valmis on pois päältä, kunnes otat sen käyttöön.",
           "auto_assign": "Kun AMS ilmoittaa filamentin, joka vastaa selvästi yhtä varaston kelaa, se kela asetetaan paikkaan itsestään.",
@@ -97,7 +97,7 @@
         "sections": {
           "notify_by_kind": {
             "name": "Ilmoitusten vastaanottajat tyypeittäin",
-            "description": "Jätä tyyppi tyhjäksi, niin se lähetetään yllä oleviin mobiili-ilmoituksiin. Valitse muita notify-palveluja lähettääksesi tyypin muualle.",
+            "description": "Jätä tyyppi tyhjäksi, niin se lähetetään yllä oleviin mobiili-ilmoituksiin. Valitse muita notify-palveluja tai -entiteettejä lähettääksesi tyypin muualle.",
             "data": {
               "low": "Filamentti vähissä",
               "not_enough": "Filamentti ei riitä tulosteeseen",

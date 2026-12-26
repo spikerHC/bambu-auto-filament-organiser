@@ -75,7 +75,7 @@
         },
         "data_description": {
           "low_threshold": "경고를 받는 한 색상(같은 재료, 색상, 표면의 모든 스풀)의 총 그램 수.",
-          "notify_targets": "휴대폰에 있는 Home Assistant 앱의 알림 서비스, 예: mobile_app_iphone.",
+          "notify_targets": "알림을 보낼 곳: 휴대폰에 있는 Home Assistant 앱(예: mobile_app_iphone) 또는 Telegram 채팅 같은 알림 엔티티. 알림 엔티티에는 버튼 없이 일반 텍스트만 전송됩니다.",
           "persistent_notification": "Home Assistant 알림 목록에 경고를 표시합니다.",
           "notify_kinds": "원하는 알림을 선택하세요. 출력 완료는 켜기 전까지 꺼져 있습니다.",
           "auto_assign": "AMS가 재고의 스풀 하나와 명확히 일치하는 필라멘트를 보고하면 그 스풀을 자동으로 슬롯에 넣습니다.",
@@ -97,7 +97,7 @@
         "sections": {
           "notify_by_kind": {
             "name": "유형별 알림 대상",
-            "description": "유형을 비워 두면 위의 모바일 알림으로 보냅니다. 다른 알림 서비스를 선택하면 그 유형을 다른 곳으로 보냅니다.",
+            "description": "유형을 비워 두면 위의 모바일 알림으로 보냅니다. 다른 알림 서비스나 엔티티를 선택하면 그 유형을 다른 곳으로 보냅니다.",
             "data": {
               "low": "필라멘트 부족",
               "not_enough": "출력에 필라멘트 부족",

@@ -95,7 +95,7 @@ Copy `custom_components/bambu_filament_organiser` from the [latest release](http
 - **Filament type.** Besides the material, every spool can have its exact product line (*Filament type*: PLA Basic, PLA Tough+, PLA+ 2.0 …). The material stays the base one, so AMS pairing, codes and statistics do not depend on it. See [Filament type and brand + type](#filament-type-and-brand--type).
 - **Colour from the camera.** In the spool editor, *From camera* reads the filament colour with the phone camera and suggests a colour name. See [Colour from the camera](#colour-from-the-camera).
 - **Low filament warnings** when the total of one colour (all spools of the same material, colour and finish) drops to 200 g (configurable), as a Home Assistant notification and on your phone through the Home Assistant app.
-- **Notifications your way.** In the options, choose which notifications you get (running low, not enough filament for a print, spool empty, spool in the AMS, drying, humidity, new spools in the Filament Manager …) and, under *Notification targets per type*, send any type to its own notify services (another phone, Telegram …); a type left empty goes to the mobile notifications. The optional *Print finished* notification (off by default) tells you the grams, the time, how much each spool used and has left, and the cost. The not enough filament warning also shows the expected cost of the print.
+- **Notifications your way.** In the options, choose which notifications you get (running low, not enough filament for a print, spool empty, spool in the AMS, drying, humidity, new spools in the Filament Manager …) and, under *Notification targets per type*, send any type to its own notify actions or notify entities (another phone, a Telegram bot chat …); a type left empty goes to the mobile notifications. The optional *Print finished* notification (off by default) tells you the grams, the time, how much each spool used and has left, and the cost. The not enough filament warning also shows the expected cost of the print.
 - **Export and import.** Save the whole inventory as a CSV file, or fill it from a CSV file (Excel, LibreOffice, Google Sheets). Spools whose code is already in stock are updated.
 
 ### Supported printers
@@ -254,10 +254,10 @@ On the shelf, **Group by → Brand + type** puts the spools into groups like *Ba
 
 ## Notifications
 
-Notifications go to the Home Assistant notification list (*Notifications in Home Assistant*) and to the notify services under *Mobile notifications*. In the options you choose:
+Notifications go to the Home Assistant notification list (*Notifications in Home Assistant*) and to the targets under *Mobile notifications*. A target is a notify action (`notify.mobile_app_…` and others) or a notify entity (a Telegram bot chat, or another integration that creates one). Entities get plain text, without buttons. In the options you choose:
 
 - **Notifications to send**: each type on or off. Running low, Not enough filament for a print, Spool is empty, Filament use not assigned, Spool in the AMS (unknown or assigned automatically), Time to dry filament, Humidity is high, New spools in the Filament Manager, Maintenance is due, Stock check, and **Print finished** and **Monthly summary**, which are off until you turn them on.
-- **Notification targets per type** (a folded section): pick notify services for a type to send it somewhere else, for example low stock to the whole family or *Print finished* to Telegram. A type left empty uses *Mobile notifications*.
+- **Notification targets per type** (a folded section): pick notify actions or entities for a type to send it somewhere else, for example low stock to the whole family or *Print finished* to a Telegram chat. A type left empty uses *Mobile notifications*.
 
 What they tell you:
 

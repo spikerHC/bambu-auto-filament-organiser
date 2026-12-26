@@ -75,7 +75,7 @@
         },
         "data_description": {
           "low_threshold": "Gramele totale ale unei culori (toate bobinele cu același material, culoare și finisaj) la care primiți o avertizare.",
-          "notify_targets": "Servicii de notificare ale aplicației Home Assistant de pe telefon, de ex. mobile_app_iphone.",
+          "notify_targets": "Unde ajung notificările: în aplicația Home Assistant de pe telefon, de ex. mobile_app_iphone, sau la o entitate notify, cum ar fi un chat Telegram. Entitățile notify primesc text simplu, fără butoane.",
           "persistent_notification": "Afișează avertizările în lista de notificări din Home Assistant.",
           "notify_kinds": "Alegeți notificările dorite. Imprimare terminată este oprită până o porniți.",
           "auto_assign": "Când AMS raportează un filament care se potrivește clar cu o bobină din stoc, pune singur acea bobină în slot.",
@@ -97,7 +97,7 @@
         "sections": {
           "notify_by_kind": {
             "name": "Destinatari notificări pe tip",
-            "description": "Lăsați un tip gol ca să ajungă la notificările mobile de mai sus. Alegeți alte servicii notify ca să trimiteți acel tip în altă parte.",
+            "description": "Lăsați un tip gol ca să ajungă la notificările mobile de mai sus. Alegeți alte servicii sau entități notify ca să trimiteți acel tip în altă parte.",
             "data": {
               "low": "Filamentul se termină",
               "not_enough": "Filament insuficient pentru o imprimare",

@@ -75,7 +75,7 @@
         },
         "data_description": {
           "low_threshold": "Ukupni grami jedne boje (svi kalemovi istog materijala, boje i površine) pri kojima dobijate upozorenje.",
-          "notify_targets": "Usluge obaveštenja aplikacije Home Assistant na vašem telefonu, npr. mobile_app_iphone.",
+          "notify_targets": "Kuda idu obaveštenja: u aplikaciju Home Assistant na vašem telefonu, npr. mobile_app_iphone, ili na entitet za obaveštenja, na primer Telegram čet. Entiteti za obaveštenja dobijaju običan tekst bez dugmadi.",
           "persistent_notification": "Prikaži upozorenja na listi obaveštenja Home Assistant-a.",
           "notify_kinds": "Izaberite obaveštenja koja želite. Štampa završena je isključena dok je ne uključite.",
           "auto_assign": "Kada AMS prijavi filament koji jasno odgovara jednom kalemu na zalihi, taj kalem se sam stavlja u slot.",
@@ -97,7 +97,7 @@
         "sections": {
           "notify_by_kind": {
             "name": "Odredišta obaveštenja po vrsti",
-            "description": "Ostavite vrstu praznom da ide na mobilna obaveštenja iznad. Izaberite druge usluge obaveštenja da tu vrstu pošaljete negde drugde.",
+            "description": "Ostavite vrstu praznom da ide na mobilna obaveštenja iznad. Izaberite druge usluge ili entitete za obaveštenja da tu vrstu pošaljete negde drugde.",
             "data": {
               "low": "Filament je pri kraju",
               "not_enough": "Nedovoljno filamenta za štampu",

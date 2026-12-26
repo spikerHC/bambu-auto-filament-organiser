@@ -12,6 +12,19 @@ from xml.etree import ElementTree
 
 from .const import BRANDS, COLOR_MATCH, DEFAULT_TARES, EXT, GENERIC_TARE, UNASSIGNED
 
+# ---------------------------------------------------------------- notification texts
+
+_TELEGRAM_SPECIAL = {"markdown": r"_*`[", "markdownv2": r"\_*[]()~`>#+-=|{}.!"}
+
+
+def telegram_escape(value: str, mode: str) -> str:
+    """Text shown literally by a Telegram bot in this parse mode (an unpaired _ of 'vase_v2' makes Telegram refuse the message)."""
+    if mode == "html":
+        return value.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+    special = _TELEGRAM_SPECIAL.get(mode, "")
+    return "".join(f"\\{c}" if c in special else c for c in value)
+
+
 # ---------------------------------------------------------------- numbers / colours
 
 

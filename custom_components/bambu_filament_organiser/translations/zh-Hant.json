@@ -75,7 +75,7 @@
         },
         "data_description": {
           "low_threshold": "某一顏色（相同材料、顏色與表面的所有料盤）的總克數低於此值時發出提醒。",
-          "notify_targets": "手機上 Home Assistant App 的通知服務，例如 mobile_app_iphone。",
+          "notify_targets": "通知的傳送目標：手機上的 Home Assistant App（例如 mobile_app_iphone），或通知實體（如 Telegram 聊天）。通知實體只會收到不含按鈕的純文字。",
           "persistent_notification": "在 Home Assistant 通知清單中顯示警告。",
           "notify_kinds": "選擇需要的通知。「列印完成」預設關閉，需手動開啟。",
           "auto_assign": "當 AMS 回報的線材明確符合庫存中的某一個料盤時，自動將該料盤放入槽位。",
@@ -97,7 +97,7 @@
         "sections": {
           "notify_by_kind": {
             "name": "各類型的通知目標",
-            "description": "類型留空則傳送到上方的行動裝置通知。選擇其他通知服務可將該類型傳送到別處。",
+            "description": "類型留空則傳送到上方的行動裝置通知。選擇其他通知服務或實體可將該類型傳送到別處。",
             "data": {
               "low": "線材即將用完",
               "not_enough": "線材不足以完成列印",

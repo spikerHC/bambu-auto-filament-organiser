@@ -75,7 +75,7 @@
         },
         "data_description": {
           "low_threshold": "Ühe värvi grammid kokku (kõik sama materjali, värvi ja pinnaga poolid), mille juures saate hoiatuse.",
-          "notify_targets": "Teie telefoni Home Assistanti rakenduse teavitusteenused, nt mobile_app_iphone.",
+          "notify_targets": "Kuhu teavitused saadetakse: teie telefoni Home Assistanti rakendusse, nt mobile_app_iphone, või teavitusolemile, näiteks Telegrami vestlusse. Teavitusolemid saavad lihtteksti ilma nuppudeta.",
           "persistent_notification": "Näita hoiatusi Home Assistanti teavituste loendis.",
           "notify_kinds": "Valige soovitud teavitused. „Print valmis“ on välja lülitatud, kuni selle sisse lülitate.",
           "auto_assign": "Kui AMS teatab filamendist, mis sobib selgelt ühe laos oleva pooliga, pannakse see pool ise pessa.",
@@ -97,7 +97,7 @@
         "sections": {
           "notify_by_kind": {
             "name": "Teavituste sihtkohad tüübi järgi",
-            "description": "Jätke tüüp tühjaks, et see läheks ülaltoodud mobiiliteavitustesse. Valige muud teavitusteenused, et saata see tüüp mujale.",
+            "description": "Jätke tüüp tühjaks, et see läheks ülaltoodud mobiiliteavitustesse. Valige muud teavitusteenused või -olemid, et saata see tüüp mujale.",
             "data": {
               "low": "Filament saab otsa",
               "not_enough": "Prindiks pole piisavalt filamenti",

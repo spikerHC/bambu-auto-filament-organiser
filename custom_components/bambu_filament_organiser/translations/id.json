@@ -75,7 +75,7 @@
         },
         "data_description": {
           "low_threshold": "Total gram satu warna (semua spool dengan bahan, warna, dan permukaan yang sama) saat Anda mendapat peringatan.",
-          "notify_targets": "Layanan notifikasi aplikasi Home Assistant di ponsel Anda, mis. mobile_app_iphone.",
+          "notify_targets": "Tujuan notifikasi: aplikasi Home Assistant di ponsel Anda, mis. mobile_app_iphone, atau entitas notifikasi seperti obrolan Telegram. Entitas notifikasi menerima teks biasa tanpa tombol.",
           "persistent_notification": "Tampilkan peringatan di daftar notifikasi Home Assistant.",
           "notify_kinds": "Pilih notifikasi yang Anda inginkan. Cetak selesai nonaktif sampai Anda menyalakannya.",
           "auto_assign": "Saat AMS melaporkan filamen yang jelas cocok dengan satu spool di stok, spool itu otomatis dimasukkan ke slot.",
@@ -97,7 +97,7 @@
         "sections": {
           "notify_by_kind": {
             "name": "Tujuan notifikasi per jenis",
-            "description": "Biarkan jenis kosong agar dikirim ke notifikasi seluler di atas. Pilih layanan notifikasi lain untuk mengirim jenis itu ke tempat lain.",
+            "description": "Biarkan jenis kosong agar dikirim ke notifikasi seluler di atas. Pilih layanan atau entitas notifikasi lain untuk mengirim jenis itu ke tempat lain.",
             "data": {
               "low": "Filamen hampir habis",
               "not_enough": "Filamen tidak cukup untuk cetakan",

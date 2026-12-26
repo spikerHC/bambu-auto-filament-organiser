@@ -75,7 +75,7 @@
         },
         "data_description": {
           "low_threshold": "Bendras vienos spalvos gramų kiekis (visos tos pačios medžiagos, spalvos ir paviršiaus ritės), kuriam esant gaunate įspėjimą.",
-          "notify_targets": "Home Assistant programėlės jūsų telefone pranešimų paslaugos, pvz., mobile_app_iphone.",
+          "notify_targets": "Kur siunčiami pranešimai: į Home Assistant programėlę jūsų telefone, pvz., mobile_app_iphone, arba į pranešimų objektą, pavyzdžiui, „Telegram“ pokalbį. Pranešimų objektai gauna paprastą tekstą be mygtukų.",
           "persistent_notification": "Rodyti įspėjimus Home Assistant pranešimų sąraše.",
           "notify_kinds": "Pasirinkite norimus pranešimus. „Spausdinimas baigtas“ išjungtas, kol jo neįjungsite.",
           "auto_assign": "Kai AMS praneša apie giją, kuri aiškiai atitinka vieną atsargose esančią ritę, ta ritė pati įdedama į lizdą.",
@@ -97,7 +97,7 @@
         "sections": {
           "notify_by_kind": {
             "name": "Pranešimų gavėjai pagal tipą",
-            "description": "Palikite tipą tuščią, kad jis būtų siunčiamas į mobiliuosius pranešimus aukščiau. Pasirinkite kitas pranešimų paslaugas, kad tą tipą siųstumėte kitur.",
+            "description": "Palikite tipą tuščią, kad jis būtų siunčiamas į mobiliuosius pranešimus aukščiau. Pasirinkite kitas pranešimų paslaugas ar objektus, kad tą tipą siųstumėte kitur.",
             "data": {
               "low": "Gija baigiasi",
               "not_enough": "Nepakanka gijos spaudiniui",

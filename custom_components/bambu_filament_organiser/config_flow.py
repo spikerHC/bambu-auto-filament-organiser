@@ -10,7 +10,7 @@ import voluptuous as vol
 from homeassistant.config_entries import ConfigEntry, ConfigFlow, ConfigFlowResult, OptionsFlow
 from homeassistant.core import callback
 from homeassistant.data_entry_flow import section
-from homeassistant.helpers import selector
+from homeassistant.helpers import entity_registry as er, selector
 
 from .const import (
     CONF_AUTO_ASSIGN,
@@ -223,6 +223,17 @@ class FilamentOrganiserOptionsFlow(OptionsFlow):
     def _folder_ok(self, folder: str) -> bool:
         return os.path.isdir(folder) and self.hass.config.is_allowed_path(folder)
 
+    def _notify_entities(self, services: dict) -> dict[str, str]:
+        """{entity_id: label} of the notify entities to offer, sorted by label. Left out: phones (their mobile_app_*
+        action has buttons) and names that are also an action (the action wins)."""
+        registry = er.async_get(self.hass)
+        out: dict[str, str] = {}
+        for state in self.hass.states.async_all("notify"):
+            registered = registry.async_get(state.entity_id)
+            if (registered is None or registered.platform != "mobile_app") and state.object_id not in services:
+                out[state.entity_id] = f"{state.name} ({state.entity_id})"
+        return dict(sorted(out.items(), key=lambda item: item[1].casefold()))
+
     async def async_step_init(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         errors: dict[str, str] = {}
         if user_input is not None:
@@ -235,23 +246,18 @@ class FilamentOrganiserOptionsFlow(OptionsFlow):
         opts = {**_default_options(), **self.config_entry.options, **(user_input or {})}
         currency = self.hass.config.currency or "EUR"
         services = self.hass.services.async_services().get("notify", {})
-        targets = sorted(s for s in services if s not in ("notify", "persistent_notification", "send_message"))
-        # mobile app targets first, they are what people want
-        targets.sort(key=lambda s: (not s.startswith("mobile_app_"), s))
-        current = [t for t in opts[CONF_NOTIFY_TARGETS] if t in targets] + [
-            t for t in opts[CONF_NOTIFY_TARGETS] if t not in targets
-        ]
-        all_targets = sorted(set(targets) | set(current), key=lambda s: (not s.startswith("mobile_app_"), s))
+        targets = [s for s in services if s not in ("notify", "persistent_notification", "send_message")]
+        entities = self._notify_entities(services)
+        current = list(opts[CONF_NOTIFY_TARGETS])
         by_kind = opts.get(CONF_NOTIFY_BY_KIND) or {}
 
         def target_select(chosen: list[str]) -> selector.SelectSelector:
+            # mobile app targets first, they are what people want; then other actions, then entities
+            names = sorted((set(targets) | set(current) | set(chosen)) - set(entities), key=lambda s: (not s.startswith("mobile_app_"), s))
+            options = [selector.SelectOptionDict(value=s, label=s) for s in names]
+            options += [selector.SelectOptionDict(value=e, label=label) for e, label in entities.items()]
             return selector.SelectSelector(
-                selector.SelectSelectorConfig(
-                    options=sorted(set(all_targets) | set(chosen), key=lambda s: (not s.startswith("mobile_app_"), s)),
-                    multiple=True,
-                    custom_value=True,
-                    mode=selector.SelectSelectorMode.DROPDOWN,
-                )
+                selector.SelectSelectorConfig(options=options, multiple=True, custom_value=True, mode=selector.SelectSelectorMode.DROPDOWN)
             )
 
         schema = vol.Schema(
@@ -259,14 +265,7 @@ class FilamentOrganiserOptionsFlow(OptionsFlow):
                 vol.Required(CONF_LOW_THRESHOLD, default=opts[CONF_LOW_THRESHOLD]): selector.NumberSelector(
                     selector.NumberSelectorConfig(min=0, max=5000, step=10, unit_of_measurement="g", mode=selector.NumberSelectorMode.BOX)
                 ),
-                vol.Optional(CONF_NOTIFY_TARGETS, default=current): selector.SelectSelector(
-                    selector.SelectSelectorConfig(
-                        options=sorted(set(targets) | set(current), key=lambda s: (not s.startswith("mobile_app_"), s)),
-                        multiple=True,
-                        custom_value=True,
-                        mode=selector.SelectSelectorMode.DROPDOWN,
-                    )
-                ),
+                vol.Optional(CONF_NOTIFY_TARGETS, default=current): target_select(current),
                 vol.Required(CONF_PERSISTENT, default=opts[CONF_PERSISTENT]): selector.BooleanSelector(),
                 vol.Optional(CONF_NOTIFY_KINDS, default=[k for k in opts[CONF_NOTIFY_KINDS] if k in NOTIFY_KINDS]): selector.SelectSelector(
                     selector.SelectSelectorConfig(

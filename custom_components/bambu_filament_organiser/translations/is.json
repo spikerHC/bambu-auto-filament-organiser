@@ -75,7 +75,7 @@
         },
         "data_description": {
           "low_threshold": "Heildargrömm eins litar (öll kefli með sama efni, lit og áferð) þegar þú færð viðvörun.",
-          "notify_targets": "Tilkynningaþjónustur Home Assistant-forritsins í símanum þínum, t.d. mobile_app_iphone.",
+          "notify_targets": "Hvert tilkynningar fara: í Home Assistant-forritið í símanum þínum, t.d. mobile_app_iphone, eða í notify-einingu, til dæmis Telegram-spjall. Notify-einingar fá hreinan texta án hnappa.",
           "persistent_notification": "Sýna viðvaranir á tilkynningalista Home Assistant.",
           "notify_kinds": "Veldu tilkynningarnar sem þú vilt fá. Prentun lokið er slökkt þar til þú kveikir á henni.",
           "auto_assign": "Þegar AMS tilkynnir filament sem passar greinilega við eitt kefli á lager er það kefli sett sjálfkrafa í hólfið.",
@@ -97,7 +97,7 @@
         "sections": {
           "notify_by_kind": {
             "name": "Viðtakendur tilkynninga eftir tegund",
-            "description": "Skildu tegund eftir auða til að senda hana í farsímatilkynningarnar hér að ofan. Veldu aðrar notify-þjónustur til að senda tegundina annað.",
+            "description": "Skildu tegund eftir auða til að senda hana í farsímatilkynningarnar hér að ofan. Veldu aðrar notify-þjónustur eða -einingar til að senda tegundina annað.",
             "data": {
               "low": "Filament að klárast",
               "not_enough": "Ekki nóg filament fyrir prentun",

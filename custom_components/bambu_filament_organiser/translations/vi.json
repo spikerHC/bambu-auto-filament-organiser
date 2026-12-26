@@ -75,7 +75,7 @@
         },
         "data_description": {
           "low_threshold": "Tổng số gam của một màu (mọi cuộn cùng vật liệu, màu và bề mặt) mà khi đạt tới bạn sẽ nhận cảnh báo.",
-          "notify_targets": "Dịch vụ thông báo của ứng dụng Home Assistant trên điện thoại, ví dụ mobile_app_iphone.",
+          "notify_targets": "Nơi nhận thông báo: ứng dụng Home Assistant trên điện thoại, ví dụ mobile_app_iphone, hoặc một thực thể thông báo như cuộc trò chuyện Telegram. Thực thể thông báo nhận văn bản thuần, không có nút.",
           "persistent_notification": "Hiển thị cảnh báo trong danh sách thông báo của Home Assistant.",
           "notify_kinds": "Chọn các thông báo bạn muốn. In xong sẽ tắt cho đến khi bạn bật.",
           "auto_assign": "Khi AMS báo một sợi nhựa khớp rõ ràng với một cuộn trong kho, cuộn đó sẽ tự được đặt vào khe.",
@@ -97,7 +97,7 @@
         "sections": {
           "notify_by_kind": {
             "name": "Đích thông báo theo loại",
-            "description": "Để trống một loại để gửi tới thông báo di động ở trên. Chọn dịch vụ thông báo khác để gửi loại đó đi nơi khác.",
+            "description": "Để trống một loại để gửi tới thông báo di động ở trên. Chọn dịch vụ hoặc thực thể thông báo khác để gửi loại đó đi nơi khác.",
             "data": {
               "low": "Sợi nhựa sắp hết",
               "not_enough": "Không đủ sợi nhựa cho lần in",

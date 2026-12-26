@@ -75,7 +75,7 @@
         },
         "data_description": {
           "low_threshold": "Suma gramów jednego koloru (wszystkie szpule z tym samym materiałem, kolorem i wykończeniem), przy której pojawi się ostrzeżenie.",
-          "notify_targets": "Usługi notify aplikacji Home Assistant w telefonie, np. mobile_app_iphone.",
+          "notify_targets": "Dokąd trafiają powiadomienia: do aplikacji Home Assistant w telefonie, np. mobile_app_iphone, lub do encji notify, na przykład czatu w Telegramie. Encje notify dostają zwykły tekst bez przycisków.",
           "persistent_notification": "Pokazuj ostrzeżenia na liście powiadomień Home Assistant.",
           "notify_kinds": "Wybierz powiadomienia, które chcesz dostawać. Wydruk zakończony jest wyłączony, dopóki go nie włączysz.",
           "auto_assign": "Gdy AMS zgłasza filament, który wyraźnie pasuje do jednej szpuli z magazynu, sam wstawi ją do slotu.",
@@ -97,7 +97,7 @@
         "sections": {
           "notify_by_kind": {
             "name": "Odbiorcy powiadomień według typu",
-            "description": "Zostaw typ pusty, a trafi do powiadomień mobilnych powyżej. Wybierz inne usługi notify, aby wysłać ten typ gdzie indziej.",
+            "description": "Zostaw typ pusty, a trafi do powiadomień mobilnych powyżej. Wybierz inne usługi lub encje notify, aby wysłać ten typ gdzie indziej.",
             "data": {
               "low": "Filament się kończy",
               "not_enough": "Za mało filamentu na wydruk",

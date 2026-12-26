@@ -75,7 +75,7 @@
         },
         "data_description": {
           "low_threshold": "Ukupni grami jedne boje (svi koluti istog materijala, boje i površine) pri kojima dobivate upozorenje.",
-          "notify_targets": "Usluge obavijesti aplikacije Home Assistant na vašem telefonu, npr. mobile_app_iphone.",
+          "notify_targets": "Kamo idu obavijesti: u aplikaciju Home Assistant na vašem telefonu, npr. mobile_app_iphone, ili na entitet za obavijesti, primjerice Telegram chat. Entiteti za obavijesti primaju običan tekst bez gumba.",
           "persistent_notification": "Prikaži upozorenja na popisu obavijesti Home Assistanta.",
           "notify_kinds": "Odaberite obavijesti koje želite. Ispis završen je isključen dok ga ne uključite.",
           "auto_assign": "Kad AMS prijavi filament koji jasno odgovara jednom kolutu na zalihi, taj se kolut sam stavlja u utor.",
@@ -97,7 +97,7 @@
         "sections": {
           "notify_by_kind": {
             "name": "Odredišta obavijesti po vrsti",
-            "description": "Ostavite vrstu praznom da se šalje na mobilne obavijesti iznad. Odaberite druge usluge obavijesti da tu vrstu pošaljete negdje drugdje.",
+            "description": "Ostavite vrstu praznom da se šalje na mobilne obavijesti iznad. Odaberite druge usluge ili entitete za obavijesti da tu vrstu pošaljete negdje drugdje.",
             "data": {
               "low": "Filament ponestaje",
               "not_enough": "Nedovoljno filamenta za ispis",

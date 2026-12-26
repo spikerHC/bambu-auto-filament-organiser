@@ -75,7 +75,7 @@
         },
         "data_description": {
           "low_threshold": "Egy szín összes grammja (azonos anyagú, színű és felületű orsók együtt), amelynél figyelmeztetést kap.",
-          "notify_targets": "A telefonján lévő Home Assistant alkalmazás értesítési szolgáltatásai, pl. mobile_app_iphone.",
+          "notify_targets": "Hová mennek az értesítések: a telefonján lévő Home Assistant alkalmazásba, pl. mobile_app_iphone, vagy egy értesítési entitásba, például egy Telegram-csevegésbe. Az értesítési entitások egyszerű szöveget kapnak gombok nélkül.",
           "persistent_notification": "Figyelmeztetések megjelenítése a Home Assistant értesítési listájában.",
           "notify_kinds": "Válassza ki a kívánt értesítéseket. A Nyomtatás kész ki van kapcsolva, amíg be nem kapcsolja.",
           "auto_assign": "Ha az AMS olyan filamentet jelez, amely egyértelműen egy raktári orsónak felel meg, az az orsó magától a helyre kerül.",
@@ -97,7 +97,7 @@
         "sections": {
           "notify_by_kind": {
             "name": "Értesítési célok típusonként",
-            "description": "Hagyja üresen a típust, ha a fenti mobil értesítésekre kell mennie. Válasszon más értesítési szolgáltatást, ha a típust máshová küldené.",
+            "description": "Hagyja üresen a típust, ha a fenti mobil értesítésekre kell mennie. Válasszon más értesítési szolgáltatást vagy entitást, ha a típust máshová küldené.",
             "data": {
               "low": "Fogy a filament",
               "not_enough": "Nincs elég filament a nyomtatáshoz",
