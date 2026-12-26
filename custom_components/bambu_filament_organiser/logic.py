@@ -7,7 +7,7 @@ import re
 import time
 import unicodedata
 import zipfile
-from typing import Any
+from typing import Any, Iterable
 from xml.etree import ElementTree
 
 from .const import BRANDS, COLOR_MATCH, DEFAULT_TARES, EXT, GENERIC_TARE, UNASSIGNED
@@ -444,6 +444,31 @@ def brand_abbr(brand: Any, custom: dict[str, str] | None = None) -> str:
         if k.lower() == low and v:
             return str(v)
     return _BRANDS_LOWER.get(low) or auto_abbr(name)
+
+
+def brand_spelling(brand: Any, known: Iterable[str]) -> str:
+    """The brand as the first name in `known` spells it (case ignored), else as given, stripped."""
+    name = str(brand or "").strip()
+    low = name.lower()
+    return next((k for k in known if k.lower() == low), name)
+
+
+def unify_brands(spools: Iterable[dict], templates: Iterable[dict], known: Iterable[str]) -> int:
+    """One spelling per brand: that of `known`, else of the first spool. Returns the number of brands changed."""
+    spellings: dict[str, str] = {}
+    for name in known:
+        spellings.setdefault(name.strip().lower(), name.strip())
+    changed = 0
+    for item in [*spools, *templates]:
+        brand = item.get("brand")
+        if not brand:
+            continue
+        name = str(brand).strip()
+        name = spellings.setdefault(name.lower(), name)
+        if name != brand:
+            item["brand"] = name
+            changed += 1
+    return changed
 
 
 def valid_abbr(value: Any) -> str | None:

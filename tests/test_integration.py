@@ -495,6 +495,72 @@ async def test_cover_image_optional_and_added_on_next_start(hass: HomeAssistant,
     assert entry.runtime_data.snapshot_for_panel()["printer"]["entities"]["cover_image"] == cover
 
 
+async def test_filament_manager_brand_spelling(hass: HomeAssistant, bambu) -> None:
+    """Issue #45: the vendor's "eSUN" is the known brand "eSun"."""
+    from homeassistant.helpers import entity_registry as er
+
+    entry = await setup(hass, bambu)
+    mgr = entry.runtime_data
+    er.async_get(hass).async_get_or_create(
+        "sensor", "bambu_lab", "filament_inventory_me_filament_inventory", config_entry=bambu, suggested_object_id="filament_inventory"
+    )
+    ours = (await svc(hass, "add_spool", {"brand": "eSun", "material": "PLA", "color_name": "Black", "color": "#000000"}, True))["spool"]
+    fm = [{"id": "e1", "vendor": "eSUN", "name": "PLA+", "type": "PLA", "color": "FF0000FF", "remaining_g": 1000, "total_g": 1000, "rfid": ""}]
+    hass.states.async_set("sensor.filament_inventory", "1", {"spools": fm})
+    await svc(hass, "filament_manager_import", {"add": ["e1"]}, response=True)
+    new = next(s for s in mgr.spools() if s.get("fm_id") == "e1")
+    assert new["brand"] == mgr.find(ours["id"])["brand"] == "eSun"
+
+
+async def test_stored_brand_spelling_heals(hass: HomeAssistant, bambu, hass_storage) -> None:
+    hass_storage["bambu_filament_organiser"] = {
+        "version": 1,
+        "key": "bambu_filament_organiser",
+        "data": {
+            "spools": {
+                "s1": {"id": "s1", "code": "A-RED-ESU", "material": "PLA", "color_name": "Red", "brand": "eSUN", "remaining_g": 612, "net_g": 1000, "fm_id": "e1"},
+            },
+            "templates": {"t1": {"id": "t1", "name": "Red", "brand": "eSUN", "material": "PLA"}},
+            "slots": {},
+            "prints": [],
+            "tares": {},
+            "codes_v": 2,
+        },
+    }
+    entry = await setup(hass, bambu)
+    mgr = entry.runtime_data
+    spool = mgr.find("s1")
+    assert spool["brand"] == "eSun"
+    assert (spool["code"], spool["remaining_g"], spool["fm_id"]) == ("A-RED-ESU", 612, "e1")
+    assert mgr.data["templates"]["t1"]["brand"] == "eSun"
+
+
+async def test_brand_spelling_on_add_import_and_set_brand(hass: HomeAssistant, bambu) -> None:
+    entry = await setup(hass, bambu)
+    mgr = entry.runtime_data
+    added = (await svc(hass, "add_spool", {"brand": "ESUN", "material": "PLA"}, True))["spool"]
+    assert added["brand"] == "eSun"
+    await svc(hass, "import_spools", {"spools": [{"brand": "ESUN", "material": "PETG"}]}, True)
+    assert [s["brand"] for s in mgr.spools()] == ["eSun", "eSun"]
+
+    # a brand only one spool has: editing that spool corrects the spelling, another spool follows it
+    one = (await svc(hass, "add_spool", {"brand": "acme", "material": "PLA"}, True))["spool"]
+    await svc(hass, "update_spool", {"spool": one["id"], "brand": "Acme"})
+    assert mgr.find(one["id"])["brand"] == "Acme"
+    two = (await svc(hass, "add_spool", {"brand": "ACME", "material": "PLA"}, True))["spool"]
+    assert two["brand"] == "Acme"
+
+    # an own brand's spelling is used, and changing it renames its spools and templates
+    await svc(hass, "set_brand", {"brand": "Moja Firma"}, True)
+    mine = (await svc(hass, "add_spool", {"brand": "moja firma", "material": "PLA"}, True))["spool"]
+    assert mine["brand"] == "Moja Firma"
+    await svc(hass, "save_template", {"name": "Mine", "brand": "MOJA FIRMA", "material": "PLA"}, True)
+    code = mine["code"]
+    await svc(hass, "set_brand", {"brand": "Moja FIRMA"}, True)
+    assert (mgr.find(mine["id"])["brand"], mgr.find(mine["id"])["code"]) == ("Moja FIRMA", code)
+    assert [t["brand"] for t in mgr.data["templates"].values()] == ["Moja FIRMA"]
+
+
 async def test_discovery_big_printers(hass: HomeAssistant) -> None:
     """Two AMS, an AMS HT, an AMS 3H rack and two external spools are numbered like the printer."""
     from homeassistant.helpers import device_registry as dr, entity_registry as er
