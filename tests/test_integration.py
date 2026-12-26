@@ -7,7 +7,7 @@ from datetime import timedelta
 from unittest.mock import patch
 
 import pytest
-from pytest_homeassistant_custom_component.common import MockConfigEntry
+from pytest_homeassistant_custom_component.common import MockConfigEntry, async_fire_time_changed
 
 from homeassistant import config_entries
 from homeassistant.components.notify import NotifyEntity, NotifyEntityFeature
@@ -2601,3 +2601,134 @@ async def test_options_flow_offers_notify_entities(hass: HomeAssistant, bambu) -
     )
     assert result["type"] is FlowResultType.CREATE_ENTRY
     assert result["data"]["notify_targets"] == ["notify.my_chat"] and result["data"]["notify_by_kind"]["dry"] == ["notify.my_chat"]
+
+
+def unread_tray(hass, n, active=False):
+    """A loaded spool whose filament ha-bambulab does not know (yet)."""
+    hass.states.async_set(
+        P + f"ams_1_zasobnik_{n}",
+        "?",
+        {"type": "?", "name": "?", "color": "#00000000", "unknown": True, "empty": False, "active": active, "remain": -1, "slot": n},
+    )
+
+
+async def unread_setup(hass: HomeAssistant, bambu, assigned=True):
+    calls = []
+
+    async def fake_notify(call):
+        calls.append(call.data)
+
+    hass.services.async_register("notify", "mobile_app_iphone", fake_notify)
+    entry = await setup(hass, bambu, {"notify_targets": ["mobile_app_iphone"]})
+    red = None
+    if assigned:
+        red = (await svc(hass, "add_spool", {"material": "PETG", "color_name": "Červená", "color": "#FF0000", "remaining_g": 700, "slot": "3"}, True))["spool"]
+        await hass.async_block_till_done()
+    calls.clear()
+    return entry, red, calls
+
+
+def warnings(calls):
+    return [c for c in calls if "#000000" in c.get("message", "")]
+
+
+async def later(hass, seconds=301):
+    async_fire_time_changed(hass, dt_util.utcnow() + timedelta(seconds=seconds))
+    await hass.async_block_till_done()
+
+
+async def test_unread_tray_read_in_time_does_not_warn(hass: HomeAssistant, bambu) -> None:
+    _entry, red, calls = await unread_setup(hass, bambu)
+    unread_tray(hass, 3)
+    await hass.async_block_till_done()
+    assert not warnings(calls)
+    assert hass.states.get("binary_sensor.filament_slot_3_check").state == "off"
+    set_tray(hass, 3, "PETG", "#FF0000FF")
+    await hass.async_block_till_done()
+    await later(hass)
+    assert not warnings(calls)
+    assert hass.states.get("binary_sensor.filament_slot_3_check").state == "off"
+    assert hass.states.get("select.filament_slot_3_spool").state.startswith(red["code"])
+
+
+async def test_unread_tray_that_stays_warns_once(hass: HomeAssistant, bambu) -> None:
+    _entry, _red, calls = await unread_setup(hass, bambu)
+    unread_tray(hass, 3)
+    await hass.async_block_till_done()
+    assert not warnings(calls)
+    await later(hass)
+    assert len(warnings(calls)) == 1, calls
+    assert hass.states.get("binary_sensor.filament_slot_3_check").state == "on"
+    unread_tray(hass, 3, active=True)
+    await hass.async_block_till_done()
+    await later(hass, 700)
+    assert len(warnings(calls)) == 1
+    assert hass.states.get("binary_sensor.filament_slot_3_check").state == "on"
+    # there is nothing to create a spool from
+    assert not any("|new|" in a["action"] for a in (warnings(calls)[0].get("data") or {}).get("actions", []))
+
+
+async def test_unread_spool_without_inventory_warns_later(hass: HomeAssistant, bambu) -> None:
+    _entry, _red, calls = await unread_setup(hass, bambu, assigned=False)
+    unread_tray(hass, 4)
+    await hass.async_block_till_done()
+    assert not warnings(calls)
+    assert hass.states.get("binary_sensor.filament_slot_4_check").state == "off"
+    await later(hass)
+    assert len(warnings(calls)) == 1, calls
+    assert hass.states.get("binary_sensor.filament_slot_4_check").state == "on"
+
+
+@pytest.mark.parametrize("how", ["assign", "add_spool", "update_spool"])
+async def test_unread_tray_confirmed_by_the_user(hass: HomeAssistant, bambu, how) -> None:
+    _entry, _red, calls = await unread_setup(hass, bambu, assigned=False)
+    unread_tray(hass, 3)
+    await hass.async_block_till_done()
+    spool = {"material": "PLA", "color_name": "Modrá", "color": "#0000FF", "remaining_g": 500}
+    if how == "add_spool":
+        await svc(hass, "add_spool", {**spool, "slot": "3"})
+    else:
+        sid = (await svc(hass, "add_spool", spool, True))["spool"]["id"]
+        if how == "assign":
+            await hass.services.async_call(
+                "select", "select_option",
+                {"entity_id": "select.filament_slot_3_spool", "option": next(o for o in hass.states.get("select.filament_slot_3_spool").attributes["options"] if "Modrá" in o)},
+                blocking=True,
+            )
+        else:
+            await svc(hass, "update_spool", {"spool": sid, "slot": "3"})
+    await hass.async_block_till_done()
+    await later(hass)
+    assert not warnings(calls), calls
+    assert hass.states.get("binary_sensor.filament_slot_3_check").state == "off"
+    # the printer comes back with the same unread tray
+    hass.states.async_set(P + "ams_1_zasobnik_3", "unavailable")
+    await hass.async_block_till_done()
+    unread_tray(hass, 3)
+    await hass.async_block_till_done()
+    await later(hass, 700)
+    assert not warnings(calls), calls
+    assert hass.states.get("binary_sensor.filament_slot_3_check").state == "off"
+
+
+async def test_unread_tray_then_another_filament_warns_at_once(hass: HomeAssistant, bambu) -> None:
+    _entry, _red, calls = await unread_setup(hass, bambu)
+    unread_tray(hass, 3)
+    await hass.async_block_till_done()
+    set_tray(hass, 3, "ABS", "#0000FFFF")
+    await hass.async_block_till_done()
+    assert len([c for c in calls if "ABS" in c.get("message", "")]) == 1, calls
+    n = len(calls)
+    await later(hass)
+    assert len(calls) == n
+    assert hass.states.get("binary_sensor.filament_slot_3_check").state == "on"
+
+
+async def test_unread_tray_timer_ends_with_unload(hass: HomeAssistant, bambu) -> None:
+    entry, _red, calls = await unread_setup(hass, bambu)
+    unread_tray(hass, 3)
+    await hass.async_block_till_done()
+    assert await hass.config_entries.async_unload(entry.entry_id)
+    await hass.async_block_till_done()
+    await later(hass)
+    assert not warnings(calls)
