@@ -10,7 +10,7 @@ from copy import deepcopy
 import logging
 import re
 import time
-from typing import Any
+from typing import Any, Callable
 import uuid
 
 from homeassistant.components import persistent_notification
@@ -102,6 +102,8 @@ FM_ACTION = "BFOFM"
 ACT = "BFOACT"  # buttons on phone notifications: BFOACT|assign|entry|slot|spool, BFOACT|ordered|key, BFOACT|snooze|key
 SNOOZE_S = 24 * 3600
 PAST_DAYS = 3  # prints this old that used a slot without a spool are offered to the spool put into it later
+UNREAD = "?"  # ha-bambulab's tray type for a loaded spool it knows nothing about (yet)
+UNREAD_WAIT = 300  # seconds the tray may stay like that (RFID being read, printer booting) before it is warned about
 BACKUP_VERSION = 1
 BACKUP_KEEP = 7
 BACKUP_HOUR = 3
@@ -681,6 +683,8 @@ class Inventory:
                 if spool_id and spool_id not in self.data["spools"]:
                     m.data["slots"][slot] = None
             m.mismatch = {}
+            for slot in list(m._unread):
+                m._cancel_unread(slot)
             for slot in m.slots:
                 m._check_tray(slot, notify=False)
             m._save_own()
@@ -726,6 +730,7 @@ class FilamentManager:
         self._store: Store = Store(hass, STORAGE_VERSION, f"{STORAGE_KEY}.{entry.entry_id}")
         self.data: PrinterData = PrinterData({}, _empty_data())
         self.mismatch: dict[str, dict] = {}
+        self._unread: dict[str, Callable[[], None]] = {}  # slot -> cancel of the wait for an unread tray
         self._unsubs: list = []
         entities: dict[str, str] = dict(entry.data.get(CONF_ENTITIES, {}))
         shown = DISPLAY_ROLES + IMAGE_ROLES
@@ -1201,6 +1206,8 @@ class FilamentManager:
         for unsub in self._unsubs:
             unsub()
         self._unsubs.clear()
+        for slot in list(self._unread):
+            self._cancel_unread(slot)
         self.inv.remove(self)
         await self._store.async_save(self.data.own())
         await self.inv.store.async_save(self.inv.data)
@@ -2180,10 +2187,35 @@ class FilamentManager:
             "tag": logic.rfid_id(a.get("tray_uuid"), a.get("tag_uid")),
         }
 
-    def _check_tray(self, slot: str, notify: bool) -> None:
+    def _cancel_unread(self, slot: str) -> None:
+        if cancel := self._unread.pop(slot, None):
+            cancel()
+
+    def _wait_unread(self, slot: str) -> None:
+        """Look at an unread tray again later; a wait already running is not restarted."""
+        if slot in self._unread:
+            return
+
+        @callback
+        def _waited(_now) -> None:
+            self._unread.pop(slot, None)
+            self._check_tray(slot, notify=True, waited=True)
+            self._update()
+
+        self._unread[slot] = async_call_later(self.hass, UNREAD_WAIT, _waited)
+
+    def _confirm_unread(self, slot: str, spool_id: str) -> None:
+        """The user put a spool into a slot whose tray is unread: that is what is in it."""
+        info = self.tray_info(slot)
+        if info and not info["empty"] and info["type"] == UNREAD:
+            self.data["notices"][slot] = f"seen|{spool_id}"
+
+    def _check_tray(self, slot: str, notify: bool, waited: bool = False) -> None:
         info = self.tray_info(slot)
         if info is None:
             return
+        if info["empty"] or info["type"] != UNREAD:
+            self._cancel_unread(slot)
         assigned_id = self.data["slots"].get(slot)
         spool = self.data["spools"].get(assigned_id) if assigned_id else None
         if info["empty"]:
@@ -2241,13 +2273,25 @@ class FilamentManager:
         # It becomes one when the AMS reports something else than the assigned spool, or when a
         # spool is put into the AMS while the integration is running and it is not in stock.
         problem = spool is not None or notify or self.data["notices"].get(slot) == signature
-        self.mismatch[slot] = {
+        mismatch = {
             "type": info["type"],
             "color": info["color"],
             "assigned": spool.get("code") if spool else None,
             "candidates": [c.get("code") for c in cands[:5]],
             "problem": bool(problem),
         }
+        if info["type"] == UNREAD and self.data["notices"].get(slot) != signature:
+            # usually read a moment later; warn only if it stays so and the user has not said what is in it
+            confirmed = spool is not None and self.data["notices"].get(slot) == f"seen|{assigned_id}"
+            if confirmed or not waited:
+                if notify and not confirmed:
+                    self._wait_unread(slot)
+                if spool is not None:
+                    self.mismatch.pop(slot, None)  # it says nothing against the assigned spool
+                else:
+                    self.mismatch[slot] = {**mismatch, "problem": False}
+                return
+        self.mismatch[slot] = mismatch
         if notify and self.data["notices"].get(slot) != signature:
             self.data["notices"][slot] = signature
             self._save()
@@ -2268,7 +2312,8 @@ class FilamentManager:
                 for c in cands[:2]
             ]
             # or a new spool from what the AMS reports; phones show three buttons at most
-            actions.append({"action": f"{ACT}|new|{self.entry.entry_id}|{slot}", "title": text(self.language, "act_new")})
+            if info["type"] != UNREAD:  # an unread tray gives nothing to make a spool from
+                actions.append({"action": f"{ACT}|new|{self.entry.entry_id}|{slot}", "title": text(self.language, "act_new")})
             self._notify(f"slot_{slot}", text(self.language, "unknown_title"), body, tag=True, actions=(actions + [self._open_action()])[:3])
 
     def _check_low(self) -> None:
@@ -2476,6 +2521,7 @@ class FilamentManager:
         self.data["spools"][spool["id"]] = spool
         if slot:
             self._set_slot(slot, spool["id"])
+            self._confirm_unread(slot, spool["id"])
         self._after_inventory_change()
         return spool
 
@@ -2526,6 +2572,7 @@ class FilamentManager:
                 self.inv.release(spool["id"])
             else:
                 self._set_slot(slot, spool["id"])
+                self._confirm_unread(slot, spool["id"])
         self._after_inventory_change()
         return spool
 
@@ -2545,6 +2592,8 @@ class FilamentManager:
         if spool:
             self._remember_ams(slot, spool)
         self.data["notices"].pop(slot, None)
+        if spool:
+            self._confirm_unread(slot, spool["id"])
         self._check_tray(slot, notify=False)
         if spool:
             self._offer_past(slot, spool)
