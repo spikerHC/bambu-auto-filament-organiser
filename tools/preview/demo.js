@@ -165,3 +165,26 @@ window.SAMPLES = ["vase", "pot", "ball", "box"];
   D.spools.push({...sp, id: "sub1", code: `${sp.code}-2`, remaining_g: 640, slot: null, location: "Drawer 2, dry box"});
   D.subs = {[sl]: "sub1"};
 })();
+
+// ?stock=N: a big shelf of N spools in all, to try it with many of them. Added ones (ids x0, x1 …) vary in colour, finish,
+// brand, material and grams (3–100 %) and are in no slot; every twentieth is there three times, so there are some piles
+(() => {
+  const n = +new URLSearchParams(location.search).get("stock") || 0, D = window.DATA;
+  const from = D.spools.filter(s => !s.archived), add = n - D.spools.length;
+  if (add <= 0) return;
+  const colors = [["Black", "#161616"], ["White", "#F4F4F2"], ["Red", "#C8202A"], ["Blue", "#1F5FBF"], ["Green", "#2E8B57"], ["Yellow", "#F5D328"], ["Orange", "#F07D18"], ["Purple", "#7D3C98"],
+    ["Pink", "#E86A9A"], ["Grey", "#8A8D91"], ["Brown", "#8B5A2B"], ["Sky Blue", "#5DADE2"], ["Lime", "#9ACD32"], ["Teal", "#1F8A8A"], ["Navy", "#1B2A5C"], ["Beige", "#D9C8A0"],
+    ["Gold", "#C9A43B"], ["Silver", "#C8CCD2"], ["Maroon", "#7B1E2B"], ["Magenta", "#C2257A"], ["Olive", "#6B7B2A"], ["Coral", "#F2695C"], ["Ivory", "#EFE8D2"]];
+  const brands = ["Bambu Lab", "Polymaker", "Sunlu", "Prusament", "eSun", "Elegoo", "Overture"];
+  const kinds = [["PLA", ""], ["PETG", ""], ["PLA Silk", "silk"], ["PLA", ""], ["PLA Matte", "matte"], ["PLA Marble", "marble"], ["PLA", "galaxy"], ["PLA Silk", "dual"], ["ABS", ""]];
+  for (let i = 0; i < add; i++) {
+    const k = i % 20 < 3 ? i - i % 20 : i;   // three alike in a row: a pile
+    const [color_name, color] = colors[k % colors.length], [material, finish] = kinds[k % kinds.length];
+    const net = 1000, src = from[k % from.length];
+    D.spools.push({...src, id: `x${i}`, code: `X-${String(i + 1).padStart(3, "0")}`, color, color_name, finish, colors: finish === "dual" ? colors[(k + 7) % colors.length][1] : "",
+      brand: brands[(k + Math.floor(k / colors.length)) % brands.length], material, product: "", net_g: net, remaining_g: (3 + i * 61 % 98) * net / 100, slot: null,
+      line: `${material.toUpperCase()}|${color_name.toUpperCase()}|${finish}`, empty: false, archived: false, location: "", note: ""});
+  }
+  D.summary.spools = D.spools.filter(s => !s.archived).length;
+  D.summary.total_g = Math.round(D.spools.filter(s => !s.archived).reduce((a, s) => a + s.remaining_g, 0));
+})();

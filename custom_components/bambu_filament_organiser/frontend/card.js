@@ -580,8 +580,20 @@ function reel(s, size = 96, opts = {}) {
 // turn pictures of the popped AMS spool, one per fill level (8): 8 angles (frame 7 = front view, the same as the face
 // spool), shading above gloss; a square tile covers FX_W of the face spool's width, centred at 50 % / FX_Y
 const FX_LEVELS = [.06, .15, .28, .42, .56, .7, .85, 1], FX_W = .7875, FX_Y = .523, FX_SCALE = 1.45, FX_SWING = 1100;
+// a shelf spool shows the side view: it rests near frame 1, where the tile covers FX_EW of its width, centred at FX_EX
+// (and FX_Y); it swings to the front, while an AMS spool starts there (7) and swings towards the side
+const FX_EW = .85, FX_EX = .495, FX_DELAY = 120, FX_IDLE = 15000;
+// keys of the spools that can be popped: an AMS slot id, "s:<spool id>" or "p:<pile>" on the shelf
+const fxShelf = key => /^[sp]:/.test(key);
 // loaded and decoded pictures by name, the least recently used first; only a few levels are held besides the body
 const FX_BODY = "spool-turn-body", FX_KEEP = 4, fxPics = new Map(), fxDone = new Map();
+// the decoded pictures are let go once no card has had a popped spool for a while (they come back from the browser cache)
+const fxLive = new Set();
+let fxTimer = 0;
+const fxIdle = () => {
+  clearTimeout(fxTimer);
+  fxTimer = fxLive.size ? 0 : setTimeout(() => { fxPics.clear(); fxDone.clear(); }, FX_IDLE);
+};
 const fxNames = lvl => lvl === undefined ? [FX_BODY] : [FX_BODY, `spool-turn-${lvl}`];
 // `fin`: the finish of the winding, which may need its noise tile too
 const fxReady = (lvl, fin) => fxNames(lvl).every(n => fxDone.has(n)) && (!fxNoisy(lvl, fin) || fxNoises.has(fin));
@@ -596,6 +608,7 @@ const fxLoad = n => {
     im.src = ASSET(n);
   });
   fxPics.set(n, pic);
+  fxIdle();
   const levels = [...fxPics.keys()].filter(k => k !== FX_BODY);
   if (levels.length > FX_KEEP) { fxPics.delete(levels[0]); fxDone.delete(levels[0]); }
   return pic;
@@ -632,14 +645,36 @@ const fxLinear = (ctx, w, h, deg, stops) => {
   ctx.fillRect(0, 0, w, h);
 };
 const fxOpaque = (at, c) => [at, ...rgbOf(c), 1];
-// The finish texture over one tile of `T` css px, the same as on the face spool of w × h css px (see TEX and multiTex)
-function fxTexture(ctx, fin, cs, T, w, h) {
+// one period of the silk shine [position %, grey, alpha] and the rainbow, as in TEX
+const FX_SILK = [[0, 255, 0], [5, 255, 0], [9, 255, .55], [14, 0, .22], [19, 255, 0]];
+const fxRainbow = () => [["#ff3b30", 0], ["#ff9500", .2], ["#ffcc00", .35], ["#34c759", .52], ["#0a84ff", .68], ["#5e5ce6", .82], ["#bf5af2", 1]].map(([c, at]) => fxOpaque(at, c));
+// The finish texture over one tile of `T` css px, the same as on the face spool of w × h css px (see TEX and multiTex).
+// `side`: [width, height] of a shelf spool, whose colours lie differently: stripes and slopes over its whole box
+function fxTexture(ctx, fin, cs, T, w, h, side) {
+  if (side && (MULTI[fin] || fin === "silk" || fin === "rainbow")) {
+    const [sw, sh] = side, n = cs?.length;
+    ctx.translate(T / 2 - FX_EX * sw, T / 2 - FX_Y * sh);   // the tile's place on the shelf spool
+    if (fin === "gradient") fxLinear(ctx, sw, sh, 100, cs.map((c, i) => fxOpaque((34 + i * 32 / (n - 1)) / 100, c)));
+    else if (MULTI[fin]) for (let k = 0; k * .03 < 1; k++) { ctx.fillStyle = cs[k % n]; ctx.fillRect(k * .03 * sw, 0, .03 * sw, sh); }
+    else if (fin === "rainbow") fxLinear(ctx, sw, sh, 100, fxRainbow());
+    else {
+      const stops = [];
+      for (let k = 0; k < 6; k++) for (const [at, v, al] of FX_SILK) stops.push([(k * 19 + at) / 114, v, v, v, al]);
+      const a = 104 * Math.PI / 180, x = Math.sin(a), y = -Math.cos(a), len = Math.abs(sw * x) + Math.abs(sh * y);
+      const x0 = sw / 2 - x * len / 2, y0 = sh / 2 - y * len / 2;
+      const g = ctx.createLinearGradient(x0, y0, x0 + x * len * 1.14, y0 + y * len * 1.14);
+      fxStops(g, stops);
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, sw, sh);
+    }
+    return;
+  }
   if (fxNoisy(0, fin)) {
     for (let y = 0; y < T; y += 120) for (let x = 0; x < T; x += 120) ctx.drawImage(fxNoises.get(fin), x, y, 120, 120);
   } else if (fin === "silk") {
     // one period is 19 % of the gradient line
     const stops = [];
-    for (let k = 0; k < 6; k++) for (const [at, v, al] of [[0, 255, 0], [5, 255, 0], [9, 255, .55], [14, 0, .22], [19, 255, 0]]) stops.push([(k * 19 + at) / 114, v, v, v, al]);
+    for (let k = 0; k < 6; k++) for (const [at, v, al] of FX_SILK) stops.push([(k * 19 + at) / 114, v, v, v, al]);
     const a = 104 * Math.PI / 180, x = Math.sin(a), y = -Math.cos(a), len = T * (Math.abs(x) + Math.abs(y));
     const x0 = T / 2 - x * len / 2, y0 = T / 2 - y * len / 2;
     const g = ctx.createLinearGradient(x0, y0, x0 + x * len * 1.14, y0 + y * len * 1.14);
@@ -647,7 +682,7 @@ function fxTexture(ctx, fin, cs, T, w, h) {
     ctx.fillStyle = g;
     ctx.fillRect(0, 0, T, T);
   } else if (fin === "rainbow") {
-    fxLinear(ctx, T, T, 100, [["#ff3b30", 0], ["#ff9500", .2], ["#ffcc00", .35], ["#34c759", .52], ["#0a84ff", .68], ["#5e5ce6", .82], ["#bf5af2", 1]].map(([c, at]) => fxOpaque(at, c)));
+    fxLinear(ctx, T, T, 100, fxRainbow());
   } else if (MULTI[fin]) {
     // the tile's place on the face spool
     ctx.translate(-(.5 - FX_W / 2) * w, -(FX_Y * h - FX_W * w / 2));
@@ -678,7 +713,7 @@ function fxStrip(o) {
     tc.scale(300 / T, 300 / T);
     tc.fillStyle = o.c;
     tc.fillRect(0, 0, T, T);
-    fxTexture(tc, o.fin, o.cs, T, o.w, o.h);
+    fxTexture(tc, o.fin, o.cs, T, o.w, o.h, o.side);
     for (let i = 0; i < 8; i++) wc.drawImage(tile, i * 300, 0);
     // the picture of a level: shading above gloss; the shading's alpha is also the outline of the winding
     const pic = fxDone.get(`spool-turn-${o.lvl}`), pw = pic.naturalWidth, ph = pic.naturalHeight / 2;
@@ -941,7 +976,8 @@ const STYLE = `
   /* the popped spool: an overlay of the card that takes no pointer events */
   ha-card{position:relative}
   .slot .open[data-fx]{touch-action:pan-y;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
-  .slot .open.fxon>.reel{opacity:0}
+  .slot .open.fxon>.reel,.sp-item.fxon>.reel,.sp-item.fxon>.pile>.reel:not(.back){opacity:0}
+  .sp-item[data-fx]{-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
   .slot{transition:opacity .2s}.amswrap.popping .slot:not(.hot){opacity:.72}
   .fxlayer{position:absolute;inset:0;overflow:hidden;overflow:clip}
   .fxlayer,.fxlayer *{pointer-events:none}
@@ -951,6 +987,7 @@ const STYLE = `
     background:radial-gradient(closest-side,color-mix(in srgb,var(--g) 85%,transparent) 25%,color-mix(in srgb,var(--g) 50%,transparent) 55%,transparent)}
   .fxs>.reel{position:absolute;left:0;top:0}
   .fx .tn{position:absolute;left:50%;top:${FX_Y * 100}%;width:${FX_W * 100}%;aspect-ratio:1;transform:translate(-50%,-50%);overflow:hidden}
+  .fx.sh .tn{left:${FX_EX * 100}%;width:${FX_EW * 100}%}
   .fx .tn canvas{position:absolute;left:0;top:0;width:800%;height:100%;will-change:transform}
   .fxl{position:absolute;z-index:7;display:flex;flex-direction:column;align-items:center;text-align:center;box-sizing:border-box;width:max-content;padding:5px 11px;border-radius:11px;font-size:13px;line-height:1.3;overflow-wrap:anywhere;
     background:var(--card-background-color,#fff);color:var(--primary-text-color);box-shadow:0 0 0 2px var(--g),0 5px 18px rgba(0,0,0,.3);opacity:0}
@@ -1134,7 +1171,7 @@ class FilamentOrganiserCard extends HTMLElement {
     this.attachShadow({mode: "open"});
     this._data = null; this._q = ""; this._mat = ""; this._brand = ""; this._by = (() => { try { return localStorage.getItem("bfo-group-by") || "mat"; } catch (e) { return "mat"; } })(); this._showEmpty = false; this._cg = ""; this._histAll = false; this._open = new Set(); this._dlg = null; this._err = ""; this._code = ""; this._codeRes = null;
     this._cam = null; this._pics = new Map(); this._older = null; this._gq = ""; this._galAll = false;   // gallery: pictures as blob URLs per entry/print
-    this._pops = []; this._hot = null; this._raf = 0; this._pswLeft = 0;              // AMS spool effect, printer chips
+    this._pops = []; this._hot = null; this._wait = null; this._raf = 0; this._pswLeft = 0;              // spool effect (AMS, shelf), printer chips
     this._classic = null; this._cl = false;                                          // showing the classic look
     this._onLook = () => this._applyLook();
     this._fxListen();
@@ -1476,37 +1513,47 @@ class FilamentOrganiserCard extends HTMLElement {
     this._fxSync();
   }
 
-  // ---------------------------------------------------------------- AMS spool effect
+  // ---------------------------------------------------------------- spool effect (AMS and shelf)
   // The popped spool is an overlay of the whole card (not of the tile): it survives live redraws of the AMS row,
   // is not clipped by the tile and never takes a pointer event
   _fxListen() {
-    const r = this.shadowRoot, spool = e => e.target?.closest?.(".open[data-fx]");
+    const r = this.shadowRoot, spool = e => e.target?.closest?.("[data-fx]");
     const mouse = e => e.pointerType === "mouse";
     this._outside = e => { if (!e.composedPath().some(x => x.dataset?.fx)) this._unpop(); };
     r.addEventListener("pointerover", e => {
       if (e.target?.closest?.(".amswrap")) this._fxImages();
       const b = spool(e);
-      if (b && mouse(e) && !b.contains(e.relatedTarget)) { this._mx = e.clientX; this._pop(b.dataset.fx); }
+      if (!b || !mouse(e) || b.contains(e.relatedTarget)) return;
+      this._mx = e.clientX;
+      if (fxShelf(b.dataset.fx)) this._fxSoon(b.dataset.fx, e); else this._pop(b.dataset.fx);
     });
-    r.addEventListener("pointerout", e => { const b = spool(e); if (b && mouse(e) && !b.contains(e.relatedTarget) && b.dataset.fx === this._hot) this._unpop(); });
+    r.addEventListener("pointerout", e => { const b = spool(e); if (b && mouse(e) && !b.contains(e.relatedTarget)) this._fxLeave(b.dataset.fx); });
     r.addEventListener("pointerdown", e => {
       this._swallow = false;
-      const b = spool(e);
+      const b = spool(e), key = b?.dataset.fx;
       if (e.target?.closest?.(".amswrap")) this._fxImages();
-      this._tp = b && !mouse(e) ? {id: e.pointerId, x: e.clientX, y: e.clientY, slot: b.dataset.fx, was: this._hot === b.dataset.fx, slid: false} : null;
+      // a pile opens and closes on the first tap, so a finger never pops it
+      const pile = !mouse(e) && key?.startsWith("p:");
+      if (pile) this._unpop();
+      this._tp = b && !mouse(e) && !pile ? {id: e.pointerId, x: e.clientX, y: e.clientY, key, was: this._hot === key, slid: false} : null;
     });
     r.addEventListener("pointermove", e => {
       if (mouse(e)) {
-        const b = spool(e), p = b && b.dataset.fx === this._hot && this._pops.find(x => x.slot === this._hot);
+        const b = spool(e), p = b && b.dataset.fx === this._hot && this._pops.find(x => x.key === this._hot);
         if (p && p.swung) { p.frame = Math.max(0, Math.min(7, p.frame + (e.clientX - this._mx) / Math.max(40, p.w) * 8)); this._fxDraw(p); }
         this._mx = e.clientX;
+        // the pointer has to rest on a shelf spool: moving on starts the wait again
+        const w = this._wait;
+        if (w && b?.dataset.fx === w.key && Math.hypot(e.clientX - w.x, e.clientY - w.y) > 6) this._fxSoon(w.key, e, true);
         return;
       }
       const g = this._tp; if (!g || g.id !== e.pointerId) return;
       const dx = e.clientX - g.x, dy = e.clientY - g.y;
+      // on the shelf a moving finger scrolls: no sliding from spool to spool there
+      if (fxShelf(g.key)) { if (Math.hypot(dx, dy) > 10) g.slid = true; return; }
       if (!g.slid && Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy)) g.slid = true;
       if (!g.slid) return;
-      const under = r.elementFromPoint(e.clientX, e.clientY)?.closest?.(".slot")?.querySelector(".open[data-fx]");
+      const under = r.elementFromPoint(e.clientX, e.clientY)?.closest?.(".slot")?.querySelector("[data-fx]");
       if (under) this._pop(under.dataset.fx);
     });
     r.addEventListener("pointerup", e => {
@@ -1514,24 +1561,46 @@ class FilamentOrganiserCard extends HTMLElement {
       if (!g || g.id !== e.pointerId) return;
       // the first tap only shows the spool; a tap on the shown one opens its detail
       this._swallow = g.slid || !g.was;
-      if (!g.slid) this._pop(g.slot);
+      if (!g.slid) this._pop(g.key);
     });
     r.addEventListener("pointercancel", () => { this._tp = null; });
     r.addEventListener("click", e => { if (this._swallow && e.detail && spool(e)) { e.stopPropagation(); e.preventDefault(); } this._swallow = false; }, true);
-    r.addEventListener("focusin", e => { const b = spool(e); if (b && b.matches(":focus-visible")) { this._fxImages(); this._pop(b.dataset.fx); } });
-    r.addEventListener("focusout", e => { const b = spool(e); if (b && !this._redraw && b.dataset.fx === this._hot) this._unpop(); });
+    r.addEventListener("focusin", e => {
+      const b = spool(e);
+      if (!b || !b.matches(":focus-visible")) return;
+      if (fxShelf(b.dataset.fx)) this._fxSoon(b.dataset.fx); else { this._fxImages(); this._pop(b.dataset.fx); }
+    });
+    r.addEventListener("focusout", e => { const b = spool(e); if (b && !this._redraw) this._fxLeave(b.dataset.fx); });
+  }
+  // a shelf spool pops only after a short rest, so sweeping over the shelf loads and paints nothing
+  _fxSoon(key, e, again = false) {
+    if (!again && this._wait?.key === key) return;
+    this._fxWaitEnd();
+    this._wait = {key, x: e?.clientX, y: e?.clientY, t: setTimeout(() => { this._wait = null; this._pop(key); }, FX_DELAY)};
+  }
+  _fxWaitEnd() { clearTimeout(this._wait?.t); this._wait = null; }
+  _fxLeave(key) {
+    if (this._wait?.key === key) this._fxWaitEnd();
+    if (key === this._hot) this._unpop();
   }
   // the turn pictures are loaded only once somebody comes to the AMS (the body) and pops a spool (its fill level);
   // until then the spool is just enlarged
   _fxImages(lvl, fin) {
     if (!fxReady(lvl, fin)) Promise.all([...fxNames(lvl).map(fxLoad), ...(fxNoisy(lvl, fin) ? [fxNoise(fin)] : [])]).then(ims => { if (ims.every(Boolean)) { this._fxSync(); this._fxRun(); } });
   }
-  _pop(slot) {
-    if (this._hot === slot || this._dlg) return;
+  _pop(key) {
+    this._fxWaitEnd();
+    if (this._hot === key || this._dlg) return;
+    // on the shelf only the last spool fades out, older ones give their canvas back at once
+    if (fxShelf(key)) for (const p of [...this._pops]) if (!p.to && p.key !== key && fxShelf(p.key)) this._fxDrop(p);
     for (const p of this._pops) p.to = 0;
-    this._hot = slot;
-    let p = this._pops.find(x => x.slot === slot);
-    if (!p) this._pops.push(p = {slot, T: 0, V: 0, frame: 7, t0: null, swung: false});
+    this._hot = key;
+    let p = this._pops.find(x => x.key === key);
+    if (!p) {
+      const rest = fxShelf(key) ? 1 : 7;
+      this._pops.push(p = {key, rest, T: 0, V: 0, frame: rest, t0: null, swung: false});
+      fxLive.add(p); fxIdle();
+    }
     p.to = 1; p.t0 = null; p.swung = stillMotion();
     this._fxSync();
     this._fxRun();
@@ -1546,28 +1615,32 @@ class FilamentOrganiserCard extends HTMLElement {
   _fxDrop(p) {
     fxFree(p.el?.querySelector("canvas")); p.el?.remove(); p.btn?.classList.remove("fxon");
     this._pops = this._pops.filter(x => x !== p);
-    if (this._hot === p.slot) this._hot = null;
+    fxLive.delete(p); fxIdle();
+    if (this._hot === p.key) this._hot = null;
     this._fxMark();
   }
   _fxClear() {
     cancelAnimationFrame(this._raf); this._raf = 0; this._hot = null; this._tp = null;
+    this._fxWaitEnd();
     for (const p of [...this._pops]) this._fxDrop(p);
   }
-  // the neighbours of the popped spool step back a little
+  // the button of a popped spool, found by value: pile keys hold any characters
+  _fxButton(key, root = this.shadowRoot) { return [...root.querySelectorAll("[data-fx]")].find(x => x.dataset.fx === key); }
+  // the neighbours of the popped AMS spool step back a little (the shelf stays as it is)
   _fxMark() {
     this.shadowRoot.querySelectorAll(".slot.hot,.amswrap.popping").forEach(x => x.classList.remove("hot", "popping"));
-    const b = this._hot !== null && this.shadowRoot.querySelector(`.open[data-fx="${this._hot}"]`);
+    const b = this._hot !== null && !fxShelf(this._hot) && this._fxButton(this._hot);
     if (b) { b.closest(".slot").classList.add("hot"); b.closest(".amswrap").classList.add("popping"); }
   }
   // (re)build the overlays over the spools as they are now: after a redraw, new grams or the pictures arriving
   _fxSync() {
     const card = this.shadowRoot.querySelector("ha-card");
     for (const p of [...this._pops]) {
-      const btn = card?.querySelector(`.open[data-fx="${p.slot}"]`), reelEl = btn?.querySelector(".reel");
+      const btn = card && this._fxButton(p.key, card), reelEl = btn?.querySelector(".reel:not(.back)"), shelf = fxShelf(p.key);
       if (!reelEl) { this._fxDrop(p); continue; }
       if (!p.el?.isConnected) {
         fxFree(p.el?.querySelector("canvas"));
-        p.el = document.createElement("div"); p.el.className = "fx"; p.el.setAttribute("aria-hidden", "true"); p.sig = "";
+        p.el = document.createElement("div"); p.el.className = shelf ? "fx sh" : "fx"; p.el.setAttribute("aria-hidden", "true"); p.sig = "";
         let layer = card.querySelector(":scope > .fxlayer");   // clips at the card's edge without making the card scroll
         if (!layer) { layer = document.createElement("div"); layer.className = "fxlayer"; card.appendChild(layer); }
         layer.appendChild(p.el);
@@ -1580,7 +1653,7 @@ class FilamentOrganiserCard extends HTMLElement {
       p.ready = fxReady(lvl, fin);
       // asked for the popped spool only, so the ones fading out cannot push each other out of the cache
       if (!p.ready && p.to) this._fxImages(lvl, fin);
-      const label = this._fxLabel(p.slot);
+      const label = this._fxLabel(p.key, btn.dataset.fxs);
       btn.classList.remove("fxon");   // measure and read the spool as it rests
       const a = reelEl.getBoundingClientRect(), c = card.getBoundingClientRect(), cs = getComputedStyle(reelEl);
       const w = a.width, h = a.height, left = a.left - c.left - card.clientLeft, top = a.top - c.top - card.clientTop;
@@ -1589,13 +1662,15 @@ class FilamentOrganiserCard extends HTMLElement {
       if (p.sig !== sig) {
         p.sig = sig;
         const v = k => cs.getPropertyValue(k).trim();
-        const strip = p.ready && w ? fxStrip({lvl, fin, cs: reelEl.dataset.cs?.split(","), w, h, c: v("--c"), a: +v("--a"), gloss: +v("--h")}) : null;
+        // textures are sized after the face spool: on the shelf the one whose tile is as big as this one
+        const fw = shelf ? w * FX_EW / FX_W : w, fh = shelf ? fw * 524 / 560 : h;
+        const strip = p.ready && w ? fxStrip({lvl, fin, cs: reelEl.dataset.cs?.split(","), w: fw, h: fh, side: shelf && [w, h], c: v("--c"), a: +v("--a"), gloss: +v("--h")}) : null;
         fxFree(p.el.querySelector("canvas"));
         p.el.innerHTML = `<i class="shade"></i><div class="fxs"><i class="halo"></i>${strip ? '<span class="tn"></span>' : reelEl.outerHTML}</div><div class="fxl">${label}</div>`;
         const copy = p.el.querySelector(".fxs>.reel"); if (copy) copy.style.width = "100%";
         const tn = p.el.querySelector(".tn");
         if (tn) { tn.appendChild(strip); tn.style.filter = reelEl.style.filter; }
-        p.el.style.setProperty("--g", btn.closest(".slot").style.getPropertyValue("--g") || "#8c8c8c");
+        p.el.style.setProperty("--g", btn.closest(".slot,.sp-item").style.getPropertyValue("--g") || "#8c8c8c");
       }
       btn.classList.add("fxon");
       // grown, the spool stays inside the card: the outer ones move inwards
@@ -1616,10 +1691,11 @@ class FilamentOrganiserCard extends HTMLElement {
     }
     this._fxMark();
   }
-  _fxLabel(slot) {
-    const info = this._data?.slots?.[slot] || {}, sp = this.spool(info.spool_id);
+  // `id`: the spool in front, on the shelf (its stored grams, as the tile shows them)
+  _fxLabel(key, id) {
+    const shelf = fxShelf(key), info = (!shelf && this._data?.slots?.[key]) || {}, sp = this.spool(shelf ? id : info.spool_id);
     if (!sp) return `<b>${esc(info.tray?.type || "–")}</b>`;
-    const g = g0(this._job().grams(slot, sp));
+    const g = g0(shelf ? sp.remaining_g : this._job().grams(key, sp));
     return `<b>${esc([this.typeName(sp), sp.brand].filter(Boolean).join(" "))}</b><span>${sp.color_name ? `${esc(sp.color_name)} · ` : ""}${g}</span>${sp.code ? `<small class="mono">${esc(sp.code)}</small>` : ""}`;
   }
   _fxDraw(p) {
@@ -1643,15 +1719,15 @@ class FilamentOrganiserCard extends HTMLElement {
       const dt = Math.max(0, Math.min(.032, (ts - last) / 1000)), still = stillMotion();
       last = ts; let go = false;
       for (const p of [...this._pops]) {
-        if (still) { p.T = p.to; p.V = 0; p.frame = 7; }
-        else {   // a soft spring, and one swing towards the side view and back
+        if (still) { p.T = p.to; p.V = 0; p.frame = p.rest; }
+        else {   // a soft spring, and one swing to the other view (AMS: towards the side, shelf: to the front) and back
           p.V += ((p.to - p.T) * 170 - p.V * 21) * dt; p.T += p.V * dt;
           if (p.to && !p.swung && p.ready) {
             p.t0 ??= ts;
             const u = Math.min(1, (ts - p.t0) / FX_SWING);
-            p.frame = 7 - 5 * (1 - Math.cos(2 * Math.PI * u)) / 2;
+            p.frame = p.rest + ((p.rest === 7 ? 2 : 7) - p.rest) * (1 - Math.cos(2 * Math.PI * u)) / 2;
             if (u < 1) go = true; else p.swung = true;
-          } else if (!p.to) p.frame += (7 - p.frame) * Math.min(1, dt * 14);
+          } else if (!p.to) p.frame += (p.rest - p.frame) * Math.min(1, dt * 14);
         }
         if (Math.abs(p.to - p.T) > .002 || Math.abs(p.V) > .02) go = true; else { p.T = p.to; p.V = 0; }
         if (!p.to && !p.T) this._fxDrop(p); else this._fxDraw(p);
@@ -2057,7 +2133,7 @@ class FilamentOrganiserCard extends HTMLElement {
     const pct = Math.max(0, Math.min(100, (num(cur.remaining_g) || 0) / (num(cur.net_g) || 1000) * 100));
     const isLow = this.isLow(cur, low);
     const cnt = `<span class="cnt">${open ? "▴ " : ""}×${b.length}</span>`;
-    return `<button class="sp-item stk ${open ? "on" : ""}" data-stack="${esc(stackKey(x))}" title="${esc(open ? t.collapse : [this.label(x), ...b.map(y => `${y.code} · ${g0(y.remaining_g)}`)].join("\n"))}">${pile(b, cur)}
+    return `<button class="sp-item stk ${open ? "on" : ""}" data-stack="${esc(stackKey(x))}" data-fx="p:${esc(stackKey(x))}" data-fxs="${esc(cur.id)}" style="--g:${glowOf(hex(cur.color))}" title="${esc(open ? t.collapse : [this.label(x), ...b.map(y => `${y.code} · ${g0(y.remaining_g)}`)].join("\n"))}">${pile(b, cur)}
       ${byType ? `<span class="tn">${esc(x.color_name || x.material)}${cnt}</span><span class="cd mono">${esc(b.map(y => y.code).filter(Boolean).slice(0, 3).join(" "))}</span>`
         : `<span class="tn">${esc(this.typeName(x))}${cnt}</span>${byBrand || !x.brand ? "" : `<span class="br">${esc(x.brand)}</span>`}<span class="br">${esc(x.color_name || "")}</span>`}
       <span class="gg ${isLow ? "lo" : ""}">${g0(total)}</span><span class="bar"><i style="width:${pct.toFixed(0)}%;background:${isLow ? "#e5484d" : "#30a46c"}"></i></span>${cur.slot ? `<span class="sl">${esc(this.slotName(cur.slot))}</span>` : ""}</button>`;
@@ -2087,7 +2163,7 @@ class FilamentOrganiserCard extends HTMLElement {
     const groups = {};
     for (const x of list) (groups[(byColor ? colorGroup(x.color) : byBrand ? brandOf(x) || "\uffff" : byType ? typeKey(x) : matBase(x.material)) || "?"] ||= []).push(x);
     const nStale = this.staleSpools().length;
-    const tile = x => `<button class="sp-item ${isActive(x) ? "" : "off"}" data-open="${esc(x.id)}" title="${esc(`${this.label(x)} · ${g0(x.remaining_g)}`)}">${reel(x, 116)}
+    const tile = x => `<button class="sp-item ${isActive(x) ? "" : "off"}" data-open="${esc(x.id)}" data-fx="s:${esc(x.id)}" data-fxs="${esc(x.id)}" style="--g:${glowOf(hex(x.color))}" title="${esc(`${this.label(x)} · ${g0(x.remaining_g)}`)}">${reel(x, 116)}
           ${byType ? `<span class="tn">${esc(x.color_name || x.material)}</span><span class="cd mono">${esc(x.code || "")}</span>`
             : `<span class="tn">${esc(this.typeName(x))}</span>${byBrand || !x.brand ? "" : `<span class="br">${esc(x.brand)}</span>`}<span class="br">${esc(x.color_name || "")}</span>`}
           <span class="gg ${this.isLow(x, low) ? "lo" : ""}">${g0(x.remaining_g)}</span>${x.slot ? `<span class="sl">${esc(this.slotName(x.slot))}</span>` : x.elsewhere ? `<span class="sl muted">${esc(x.elsewhere)}</span>` : ""}${byType ? "" : `<span class="cd mono">${esc(x.code || "")}</span>`}</button>`;
