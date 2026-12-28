@@ -15,6 +15,12 @@ No helpers, no automations, no YAML: install it from HACS, pick your printer, ad
 
 ![A print runs to the end: the grams come off the spools in the AMS, the colours running low and the print history update](https://raw.githubusercontent.com/spikerHC/bambu-auto-filament-organiser/main/docs/images/live-print.gif)
 
+## New in 1.10.0
+
+- **A small card for your dashboards.** The running print and the AMS slots with their grams in one row; a tap opens the *Filament* panel. See [Small card](#small-card).
+- **Spools on the shelf come alive too.** Point at one, or tap it on the phone: it grows, turns and glows like the spools in the AMS. On a touch screen the first tap turns the spool and the second opens its details.
+- **A clearer ☰ menu.** The section names stand out from the options.
+
 ## New in 1.7.0
 
 - **A new look for the card.** What is printing comes first: the spool that feeds the print gets smaller as you print, and the picture of your model fills up with the percentage. Spools are drawn as transparent 3D spools in the real colour of your filament.
@@ -168,7 +174,7 @@ With `active_spool_color: filament` a very light (white) or very dark (black) fi
 - **ams**: every AMS slot and the external spool, drawn as real spools whose filament winds down as it runs out, with their finish (see [Spools that look like yours](#spools-that-look-like-yours)). A bar under the spool shows how much is left (green, orange under 35 %, red at the warning limit). The slot that is printing is highlighted. Warnings with "Is it …?" suggestions and *New spool from AMS*.
 - **code**: type the code from the spool label (for example `A-BLA-BL-2`) to find the spool and put it into a slot with one tap. An unknown code opens *Add spool* with material and finish filled in from the code.
 - **low**: colours at or under the warning limit (material, colour name and finish, all brands together), and below them every single spool at or under its limit (*Almost empty spools*, in a slot or on the shelf), so you see a nearly empty spool even when another spool of the same colour is still full. Tap a spool to open it.
-- **shelf**: all spools, with *Show only these* when something runs low, grouped by material, brand, brand + type (Bambu Lab PLA Basic, SUNLU PLA+ 2.0 …) or colour, identical spools on one pile, with search and filters by material, brand and colour (white, grey, black, beige, brown, red … taken from the spool colour); tap a spool for details, weighing, editing and moving it to a slot. Buttons on the shelf open the camera, the spool code, *Import CSV*, *Export CSV* and *Bambu Filament Manager*; **☰** *All functions* has the rest: *Brands* and *Materials* (code abbreviations and empty spool weights), *Templates* (add a spool from one, rename, delete), *Labels* (QR labels of many spools at once), *Backup* and more. In the spool details, *QR / NFC* shows and prints the label of one spool.
+- **shelf**: all spools, with *Show only these* when something runs low, grouped by material, brand, brand + type (Bambu Lab PLA Basic, SUNLU PLA+ 2.0 …) or colour, identical spools on one pile, with search and filters by material, brand and colour (white, grey, black, beige, brown, red … taken from the spool colour); click a spool (on a touch screen tap it twice, the first tap turns it) for details, weighing, editing and moving it to a slot. Buttons on the shelf open the camera, the spool code, *Import CSV*, *Export CSV* and *Bambu Filament Manager*; **☰** *All functions* has the rest: *Brands* and *Materials* (code abbreviations and empty spool weights), *Templates* (add a spool from one, rename, delete), *Labels* (QR labels of many spools at once), *Backup* and more. In the spool details, *QR / NFC* shows and prints the label of one spool.
 - **history**: grams and cost of this month, recent prints with the grams per spool and the cost (on a wide screen the list scrolls next to the printer and AMS, on a phone it shows the last five with *Show more*), an **Edit** button (move the grams to the spool that really printed them, or correct them; grams that no spool got are marked and the spool now in the slot is suggested) and an undo button, and the **Statistics** button.
 
 | Statistics | Drying reminder and humidity |
@@ -184,6 +190,22 @@ The *Filament* side panel shows the same card. Its header has a colour scheme pi
 The *Bambu dark* colour scheme:
 
 ![The card in the Bambu dark colour scheme](https://raw.githubusercontent.com/spikerHC/bambu-auto-filament-organiser/main/docs/images/card-bambu.png)
+
+### Small card
+
+A second card for places where the big one is too long, such as a phone: the print (name, percent, time left, a progress bar) and every AMS slot with its grams, in one row when there is room. It also warns when a spool will not have enough filament. Tap it to open the *Filament* side panel. **Edit dashboard → Add card → Bambu Auto Filament Organiser – small**, or in YAML (everything but `type` is optional):
+
+![The small card in the light and the Bambu dark colour scheme: name of the print, 62 % and the time left, and the four AMS slots with their grams](https://raw.githubusercontent.com/spikerHC/bambu-auto-filament-organiser/main/docs/images/card-small.png)
+
+```yaml
+type: custom:bambu-filament-organiser-mini
+# title: Workshop          # a line above the print; without it the printer name shows when you have several printers
+# printer: P1S             # with several printers: always show this one (otherwise the one you chose last)
+# scheme: bambu            # default (Home Assistant), bambu or bambu_light
+# hide_external: true      # never show the external spool (without it, it shows when it holds a spool or is printing)
+# progress_color: "#00ae42"          # as in the big card; without it the bar has the colour of the printing filament
+# active_spool_color: filament       # as in the big card
+```
 
 The gallery of prints:
 
