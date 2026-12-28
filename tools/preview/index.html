@@ -5,7 +5,8 @@ ha-card{display:block;background:var(--card-background-color);border-radius:12px
 <!-- Preview of the dashboard card with demo data, without Home Assistant.
      Serve the repository root:  python3 -m http.server 8766
      Open:  http://localhost:8766/tools/preview/index.html?lang=sk&scheme=bambu   (lang: any file in translations/, scheme: default|bambu|bambu_light;
-     also &sections=a,b, &cover=0, &camera=1 and &look=classic, see below; &keep=1 keeps the look chosen before) -->
+     also &sections=a,b, &cover=0, &camera=1 and &look=classic, see below; &keep=1 keeps the look chosen before;
+     &card=mini shows the small card, &w=358 gives the card a fixed width) -->
 <script src="demo.js"></script>
 <script>// Home Assistant's per user storage
 window.userData = async m => {
@@ -25,7 +26,7 @@ else if (!q.get("keep")) { localStorage.removeItem("preview-user-data"); localSt
 await import(`${COMP}/frontend/card.js?${Date.now()}`);
 const get = (o, path) => path.split(".").reduce((a, k) => a && a[k], o);
 const localize = k => { const m = k.match(/^component\.bambu_filament_organiser\.(.*)$/); const v = m && get(window.EN, m[1]); return typeof v === "string" ? v : k; };
-const el = document.createElement("bambu-filament-organiser-card");
+const el = document.createElement(q.get("card") === "mini" ? "bambu-filament-organiser-mini" : "bambu-filament-organiser-card");
 // ?sections=a,b passes the card option `sections`; ?cover=0 takes the print picture away
 const cfg = SCHEME ? {scheme: SCHEME} : {};
 if (q.get("sections")) cfg.sections = q.get("sections").split(",");
@@ -45,7 +46,11 @@ const callWS = window.userData;
 el.hass = {language: LANG, states: window.STATES, localize, callWS, loadBackendTranslation: async () => {}, connection: {subscribeMessage: async cb => { setTimeout(() => cb(window.DATA), 30); return () => {}; }}, callService: async (dom, svc, data) => ({response: svc === "report" ? window.demoReport(data.month) : {}}),
   // the print pictures: one of a few samples per print id
   fetchWithAuth: url => { const n = [...url.split("/").pop()].reduce((a, c) => a + c.charCodeAt(0), 0); return fetch(`sample-${window.SAMPLES[n % window.SAMPLES.length]}.webp`); }};
-document.body.appendChild(el);
+const holder = document.createElement("div");
+if (q.get("w")) holder.style.width = `${+q.get("w")}px`;
+holder.appendChild(el);
+document.body.appendChild(holder);
+window.el = el;
 // ?dialog=stats|print|gallery (and &mode=week|month|year|all, &dim=brand|col|printer) opens a dialog after the first render
 if (q.get("dialog")) setTimeout(() => {
   const r = el.shadowRoot, $ = s => r.querySelector(s);

@@ -185,6 +185,22 @@ The *Bambu dark* colour scheme:
 
 ![The card in the Bambu dark colour scheme](https://raw.githubusercontent.com/spikerHC/bambu-auto-filament-organiser/main/docs/images/card-bambu.png)
 
+### Small card
+
+A second card for places where the big one is too long, such as a phone: the print (name, percent, time left, a progress bar) and every AMS slot with its grams, in one row when there is room. It also warns when a spool will not have enough filament. Tap it to open the *Filament* side panel. **Edit dashboard → Add card → Bambu Auto Filament Organiser – small**, or in YAML (everything but `type` is optional):
+
+![The small card in the light and the Bambu dark colour scheme: name of the print, 62 % and the time left, and the four AMS slots with their grams](https://raw.githubusercontent.com/spikerHC/bambu-auto-filament-organiser/main/docs/images/card-small.png)
+
+```yaml
+type: custom:bambu-filament-organiser-mini
+# title: Workshop          # a line above the print; without it the printer name shows when you have several printers
+# printer: P1S             # with several printers: always show this one (otherwise the one you chose last)
+# scheme: bambu            # default (Home Assistant), bambu or bambu_light
+# hide_external: true      # never show the external spool (without it, it shows when it holds a spool or is printing)
+# progress_color: "#00ae42"          # as in the big card; without it the bar has the colour of the printing filament
+# active_spool_color: filament       # as in the big card
+```
+
 The gallery of prints:
 
 <img src="https://raw.githubusercontent.com/spikerHC/bambu-auto-filament-organiser/main/docs/images/gallery.png" alt="Gallery of prints: model pictures with the spools, grams, price and date of each print" width="520">
