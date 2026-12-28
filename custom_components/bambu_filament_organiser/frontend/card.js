@@ -770,9 +770,9 @@ const STYLE = `
   .badge.PA,.badge.PA6,.badge.PA12,.badge.PAHT,.badge.PPA,.badge.PC,.badge.PET,.badge.PPS,.badge.PP,.badge.POM,.badge.PCTG{background:rgba(96,125,139,.2);color:#37474f}
   .badge.PEEK,.badge.PEKK,.badge.PEI{background:rgba(121,85,72,.2);color:#5d4037}.badge.PVA,.badge.BVOH,.badge.HIPS{background:rgba(158,158,158,.22);color:#424242}
   .needs{font-size:12px;margin-top:-4px}.needs:empty{display:none}
-  .mgrp{font-size:12px;font-weight:600;color:var(--secondary-text-color);margin:10px 0 4px;text-transform:uppercase;letter-spacing:.04em}
+  .mgrp{padding:8px 10px;font-size:15px;font-weight:700;line-height:1.3;color:var(--primary-text-color);background:var(--secondary-background-color);background:color-mix(in srgb,var(--bfo-accent) 16%,transparent);overflow-wrap:anywhere}
   .brow.ro{cursor:default}
-  .brow.mrow{grid-template-columns:minmax(90px,130px) 52px 1fr 40px}
+  .brow.mrow{grid-template-columns:minmax(90px,130px) 52px minmax(0,1fr) 40px;overflow-wrap:anywhere;hyphens:auto}
   .badge.PETG{background:rgba(33,150,243,.16);color:#1565c0}.badge.ASA,.badge.ABS{background:rgba(156,39,176,.14);color:#7b1fa2}.badge.TPU{background:rgba(255,152,0,.18);color:#e65100}
   button.b{border:0;border-radius:8px;padding:8px 12px;cursor:pointer;font:inherit;font-size:13px;background:var(--bfo-accent);color:#fff}
   button.s{background:var(--card-background-color);color:var(--primary-text-color);border:1px solid var(--divider-color)}
