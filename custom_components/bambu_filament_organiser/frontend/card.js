@@ -1029,9 +1029,10 @@ const STYLE = `
   dialog{border:0;border-radius:14px;padding:0;max-width:540px;width:calc(100% - 24px);background:var(--card-background-color);color:var(--primary-text-color)}
   dialog::backdrop{background:rgba(0,0,0,.45)}
   dialog.wide{max-width:760px}.sdlg .sec{margin:0}
-  .mnu{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px 22px;align-items:start}
-  .mnu h4{margin:0 0 4px;font-size:13px;font-weight:600;color:var(--secondary-text-color)}
-  .mnu button{display:block;width:100%;min-height:44px;border:0;border-top:1px solid var(--divider-color);background:none;color:inherit;font:inherit;font-size:14px;text-align:left;cursor:pointer;padding:6px 2px;overflow-wrap:anywhere}
+  .mnu{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:20px 22px;align-items:start}
+  .mnu h4{margin:0 0 2px;padding:8px 10px;border-radius:8px;font-size:15px;font-weight:700;line-height:1.3;color:var(--primary-text-color);background:var(--secondary-background-color);background:color-mix(in srgb,var(--bfo-accent) 16%,transparent);overflow-wrap:anywhere}
+  .mnu button{display:block;width:100%;min-height:44px;border:0;border-top:1px solid var(--divider-color);background:none;color:inherit;font:inherit;font-size:14px;text-align:left;cursor:pointer;padding:6px 10px;overflow-wrap:anywhere}
+  .mnu h4+button{border-top:0}
   .mnu button:hover{color:var(--bfo-accent)}
   .lookb{display:flex;align-items:center;gap:8px;width:100%;min-height:44px;margin-top:12px;padding:6px 0;border:0;border-top:1px solid var(--divider-color);background:none;color:inherit;font:inherit;font-size:14px;text-align:left;cursor:pointer}
   .lookb:hover{color:var(--bfo-accent)} .lookb svg{flex:none}
