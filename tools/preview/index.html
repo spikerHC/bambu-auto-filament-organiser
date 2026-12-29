@@ -6,7 +6,8 @@ ha-card{display:block;background:var(--card-background-color);border-radius:12px
      Serve the repository root:  python3 -m http.server 8766
      Open:  http://localhost:8766/tools/preview/index.html?lang=sk&scheme=bambu   (lang: any file in translations/, scheme: default|bambu|bambu_light;
      also &sections=a,b, &cover=0, &camera=1 and &look=classic, see below; &keep=1 keeps the look chosen before;
-     &card=mini shows the small card, &w=358 gives the card a fixed width) -->
+     &card=mini shows the small card, &card=printer (with &model=H2D, &lan=1, &units=ams2,ht) the printer card,
+     &card=stock the stock card, &w=358 gives the card a fixed width) -->
 <script src="demo.js"></script>
 <script>// Home Assistant's per user storage
 window.userData = async m => {
@@ -26,7 +27,8 @@ else if (!q.get("keep")) { localStorage.removeItem("preview-user-data"); localSt
 await import(`${COMP}/frontend/card.js?${Date.now()}`);
 const get = (o, path) => path.split(".").reduce((a, k) => a && a[k], o);
 const localize = k => { const m = k.match(/^component\.bambu_filament_organiser\.(.*)$/); const v = m && get(window.EN, m[1]); return typeof v === "string" ? v : k; };
-const el = document.createElement(q.get("card") === "mini" ? "bambu-filament-organiser-mini" : "bambu-filament-organiser-card");
+const TAGS = {mini: "mini", printer: "printer", stock: "stock"};
+const el = document.createElement(`bambu-filament-organiser-${TAGS[q.get("card")] || "card"}`);
 // ?sections=a,b passes the card option `sections`; ?cover=0 takes the print picture away
 const cfg = SCHEME ? {scheme: SCHEME} : {};
 if (q.get("sections")) cfg.sections = q.get("sections").split(",");
@@ -43,9 +45,17 @@ if (q.get("camera") === "1") {
 // ?status=pause|failed|… shows another print state
 if (q.get("status")) window.STATES["sensor.a1_print_status"] = {state: q.get("status")};
 const callWS = window.userData;
-el.hass = {language: LANG, states: window.STATES, localize, callWS, loadBackendTranslation: async () => {}, connection: {subscribeMessage: async cb => { setTimeout(() => cb(window.DATA), 30); return () => {}; }}, callService: async (dom, svc, data) => ({response: svc === "report" ? window.demoReport(data.month) : {}}),
+// every call is kept in window.calls; the controls of the printer card change the demo states
+window.calls = [];
+const hass = {language: LANG, states: window.STATES, localize, callWS, loadBackendTranslation: async () => {}, connection: {subscribeMessage: async cb => { window.push = () => cb(window.DATA); setTimeout(window.push, 30); return () => {}; }}, callService: async (dom, svc, data) => {
+    window.calls.push([dom, svc, data]);
+    if (dom === "bambu_filament_organiser" && svc === "assign_slot" && window.DATA.slots[data.slot]) { window.DATA.slots[data.slot].spool_id = data.spool; window.push?.(); }
+    else if (window.demoControl(dom, svc, data)) el.hass = {...hass, states: {...window.STATES}};
+    return {response: svc === "report" ? window.demoReport(data.month) : {}};
+  },
   // the print pictures: one of a few samples per print id
   fetchWithAuth: url => { const n = [...url.split("/").pop()].reduce((a, c) => a + c.charCodeAt(0), 0); return fetch(`sample-${window.SAMPLES[n % window.SAMPLES.length]}.webp`); }};
+el.hass = hass;
 const holder = document.createElement("div");
 if (q.get("w")) holder.style.width = `${+q.get("w")}px`;
 holder.appendChild(el);

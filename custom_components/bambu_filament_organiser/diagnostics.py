@@ -157,6 +157,8 @@ def _printer(hass: HomeAssistant, mgr: Any) -> dict[str, Any]:
         "rack": mgr.rack,
         "multi_ams": mgr.multi_ams,
         "slots": _slots(mgr.slots),
+        "card_model": mgr.model,
+        "units": [{"type": u["type"], "slots": _slots(u["slots"]), "humidity": bool(u["humidity"])} for u in mgr.units],
         "printers": len(mgr.inv.printers()),
     }
 
@@ -203,6 +205,11 @@ def _entities(hass: HomeAssistant, mgr: Any, names: Names) -> dict[str, Any]:
                     "attributes": logic.trace_attrs(role, state.attributes),
                 }
             )
+    for role in const.CONTROL_ROLES:
+        state = hass.states.get(ids[role]) if ids.get(role) else None
+        out[role] = {"found": state is not None}
+        if state is not None:
+            out[role]["state"] = _plain(state.state)
     cover = hass.states.get(ids[const.ROLE_COVER]) if ids.get(const.ROLE_COVER) else None
     out[const.ROLE_COVER] = {"found": cover is not None, "usable": cover is not None and cover.state not in NO_STATE}
     return out

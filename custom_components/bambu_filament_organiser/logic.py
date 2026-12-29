@@ -113,6 +113,30 @@ def slot_from_weight_key(key: str, rack: int | None = None) -> str | None:
     return None
 
 
+PRINTER_MODELS = ("A1", "A1mini", "A2L", "P1P", "P1S", "P2S", "P3C", "X1C", "X1E", "X2D", "H2S", "H2D", "H2C", "H3C")
+_MODEL_KEYS = {m.lower(): m for m in PRINTER_MODELS} | {"h2dpro": "H2D", "x1": "X1C"}
+
+
+def model_key(value: Any) -> str:
+    """The model of the printer as the card names it; "" when it is not one the card knows (e.g. the R1 laser)."""
+    return _MODEL_KEYS.get(re.sub(r"[\s_\-]", "", str(value or "")).lower(), "")
+
+
+_UNIT_TYPES = {"ams": "ams", "amslite": "lite", "ams2pro": "ams2", "amsht": "ht", "ams3h": "ams3h", "ams3p": "ams3p"}
+
+
+def unit_type(device_model: Any, slot_count: int, printer_model: str) -> str:
+    """Type of an AMS unit from its device model, else guessed from its slots and the printer."""
+    known = _UNIT_TYPES.get(re.sub(r"[\s_\-]", "", str(device_model or "")).lower())
+    if known:
+        return known
+    if slot_count == 1:
+        return "ht"
+    if slot_count > 4:
+        return {9: "ams3h", 7: "ams3p"}.get(slot_count, "ams")
+    return "lite" if printer_model in ("A1", "A1mini", "A2L") else "ams"
+
+
 def slot_id(ams_number: int, tray_number: int) -> str:
     """1-based AMS and tray numbers to a slot id. AMS 1 uses plain '1'..'4'."""
     return str(tray_number) if ams_number == 1 else f"{ams_number}-{tray_number}"

@@ -28,7 +28,21 @@ PRINTER_ROLES = (ROLE_STATUS, ROLE_WEIGHT, ROLE_PROGRESS, ROLE_TASK, ROLE_ACTIVE
 DISPLAY_ROLES = (
     "remaining_time", "end_time", "nozzle_temp", "target_nozzle_temp", "bed_temp",
     "target_bed_temp", "current_layer", "total_layers", ROLE_GCODE,
+    "chamber_temp", "target_chamber_temp", "left_nozzle_temp", "left_target_nozzle_temp", "right_nozzle_temp",
+    "right_target_nozzle_temp", "active_nozzle", "cooling_fan_speed", "speed_profile",
 )
+# controls of the printer card: role -> (domain, unique id keys). They exist only when the printer accepts commands.
+# Only the card uses them, when the user taps; the integration never calls the printer.
+CONTROL_ROLES: dict[str, tuple[str, tuple[str, ...]]] = {
+    "light": ("light", ("chamber_light", "camera_light")),  # camera_light: A1 mini
+    "btn_pause": ("button", ("pause",)),
+    "btn_resume": ("button", ("resume",)),
+    "btn_stop": ("button", ("stop",)),
+    "sel_speed": ("select", ("Speed",)),
+    "set_nozzle": ("number", ("target_nozzle_temperature",)),
+    "set_bed": ("number", ("target_bed_temperature",)),
+    "set_chamber": ("number", ("target_chamber_temperature",)),
+}
 # display roles that are image entities: the picture of the current print (optional)
 ROLE_COVER = "cover_image"
 IMAGE_ROLES = (ROLE_COVER,)

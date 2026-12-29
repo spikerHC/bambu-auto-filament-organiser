@@ -39,6 +39,7 @@ from .const import (
     CONF_CAMERA,
     ROLE_CAMERA,
     CONF_AUTO_ASSIGN,
+    CONF_BAMBU_ENTRY,
     CONF_CHECK_PRINT,
     CONF_COUNT_FAILED,
     CONF_ENERGY_PRICE,
@@ -71,6 +72,7 @@ from .const import (
     DEFAULT_LOW_THRESHOLD,
     DEFAULT_PERSISTENT,
     DEFAULT_PRINTER_POWER,
+    CONTROL_ROLES,
     DISPLAY_ROLES,
     IMAGE_ROLES,
     DOMAIN,
@@ -94,7 +96,7 @@ from .const import (
     TRAY_PREFIX,
     UNASSIGNED,
 )
-from .discovery import rack_number
+from .discovery import ams_units, printer_model, rack_number
 
 TAG_PREFIX = "bfo-"
 TAG_ACTION = "BFO"
@@ -733,7 +735,7 @@ class FilamentManager:
         self._unread: dict[str, Callable[[], None]] = {}  # slot -> cancel of the wait for an unread tray
         self._unsubs: list = []
         entities: dict[str, str] = dict(entry.data.get(CONF_ENTITIES, {}))
-        shown = DISPLAY_ROLES + IMAGE_ROLES
+        shown = DISPLAY_ROLES + IMAGE_ROLES + tuple(CONTROL_ROLES)  # for the cards, never watched
         self.display = {k: v for k, v in entities.items() if k in shown and v}
         self.entities = {
             k: v for k, v in entities.items() if not k.startswith(TRAY_PREFIX) and k not in shown and v
@@ -742,6 +744,8 @@ class FilamentManager:
             k[len(TRAY_PREFIX):]: v for k, v in entities.items() if k.startswith(TRAY_PREFIX) and v
         }
         self.rack: int | None = None  # AMS number of a rack AMS (AMS 3H, AMS 3P), set on setup
+        self.model = ""  # printer model for the printer card ("" = unknown), set on setup
+        self.units: list[dict] = []  # AMS units with type, slots and humidity sensor, set on setup
         self._infos: dict[str, tuple[float, dict]] = {}  # file name -> (mtime, logic.read_sliced result), newest 20 files
         self._files: list[str] = []  # .3mf and .gcode files in the gcode folder, newest first (refreshed by _refresh_files)
         self._files_at = 0.0
@@ -1102,6 +1106,10 @@ class FilamentManager:
 
     async def async_start(self) -> None:
         self.rack = rack_number(self.hass, self.trays)
+        bambu_id = self.entry.data.get(CONF_BAMBU_ENTRY)
+        bambu = self.hass.config_entries.async_get_entry(bambu_id) if bambu_id else None
+        self.model = printer_model(self.hass, bambu_id, bambu.data.get("serial") if bambu else None)
+        self.units = ams_units(self.hass, self.slots, self.trays, self.model)
         if self.gcode_dir:
             self.hass.async_create_task(self._refresh_files())
         watched = [e for e in self.entities.values() if e] + list(self.trays.values())
@@ -3408,6 +3416,8 @@ class FilamentManager:
             "printers": [{"entry_id": m.entry.entry_id, "name": m.printer_name, **m.chip()} for m in self.inv.printers()],
             "printer": {
                 "name": self.printer_name,
+                "model": self.model,
+                "units": self.units,
                 "entities": {**self.display, **self.entities, **({ROLE_CAMERA: cam} if (cam := self.options.get(CONF_CAMERA)) else {})},
                 "trays": self.trays,
             },

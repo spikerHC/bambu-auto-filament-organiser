@@ -9,6 +9,7 @@ from homeassistant.helpers import device_registry as dr, entity_registry as er
 
 from .const import (
     BAMBU_DOMAIN,
+    CONTROL_ROLES,
     DISPLAY_ROLES,
     EXT,
     IMAGE_ROLES,
@@ -16,7 +17,7 @@ from .const import (
     REQUIRED_ROLES,
     TRAY_PREFIX,
 )
-from .logic import slot_id
+from .logic import model_key, slot_id, unit_type
 
 _TRAY_UID = re.compile(r"_AMS_(?P<ams>.+)_tray_(?P<tray>\d+)$")
 _EXT_UID = re.compile(r"_ExternalSpool(?P<n>\d*)_external_spool$")
@@ -42,6 +43,15 @@ def bambu_printers(hass: HomeAssistant) -> list[dict]:
     return out
 
 
+def _role(uid: str, serial: str | None, keys: dict[str, str]) -> str | None:
+    """Role of a unique id <serial>_<key>. Without a serial the longest key it ends with wins,
+    so that ..._left_nozzle_temp is not taken for nozzle_temp."""
+    if serial:
+        return keys.get(uid[len(serial) + 1:]) if uid.startswith(f"{serial}_") else None
+    best = max((k for k in keys if uid.endswith(f"_{k}")), key=len, default=None)
+    return keys[best] if best else None
+
+
 def discover(hass: HomeAssistant, bambu_entry_id: str, serial: str | None) -> dict[str, str]:
     """Role -> entity_id. Matching is done on unique ids, so renamed entities still work."""
     ent_reg = er.async_get(hass)
@@ -50,8 +60,12 @@ def discover(hass: HomeAssistant, bambu_entry_id: str, serial: str | None) -> di
     trays: list[tuple[str, int, str, str | None]] = []  # (ams serial, tray, entity_id, ams number)
     images: dict[str, str] = {}  # image roles found by translation key only
 
+    keys = {"sensor": {role: role for role in PRINTER_ROLES + DISPLAY_ROLES}}
+    for role, (domain, names) in CONTROL_ROLES.items():
+        keys.setdefault(domain, {}).update(dict.fromkeys(names, role))
+
     for entry in er.async_entries_for_config_entry(ent_reg, bambu_entry_id):
-        if entry.domain not in ("sensor", "image") or entry.disabled_by is not None:
+        if entry.domain not in (*keys, "image") or entry.disabled_by is not None:
             continue
         uid = entry.unique_id or ""
         if entry.domain == "image":
@@ -62,9 +76,10 @@ def discover(hass: HomeAssistant, bambu_entry_id: str, serial: str | None) -> di
                 elif entry.translation_key == role:
                     images.setdefault(role, entry.entity_id)
             continue
-        for role in PRINTER_ROLES + DISPLAY_ROLES:
-            if (serial and uid == f"{serial}_{role}") or (not serial and uid.endswith(f"_{role}")):
-                found.setdefault(role, entry.entity_id)
+        if role := _role(uid, serial, keys[entry.domain]):
+            found.setdefault(role, entry.entity_id)
+        if entry.domain != "sensor":
+            continue
         m = _TRAY_UID.search(uid)
         if m:
             number = None
@@ -117,3 +132,39 @@ def rack_number(hass: HomeAssistant, trays: dict[str, str]) -> int | None:
         if dev and dev.name and _RACK_NAME.search(dev.name):
             return int(slot.split("-", 1)[0]) if "-" in slot else 1
     return None
+
+
+def printer_model(hass: HomeAssistant, bambu_entry_id: str | None, serial: str | None) -> str:
+    """Model of the printer ("" = unknown): from its device, else from the ha-bambulab entry."""
+    entry = hass.config_entries.async_get_entry(bambu_entry_id) if bambu_entry_id else None
+    if entry is None:
+        return ""
+    device = dr.async_get(hass).async_get_device(identifiers={(BAMBU_DOMAIN, serial)}) if serial else None
+    return model_key((device and device.model) or entry.data.get("device_type"))
+
+
+def ams_units(hass: HomeAssistant, slots: list[str], trays: dict[str, str], model: str) -> list[dict]:
+    """The AMS units with their slots, in slot order; external spools are not units."""
+    ent_reg = er.async_get(hass)
+    dev_reg = dr.async_get(hass)
+    grouped: dict[str, list[str]] = {}
+    for slot in slots:
+        if not slot.startswith(EXT):
+            unit = slot if slot.startswith("ht") else slot.split("-")[0] if "-" in slot else "1"
+            grouped.setdefault(unit, []).append(slot)
+    units = []
+    for unit, members in grouped.items():
+        entry = ent_reg.async_get(trays[members[0]])
+        device = dev_reg.async_get(entry.device_id) if entry and entry.device_id else None
+        humidity = None
+        if device:
+            humidity = next(
+                (
+                    e.entity_id
+                    for e in er.async_entries_for_device(ent_reg, device.id)
+                    if e.domain == "sensor" and e.platform == BAMBU_DOMAIN and e.unique_id.endswith("_humidity")
+                ),
+                None,
+            )
+        units.append({"id": unit, "type": unit_type(device and device.model, len(members), model), "slots": members, "humidity": humidity})
+    return units

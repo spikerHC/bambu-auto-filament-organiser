@@ -188,3 +188,73 @@ window.SAMPLES = ["vase", "pot", "ball", "box"];
   D.summary.spools = D.spools.filter(s => !s.archived).length;
   D.summary.total_g = Math.round(D.spools.filter(s => !s.archived).reduce((a, s) => a + s.remaining_g, 0));
 })();
+
+// ?card=printer (or ?model=KEY): the printer and its AMS units as the snapshot has them; &units=ams2,ht picks other AMS,
+// &lan=1 adds the controls (they work in the preview), &ams=… and &printers=… work here too
+(() => {
+  const q = new URLSearchParams(location.search), D = window.DATA, S = window.STATES;
+  if (q.get("card") !== "printer" && !q.get("model")) return;
+  const model = q.get("model") || "P2S";
+  const by = {A1: "lite", A1mini: "lite", A2L: "lite", P1P: "ams", P1S: "ams", P2S: "ams2", P3C: "ams3p", X1C: "ams", X1E: "ams", X2D: "ams2", H2S: "ams2", H2D: "ams2,ht", H2C: "ams2,ht", H3C: "ams3h"};
+  const types = q.get("units") === "0" ? [] : (q.get("units") || by[model] || "ams").split(",");
+  const names = {A1mini: "A1 mini", X1C: "X1 Carbon"};
+  const add = (role, state, attributes = {}, domain = "sensor") => { const id = `${domain}.a1_${role}`; D.printer.entities[role] = id; S[id] = {state: String(state), attributes}; return id; };
+  const ids = ["d00", "d01", "d02", "d03", "d09", "d08", "d23", "d06", "d11", "d07", "d12", "d26", "d14", "d17", "d16", "d05"];
+  D.slots = {}; D.printer.units = [];
+  let n = 0, main = 0, ht = 0;
+  types.forEach((type, u) => {
+    const count = {ht: 1, ams3h: 9, ams3p: 7}[type] || 4;
+    if (type !== "ht") main++; else ht++;
+    const keys = Array.from({length: count}, (_, i) => type === "ht" ? `ht${ht}` : main > 1 ? `${main}-${i + 1}` : String(i + 1));
+    for (const k of keys) {
+      const want = ids[n++ % ids.length], sp = D.spools.find(x => x.id === want);
+      D.slots[k] = {spool_id: sp.id, label: type === "ht" ? "AMS HT" : types.length > 1 ? `AMS ${main} · Slot ${k.split("-").pop()}` : `Slot ${k}`, tray: {type: sp.material, color: sp.color, active: false}};
+    }
+    let humidity = null;
+    if (type !== "lite") humidity = add(`hum${u}`, [24, 12, 33, 29][u % 4]);
+    D.printer.units.push({id: String(u + 1), type, slots: keys, humidity});
+  });
+  if (types.length === 1 && types[0] === "lite") delete D.humidity;
+  const slots = Object.keys(D.slots), feed = q.get("feed") || slots[Math.min(2, slots.length - 1)];
+  if (D.slots[feed]) D.slots[feed].tray.active = true;
+  D.slots.ext = {spool_id: null, label: "External spool", tray: {type: "", color: "#888888", empty: true}};
+  for (const sp of D.spools) sp.slot = slots.find(k => D.slots[k].spool_id === sp.id) || null;
+  S["sensor.a1_print_weight"] = {state: "64.5", attributes: feed ? {[`AMS 1 Tray ${feed}`]: 46.2} : {}};
+  D.printer.model = model;
+  D.printer.name = `Bambu Lab ${names[model] || model}`;
+  if (!["A1", "A1mini", "A2L", "P1P", "P1S"].includes(model)) { add("chamber_temp", 35); add("target_chamber_temp", 0); }
+  if (["X2D", "H2D", "H2C"].includes(model)) {
+    delete D.printer.entities.nozzle_temp; delete D.printer.entities.target_nozzle_temp;
+    delete S["sensor.a1_nozzle_temp"]; delete S["sensor.a1_target_nozzle_temp"];
+    add("left_nozzle_temp", 148); add("left_target_nozzle_temp", 0); add("right_nozzle_temp", 219); add("right_target_nozzle_temp", 220); add("active_nozzle", "right");
+  }
+  add("cooling_fan_speed", 80);
+  add("speed_profile", "standard");
+  if (q.get("lan")) {
+    add("light", "on", {}, "light");
+    for (const r of ["pause", "resume", "stop"]) add(`btn_${r}`, r === "resume" ? "unavailable" : "unknown", {}, "button");
+    add("sel_speed", "standard", {options: ["silent", "standard", "sport", "ludicrous"]}, "select");
+    add("set_nozzle", 220, {min: 0, max: 300}, "number");
+    add("set_bed", 70, {min: 0, max: 100}, "number");
+    if (D.printer.entities.chamber_temp) add("set_chamber", 0, {min: 0, max: 60}, "number");
+  }
+})();
+
+// the printer's answer to a control of the preview: the new states, or false when it is not one
+window.demoControl = (domain, service, data) => {
+  const S = window.STATES, set = (id, state) => { S[id] = {...S[id], state: String(state)}; };
+  if (domain === "light") set(data.entity_id, S[data.entity_id].state === "on" ? "off" : "on");
+  else if (domain === "select") set(data.entity_id, data.option);
+  else if (domain === "number") {
+    set(data.entity_id, data.value);
+    const kind = data.entity_id.split("set_")[1];
+    set(kind === "nozzle" && S["sensor.a1_active_nozzle"] ? `sensor.a1_${S["sensor.a1_active_nozzle"].state}_target_nozzle_temp` : `sensor.a1_target_${kind}_temp`, data.value);
+  } else if (domain === "button") {
+    const what = data.entity_id.split("btn_")[1];
+    set("sensor.a1_print_status", what === "pause" ? "pause" : what === "resume" ? "running" : "idle");
+    set("button.a1_btn_pause", what === "resume" ? "unknown" : "unavailable");
+    set("button.a1_btn_resume", what === "pause" ? "unknown" : "unavailable");
+    set("button.a1_btn_stop", what === "stop" ? "unavailable" : "unknown");
+  } else return false;
+  return true;
+};

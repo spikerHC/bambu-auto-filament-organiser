@@ -15,6 +15,11 @@ No helpers, no automations, no YAML: install it from HACS, pick your printer, ad
 
 ![A print runs to the end: the grams come off the spools in the AMS, the colours running low and the print history update](https://raw.githubusercontent.com/spikerHC/bambu-auto-filament-organiser/main/docs/images/live-print.gif)
 
+## New in 1.11.0
+
+- **A printer card.** Your printer drawn with its AMS and the spools in their colours, the model filling up as it prints, and lines to the nozzle, chamber and bed temperatures. All Bambu Lab models from the A1 mini to the H3C. If your printer accepts commands from Home Assistant, it also has pause, stop, speed and temperatures. See [Printer card](#printer-card).
+- **A stock card.** The spool shelf on its own, to put beside the printer card or on another dashboard. See [Stock card](#stock-card).
+
 ## New in 1.10.0
 
 - **A small card for your dashboards.** The running print and the AMS slots with their grams in one row; a tap opens the *Filament* panel. See [Small card](#small-card).
@@ -53,7 +58,7 @@ Copy `custom_components/bambu_filament_organiser` from the [latest release](http
 ### Requirements
 
 - Home Assistant 2025.1 or newer.
-- A Bambu Lab printer added with the [Bambu Lab integration (ha-bambulab)](https://github.com/greghesp/ha-bambulab), also from HACS, in cloud or LAN mode. Read-only access is enough: nothing is ever sent to the printer.
+- A Bambu Lab printer added with the [Bambu Lab integration (ha-bambulab)](https://github.com/greghesp/ha-bambulab), also from HACS, in cloud or LAN mode. Read-only access is enough: the integration sends nothing to the printer by itself. Only the buttons of the [printer card](#printer-card) do, when you tap them.
 
 ## Setup
 
@@ -205,6 +210,39 @@ type: custom:bambu-filament-organiser-mini
 # hide_external: true      # never show the external spool (without it, it shows when it holds a spool or is printing)
 # progress_color: "#00ae42"          # as in the big card; without it the bar has the colour of the printing filament
 # active_spool_color: filament       # as in the big card
+```
+
+### Printer card
+
+Your printer with everything about the running print: the drawn printer with its AMS and the spools in the colours that are really in the slots, the picture of your model filling up from the bed, and lines to the nozzle (both on printers with two), the chamber and the bed. Under it every AMS slot with its grams; tap one to change or open its spool. When nothing prints, the card gets smaller and shows the last print. **Edit dashboard → Add card → Bambu Auto Filament Organiser – printer**, or in YAML (everything but `type` is optional):
+
+![The printer card: an H2D with an AMS 2 Pro and an AMS HT in the light scheme, and an A1 with an AMS lite in the Bambu dark scheme on a phone, both printing with lines to the temperatures](https://raw.githubusercontent.com/spikerHC/bambu-auto-filament-organiser/main/docs/images/card-printer.png)
+
+```yaml
+type: custom:bambu-filament-organiser-printer
+# title: Workshop          # instead of the printer name
+# printer: P1S             # with several printers: always show this one (otherwise the card has a printer switch)
+# model: P1S               # picture to draw; without it the connected printer decides (A1, A1mini, A2L, P1P, P1S, P2S, P3C, X1C, X1E, X2D, H2S, H2D, H2C, H3C)
+# scheme: bambu            # default (Home Assistant), bambu or bambu_light
+# hide_external: true      # never show the external spool
+# progress_color: "#00ae42"          # as in the big card
+# active_spool_color: filament       # as in the big card
+```
+
+The buttons come from ha-bambulab, and the card shows only those that your printer has there. **The light works on most printers. Pause, stop, speed and target temperatures need a printer that accepts commands from Home Assistant:** on firmware with the Bambu Lab authorization control that means *LAN only* mode with *Developer mode*; in cloud mode the card then only shows the values. *Stop* always asks first.
+
+The pictures are our own drawings and simplified. The A2L is drawn from its published size only.
+
+### Stock card
+
+The spool shelf without the printer: search, filters, grouping, *Running low*, the **+** button and the **☰** menu with every function. **Edit dashboard → Add card → Bambu Auto Filament Organiser – stock**:
+
+![The stock card: search, filters and the spools grouped by material with their grams and slots](https://raw.githubusercontent.com/spikerHC/bambu-auto-filament-organiser/main/docs/images/card-stock.png)
+
+```yaml
+type: custom:bambu-filament-organiser-stock
+# title: Stock             # another heading
+# scheme: bambu            # default (Home Assistant), bambu or bambu_light
 ```
 
 The gallery of prints:
@@ -400,7 +438,7 @@ As soon as the grams are known, they are subtracted from the spools that were in
 ## Limitations
 
 - Bambu Lab printers only.
-- The printer is never controlled. AMS slot settings (type, colour) are still set in Bambu Studio or Bambu Handy.
+- The integration never controls the printer by itself; the only controls are the buttons of the [printer card](#printer-card). AMS slot settings (type, colour) are still set in Bambu Studio or Bambu Handy.
 
 ## Help and feedback
 
