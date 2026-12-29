@@ -311,6 +311,18 @@
     },
     "gcode_file_invalid": {
       "message": "Dosya, ayarlanan klasördeki dilimlenmiş bir .gcode.3mf veya .gcode değil veya filament gramı içermiyor."
+    },
+    "shop_item_name": {
+      "message": "Alışveriş listesi öğesinin 1 ila 120 karakterlik bir adı olmalıdır."
+    },
+    "shop_item_not_found": {
+      "message": "Alışveriş listesi öğesi bulunamadı."
+    },
+    "shop_full": {
+      "message": "Alışveriş listesi en fazla {max} öğe alır."
+    },
+    "shop_line_not_low": {
+      "message": "Yalnızca azalan bir renk gizlenebilir."
     }
   },
   "services": {
@@ -781,6 +793,60 @@
         "ordered": {
           "name": "Sipariş edildi",
           "description": "Kapalı işareti kaldırır."
+        }
+      }
+    },
+    "save_shopping_item": {
+      "name": "Alışveriş öğesini kaydet",
+      "description": "Alışveriş listesine bir öğe ekler veya bir öğeyi değiştirir.",
+      "fields": {
+        "id": {
+          "name": "Öğe",
+          "description": "Değiştirilecek mevcut öğenin kimliği. Yeni öğe eklemek için boş bırakın."
+        },
+        "name": {
+          "name": "Ad",
+          "description": "Ne alınacağı. Yeni öğe için gereklidir."
+        },
+        "qty": {
+          "name": "Miktar",
+          "description": "Kaç adet alınacağı."
+        },
+        "like": {
+          "name": "Şu makarayla aynı",
+          "description": "Yeniden alınacak, stoktaki bir makaranın kimliği veya kodu. Boş değer bağlantıyı kaldırır."
+        },
+        "ordered": {
+          "name": "Sipariş edildi",
+          "description": "Açık: öğeyi bugün sipariş edildi olarak işaretler. Kapalı işareti kaldırır."
+        }
+      }
+    },
+    "remove_shopping_item": {
+      "name": "Alışveriş öğesini kaldır",
+      "description": "Alışveriş listesinden bir öğeyi kaldırır.",
+      "fields": {
+        "id": {
+          "name": "Öğe",
+          "description": "Öğenin kimliği."
+        }
+      }
+    },
+    "set_shopping_line": {
+      "name": "Alışveriş rengini ayarla",
+      "description": "Azalan bir renkten kaç adet alınacağını belirler veya rengi alışveriş listesinden gizler. Renk yeniden yeterli olduğunda ikisi de unutulur.",
+      "fields": {
+        "key": {
+          "name": "Renk",
+          "description": "Azalanlar listesindeki renk grubunun anahtarı (malzeme|renk|yüzey)."
+        },
+        "qty": {
+          "name": "Miktar",
+          "description": "Kaç adet alınacağı."
+        },
+        "hidden": {
+          "name": "Gizli",
+          "description": "Açık rengi listeden gizler, kapalı geri koyar."
         }
       }
     },

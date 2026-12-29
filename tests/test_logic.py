@@ -192,7 +192,7 @@ def test_every_language_is_complete() -> None:
             assert f"\n  {key}: {{title:" in card, (name, key)
 
 
-@pytest.mark.parametrize("name", ["card.js", "card-classic.js"])
+@pytest.mark.parametrize("name", ["card.js", "card-classic.js", "charts.js", "shopping.js"])
 def test_card_texts_have_the_same_keys(name) -> None:
     """Every language of a card's text table has the keys of English (the table is read by node)."""
     import json
@@ -1017,3 +1017,29 @@ def test_telegram_escape():
     assert logic.telegram_escape('<a & "b"> _', "html") == '&lt;a &amp; "b"&gt; _'
     for mode in ("plain_text", "", "other"):
         assert logic.telegram_escape("vase_v2 <&>", mode) == "vase_v2 <&>"
+
+
+def test_clean_shop() -> None:
+    assert logic.clean_shop(None, []) == {"items": [], "qty": {}, "hidden": []}
+    shop = logic.clean_shop(
+        {
+            "items": [
+                {"id": "a", "name": "  Glue  ", "qty": 500, "like": "s1", "ordered": "2026-01-02"},
+                {"id": "a", "name": "twice"},
+                {"id": "b", "name": "x" * 200, "qty": float("inf"), "like": "gone", "ordered": "soon"},
+                {"id": "c", "name": "  "},
+                {"name": "no id"},
+                "junk",
+            ],
+            "qty": {"k": 3, "one": 1, "bad": None, "big": 1000},
+            "hidden": ["k", "k", 5],
+        },
+        ["s1"],
+    )
+    assert shop["items"] == [
+        {"id": "a", "name": "Glue", "qty": 99, "like": "s1", "ordered": "2026-01-02"},
+        {"id": "b", "name": "x" * 120, "qty": 1, "like": None, "ordered": None},
+    ]
+    assert shop["qty"] == {"k": 3, "big": 99} and shop["hidden"] == ["k"]
+    many = logic.clean_shop({"items": [{"id": str(i), "name": "n"} for i in range(300)]}, [])
+    assert len(many["items"]) == logic.SHOP_MAX_ITEMS

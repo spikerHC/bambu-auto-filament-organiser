@@ -406,6 +406,46 @@ mark_ordered:
       selector:
         boolean:
 
+save_shopping_item:
+  fields:
+    id:
+      selector:
+        text:
+    name:
+      example: Nozzle 0.4 mm
+      selector:
+        text:
+    qty:
+      default: 1
+      selector:
+        number: {min: 1, max: 99, step: 1, mode: box}
+    like:
+      selector:
+        text:
+    ordered:
+      selector:
+        boolean:
+
+remove_shopping_item:
+  fields:
+    id:
+      required: true
+      selector:
+        text:
+
+set_shopping_line:
+  fields:
+    key:
+      required: true
+      selector:
+        text:
+    qty:
+      selector:
+        number: {min: 1, max: 99, step: 1, mode: box}
+    hidden:
+      selector:
+        boolean:
+
 backup:
   fields:
     save_file:

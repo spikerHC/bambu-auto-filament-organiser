@@ -311,6 +311,18 @@
     },
     "gcode_file_invalid": {
       "message": "该文件不是已配置文件夹中的已切片 .gcode.3mf 或 .gcode，或其中没有耗材克数。"
+    },
+    "shop_item_name": {
+      "message": "购物清单项目的名称需为 1 到 120 个字符。"
+    },
+    "shop_item_not_found": {
+      "message": "找不到该购物清单项目。"
+    },
+    "shop_full": {
+      "message": "购物清单最多可容纳 {max} 个项目。"
+    },
+    "shop_line_not_low": {
+      "message": "只有即将用完的颜色才能隐藏。"
     }
   },
   "services": {
@@ -781,6 +793,60 @@
         "ordered": {
           "name": "已订购",
           "description": "关闭则移除标记。"
+        }
+      }
+    },
+    "save_shopping_item": {
+      "name": "保存购物清单项目",
+      "description": "向购物清单添加项目或修改项目。",
+      "fields": {
+        "id": {
+          "name": "项目",
+          "description": "要修改的现有项目的 ID。留空则添加新项目。"
+        },
+        "name": {
+          "name": "名称",
+          "description": "要买什么。新项目必须填写。"
+        },
+        "qty": {
+          "name": "数量",
+          "description": "要买多少件。"
+        },
+        "like": {
+          "name": "与料盘相同",
+          "description": "要再次购买的库存料盘的 ID 或代码。留空则移除关联。"
+        },
+        "ordered": {
+          "name": "已订购",
+          "description": "开启：将项目标记为今天订购。关闭则移除标记。"
+        }
+      }
+    },
+    "remove_shopping_item": {
+      "name": "删除购物清单项目",
+      "description": "从购物清单中删除一个项目。",
+      "fields": {
+        "id": {
+          "name": "项目",
+          "description": "项目的 ID。"
+        }
+      }
+    },
+    "set_shopping_line": {
+      "name": "设置购物清单颜色",
+      "description": "设置某种即将用完的颜色要买多少件，或将其从购物清单中隐藏。该颜色重新充足后，这两项设置都会清除。",
+      "fields": {
+        "key": {
+          "name": "颜色",
+          "description": "“即将用完”列表中颜色组的键（材料|颜色|表面）。"
+        },
+        "qty": {
+          "name": "数量",
+          "description": "要买多少件。"
+        },
+        "hidden": {
+          "name": "隐藏",
+          "description": "开启则在清单中隐藏该颜色，关闭则放回。"
         }
       }
     },

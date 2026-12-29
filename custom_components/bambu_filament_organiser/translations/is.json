@@ -311,6 +311,18 @@
     },
     "gcode_file_invalid": {
       "message": "Skráin er ekki skorin .gcode.3mf eða .gcode í stilltu möppunni eða inniheldur engin grömm af þræði."
+    },
+    "shop_item_name": {
+      "message": "Færsla á innkaupalistanum þarf að hafa heiti sem er 1 til 120 stafir."
+    },
+    "shop_item_not_found": {
+      "message": "Færslan á innkaupalistanum fannst ekki."
+    },
+    "shop_full": {
+      "message": "Innkaupalistinn rúmar í mesta lagi {max} færslur."
+    },
+    "shop_line_not_low": {
+      "message": "Aðeins er hægt að fela lit sem er að klárast."
     }
   },
   "services": {
@@ -781,6 +793,60 @@
         "ordered": {
           "name": "Pantað",
           "description": "Slökkt fjarlægir merkið."
+        }
+      }
+    },
+    "save_shopping_item": {
+      "name": "Vista færslu á innkaupalista",
+      "description": "Bætir færslu við innkaupalistann eða breytir færslu.",
+      "fields": {
+        "id": {
+          "name": "Færsla",
+          "description": "Auðkenni færslu sem á að breyta. Skildu eftir autt til að bæta nýrri við."
+        },
+        "name": {
+          "name": "Heiti",
+          "description": "Hvað á að kaupa. Nauðsynlegt fyrir nýja færslu."
+        },
+        "qty": {
+          "name": "Fjöldi",
+          "description": "Hve mörg stykki á að kaupa."
+        },
+        "like": {
+          "name": "Sama og kefli",
+          "description": "Auðkenni eða kóði keflis á lager sem á að kaupa aftur. Autt fjarlægir tenginguna."
+        },
+        "ordered": {
+          "name": "Pantað",
+          "description": "Kveikt: merkir færsluna sem pantaða í dag. Slökkt fjarlægir merkið."
+        }
+      }
+    },
+    "remove_shopping_item": {
+      "name": "Fjarlægja færslu af innkaupalista",
+      "description": "Fjarlægir færslu af innkaupalistanum.",
+      "fields": {
+        "id": {
+          "name": "Færsla",
+          "description": "Auðkenni færslunnar."
+        }
+      }
+    },
+    "set_shopping_line": {
+      "name": "Stilla lit á innkaupalista",
+      "description": "Stillir hve mörg stykki á að kaupa af lit sem er að klárast, eða felur hann á innkaupalistanum. Hvort tveggja gleymist þegar nóg er aftur til af litnum.",
+      "fields": {
+        "key": {
+          "name": "Litur",
+          "description": "Lykill litahópsins úr listanum Að klárast (efni|litur|áferð)."
+        },
+        "qty": {
+          "name": "Fjöldi",
+          "description": "Hve mörg stykki á að kaupa."
+        },
+        "hidden": {
+          "name": "Falið",
+          "description": "Kveikt felur litinn á listanum, slökkt setur hann aftur inn."
         }
       }
     },

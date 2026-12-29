@@ -165,6 +165,7 @@ def _empty_data() -> dict[str, Any]:
         "brands": {},
         "materials": {},
         "templates": {},
+        "shop": logic.empty_shop(),  # shopping list: own items, and pieces/hidden of colours running low
         "codes_v": CODES_VERSION,
         "months": {},
         "days": {},
@@ -179,7 +180,7 @@ def _empty_data() -> dict[str, Any]:
 
 
 # kept once for all printers; everything else (slots, job, prints, months …) belongs to one printer
-SHARED_KEYS = ("spools", "tares", "low_notified", "brands", "materials", "templates", "codes_v", "fm_last", "fm_seen", "fm_offer", "ordered", "low_snooze", "projects", "active_project", "stock_notified", "weighed_v")
+SHARED_KEYS = ("spools", "tares", "low_notified", "brands", "materials", "templates", "codes_v", "fm_last", "fm_seen", "fm_offer", "ordered", "low_snooze", "projects", "active_project", "stock_notified", "weighed_v", "shop")
 
 
 def _send_notice(hass: HomeAssistant, target: str, title: str, message: str, phone_data: dict | None = None) -> None:
@@ -288,6 +289,7 @@ class Inventory:
         data.setdefault("projects", {})
         data.setdefault("active_project", "")
         data.setdefault("stock_notified", "")
+        data["shop"] = logic.clean_shop(data.get("shop"), data.get("spools") or {})
         if not data.get("weighed_v"):
             # baseline: spools count as weighed today, so nothing is flagged right after the update
             today = dt_util.now().date().isoformat()
@@ -595,9 +597,72 @@ class Inventory:
             self.data.setdefault("low_snooze", {}).pop(key, None)
         else:
             marks.pop(key, None)
+        self._shop_changed()
+
+    # ---- shopping list
+
+    def _shop_changed(self) -> None:
         self.save()
         for m in self.printers():
             m._update()
+
+    def _shop_item(self, ident: str) -> dict[str, Any]:
+        item = next((i for i in self.data["shop"]["items"] if i["id"] == ident), None)
+        if item is None:
+            raise ServiceValidationError(translation_domain=DOMAIN, translation_key="shop_item_not_found")
+        return item
+
+    def save_shopping_item(self, fields: dict[str, Any]) -> dict[str, Any]:
+        """Add an item, or change the given fields of one (`id`). A refused call changes nothing."""
+        items = self.data["shop"]["items"]
+        old = self._shop_item(fields["id"]) if fields.get("id") else None
+        changes: dict[str, Any] = {}
+        if old is None or "name" in fields:
+            name = logic.shop_name(fields.get("name"))
+            if not name:
+                raise ServiceValidationError(translation_domain=DOMAIN, translation_key="shop_item_name")
+            changes["name"] = name
+        if "qty" in fields:
+            changes["qty"] = fields["qty"]
+        if "like" in fields:
+            changes["like"] = self.printers()[0]._require(fields["like"])["id"] if fields["like"] else None
+        if "ordered" in fields:
+            changes["ordered"] = ((old or {}).get("ordered") or dt_util.now().date().isoformat()) if fields["ordered"] else None
+        if old is None:
+            if len(items) >= logic.SHOP_MAX_ITEMS:
+                raise ServiceValidationError(
+                    translation_domain=DOMAIN, translation_key="shop_full", translation_placeholders={"max": str(logic.SHOP_MAX_ITEMS)}
+                )
+            old = {"id": uuid.uuid4().hex[:8], "name": "", "qty": 1, "like": None, "ordered": None}
+            items.append(old)
+        old.update(changes)
+        self._shop_changed()
+        return dict(old)
+
+    def remove_shopping_item(self, ident: str) -> None:
+        self.data["shop"]["items"].remove(self._shop_item(ident))
+        self._shop_changed()
+
+    def set_shopping_line(self, key: str, qty: int | None = None, hidden: bool | None = None) -> None:
+        """Pieces to buy of, or hiding, a colour running low. Nothing is stored for a colour that is not low."""
+        shop = self.data["shop"]
+        low = any(g["key"] == key for m in self.printers() for g in m.low())
+        if hidden and not low:
+            raise ServiceValidationError(translation_domain=DOMAIN, translation_key="shop_line_not_low")
+        if qty is not None and low:
+            if qty > 1:
+                shop["qty"][key] = qty
+            else:
+                shop["qty"].pop(key, None)
+        if hidden is not None:
+            shop["hidden"] = [k for k in shop["hidden"] if k != key] + ([key] if hidden else [])
+        self._shop_changed()
+
+    def forget_spool(self, spool_id: str) -> None:
+        """A spool is deleted for good: shopping list items bought like it keep only their name."""
+        for item in self.data["shop"]["items"]:
+            if item["like"] == spool_id:
+                item["like"] = None
 
 
     # ---- backup and restore
@@ -2339,6 +2404,10 @@ class FilamentManager:
                 before.discard(key)
         for key in [k for k in ordered if k not in keys]:
             ordered.pop(key)
+        shop = self.data["shop"]
+        for key in [k for k in shop["qty"] if k not in keys]:
+            shop["qty"].pop(key)
+        shop["hidden"] = [k for k in shop["hidden"] if k in keys]
         # colours that have run out completely (no active spool) stay quiet
         for g in groups:
             if g["key"] in before:
@@ -2589,6 +2658,7 @@ class FilamentManager:
         self.inv.release(spool["id"])
         if delete:
             self.data["spools"].pop(spool["id"], None)
+            self.inv.forget_spool(spool["id"])
         else:
             spool["archived"] = True
         self._after_inventory_change()
@@ -3188,6 +3258,7 @@ class FilamentManager:
                 kept += 1
                 continue
             self.data["spools"].pop(sid)
+            self.inv.forget_spool(sid)
             removed += 1
         before = last.get("before") or {}
         for sid in last.get("linked", []):
@@ -3391,6 +3462,7 @@ class FilamentManager:
             "templates": self.templates(),
             "low": self.low(),
             "ordered": dict(self.data.get("ordered") or {}),
+            "shop": deepcopy(self.data["shop"]),
             "threshold": self.threshold,
             "unassigned_g": self.data["unassigned_g"],
             "print_count": self.data["print_count"],

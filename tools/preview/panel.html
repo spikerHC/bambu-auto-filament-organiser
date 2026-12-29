@@ -2,12 +2,18 @@
 body{margin:0;font-family:Roboto,"Segoe UI",Helvetica,Arial,sans-serif;--primary-color:#03a9f4;--primary-background-color:#f2f2f0;--primary-text-color:#212121;--secondary-text-color:#727272;--card-background-color:#fff;--secondary-background-color:#ececea;--divider-color:#dcdcdc;--error-color:#db4437;color:#212121}
 ha-card{display:block;background:var(--card-background-color);border-radius:12px;box-shadow:0 1px 3px rgba(0,0,0,.12)}
 </style></head><body>
-<!-- Preview of the side panel with demo data: http://localhost:8766/tools/preview/panel.html?lang=sk (see index.html) -->
+<!-- Preview of the side panel with demo data: http://localhost:8766/tools/preview/panel.html?lang=sk (see index.html).
+     ?tab=printer|stock|charts|shopping|all opens that tab (printer: add &card=printer&model=A1[&lan=1] for demo printer data),
+     ?look=classic|new sets the look (classic has the tabs all, charts, shopping), &keep=1 keeps the tab and look chosen before -->
 <script src="demo.js"></script>
 <script>const A={PLA:"A",PETG:"G",ABS:"B",ASA:"S",TPU:"T",PA:"N",PC:"C",PVA:"V",PCTG:"L",PPA:"Q",PPS:"F",PP:"Y",POM:"M",PEEK:"K",PEKK:"J",PEI:"I",HIPS:"H",BVOH:"O",PET:"E"};window.DATA.materials=Object.entries(window.MATS).flatMap(([g,l])=>l.map(n=>({name:n,prefix:A[n.split(/[ +-]/)[0]]||n.slice(0,1),group:g})));</script>
 <script type="module">
 const q = new URLSearchParams(location.search), LANG = q.get("lang") || "en";
 const COMP = "../../custom_components/bambu_filament_organiser";
+if (q.get("tab")) localStorage.setItem("bfo-tab", q.get("tab"));
+else if (!q.get("keep")) localStorage.removeItem("bfo-tab");
+if (q.get("look")) { localStorage.setItem("preview-user-data", JSON.stringify({look: q.get("look")})); localStorage.setItem("bfo-look", q.get("look")); }
+else if (!q.get("keep")) { localStorage.removeItem("preview-user-data"); localStorage.removeItem("bfo-look"); }
 window.EN = await (await fetch(`${COMP}/translations/${LANG}.json`)).json();
 await import(`${COMP}/frontend/panel.js?v=${Date.now()}`);
 await customElements.whenDefined("bambu-filament-organiser-card");
@@ -16,6 +22,23 @@ const localize = k => { const m = k.match(/^component\.bambu_filament_organiser\
 const el = document.createElement("bambu-filament-organiser-panel");
 document.body.appendChild(el);
 el.narrow = innerWidth < 870;
-el.hass = {language: LANG, states: window.STATES, localize, callWS: async m => m.type === "frontend/get_user_data" ? {value: JSON.parse(localStorage.getItem("preview-user-data") || "null")} : (localStorage.setItem("preview-user-data", JSON.stringify(m.value)), {}), loadBackendTranslation: async () => {}, connection: {subscribeMessage: async cb => { setTimeout(() => cb(window.DATA), 30); return () => {}; }}, callService: async (dom, svc, data) => ({response: svc === "report" ? window.demoReport(data.month) : {}})};
+// every call is kept in window.calls; the controls of the printer card change the demo states
+window.calls = [];
+// the live subscriptions (push → message); window.push() sends the demo data to all of them
+window.subs = new Map();
+window.push = () => { for (const push of window.subs.keys()) push(); };
+const hass = {language: LANG, states: window.STATES, localize, loadBackendTranslation: async () => {},
+  callWS: async m => m.type === "frontend/get_user_data" ? {value: JSON.parse(localStorage.getItem("preview-user-data") || "null")} : (localStorage.setItem("preview-user-data", JSON.stringify(m.value)), {}),
+  connection: {subscribeMessage: async (cb, msg) => { const push = () => cb(window.DATA); window.subs.set(push, msg); setTimeout(push, 30); return () => window.subs.delete(push); }},
+  callService: async (dom, svc, data) => {
+    window.calls.push([dom, svc, data]);
+    if (dom === "bambu_filament_organiser" && window.demoShop?.(svc, data)) return {response: window.demoShop.response};
+    if (dom === "bambu_filament_organiser" && svc === "assign_slot" && window.DATA.slots[data.slot]) { window.DATA.slots[data.slot].spool_id = data.spool; window.push?.(); }
+    else if (window.demoControl(dom, svc, data)) el.hass = {...hass, states: {...window.STATES}};
+    return {response: svc === "report" ? window.demoReport(data.month) : {}};
+  },
+  // the print pictures: one of a few samples per print id
+  fetchWithAuth: url => { const n = [...url.split("/").pop()].reduce((a, c) => a + c.charCodeAt(0), 0); return fetch(`sample-${window.SAMPLES[n % window.SAMPLES.length]}.webp`); }};
+el.hass = hass;
 window.panel = () => el.shadowRoot;
 </script></body></html>

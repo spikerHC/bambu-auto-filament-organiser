@@ -311,6 +311,18 @@
     },
     "gcode_file_invalid": {
       "message": "O arquivo não é um .gcode.3mf ou .gcode fatiado na pasta configurada ou não contém gramas de filamento."
+    },
+    "shop_item_name": {
+      "message": "Um item da lista de compras precisa de um nome com 1 a 120 caracteres."
+    },
+    "shop_item_not_found": {
+      "message": "O item da lista de compras não foi encontrado."
+    },
+    "shop_full": {
+      "message": "A lista de compras comporta no máximo {max} itens."
+    },
+    "shop_line_not_low": {
+      "message": "Só é possível ocultar uma cor que está acabando."
     }
   },
   "services": {
@@ -781,6 +793,60 @@
         "ordered": {
           "name": "Pedido",
           "description": "Desligado remove a marca."
+        }
+      }
+    },
+    "save_shopping_item": {
+      "name": "Salvar item de compras",
+      "description": "Adiciona um item à lista de compras ou altera um.",
+      "fields": {
+        "id": {
+          "name": "Item",
+          "description": "Id de um item existente para alterar. Deixe vazio para adicionar um novo."
+        },
+        "name": {
+          "name": "Nome",
+          "description": "O que comprar. Obrigatório para um item novo."
+        },
+        "qty": {
+          "name": "Quantidade",
+          "description": "Quantas unidades comprar."
+        },
+        "like": {
+          "name": "Igual ao carretel",
+          "description": "Id ou código de um carretel em estoque para comprar de novo. Vazio remove o vínculo."
+        },
+        "ordered": {
+          "name": "Pedido",
+          "description": "Ligado: marca o item como pedido hoje. Desligado remove a marca."
+        }
+      }
+    },
+    "remove_shopping_item": {
+      "name": "Remover item de compras",
+      "description": "Remove um item da lista de compras.",
+      "fields": {
+        "id": {
+          "name": "Item",
+          "description": "Id do item."
+        }
+      }
+    },
+    "set_shopping_line": {
+      "name": "Definir cor nas compras",
+      "description": "Define quantas unidades comprar de uma cor acabando, ou a oculta da lista de compras. Os dois ajustes são esquecidos quando houver o suficiente dessa cor de novo.",
+      "fields": {
+        "key": {
+          "name": "Cor",
+          "description": "Chave do grupo de cor da lista «Acabando» (material|cor|acabamento)."
+        },
+        "qty": {
+          "name": "Quantidade",
+          "description": "Quantas unidades comprar."
+        },
+        "hidden": {
+          "name": "Oculto",
+          "description": "Ligado oculta a cor da lista, desligado a devolve."
         }
       }
     },

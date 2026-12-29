@@ -258,3 +258,48 @@ window.demoControl = (domain, service, data) => {
   } else return false;
   return true;
 };
+
+// Shopping list (panel tab). Demo entries only with ?card=shopping or ?tab=shopping, so the cards look as before
+(() => {
+  const q = new URLSearchParams(location.search), D = window.DATA;
+  if (q.get("card") !== "shopping" && q.get("tab") !== "shopping") return;
+  const x = new Date(); x.setDate(x.getDate() - 2);
+  D.ordered = {"PLA SILK|SILK GOLD|silk": `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, "0")}-${String(x.getDate()).padStart(2, "0")}`};
+  D.shop = {items: [{id: "s1", name: "Bambu Lab · PLA Basic · Black", qty: 2, like: "d19", ordered: null}, {id: "s2", name: "Nozzle 0.4 mm hardened", qty: 1, like: null, ordered: null}], qty: {}, hidden: []};
+})();
+
+// the shopping list's services (and add_spool) on the demo data; true when handled, the answer in window.demoShop.response
+window.demoShop = (service, data) => {
+  const D = window.DATA, date = () => { const x = new Date(); return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, "0")}-${String(x.getDate()).padStart(2, "0")}`; };
+  const shop = D.shop ||= {items: [], qty: {}, hidden: []};
+  window.demoShop.response = {};
+  if (service === "save_shopping_item") {
+    let it = shop.items.find(i => i.id === data.id);
+    if (!it) shop.items.push(it = {id: `s${Date.now().toString(36)}${shop.items.length}`, name: "", qty: 1, like: null, ordered: null});
+    for (const k of ["name", "qty", "like"]) if (k in data) it[k] = data[k];
+    if ("ordered" in data) it.ordered = data.ordered ? date() : null;
+  } else if (service === "remove_shopping_item") shop.items = shop.items.filter(i => i.id !== data.id);
+  else if (service === "set_shopping_line") {
+    if ("qty" in data) shop.qty[data.key] = data.qty;
+    if ("hidden" in data) shop.hidden = [...shop.hidden.filter(k => k !== data.key), ...(data.hidden ? [data.key] : [])];
+  } else if (service === "mark_ordered") {
+    D.ordered ||= {};
+    if (data.ordered) D.ordered[data.key] = date(); else delete D.ordered[data.key];
+  } else if (service === "add_spool") {
+    const flat = v => String(v || "").normalize("NFD").replace(/\p{M}/gu, "").toUpperCase();
+    const line = `${flat(data.material || "PLA")}|${flat(data.color_name).trim()}|${data.finish || ""}`;
+    const same = D.spools.filter(s => s.line === line), net = data.net_g || 1000;
+    const spool = {colors: "", brand: "", material: "PLA", finish: "", color_name: "", price: null, location: "", note: "", ...data,
+      id: `n${Date.now().toString(36)}`, code: data.code || (same.length ? `${same[0].code.replace(/-\d+$/, "")}-${same.length + 1}` : `NEW-${D.spools.length + 1}`),
+      color: Array.isArray(data.color) ? "#" + data.color.map(v => v.toString(16).padStart(2, "0")).join("").toUpperCase() : data.color || "#888888",
+      net_g: net, remaining_g: data.remaining_g ?? net, empty: false, archived: false, slot: data.slot || null, line, added_at: Date.now() / 1000};
+    D.spools.push(spool);
+    const total = D.spools.filter(s => s.line === line && !s.empty && !s.archived).reduce((a, s) => a + s.remaining_g, 0), low = D.low.find(l => l.key === line);
+    if (total > (low?.limit_g ?? D.threshold)) { D.low = D.low.filter(l => l.key !== line); delete D.ordered?.[line]; }
+    else if (low) Object.assign(low, {total_g: total, spools: low.spools + 1});
+    else D.low.push({key: line, material: spool.material, color_name: spool.color_name, color: spool.color, finish: spool.finish, code: spool.code, total_g: total, limit_g: D.threshold, spools: 1, codes: [spool.code]});
+    window.demoShop.response = {spool};
+  } else return false;
+  setTimeout(() => window.push?.(), 20);
+  return true;
+};

@@ -41,7 +41,8 @@ const ALERT_COLOR = {pause: "#f5a524", failed: "var(--error-color,#db4437)"};
 // texts by Home Assistant language: pt-BR first, then pt, then English; nn reads nb
 // a text missing in a language falls back to English for that key only
 const LC = {};
-const langOf = lang => { const c = lang || "en", b = c.split("-")[0].toLowerCase(), a = {nn: "nb", no: "nb", "zh-TW": "zh-Hant", "zh-HK": "zh-Hant"}; const k = L[a[c] || c] ? a[c] || c : L[a[b] || b] ? a[b] || b : "en"; return LC[k] ||= {...L.en, ...L[k]}; };
+const langKey = (table, lang) => { const c = lang || "en", b = c.split("-")[0].toLowerCase(), a = {nn: "nb", no: "nb", "zh-TW": "zh-Hant", "zh-HK": "zh-Hant"}; return table[a[c] || c] ? a[c] || c : table[a[b] || b] ? a[b] || b : "en"; };
+const langOf = lang => { const k = langKey(L, lang); return LC[k] ||= {...L.en, ...L[k]}; };
 // support link of the author, a small cup at the spool shelf heading
 const KOFI = "https://ko-fi.com/spikerhc";
 const KOFI_ICON = `<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 5h14a1 1 0 0 1 1 1v1h1.5a3.5 3.5 0 0 1 0 7H18v.5A4.5 4.5 0 0 1 13.5 19h-6A4.5 4.5 0 0 1 3 14.5V6a1 1 0 0 1 1-1Zm15 4v3h1.5a1.5 1.5 0 0 0 0-3H18Z"/><path fill="#ff5e5b" d="M10.5 15.6 7.9 13.1a1.9 1.9 0 0 1 2.6-2.8 1.9 1.9 0 0 1 2.6 2.8Z"/></svg>`;
@@ -748,7 +749,9 @@ const ICONS = {plus: "M12 5v14M5 12h14", menu: "M4 7h16M4 12h16M4 17h16", cam: "
   swap: "M4 8h13M13 4l4 4-4 4M20 16H7M11 12l-4 4 4 4",
   gallery: "M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z",
   box: "M4 7l8-4 8 4v10l-8 4-8-4zM4 7l8 4 8-4M12 11v10", check: "M5 4h14v16H5zM8.5 12l2.5 2.5 4.5-5",
-  bulb: "M9 18h6M10 21h4M8.5 14.5a6 6 0 1 1 7 0c-.8.7-1 1.5-1 2h-5c0-.5-.2-1.3-1-2z", play: "M8 5v14l11-7z", pause: "M7 5h3v14H7zM14 5h3v14h-3z", stop: "M6 6h12v12H6z"};
+  bulb: "M9 18h6M10 21h4M8.5 14.5a6 6 0 1 1 7 0c-.8.7-1 1.5-1 2h-5c0-.5-.2-1.3-1-2z", play: "M8 5v14l11-7z", pause: "M7 5h3v14H7zM14 5h3v14h-3z", stop: "M6 6h12v12H6z",
+  printer: "M4 4v16h16V4zM4 8h16M12 8v4M10.5 12h3l-1.5 2zM8 17h8", spool: "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z",
+  chart: "M4 20h16M7 20v-7M12 20V5M17 20v-10", cart: "M3 4h2.5l2 11h10l2-8H6.3M9 19.5h.01M16 19.5h.01"};
 const icon = n => `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${ICONS[n]}"/></svg>`;
 // a cube in layers: the model when the printer has no picture of the print
 const CUBE = cls => `<svg class="${cls}" viewBox="0 0 200 220" aria-hidden="true"><path fill="currentColor" d="M100 6 190 56V164L100 214 10 164V56Z"/><path fill="#000" opacity=".16" d="M10 56 100 106V214L10 164Z"/><path fill="#000" opacity=".34" d="M190 56 100 106V214L190 164Z"/><path fill="#fff" opacity=".22" d="M100 6 190 56 100 106 10 56Z"/><path fill="none" stroke="#000" stroke-opacity=".2" d="${Array.from({length: 11}, (_, i) => `M10 ${65 + i * 9}l90 50 90-50`).join("")}"/></svg>`;
@@ -1298,7 +1301,7 @@ class FilamentOrganiserCard extends HTMLElement {
   _subscribe() {
     if (this._unsub || !this._hass || this._cl) return;
     const msg = {type: `${DOMAIN}/subscribe`}; if (this._printer) msg.printer = this._printer;
-    const sub = Promise.resolve(this._hass.connection.subscribeMessage(d => { this._data = d; if (this.isConnected) this.render(); else this._stale = true; if (this._dlg && this._onData) this._onData(); }, msg));
+    const sub = Promise.resolve(this._hass.connection.subscribeMessage(d => { this._data = d; this.onSnapshot?.(d); if (this.isConnected) this.render(); else this._stale = true; if (this._dlg && this._onData) this._onData(); }, msg));
     this._unsub = sub;
     sub.catch(e => { if (this._unsub === sub) this._unsub = null; this._err = e.message || String(e); this.render(); });
   }
@@ -4213,3 +4216,6 @@ for (const [tag, card, editor, name, description] of [
   window.customCards = window.customCards || [];
   window.customCards.push({type: tag, name: `Bambu Auto Filament Organiser – ${name}`, description, preview: false, documentationURL: "https://github.com/spikerHC/bambu-auto-filament-organiser"});
 }
+
+// for the panel's own modules (panel.js, charts.js, shopping.js), which load this file with the same version query
+export {FilamentOrganiserCard, STYLE, langKey, langOf, esc, num, g0, hex, hex6, rgbOf, toHex, fmt, pad2, dKey, dParse, mondayOf, weekRange, sNorm, sAdd, statKeys, codeKey, isActive, today, colorGroup, CG, CG_SWATCH, byMaterial, matBase, finishOf, spoolColors, reel, icon, activeFrame, progressColor};

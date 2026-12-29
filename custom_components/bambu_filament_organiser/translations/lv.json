@@ -311,6 +311,18 @@
     },
     "gcode_file_invalid": {
       "message": "Fails nav sagriezts .gcode.3mf vai .gcode iestatītajā mapē vai tajā nav filamenta gramu."
+    },
+    "shop_item_name": {
+      "message": "Iepirkumu saraksta vienumam vajag nosaukumu no 1 līdz 120 rakstzīmēm."
+    },
+    "shop_item_not_found": {
+      "message": "Iepirkumu saraksta vienums nav atrasts."
+    },
+    "shop_full": {
+      "message": "Iepirkumu sarakstā var būt ne vairāk kā {max} vienumi."
+    },
+    "shop_line_not_low": {
+      "message": "Paslēpt var tikai krāsu, kas beidzas."
     }
   },
   "services": {
@@ -781,6 +793,60 @@
         "ordered": {
           "name": "Pasūtīts",
           "description": "Izslēgts noņem atzīmi."
+        }
+      }
+    },
+    "save_shopping_item": {
+      "name": "Saglabāt iepirkumu saraksta vienumu",
+      "description": "Pievieno vienumu iepirkumu sarakstam vai maina to.",
+      "fields": {
+        "id": {
+          "name": "Vienums",
+          "description": "Maināmā esošā vienuma ID. Atstājiet tukšu, lai pievienotu jaunu."
+        },
+        "name": {
+          "name": "Nosaukums",
+          "description": "Kas jānopērk. Obligāts jaunam vienumam."
+        },
+        "qty": {
+          "name": "Daudzums",
+          "description": "Cik gabalu pirkt."
+        },
+        "like": {
+          "name": "Tāda pati kā spole",
+          "description": "Krājumā esošas spoles ID vai kods, kuru pirkt vēlreiz. Tukšs lauks noņem saiti."
+        },
+        "ordered": {
+          "name": "Pasūtīts",
+          "description": "Ieslēgts: atzīmē vienumu kā šodien pasūtītu. Izslēgts noņem atzīmi."
+        }
+      }
+    },
+    "remove_shopping_item": {
+      "name": "Noņemt iepirkumu saraksta vienumu",
+      "description": "Noņem vienumu no iepirkumu saraksta.",
+      "fields": {
+        "id": {
+          "name": "Vienums",
+          "description": "Vienuma ID."
+        }
+      }
+    },
+    "set_shopping_line": {
+      "name": "Iestatīt krāsu iepirkumu sarakstā",
+      "description": "Iestata, cik gabalu pirkt no krāsas, kas beidzas, vai paslēpj to iepirkumu sarakstā. Abi tiek aizmirsti, kad krāsas atkal pietiek.",
+      "fields": {
+        "key": {
+          "name": "Krāsa",
+          "description": "Krāsu grupas atslēga no beidzošos saraksta (materiāls|krāsa|virsma)."
+        },
+        "qty": {
+          "name": "Daudzums",
+          "description": "Cik gabalu pirkt."
+        },
+        "hidden": {
+          "name": "Paslēpta",
+          "description": "Ieslēgts paslēpj krāsu sarakstā, izslēgts atgriež to."
         }
       }
     },

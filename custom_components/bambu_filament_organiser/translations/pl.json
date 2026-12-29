@@ -311,6 +311,18 @@
     },
     "gcode_file_invalid": {
       "message": "Plik nie jest pociętym plikiem .gcode.3mf lub .gcode w skonfigurowanym folderze albo nie zawiera gramów filamentu."
+    },
+    "shop_item_name": {
+      "message": "Pozycja listy zakupów musi mieć nazwę o długości od 1 do 120 znaków."
+    },
+    "shop_item_not_found": {
+      "message": "Nie znaleziono pozycji na liście zakupów."
+    },
+    "shop_full": {
+      "message": "Lista zakupów mieści najwyżej {max} pozycji."
+    },
+    "shop_line_not_low": {
+      "message": "Ukryć można tylko kolor, który się kończy."
     }
   },
   "services": {
@@ -781,6 +793,60 @@
         "ordered": {
           "name": "Zamówione",
           "description": "Wyłączone usuwa oznaczenie."
+        }
+      }
+    },
+    "save_shopping_item": {
+      "name": "Zapisz pozycję listy zakupów",
+      "description": "Dodaje pozycję do listy zakupów lub ją zmienia.",
+      "fields": {
+        "id": {
+          "name": "Pozycja",
+          "description": "ID istniejącej pozycji do zmiany. Zostaw puste, aby dodać nową."
+        },
+        "name": {
+          "name": "Nazwa",
+          "description": "Co kupić. Wymagane dla nowej pozycji."
+        },
+        "qty": {
+          "name": "Ilość",
+          "description": "Ile sztuk kupić."
+        },
+        "like": {
+          "name": "Taka jak szpula",
+          "description": "ID lub kod szpuli z magazynu, którą chcesz kupić ponownie. Puste usuwa powiązanie."
+        },
+        "ordered": {
+          "name": "Zamówione",
+          "description": "Włączone: oznacza pozycję jako zamówioną dzisiaj. Wyłączone usuwa oznaczenie."
+        }
+      }
+    },
+    "remove_shopping_item": {
+      "name": "Usuń pozycję z listy zakupów",
+      "description": "Usuwa pozycję z listy zakupów.",
+      "fields": {
+        "id": {
+          "name": "Pozycja",
+          "description": "ID pozycji."
+        }
+      }
+    },
+    "set_shopping_line": {
+      "name": "Ustaw kolor na liście zakupów",
+      "description": "Ustawia, ile sztuk kończącego się koloru kupić, lub ukrywa go na liście zakupów. Jedno i drugie zostaje zapomniane, gdy koloru znów jest dość.",
+      "fields": {
+        "key": {
+          "name": "Kolor",
+          "description": "Klucz grupy kolorów z listy „Kończy się” (materiał|kolor|wykończenie)."
+        },
+        "qty": {
+          "name": "Ilość",
+          "description": "Ile sztuk kupić."
+        },
+        "hidden": {
+          "name": "Ukryte",
+          "description": "Włączone ukrywa kolor na liście, wyłączone go przywraca."
         }
       }
     },

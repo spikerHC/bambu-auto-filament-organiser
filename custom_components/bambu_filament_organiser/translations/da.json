@@ -311,6 +311,18 @@
     },
     "gcode_file_invalid": {
       "message": "Filen er ikke en slicet .gcode.3mf eller .gcode i den angivne mappe, eller den indeholder ingen gram filament."
+    },
+    "shop_item_name": {
+      "message": "En vare på indkøbslisten skal have et navn på 1 til 120 tegn."
+    },
+    "shop_item_not_found": {
+      "message": "Varen på indkøbslisten blev ikke fundet."
+    },
+    "shop_full": {
+      "message": "Indkøbslisten kan højst rumme {max} varer."
+    },
+    "shop_line_not_low": {
+      "message": "Kun en farve, der er ved at slippe op, kan skjules."
     }
   },
   "services": {
@@ -781,6 +793,60 @@
         "ordered": {
           "name": "Bestilt",
           "description": "Fra fjerner markeringen."
+        }
+      }
+    },
+    "save_shopping_item": {
+      "name": "Gem vare på indkøbslisten",
+      "description": "Tilføjer en vare til indkøbslisten eller ændrer en.",
+      "fields": {
+        "id": {
+          "name": "Vare",
+          "description": "Id på en eksisterende vare, der skal ændres. Lad feltet være tomt for at tilføje en ny."
+        },
+        "name": {
+          "name": "Navn",
+          "description": "Hvad der skal købes. Påkrævet for en ny vare."
+        },
+        "qty": {
+          "name": "Antal",
+          "description": "Hvor mange stykker der skal købes."
+        },
+        "like": {
+          "name": "Samme som spole",
+          "description": "Id eller kode på en spole på lageret, der skal købes igen. Tom fjerner tilknytningen."
+        },
+        "ordered": {
+          "name": "Bestilt",
+          "description": "Til: markerer varen som bestilt i dag. Fra fjerner markeringen."
+        }
+      }
+    },
+    "remove_shopping_item": {
+      "name": "Fjern vare fra indkøbslisten",
+      "description": "Fjerner en vare fra indkøbslisten.",
+      "fields": {
+        "id": {
+          "name": "Vare",
+          "description": "Varens id."
+        }
+      }
+    },
+    "set_shopping_line": {
+      "name": "Indstil farve på indkøbslisten",
+      "description": "Indstiller, hvor mange stykker der skal købes af en farve, der er ved at slippe op, eller skjuler den fra indkøbslisten. Begge dele glemmes, når der igen er nok af farven.",
+      "fields": {
+        "key": {
+          "name": "Farve",
+          "description": "Nøgle for farvegruppen fra listen Ved at slippe op (materiale|farve|overflade)."
+        },
+        "qty": {
+          "name": "Antal",
+          "description": "Hvor mange stykker der skal købes."
+        },
+        "hidden": {
+          "name": "Skjult",
+          "description": "Til skjuler farven fra listen, fra sætter den tilbage."
         }
       }
     },

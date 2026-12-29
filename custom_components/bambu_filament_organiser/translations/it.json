@@ -311,6 +311,18 @@
     },
     "gcode_file_invalid": {
       "message": "Il file non è un .gcode.3mf o .gcode elaborato nella cartella configurata oppure non contiene grammi di filamento."
+    },
+    "shop_item_name": {
+      "message": "Un articolo della lista della spesa richiede un nome da 1 a 120 caratteri."
+    },
+    "shop_item_not_found": {
+      "message": "Articolo della lista della spesa non trovato."
+    },
+    "shop_full": {
+      "message": "La lista della spesa può contenere al massimo {max} articoli."
+    },
+    "shop_line_not_low": {
+      "message": "Si può nascondere solo un colore in esaurimento."
     }
   },
   "services": {
@@ -781,6 +793,60 @@
         "ordered": {
           "name": "Ordinato",
           "description": "Disattivato rimuove il segno."
+        }
+      }
+    },
+    "save_shopping_item": {
+      "name": "Salva articolo della spesa",
+      "description": "Aggiunge un articolo alla lista della spesa o ne modifica uno.",
+      "fields": {
+        "id": {
+          "name": "Articolo",
+          "description": "Id di un articolo esistente da modificare. Lascia vuoto per aggiungerne uno nuovo."
+        },
+        "name": {
+          "name": "Nome",
+          "description": "Cosa comprare. Obbligatorio per un nuovo articolo."
+        },
+        "qty": {
+          "name": "Quantità",
+          "description": "Quanti pezzi comprare."
+        },
+        "like": {
+          "name": "Come la bobina",
+          "description": "Id o codice di una bobina in magazzino da ricomprare. Vuoto rimuove il collegamento."
+        },
+        "ordered": {
+          "name": "Ordinato",
+          "description": "Attivato: segna l'articolo come ordinato oggi. Disattivato rimuove il segno."
+        }
+      }
+    },
+    "remove_shopping_item": {
+      "name": "Rimuovi articolo della spesa",
+      "description": "Rimuove un articolo dalla lista della spesa.",
+      "fields": {
+        "id": {
+          "name": "Articolo",
+          "description": "Id dell'articolo."
+        }
+      }
+    },
+    "set_shopping_line": {
+      "name": "Imposta colore della spesa",
+      "description": "Imposta quanti pezzi comprare di un colore in esaurimento, oppure lo nasconde dalla lista della spesa. Entrambe le impostazioni vengono dimenticate quando il colore torna a bastare.",
+      "fields": {
+        "key": {
+          "name": "Colore",
+          "description": "Chiave del gruppo di colore dalla lista «In esaurimento» (materiale|colore|finitura)."
+        },
+        "qty": {
+          "name": "Quantità",
+          "description": "Quanti pezzi comprare."
+        },
+        "hidden": {
+          "name": "Nascosto",
+          "description": "Attivato nasconde il colore dalla lista, disattivato lo rimette."
         }
       }
     },

@@ -311,6 +311,18 @@
     },
     "gcode_file_invalid": {
       "message": "該檔案不是已設定資料夾中的已切片 .gcode.3mf 或 .gcode，或其中沒有線材克數。"
+    },
+    "shop_item_name": {
+      "message": "購物清單項目的名稱需為 1 到 120 個字元。"
+    },
+    "shop_item_not_found": {
+      "message": "找不到該購物清單項目。"
+    },
+    "shop_full": {
+      "message": "購物清單最多可容納 {max} 個項目。"
+    },
+    "shop_line_not_low": {
+      "message": "只有即將用完的顏色才能隱藏。"
     }
   },
   "services": {
@@ -781,6 +793,60 @@
         "ordered": {
           "name": "已訂購",
           "description": "關閉則移除標記。"
+        }
+      }
+    },
+    "save_shopping_item": {
+      "name": "儲存購物清單項目",
+      "description": "在購物清單中新增項目或修改項目。",
+      "fields": {
+        "id": {
+          "name": "項目",
+          "description": "要修改的現有項目 ID。留空則新增項目。"
+        },
+        "name": {
+          "name": "名稱",
+          "description": "要買什麼。新項目必須填寫。"
+        },
+        "qty": {
+          "name": "數量",
+          "description": "要買幾件。"
+        },
+        "like": {
+          "name": "與料盤相同",
+          "description": "要再次購買的庫存料盤 ID 或代碼。留空則移除連結。"
+        },
+        "ordered": {
+          "name": "已訂購",
+          "description": "開啟：將項目標記為今天訂購。關閉則移除標記。"
+        }
+      }
+    },
+    "remove_shopping_item": {
+      "name": "移除購物清單項目",
+      "description": "從購物清單中移除一個項目。",
+      "fields": {
+        "id": {
+          "name": "項目",
+          "description": "項目的 ID。"
+        }
+      }
+    },
+    "set_shopping_line": {
+      "name": "設定購物清單顏色",
+      "description": "設定某個即將用完的顏色要買幾件，或將它從購物清單中隱藏。顏色再次充足後，這兩項設定都會清除。",
+      "fields": {
+        "key": {
+          "name": "顏色",
+          "description": "即將用完清單中顏色群組的鍵（材料|顏色|表面）。"
+        },
+        "qty": {
+          "name": "數量",
+          "description": "要買幾件。"
+        },
+        "hidden": {
+          "name": "隱藏",
+          "description": "開啟會在清單中隱藏該顏色，關閉則放回。"
         }
       }
     },

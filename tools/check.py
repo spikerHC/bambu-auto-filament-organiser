@@ -2,7 +2,7 @@
 
 Run from the repository root:  python tools/check.py
 It checks Python and JavaScript syntax, the translation files, the notification texts
-and the text tables of both card looks in every language. The full tests (pytest) need
+and the text tables of both card looks and the panel's own tabs in every language. The full tests (pytest) need
 pytest-homeassistant-custom-component; GitHub runs them on every push.
 """
 from __future__ import annotations
@@ -74,12 +74,13 @@ msgs = next(ast.literal_eval(n.value) for n in tree.body if isinstance(n, ast.An
 for lang, table in msgs.items():
     same(f"messages.py {lang}", msgs["en"], table)
 
-# the frontend: syntax, and the text tables of both looks in every language
+# the frontend: syntax, and the text tables in every language
 card = COMP / "frontend" / "card.js"
 classic = COMP / "frontend" / "card-classic.js"
 node = shutil.which("node")
 if node:
-    for js in (card, classic, COMP / "frontend" / "panel.js"):
+    views = [COMP / "frontend" / name for name in ("charts.js", "shopping.js")]  # tabs of the panel, own text tables
+    for js in (card, classic, *views, COMP / "frontend" / "panel.js"):
         r = subprocess.run([node, "--check", str(js)], capture_output=True, text=True)
         if r.returncode:
             errors.append(f"{js.name}: {r.stderr.strip()[:300]}")
@@ -90,7 +91,7 @@ const L = eval("(" + s.slice(a + 10, b + 2) + ")");
 const flat = (o, p = "") => Object.entries(o).flatMap(([k, v]) => typeof v === "object" ? flat(v, p + k + ".") : [[p + k, v]]);
 console.log(JSON.stringify(Object.fromEntries(Object.entries(L).map(([l, t]) => [l, Object.fromEntries(flat(t))]))));
 """
-    for js in (card, classic):
+    for js in (card, classic, *views):
         r = subprocess.run([node, "-e", script, str(js)], capture_output=True, text=True)
         if r.returncode:
             errors.append(f"{js.name} text table: {r.stderr.strip()[:300]}")

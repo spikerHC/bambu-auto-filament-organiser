@@ -311,6 +311,18 @@
     },
     "gcode_file_invalid": {
       "message": "ファイルは設定したフォルダ内のスライス済み .gcode.3mf または .gcode ではないか、フィラメントのグラム数が含まれていません。"
+    },
+    "shop_item_name": {
+      "message": "買い物リストの項目には 1～120 文字の名前が必要です。"
+    },
+    "shop_item_not_found": {
+      "message": "買い物リストの項目が見つかりません。"
+    },
+    "shop_full": {
+      "message": "買い物リストに入る項目は最大 {max} 件です。"
+    },
+    "shop_line_not_low": {
+      "message": "非表示にできるのは残りわずかの色だけです。"
     }
   },
   "services": {
@@ -781,6 +793,60 @@
         "ordered": {
           "name": "注文済み",
           "description": "オフにすると印を外します。"
+        }
+      }
+    },
+    "save_shopping_item": {
+      "name": "買い物リストの項目を保存",
+      "description": "買い物リストに項目を追加するか、項目を変更します。",
+      "fields": {
+        "id": {
+          "name": "項目",
+          "description": "変更する既存の項目の ID。空にすると新しい項目を追加します。"
+        },
+        "name": {
+          "name": "名前",
+          "description": "買うもの。新しい項目では必須です。"
+        },
+        "qty": {
+          "name": "個数",
+          "description": "買う個数。"
+        },
+        "like": {
+          "name": "同じスプール",
+          "description": "もう一度買う在庫スプールの ID またはコード。空にするとリンクを外します。"
+        },
+        "ordered": {
+          "name": "注文済み",
+          "description": "オン：項目を今日注文済みにします。オフにすると印を外します。"
+        }
+      }
+    },
+    "remove_shopping_item": {
+      "name": "買い物リストの項目を削除",
+      "description": "買い物リストから項目を削除します。",
+      "fields": {
+        "id": {
+          "name": "項目",
+          "description": "項目の ID。"
+        }
+      }
+    },
+    "set_shopping_line": {
+      "name": "買い物リストの色を設定",
+      "description": "残りわずかの色を何個買うかを設定するか、買い物リストで非表示にします。その色が十分になると、どちらの設定も消えます。",
+      "fields": {
+        "key": {
+          "name": "色",
+          "description": "「残りわずか」リストの色グループのキー（材料|色|仕上げ）。"
+        },
+        "qty": {
+          "name": "個数",
+          "description": "買う個数。"
+        },
+        "hidden": {
+          "name": "非表示",
+          "description": "オンで色をリストから非表示にし、オフで戻します。"
         }
       }
     },

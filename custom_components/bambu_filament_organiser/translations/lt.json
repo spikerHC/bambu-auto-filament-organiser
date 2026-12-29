@@ -311,6 +311,18 @@
     },
     "gcode_file_invalid": {
       "message": "Failas nėra supjaustytas .gcode.3mf arba .gcode nustatytame aplanke arba jame nėra filamento gramų."
+    },
+    "shop_item_name": {
+      "message": "Pirkinių sąrašo įrašui reikia 1–120 simbolių pavadinimo."
+    },
+    "shop_item_not_found": {
+      "message": "Pirkinių sąrašo įrašas nerastas."
+    },
+    "shop_full": {
+      "message": "Pirkinių sąraše telpa daugiausia {max} įrašų."
+    },
+    "shop_line_not_low": {
+      "message": "Paslėpti galima tik besibaigiančią spalvą."
     }
   },
   "services": {
@@ -781,6 +793,60 @@
         "ordered": {
           "name": "Užsakyta",
           "description": "Išjungus žyma pašalinama."
+        }
+      }
+    },
+    "save_shopping_item": {
+      "name": "Išsaugoti pirkinių sąrašo įrašą",
+      "description": "Prideda įrašą į pirkinių sąrašą arba jį pakeičia.",
+      "fields": {
+        "id": {
+          "name": "Įrašas",
+          "description": "Esamo keičiamo įrašo ID. Palikite tuščią, kad pridėtumėte naują."
+        },
+        "name": {
+          "name": "Pavadinimas",
+          "description": "Ką pirkti. Būtina naujam įrašui."
+        },
+        "qty": {
+          "name": "Kiekis",
+          "description": "Kiek vienetų pirkti."
+        },
+        "like": {
+          "name": "Tokia pati kaip ritė",
+          "description": "Atsargose esančios ritės, kurią norite pirkti dar kartą, ID arba kodas. Tuščias laukas pašalina susiejimą."
+        },
+        "ordered": {
+          "name": "Užsakyta",
+          "description": "Įjungus įrašas pažymimas kaip užsakytas šiandien. Išjungus žyma pašalinama."
+        }
+      }
+    },
+    "remove_shopping_item": {
+      "name": "Pašalinti pirkinių sąrašo įrašą",
+      "description": "Pašalina įrašą iš pirkinių sąrašo.",
+      "fields": {
+        "id": {
+          "name": "Įrašas",
+          "description": "Įrašo ID."
+        }
+      }
+    },
+    "set_shopping_line": {
+      "name": "Nustatyti spalvą pirkinių sąraše",
+      "description": "Nustato, kiek besibaigiančios spalvos vienetų pirkti, arba paslepia ją iš pirkinių sąrašo. Abu nustatymai pamirštami, kai spalvos vėl pakanka.",
+      "fields": {
+        "key": {
+          "name": "Spalva",
+          "description": "Spalvų grupės raktas iš besibaigiančiųjų sąrašo (medžiaga|spalva|paviršius)."
+        },
+        "qty": {
+          "name": "Kiekis",
+          "description": "Kiek vienetų pirkti."
+        },
+        "hidden": {
+          "name": "Paslėpta",
+          "description": "Įjungus spalva paslepiama iš sąrašo, išjungus grąžinama."
         }
       }
     },

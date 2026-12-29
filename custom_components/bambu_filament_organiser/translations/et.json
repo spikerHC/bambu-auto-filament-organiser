@@ -311,6 +311,18 @@
     },
     "gcode_file_invalid": {
       "message": "Fail ei ole seadistatud kaustas olev lõigatud .gcode.3mf või .gcode või selles pole filamendi grammide andmeid."
+    },
+    "shop_item_name": {
+      "message": "Ostunimekirja kirje nimi peab olema 1 kuni 120 märki pikk."
+    },
+    "shop_item_not_found": {
+      "message": "Ostunimekirja kirjet ei leitud."
+    },
+    "shop_full": {
+      "message": "Ostunimekirja mahub kuni {max} kirjet."
+    },
+    "shop_line_not_low": {
+      "message": "Peita saab ainult otsa saavat värvi."
     }
   },
   "services": {
@@ -781,6 +793,60 @@
         "ordered": {
           "name": "Tellitud",
           "description": "Väljas eemaldab märke."
+        }
+      }
+    },
+    "save_shopping_item": {
+      "name": "Salvesta ostunimekirja kirje",
+      "description": "Lisab ostunimekirja kirje või muudab seda.",
+      "fields": {
+        "id": {
+          "name": "Kirje",
+          "description": "Muudetava olemasoleva kirje id. Uue lisamiseks jätke tühjaks."
+        },
+        "name": {
+          "name": "Nimi",
+          "description": "Mida osta. Uue kirje puhul kohustuslik."
+        },
+        "qty": {
+          "name": "Kogus",
+          "description": "Mitu tükki osta."
+        },
+        "like": {
+          "name": "Sama mis pool",
+          "description": "Laos oleva pooli id või kood, mida uuesti osta. Tühi eemaldab seose."
+        },
+        "ordered": {
+          "name": "Tellitud",
+          "description": "Sees: märgib kirje täna tellituks. Väljas eemaldab märke."
+        }
+      }
+    },
+    "remove_shopping_item": {
+      "name": "Eemalda ostunimekirja kirje",
+      "description": "Eemaldab kirje ostunimekirjast.",
+      "fields": {
+        "id": {
+          "name": "Kirje",
+          "description": "Kirje id."
+        }
+      }
+    },
+    "set_shopping_line": {
+      "name": "Määra ostunimekirja värv",
+      "description": "Määrab, mitu tükki otsa saavat värvi osta, või peidab selle ostunimekirjast. Mõlemad unustatakse, kui värvi on taas piisavalt.",
+      "fields": {
+        "key": {
+          "name": "Värv",
+          "description": "Värvigrupi võti otsa saavate loendist (materjal|värv|pind)."
+        },
+        "qty": {
+          "name": "Kogus",
+          "description": "Mitu tükki osta."
+        },
+        "hidden": {
+          "name": "Peidetud",
+          "description": "Sees peidab värvi nimekirjast, väljas paneb selle tagasi."
         }
       }
     },

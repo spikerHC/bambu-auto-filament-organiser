@@ -311,6 +311,18 @@
     },
     "gcode_file_invalid": {
       "message": "A fájl nem szeletelt .gcode.3mf vagy .gcode a beállított mappában, vagy nem tartalmaz filament-grammot."
+    },
+    "shop_item_name": {
+      "message": "A bevásárlólista tételének 1–120 karakteres név kell."
+    },
+    "shop_item_not_found": {
+      "message": "A bevásárlólista tétele nem található."
+    },
+    "shop_full": {
+      "message": "A bevásárlólistán legfeljebb {max} tétel lehet."
+    },
+    "shop_line_not_low": {
+      "message": "Csak fogyóban lévő színt lehet elrejteni."
     }
   },
   "services": {
@@ -781,6 +793,60 @@
         "ordered": {
           "name": "Megrendelve",
           "description": "Kikapcsolva eltávolítja a jelölést."
+        }
+      }
+    },
+    "save_shopping_item": {
+      "name": "Bevásárlólista-tétel mentése",
+      "description": "Tételt ad a bevásárlólistához, vagy módosít egyet.",
+      "fields": {
+        "id": {
+          "name": "Tétel",
+          "description": "A módosítandó meglévő tétel azonosítója. Új tétel hozzáadásához hagyja üresen."
+        },
+        "name": {
+          "name": "Név",
+          "description": "Mit kell venni. Új tételnél kötelező."
+        },
+        "qty": {
+          "name": "Mennyiség",
+          "description": "Hány darabot kell venni."
+        },
+        "like": {
+          "name": "Ugyanaz, mint az orsó",
+          "description": "Az újra megveendő, raktáron lévő orsó azonosítója vagy kódja. Üresen megszünteti a kapcsolást."
+        },
+        "ordered": {
+          "name": "Megrendelve",
+          "description": "Bekapcsolva: a tételt ma megrendeltként jelöli meg. Kikapcsolva eltávolítja a jelölést."
+        }
+      }
+    },
+    "remove_shopping_item": {
+      "name": "Bevásárlólista-tétel eltávolítása",
+      "description": "Eltávolít egy tételt a bevásárlólistáról.",
+      "fields": {
+        "id": {
+          "name": "Tétel",
+          "description": "A tétel azonosítója."
+        }
+      }
+    },
+    "set_shopping_line": {
+      "name": "Szín beállítása a bevásárlólistán",
+      "description": "Beállítja, hány darabot kell venni egy fogyóban lévő színből, vagy elrejti azt a bevásárlólistáról. Mindkettő törlődik, ha a színből ismét elég van.",
+      "fields": {
+        "key": {
+          "name": "Szín",
+          "description": "A színcsoport kulcsa a fogyó listából (anyag|szín|felület)."
+        },
+        "qty": {
+          "name": "Mennyiség",
+          "description": "Hány darabot kell venni."
+        },
+        "hidden": {
+          "name": "Rejtett",
+          "description": "Bekapcsolva elrejti a színt a listáról, kikapcsolva visszateszi."
         }
       }
     },

@@ -24,10 +24,13 @@ window.EN = await (await fetch(`${COMP}/translations/${LANG}.json`)).json();
 // ?look=classic shows the classic look (the user's own choice, as stored by Home Assistant; kept here in this browser)
 if (q.get("look")) { localStorage.setItem("preview-user-data", JSON.stringify({look: q.get("look")})); localStorage.setItem("bfo-look", q.get("look")); }
 else if (!q.get("keep")) { localStorage.removeItem("preview-user-data"); localStorage.removeItem("bfo-look"); }
-await import(`${COMP}/frontend/card.js?${Date.now()}`);
+const V = Date.now();
+await import(`${COMP}/frontend/card.js?${V}`);
+// the panel's own views: ?card=charts, ?card=shopping
+if (["charts", "shopping"].includes(q.get("card"))) await import(`${COMP}/frontend/${q.get("card")}.js?${V}`);
 const get = (o, path) => path.split(".").reduce((a, k) => a && a[k], o);
 const localize = k => { const m = k.match(/^component\.bambu_filament_organiser\.(.*)$/); const v = m && get(window.EN, m[1]); return typeof v === "string" ? v : k; };
-const TAGS = {mini: "mini", printer: "printer", stock: "stock"};
+const TAGS = {mini: "mini", printer: "printer", stock: "stock", charts: "charts", shopping: "shopping"};
 const el = document.createElement(`bambu-filament-organiser-${TAGS[q.get("card")] || "card"}`);
 // ?sections=a,b passes the card option `sections`; ?cover=0 takes the print picture away
 const cfg = SCHEME ? {scheme: SCHEME} : {};
@@ -50,6 +53,7 @@ window.calls = [];
 const hass = {language: LANG, states: window.STATES, localize, callWS, loadBackendTranslation: async () => {}, connection: {subscribeMessage: async cb => { window.push = () => cb(window.DATA); setTimeout(window.push, 30); return () => {}; }}, callService: async (dom, svc, data) => {
     window.calls.push([dom, svc, data]);
     if (dom === "bambu_filament_organiser" && svc === "assign_slot" && window.DATA.slots[data.slot]) { window.DATA.slots[data.slot].spool_id = data.spool; window.push?.(); }
+    else if (dom === "bambu_filament_organiser" && window.demoShop(svc, data)) return {response: window.demoShop.response};
     else if (window.demoControl(dom, svc, data)) el.hass = {...hass, states: {...window.STATES}};
     return {response: svc === "report" ? window.demoReport(data.month) : {}};
   },

@@ -311,6 +311,18 @@
     },
     "gcode_file_invalid": {
       "message": "Tiedosto ei ole viipaloitu .gcode.3mf tai .gcode määritetyssä kansiossa tai siinä ei ole filamentin grammoja."
+    },
+    "shop_item_name": {
+      "message": "Ostoslistan rivin nimen on oltava 1–120 merkkiä pitkä."
+    },
+    "shop_item_not_found": {
+      "message": "Ostoslistan riviä ei löytynyt."
+    },
+    "shop_full": {
+      "message": "Ostoslistalle mahtuu enintään {max} riviä."
+    },
+    "shop_line_not_low": {
+      "message": "Vain loppumassa olevan värin voi piilottaa."
     }
   },
   "services": {
@@ -781,6 +793,60 @@
         "ordered": {
           "name": "Tilattu",
           "description": "Pois päältä poistaa merkinnän."
+        }
+      }
+    },
+    "save_shopping_item": {
+      "name": "Tallenna ostoslistan rivi",
+      "description": "Lisää rivin ostoslistalle tai muuttaa riviä.",
+      "fields": {
+        "id": {
+          "name": "Rivi",
+          "description": "Muutettavan rivin tunnus. Jätä tyhjäksi, jos haluat lisätä uuden."
+        },
+        "name": {
+          "name": "Nimi",
+          "description": "Mitä ostetaan. Pakollinen uudelle riville."
+        },
+        "qty": {
+          "name": "Määrä",
+          "description": "Montako kappaletta ostetaan."
+        },
+        "like": {
+          "name": "Sama kuin kela",
+          "description": "Uudelleen ostettavan varastossa olevan kelan tunnus tai koodi. Tyhjä poistaa linkityksen."
+        },
+        "ordered": {
+          "name": "Tilattu",
+          "description": "Päällä: merkitsee rivin tänään tilatuksi. Pois päältä poistaa merkinnän."
+        }
+      }
+    },
+    "remove_shopping_item": {
+      "name": "Poista ostoslistan rivi",
+      "description": "Poistaa rivin ostoslistalta.",
+      "fields": {
+        "id": {
+          "name": "Rivi",
+          "description": "Rivin tunnus."
+        }
+      }
+    },
+    "set_shopping_line": {
+      "name": "Määritä ostoslistan väri",
+      "description": "Määrittää, montako kappaletta loppumassa olevaa väriä ostetaan, tai piilottaa sen ostoslistalta. Molemmat unohdetaan, kun väriä on taas riittävästi.",
+      "fields": {
+        "key": {
+          "name": "Väri",
+          "description": "Väriryhmän avain Loppumassa-listalta (materiaali|väri|pinta)."
+        },
+        "qty": {
+          "name": "Määrä",
+          "description": "Montako kappaletta ostetaan."
+        },
+        "hidden": {
+          "name": "Piilotettu",
+          "description": "Päällä piilottaa värin listalta, pois päältä palauttaa sen."
         }
       }
     },

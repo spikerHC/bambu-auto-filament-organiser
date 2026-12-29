@@ -32,6 +32,7 @@ from .const import (
     STATIC_URL,
 )
 from .discovery import discover
+from .logic import SHOP_MAX_QTY
 from .manager import FilamentManager, get_inventory
 
 _LOGGER = logging.getLogger(__name__)
@@ -326,6 +327,50 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
         inv.set_ordered(call.data["key"], call.data["ordered"])
 
     reg(DOMAIN, "mark_ordered", mark_ordered, vol.Schema({vol.Required("key"): cv.string, vol.Optional("ordered", default=True): cv.boolean}))
+
+    def shop_inventory():
+        _manager(hass)  # raises when no printer is set up
+        return get_inventory(hass)
+
+    async def save_shopping_item(call: ServiceCall) -> ServiceResponse:
+        return {"item": shop_inventory().save_shopping_item(dict(call.data))}
+
+    reg(
+        DOMAIN,
+        "save_shopping_item",
+        save_shopping_item,
+        vol.Schema(
+            {
+                vol.Optional("id"): cv.string,
+                vol.Optional("name"): cv.string,
+                vol.Optional("qty"): vol.All(vol.Coerce(int), vol.Range(min=1, max=SHOP_MAX_QTY)),
+                vol.Optional("like"): vol.Any(None, cv.string),
+                vol.Optional("ordered"): cv.boolean,
+            }
+        ),
+        supports_response=opt,
+    )
+
+    async def remove_shopping_item(call: ServiceCall) -> None:
+        shop_inventory().remove_shopping_item(call.data["id"])
+
+    reg(DOMAIN, "remove_shopping_item", remove_shopping_item, vol.Schema({vol.Required("id"): cv.string}))
+
+    async def set_shopping_line(call: ServiceCall) -> None:
+        shop_inventory().set_shopping_line(call.data["key"], call.data.get("qty"), call.data.get("hidden"))
+
+    reg(
+        DOMAIN,
+        "set_shopping_line",
+        set_shopping_line,
+        vol.Schema(
+            {
+                vol.Required("key"): cv.string,
+                vol.Optional("qty"): vol.All(vol.Coerce(int), vol.Range(min=1, max=SHOP_MAX_QTY)),
+                vol.Optional("hidden"): cv.boolean,
+            }
+        ),
+    )
 
     async def backup(call: ServiceCall) -> ServiceResponse:
         inv = get_inventory(hass)

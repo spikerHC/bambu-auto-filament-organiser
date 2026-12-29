@@ -311,6 +311,18 @@
     },
     "gcode_file_invalid": {
       "message": "The file is not a sliced .gcode.3mf or .gcode in the configured folder, or it holds no filament grams."
+    },
+    "shop_item_name": {
+      "message": "A shopping list item needs a name of 1 to 120 characters."
+    },
+    "shop_item_not_found": {
+      "message": "Shopping list item was not found."
+    },
+    "shop_full": {
+      "message": "The shopping list holds at most {max} items."
+    },
+    "shop_line_not_low": {
+      "message": "Only a colour that is running low can be hidden."
     }
   },
   "services": {
@@ -781,6 +793,60 @@
         "ordered": {
           "name": "Ordered",
           "description": "Off removes the mark."
+        }
+      }
+    },
+    "save_shopping_item": {
+      "name": "Save shopping list item",
+      "description": "Adds an item to the shopping list or changes one.",
+      "fields": {
+        "id": {
+          "name": "Item",
+          "description": "Id of an existing item to change. Leave empty to add a new one."
+        },
+        "name": {
+          "name": "Name",
+          "description": "What to buy. Needed for a new item."
+        },
+        "qty": {
+          "name": "Quantity",
+          "description": "How many pieces to buy."
+        },
+        "like": {
+          "name": "Same as spool",
+          "description": "Id or code of a spool in stock to buy again. Empty removes the link."
+        },
+        "ordered": {
+          "name": "Ordered",
+          "description": "On: marks the item as ordered today. Off removes the mark."
+        }
+      }
+    },
+    "remove_shopping_item": {
+      "name": "Remove shopping list item",
+      "description": "Removes an item from the shopping list.",
+      "fields": {
+        "id": {
+          "name": "Item",
+          "description": "Id of the item."
+        }
+      }
+    },
+    "set_shopping_line": {
+      "name": "Set shopping list colour",
+      "description": "Sets how many pieces to buy of a colour running low, or hides it from the shopping list. Both are forgotten once the colour has enough again.",
+      "fields": {
+        "key": {
+          "name": "Colour",
+          "description": "Key of the colour group from the low list (material|colour|finish)."
+        },
+        "qty": {
+          "name": "Quantity",
+          "description": "How many pieces to buy."
+        },
+        "hidden": {
+          "name": "Hidden",
+          "description": "On hides the colour from the list, off puts it back."
         }
       }
     },

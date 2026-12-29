@@ -311,6 +311,18 @@
     },
     "gcode_file_invalid": {
       "message": "Fișierul nu este un .gcode.3mf sau .gcode tăiat din dosarul configurat sau nu conține grame de filament."
+    },
+    "shop_item_name": {
+      "message": "Un articol din lista de cumpărături are nevoie de un nume de 1 până la 120 de caractere."
+    },
+    "shop_item_not_found": {
+      "message": "Articolul din lista de cumpărături nu a fost găsit."
+    },
+    "shop_full": {
+      "message": "Lista de cumpărături poate conține cel mult {max} articole."
+    },
+    "shop_line_not_low": {
+      "message": "Poate fi ascunsă doar o culoare pe terminate."
     }
   },
   "services": {
@@ -781,6 +793,60 @@
         "ordered": {
           "name": "Comandat",
           "description": "Dezactivat elimină marcajul."
+        }
+      }
+    },
+    "save_shopping_item": {
+      "name": "Salvează articol de cumpărat",
+      "description": "Adaugă un articol în lista de cumpărături sau modifică unul.",
+      "fields": {
+        "id": {
+          "name": "Articol",
+          "description": "Id-ul unui articol existent de modificat. Lăsați gol pentru a adăuga unul nou."
+        },
+        "name": {
+          "name": "Nume",
+          "description": "Ce trebuie cumpărat. Necesar pentru un articol nou."
+        },
+        "qty": {
+          "name": "Cantitate",
+          "description": "Câte bucăți de cumpărat."
+        },
+        "like": {
+          "name": "La fel ca bobina",
+          "description": "Id-ul sau codul unei bobine din stoc de cumpărat din nou. Gol elimină legătura."
+        },
+        "ordered": {
+          "name": "Comandat",
+          "description": "Activat: marchează articolul ca fiind comandat azi. Dezactivat elimină marcajul."
+        }
+      }
+    },
+    "remove_shopping_item": {
+      "name": "Elimină articol de cumpărat",
+      "description": "Elimină un articol din lista de cumpărături.",
+      "fields": {
+        "id": {
+          "name": "Articol",
+          "description": "Id-ul articolului."
+        }
+      }
+    },
+    "set_shopping_line": {
+      "name": "Setează culoare de cumpărat",
+      "description": "Stabilește câte bucăți se cumpără dintr-o culoare pe terminate sau o ascunde din lista de cumpărături. Ambele sunt uitate când culoarea ajunge din nou.",
+      "fields": {
+        "key": {
+          "name": "Culoare",
+          "description": "Cheia grupului de culoare din lista „Pe terminate” (material|culoare|finisaj)."
+        },
+        "qty": {
+          "name": "Cantitate",
+          "description": "Câte bucăți de cumpărat."
+        },
+        "hidden": {
+          "name": "Ascunsă",
+          "description": "Activat ascunde culoarea din listă, dezactivat o pune la loc."
         }
       }
     },

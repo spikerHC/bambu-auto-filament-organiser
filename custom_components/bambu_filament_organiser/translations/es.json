@@ -311,6 +311,18 @@
     },
     "gcode_file_invalid": {
       "message": "El archivo no es un .gcode.3mf o .gcode laminado de la carpeta configurada o no contiene gramos de filamento."
+    },
+    "shop_item_name": {
+      "message": "Un artículo de la lista de compra necesita un nombre de 1 a 120 caracteres."
+    },
+    "shop_item_not_found": {
+      "message": "No se encontró el artículo de la lista de compra."
+    },
+    "shop_full": {
+      "message": "La lista de compra admite como máximo {max} artículos."
+    },
+    "shop_line_not_low": {
+      "message": "Solo se puede ocultar un color que se acaba."
     }
   },
   "services": {
@@ -781,6 +793,60 @@
         "ordered": {
           "name": "Pedido",
           "description": "Desactivado quita la marca."
+        }
+      }
+    },
+    "save_shopping_item": {
+      "name": "Guardar artículo de la compra",
+      "description": "Añade un artículo a la lista de compra o modifica uno.",
+      "fields": {
+        "id": {
+          "name": "Artículo",
+          "description": "Id de un artículo existente que se quiere modificar. Déjalo vacío para añadir uno nuevo."
+        },
+        "name": {
+          "name": "Nombre",
+          "description": "Qué hay que comprar. Obligatorio para un artículo nuevo."
+        },
+        "qty": {
+          "name": "Cantidad",
+          "description": "Cuántas unidades comprar."
+        },
+        "like": {
+          "name": "Igual que la bobina",
+          "description": "Id o código de una bobina en stock para volver a comprarla. Vacío quita el vínculo."
+        },
+        "ordered": {
+          "name": "Pedido",
+          "description": "Activado: marca el artículo como pedido hoy. Desactivado quita la marca."
+        }
+      }
+    },
+    "remove_shopping_item": {
+      "name": "Eliminar artículo de la compra",
+      "description": "Elimina un artículo de la lista de compra.",
+      "fields": {
+        "id": {
+          "name": "Artículo",
+          "description": "Id del artículo."
+        }
+      }
+    },
+    "set_shopping_line": {
+      "name": "Ajustar color de la compra",
+      "description": "Define cuántas unidades comprar de un color que se acaba, o lo oculta de la lista de compra. Ambas cosas se olvidan cuando vuelve a haber suficiente de ese color.",
+      "fields": {
+        "key": {
+          "name": "Color",
+          "description": "Clave del grupo de color de la lista «Se acaba» (material|color|acabado)."
+        },
+        "qty": {
+          "name": "Cantidad",
+          "description": "Cuántas unidades comprar."
+        },
+        "hidden": {
+          "name": "Oculto",
+          "description": "Activado oculta el color de la lista, desactivado lo vuelve a mostrar."
         }
       }
     },

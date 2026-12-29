@@ -311,6 +311,18 @@
     },
     "gcode_file_invalid": {
       "message": "Le fichier n'est pas un .gcode.3mf ou .gcode découpé du dossier configuré, ou il ne contient aucun gramme de filament."
+    },
+    "shop_item_name": {
+      "message": "Un article de la liste de courses a besoin d'un nom de 1 à 120 caractères."
+    },
+    "shop_item_not_found": {
+      "message": "L'article de la liste de courses est introuvable."
+    },
+    "shop_full": {
+      "message": "La liste de courses contient au maximum {max} articles."
+    },
+    "shop_line_not_low": {
+      "message": "Seule une couleur bientôt épuisée peut être masquée."
     }
   },
   "services": {
@@ -781,6 +793,60 @@
         "ordered": {
           "name": "Commandé",
           "description": "Désactivé, la marque est retirée."
+        }
+      }
+    },
+    "save_shopping_item": {
+      "name": "Enregistrer un article de courses",
+      "description": "Ajoute un article à la liste de courses ou en modifie un.",
+      "fields": {
+        "id": {
+          "name": "Article",
+          "description": "Id d'un article existant à modifier. Laissez vide pour en ajouter un nouveau."
+        },
+        "name": {
+          "name": "Nom",
+          "description": "Ce qu'il faut acheter. Obligatoire pour un nouvel article."
+        },
+        "qty": {
+          "name": "Quantité",
+          "description": "Nombre de pièces à acheter."
+        },
+        "like": {
+          "name": "Identique à la bobine",
+          "description": "Id ou code d'une bobine du stock à racheter. Vide retire le lien."
+        },
+        "ordered": {
+          "name": "Commandé",
+          "description": "Activé : marque l'article comme commandé aujourd'hui. Désactivé retire la marque."
+        }
+      }
+    },
+    "remove_shopping_item": {
+      "name": "Supprimer un article de courses",
+      "description": "Supprime un article de la liste de courses.",
+      "fields": {
+        "id": {
+          "name": "Article",
+          "description": "Id de l'article."
+        }
+      }
+    },
+    "set_shopping_line": {
+      "name": "Régler une couleur à acheter",
+      "description": "Définit le nombre de pièces à acheter d'une couleur bientôt épuisée, ou la masque de la liste de courses. Les deux sont oubliés dès que la couleur suffit à nouveau.",
+      "fields": {
+        "key": {
+          "name": "Couleur",
+          "description": "Clé du groupe de couleur de la liste « Bientôt épuisé » (matériau|couleur|finition)."
+        },
+        "qty": {
+          "name": "Quantité",
+          "description": "Nombre de pièces à acheter."
+        },
+        "hidden": {
+          "name": "Masqué",
+          "description": "Activé masque la couleur de la liste, désactivé la remet."
         }
       }
     },

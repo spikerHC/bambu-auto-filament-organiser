@@ -311,6 +311,18 @@
     },
     "gcode_file_invalid": {
       "message": "Die Datei ist keine geslicete .gcode.3mf oder .gcode im eingestellten Ordner oder enthält keine Filament-Gramm-Angaben."
+    },
+    "shop_item_name": {
+      "message": "Ein Eintrag der Einkaufsliste braucht einen Namen mit 1 bis 120 Zeichen."
+    },
+    "shop_item_not_found": {
+      "message": "Der Eintrag der Einkaufsliste wurde nicht gefunden."
+    },
+    "shop_full": {
+      "message": "Die Einkaufsliste fasst höchstens {max} Einträge."
+    },
+    "shop_line_not_low": {
+      "message": "Nur eine Farbe, die knapp wird, kann ausgeblendet werden."
     }
   },
   "services": {
@@ -781,6 +793,60 @@
         "ordered": {
           "name": "Bestellt",
           "description": "Aus entfernt die Markierung."
+        }
+      }
+    },
+    "save_shopping_item": {
+      "name": "Eintrag der Einkaufsliste speichern",
+      "description": "Fügt der Einkaufsliste einen Eintrag hinzu oder ändert einen.",
+      "fields": {
+        "id": {
+          "name": "Eintrag",
+          "description": "Id eines vorhandenen Eintrags, der geändert werden soll. Leer lassen, um einen neuen hinzuzufügen."
+        },
+        "name": {
+          "name": "Name",
+          "description": "Was gekauft werden soll. Für einen neuen Eintrag erforderlich."
+        },
+        "qty": {
+          "name": "Menge",
+          "description": "Wie viele Stück gekauft werden sollen."
+        },
+        "like": {
+          "name": "Wie Spule",
+          "description": "Id oder Code einer Spule im Lager, die erneut gekauft werden soll. Leer entfernt die Verknüpfung."
+        },
+        "ordered": {
+          "name": "Bestellt",
+          "description": "Ein: markiert den Eintrag als heute bestellt. Aus entfernt die Markierung."
+        }
+      }
+    },
+    "remove_shopping_item": {
+      "name": "Eintrag der Einkaufsliste entfernen",
+      "description": "Entfernt einen Eintrag von der Einkaufsliste.",
+      "fields": {
+        "id": {
+          "name": "Eintrag",
+          "description": "Id des Eintrags."
+        }
+      }
+    },
+    "set_shopping_line": {
+      "name": "Farbe der Einkaufsliste festlegen",
+      "description": "Legt fest, wie viele Stück einer knappen Farbe gekauft werden sollen, oder blendet sie in der Einkaufsliste aus. Beides wird vergessen, sobald wieder genug von der Farbe da ist.",
+      "fields": {
+        "key": {
+          "name": "Farbe",
+          "description": "Schlüssel der Farbgruppe aus der Liste „Wird knapp“ (Material|Farbe|Oberfläche)."
+        },
+        "qty": {
+          "name": "Menge",
+          "description": "Wie viele Stück gekauft werden sollen."
+        },
+        "hidden": {
+          "name": "Ausgeblendet",
+          "description": "Ein blendet die Farbe in der Liste aus, aus zeigt sie wieder an."
         }
       }
     },

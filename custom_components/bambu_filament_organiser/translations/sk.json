@@ -311,6 +311,18 @@
     },
     "gcode_file_invalid": {
       "message": "Súbor nie je slicovaný .gcode.3mf alebo .gcode v nastavenom priečinku alebo neobsahuje gramy filamentu."
+    },
+    "shop_item_name": {
+      "message": "Položka nákupného zoznamu musí mať názov dlhý 1 až 120 znakov."
+    },
+    "shop_item_not_found": {
+      "message": "Položka nákupného zoznamu sa nenašla."
+    },
+    "shop_full": {
+      "message": "Nákupný zoznam môže mať najviac {max} položiek."
+    },
+    "shop_line_not_low": {
+      "message": "Skryť sa dá len farba, ktorá dochádza."
     }
   },
   "services": {
@@ -781,6 +793,60 @@
         "ordered": {
           "name": "Objednané",
           "description": "Vypnuté značku odstráni."
+        }
+      }
+    },
+    "save_shopping_item": {
+      "name": "Uložiť položku nákupu",
+      "description": "Pridá položku do nákupného zoznamu alebo zmení existujúcu.",
+      "fields": {
+        "id": {
+          "name": "Položka",
+          "description": "ID existujúcej položky na zmenu. Nechajte prázdne na pridanie novej."
+        },
+        "name": {
+          "name": "Názov",
+          "description": "Čo treba kúpiť. Pri novej položke je povinný."
+        },
+        "qty": {
+          "name": "Počet",
+          "description": "Koľko kusov kúpiť."
+        },
+        "like": {
+          "name": "Rovnaká ako cievka",
+          "description": "ID alebo kód cievky zo skladu, ktorú chcete kúpiť znova. Prázdne prepojenie odstráni."
+        },
+        "ordered": {
+          "name": "Objednané",
+          "description": "Zapnuté: označí položku ako dnes objednanú. Vypnuté značku odstráni."
+        }
+      }
+    },
+    "remove_shopping_item": {
+      "name": "Odstrániť položku nákupu",
+      "description": "Odstráni položku z nákupného zoznamu.",
+      "fields": {
+        "id": {
+          "name": "Položka",
+          "description": "ID položky."
+        }
+      }
+    },
+    "set_shopping_line": {
+      "name": "Upraviť farbu v nákupe",
+      "description": "Nastaví, koľko kusov dochádzajúcej farby kúpiť, alebo ju skryje z nákupného zoznamu. Oboje sa zabudne, keď je farby opäť dosť.",
+      "fields": {
+        "key": {
+          "name": "Farba",
+          "description": "Kľúč farebnej skupiny zo zoznamu Dochádza (materiál|farba|povrch)."
+        },
+        "qty": {
+          "name": "Počet",
+          "description": "Koľko kusov kúpiť."
+        },
+        "hidden": {
+          "name": "Skryté",
+          "description": "Zapnuté skryje farbu zo zoznamu, vypnuté ju vráti."
         }
       }
     },

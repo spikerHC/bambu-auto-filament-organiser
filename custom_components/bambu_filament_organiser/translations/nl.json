@@ -311,6 +311,18 @@
     },
     "gcode_file_invalid": {
       "message": "Het bestand is geen geslicet .gcode.3mf of .gcode in de ingestelde map, of bevat geen grammen filament."
+    },
+    "shop_item_name": {
+      "message": "Een item op de inkooplijst heeft een naam van 1 tot 120 tekens nodig."
+    },
+    "shop_item_not_found": {
+      "message": "Het item op de inkooplijst is niet gevonden."
+    },
+    "shop_full": {
+      "message": "Op de inkooplijst passen maximaal {max} items."
+    },
+    "shop_line_not_low": {
+      "message": "Alleen een kleur die bijna op is, kan worden verborgen."
     }
   },
   "services": {
@@ -781,6 +793,60 @@
         "ordered": {
           "name": "Besteld",
           "description": "Uit verwijdert de markering."
+        }
+      }
+    },
+    "save_shopping_item": {
+      "name": "Item op inkooplijst opslaan",
+      "description": "Voegt een item toe aan de inkooplijst of wijzigt er een.",
+      "fields": {
+        "id": {
+          "name": "Item",
+          "description": "Id van een bestaand item om te wijzigen. Laat leeg om een nieuw item toe te voegen."
+        },
+        "name": {
+          "name": "Naam",
+          "description": "Wat je wilt kopen. Nodig voor een nieuw item."
+        },
+        "qty": {
+          "name": "Aantal",
+          "description": "Hoeveel stuks je wilt kopen."
+        },
+        "like": {
+          "name": "Zelfde als spoel",
+          "description": "Id of code van een spoel in de voorraad om opnieuw te kopen. Leeg verwijdert de koppeling."
+        },
+        "ordered": {
+          "name": "Besteld",
+          "description": "Aan: markeert het item als vandaag besteld. Uit verwijdert de markering."
+        }
+      }
+    },
+    "remove_shopping_item": {
+      "name": "Item van inkooplijst verwijderen",
+      "description": "Verwijdert een item van de inkooplijst.",
+      "fields": {
+        "id": {
+          "name": "Item",
+          "description": "Id van het item."
+        }
+      }
+    },
+    "set_shopping_line": {
+      "name": "Kleur op inkooplijst instellen",
+      "description": "Stelt in hoeveel stuks van een bijna lege kleur je wilt kopen, of verbergt die op de inkooplijst. Beide worden vergeten zodra er weer genoeg van de kleur is.",
+      "fields": {
+        "key": {
+          "name": "Kleur",
+          "description": "Sleutel van de kleurgroep uit de lijst Bijna op (materiaal|kleur|afwerking)."
+        },
+        "qty": {
+          "name": "Aantal",
+          "description": "Hoeveel stuks je wilt kopen."
+        },
+        "hidden": {
+          "name": "Verborgen",
+          "description": "Aan verbergt de kleur op de lijst, uit zet die terug."
         }
       }
     },

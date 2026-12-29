@@ -311,6 +311,18 @@
     },
     "gcode_file_invalid": {
       "message": "Tệp không phải là .gcode.3mf hoặc .gcode đã cắt lớp trong thư mục đã cấu hình, hoặc không chứa số gam filament."
+    },
+    "shop_item_name": {
+      "message": "Mục trong danh sách mua sắm cần có tên dài từ 1 đến 120 ký tự."
+    },
+    "shop_item_not_found": {
+      "message": "Không tìm thấy mục trong danh sách mua sắm."
+    },
+    "shop_full": {
+      "message": "Danh sách mua sắm chứa tối đa {max} mục."
+    },
+    "shop_line_not_low": {
+      "message": "Chỉ có thể ẩn màu sắp hết."
     }
   },
   "services": {
@@ -781,6 +793,60 @@
         "ordered": {
           "name": "Đã đặt hàng",
           "description": "Tắt sẽ bỏ dấu."
+        }
+      }
+    },
+    "save_shopping_item": {
+      "name": "Lưu mục trong danh sách mua sắm",
+      "description": "Thêm một mục vào danh sách mua sắm hoặc thay đổi một mục.",
+      "fields": {
+        "id": {
+          "name": "Mục",
+          "description": "ID của mục hiện có cần thay đổi. Để trống để thêm mục mới."
+        },
+        "name": {
+          "name": "Tên",
+          "description": "Thứ cần mua. Bắt buộc với mục mới."
+        },
+        "qty": {
+          "name": "Số lượng",
+          "description": "Số cái cần mua."
+        },
+        "like": {
+          "name": "Giống cuộn",
+          "description": "ID hoặc mã của một cuộn trong kho cần mua lại. Để trống sẽ bỏ liên kết."
+        },
+        "ordered": {
+          "name": "Đã đặt hàng",
+          "description": "Bật: đánh dấu mục là đã đặt hàng hôm nay. Tắt sẽ bỏ dấu."
+        }
+      }
+    },
+    "remove_shopping_item": {
+      "name": "Xóa mục khỏi danh sách mua sắm",
+      "description": "Xóa một mục khỏi danh sách mua sắm.",
+      "fields": {
+        "id": {
+          "name": "Mục",
+          "description": "ID của mục."
+        }
+      }
+    },
+    "set_shopping_line": {
+      "name": "Thiết lập màu trong danh sách mua sắm",
+      "description": "Đặt số cái cần mua của một màu sắp hết, hoặc ẩn màu đó khỏi danh sách mua sắm. Cả hai sẽ được xóa khi màu đó lại đủ.",
+      "fields": {
+        "key": {
+          "name": "Màu",
+          "description": "Khóa của nhóm màu trong danh sách sắp hết (vật liệu|màu|bề mặt)."
+        },
+        "qty": {
+          "name": "Số lượng",
+          "description": "Số cái cần mua."
+        },
+        "hidden": {
+          "name": "Ẩn",
+          "description": "Bật sẽ ẩn màu khỏi danh sách, tắt sẽ đưa lại vào."
         }
       }
     },

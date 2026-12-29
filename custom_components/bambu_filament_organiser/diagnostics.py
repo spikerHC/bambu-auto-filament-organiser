@@ -333,6 +333,12 @@ def _spools(mgr: Any) -> list[dict[str, Any]]:
     return out
 
 
+def _shopping(shop: dict) -> dict[str, int]:
+    """Counts only: the names of the items are the user's own text."""
+    items = shop.get("items") or []
+    return {"items": len(items), "ordered": sum(1 for i in items if i.get("ordered")), "hidden": len(shop.get("hidden") or [])}
+
+
 def _counts(mgr: Any) -> dict[str, Any]:
     data = mgr.data
     notices: dict[str, int] = {}
@@ -346,6 +352,7 @@ def _counts(mgr: Any) -> dict[str, Any]:
         "own_materials": len(data.get("materials") or {}),
         "templates": len(data.get("templates") or {}),
         "projects": len(data.get("projects") or {}),
+        "shopping": _shopping(data.get("shop") or {}),
         "maintenance": len(data.get("maint") or {}),
         "notices": notices,
     }

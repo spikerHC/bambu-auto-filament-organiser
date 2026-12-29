@@ -311,6 +311,18 @@
     },
     "gcode_file_invalid": {
       "message": "Filen er ikke en slicet .gcode.3mf eller .gcode i den angitte mappen, eller den inneholder ingen gram filament."
+    },
+    "shop_item_name": {
+      "message": "En vare på handlelisten må ha et navn på 1 til 120 tegn."
+    },
+    "shop_item_not_found": {
+      "message": "Fant ikke varen på handlelisten."
+    },
+    "shop_full": {
+      "message": "Handlelisten har plass til høyst {max} varer."
+    },
+    "shop_line_not_low": {
+      "message": "Bare en farge som holder på å gå tom, kan skjules."
     }
   },
   "services": {
@@ -781,6 +793,60 @@
         "ordered": {
           "name": "Bestilt",
           "description": "Av fjerner merket."
+        }
+      }
+    },
+    "save_shopping_item": {
+      "name": "Lagre vare på handlelisten",
+      "description": "Legger til en vare på handlelisten eller endrer en.",
+      "fields": {
+        "id": {
+          "name": "Vare",
+          "description": "Id til en eksisterende vare som skal endres. La feltet stå tomt for å legge til en ny."
+        },
+        "name": {
+          "name": "Navn",
+          "description": "Hva som skal kjøpes. Påkrevd for en ny vare."
+        },
+        "qty": {
+          "name": "Antall",
+          "description": "Hvor mange stykker som skal kjøpes."
+        },
+        "like": {
+          "name": "Samme som spole",
+          "description": "Id eller kode til en spole på lageret som skal kjøpes på nytt. Tomt fjerner koblingen."
+        },
+        "ordered": {
+          "name": "Bestilt",
+          "description": "På: merker varen som bestilt i dag. Av fjerner merket."
+        }
+      }
+    },
+    "remove_shopping_item": {
+      "name": "Fjern vare fra handlelisten",
+      "description": "Fjerner en vare fra handlelisten.",
+      "fields": {
+        "id": {
+          "name": "Vare",
+          "description": "Id til varen."
+        }
+      }
+    },
+    "set_shopping_line": {
+      "name": "Angi farge på handlelisten",
+      "description": "Angir hvor mange stykker som skal kjøpes av en farge som holder på å gå tom, eller skjuler den fra handlelisten. Begge deler glemmes når det igjen er nok av fargen.",
+      "fields": {
+        "key": {
+          "name": "Farge",
+          "description": "Nøkkel for fargegruppen fra listen Går tom (materiale|farge|overflate)."
+        },
+        "qty": {
+          "name": "Antall",
+          "description": "Hvor mange stykker som skal kjøpes."
+        },
+        "hidden": {
+          "name": "Skjult",
+          "description": "På skjuler fargen fra listen, av legger den tilbake."
         }
       }
     },

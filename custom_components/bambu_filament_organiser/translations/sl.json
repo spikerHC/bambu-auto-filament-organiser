@@ -311,6 +311,18 @@
     },
     "gcode_file_invalid": {
       "message": "Datoteka ni razrezan .gcode.3mf ali .gcode v nastavljeni mapi ali ne vsebuje gramov filamenta."
+    },
+    "shop_item_name": {
+      "message": "Postavka nakupovalnega seznama mora imeti ime, dolgo od 1 do 120 znakov."
+    },
+    "shop_item_not_found": {
+      "message": "Postavke nakupovalnega seznama ni mogoče najti."
+    },
+    "shop_full": {
+      "message": "Nakupovalni seznam lahko vsebuje največ {max} postavk."
+    },
+    "shop_line_not_low": {
+      "message": "Skriti je mogoče samo barvo, ki je zmanjkuje."
     }
   },
   "services": {
@@ -781,6 +793,60 @@
         "ordered": {
           "name": "Naročeno",
           "description": "Izklop odstrani oznako."
+        }
+      }
+    },
+    "save_shopping_item": {
+      "name": "Shrani postavko nakupovalnega seznama",
+      "description": "Doda postavko na nakupovalni seznam ali jo spremeni.",
+      "fields": {
+        "id": {
+          "name": "Postavka",
+          "description": "ID obstoječe postavke, ki jo želite spremeniti. Pustite prazno, da dodate novo."
+        },
+        "name": {
+          "name": "Ime",
+          "description": "Kaj kupiti. Obvezno za novo postavko."
+        },
+        "qty": {
+          "name": "Količina",
+          "description": "Koliko kosov kupiti."
+        },
+        "like": {
+          "name": "Enako kot tuljava",
+          "description": "ID ali koda tuljave v zalogi, ki jo želite znova kupiti. Prazno odstrani povezavo."
+        },
+        "ordered": {
+          "name": "Naročeno",
+          "description": "Vklop: postavko označi kot naročeno danes. Izklop odstrani oznako."
+        }
+      }
+    },
+    "remove_shopping_item": {
+      "name": "Odstrani postavko nakupovalnega seznama",
+      "description": "Odstrani postavko z nakupovalnega seznama.",
+      "fields": {
+        "id": {
+          "name": "Postavka",
+          "description": "ID postavke."
+        }
+      }
+    },
+    "set_shopping_line": {
+      "name": "Nastavi barvo na nakupovalnem seznamu",
+      "description": "Nastavi, koliko kosov barve, ki je zmanjkuje, kupiti, ali jo skrije z nakupovalnega seznama. Oboje se pozabi, ko je barve spet dovolj.",
+      "fields": {
+        "key": {
+          "name": "Barva",
+          "description": "Ključ skupine barv s seznama tistih, ki jih zmanjkuje (material|barva|površina)."
+        },
+        "qty": {
+          "name": "Količina",
+          "description": "Koliko kosov kupiti."
+        },
+        "hidden": {
+          "name": "Skrito",
+          "description": "Vklop skrije barvo s seznama, izklop jo vrne."
         }
       }
     },

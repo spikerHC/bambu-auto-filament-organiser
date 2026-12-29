@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import datetime
 import math
 import re
 import time
@@ -1380,6 +1381,69 @@ def substitutes(spools: list[dict], spool: dict, need: float, exclude: set[str])
         and same_filament(spool, s)
     ]
     return sorted(out, key=order)
+
+
+# ---------------------------------------------------------------- shopping list
+
+SHOP_MAX_ITEMS = 200
+SHOP_MAX_QTY = 99
+SHOP_NAME_MAX = 120
+
+
+def empty_shop() -> dict[str, Any]:
+    return {"items": [], "qty": {}, "hidden": []}
+
+
+def shop_name(value: Any) -> str | None:
+    """The stripped name of a shopping list item, None when empty or too long."""
+    name = value.strip() if isinstance(value, str) else ""
+    return name if 0 < len(name) <= SHOP_NAME_MAX else None
+
+
+def clean_shop(value: Any, spool_ids: Iterable[str]) -> dict[str, Any]:
+    """A stored or restored shopping list with everything malformed taken out."""
+    out = empty_shop()
+    if not isinstance(value, dict):
+        return out
+    spool_ids, seen = set(spool_ids), set()
+
+    def qty(v: Any) -> int:
+        n = num(v)
+        return 1 if n is None else max(1, min(SHOP_MAX_QTY, int(n)))
+
+    def date(v: Any) -> str | None:
+        try:
+            return datetime.date.fromisoformat(v).isoformat()
+        except (TypeError, ValueError):
+            return None
+
+    items = value.get("items")
+    for item in items if isinstance(items, list) else []:
+        if len(out["items"]) >= SHOP_MAX_ITEMS:
+            break
+        if not isinstance(item, dict):
+            continue
+        ident, name, like = item.get("id"), item.get("name"), item.get("like")
+        name = shop_name(name.strip()[:SHOP_NAME_MAX]) if isinstance(name, str) else None
+        if not isinstance(ident, str) or not ident or ident in seen or not name:
+            continue
+        seen.add(ident)
+        out["items"].append(
+            {
+                "id": ident,
+                "name": name,
+                "qty": qty(item.get("qty")),
+                "like": like if isinstance(like, str) and like in spool_ids else None,
+                "ordered": date(item.get("ordered")),
+            }
+        )
+    counts = value.get("qty")
+    for key, n in (counts if isinstance(counts, dict) else {}).items():
+        if isinstance(key, str) and qty(n) > 1:  # 1 is the default, not stored
+            out["qty"][key] = qty(n)
+    hidden = value.get("hidden")
+    out["hidden"] = list(dict.fromkeys(k for k in hidden if isinstance(k, str))) if isinstance(hidden, list) else []
+    return out
 
 
 # ---------------------------------------------------------------- backup

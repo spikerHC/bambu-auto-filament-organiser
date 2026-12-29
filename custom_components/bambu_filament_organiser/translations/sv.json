@@ -311,6 +311,18 @@
     },
     "gcode_file_invalid": {
       "message": "Filen är ingen slicad .gcode.3mf eller .gcode i den inställda mappen eller innehåller inga gram filament."
+    },
+    "shop_item_name": {
+      "message": "En post på inköpslistan behöver ett namn på 1 till 120 tecken."
+    },
+    "shop_item_not_found": {
+      "message": "Posten på inköpslistan hittades inte."
+    },
+    "shop_full": {
+      "message": "Inköpslistan rymmer högst {max} poster."
+    },
+    "shop_line_not_low": {
+      "message": "Bara en färg som håller på att ta slut kan döljas."
     }
   },
   "services": {
@@ -781,6 +793,60 @@
         "ordered": {
           "name": "Beställd",
           "description": "Av tar bort markeringen."
+        }
+      }
+    },
+    "save_shopping_item": {
+      "name": "Spara post på inköpslistan",
+      "description": "Lägger till en post på inköpslistan eller ändrar en.",
+      "fields": {
+        "id": {
+          "name": "Post",
+          "description": "Id för en befintlig post som ska ändras. Lämna tomt för att lägga till en ny."
+        },
+        "name": {
+          "name": "Namn",
+          "description": "Vad som ska köpas. Krävs för en ny post."
+        },
+        "qty": {
+          "name": "Antal",
+          "description": "Hur många stycken som ska köpas."
+        },
+        "like": {
+          "name": "Samma som spole",
+          "description": "Id eller kod för en spole i lagret som ska köpas igen. Tomt tar bort kopplingen."
+        },
+        "ordered": {
+          "name": "Beställd",
+          "description": "På: markerar posten som beställd i dag. Av tar bort markeringen."
+        }
+      }
+    },
+    "remove_shopping_item": {
+      "name": "Ta bort post från inköpslistan",
+      "description": "Tar bort en post från inköpslistan.",
+      "fields": {
+        "id": {
+          "name": "Post",
+          "description": "Postens id."
+        }
+      }
+    },
+    "set_shopping_line": {
+      "name": "Ställ in färg på inköpslistan",
+      "description": "Ställer in hur många stycken som ska köpas av en färg som håller på att ta slut, eller döljer den från inköpslistan. Båda glöms bort när det finns tillräckligt av färgen igen.",
+      "fields": {
+        "key": {
+          "name": "Färg",
+          "description": "Nyckel för färggruppen i listan Tar snart slut (material|färg|yta)."
+        },
+        "qty": {
+          "name": "Antal",
+          "description": "Hur många stycken som ska köpas."
+        },
+        "hidden": {
+          "name": "Dold",
+          "description": "På döljer färgen från listan, av lägger tillbaka den."
         }
       }
     },

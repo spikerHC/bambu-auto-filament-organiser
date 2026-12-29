@@ -311,6 +311,18 @@
     },
     "gcode_file_invalid": {
       "message": "Datoteka nije izrezani .gcode.3mf ili .gcode u postavljenoj mapi ili ne sadrži grame filamenta."
+    },
+    "shop_item_name": {
+      "message": "Stavka popisa za kupnju mora imati naziv od 1 do 120 znakova."
+    },
+    "shop_item_not_found": {
+      "message": "Stavka popisa za kupnju nije pronađena."
+    },
+    "shop_full": {
+      "message": "Popis za kupnju može imati najviše {max} stavki."
+    },
+    "shop_line_not_low": {
+      "message": "Sakriti se može samo boja koja ponestaje."
     }
   },
   "services": {
@@ -781,6 +793,60 @@
         "ordered": {
           "name": "Naručeno",
           "description": "Isključeno uklanja oznaku."
+        }
+      }
+    },
+    "save_shopping_item": {
+      "name": "Spremi stavku popisa za kupnju",
+      "description": "Dodaje stavku na popis za kupnju ili je mijenja.",
+      "fields": {
+        "id": {
+          "name": "Stavka",
+          "description": "ID postojeće stavke koju želite promijeniti. Ostavite prazno za dodavanje nove."
+        },
+        "name": {
+          "name": "Naziv",
+          "description": "Što kupiti. Obavezno za novu stavku."
+        },
+        "qty": {
+          "name": "Količina",
+          "description": "Koliko komada kupiti."
+        },
+        "like": {
+          "name": "Ista kao kolut",
+          "description": "ID ili kod koluta na zalihi koji želite ponovno kupiti. Prazno uklanja poveznicu."
+        },
+        "ordered": {
+          "name": "Naručeno",
+          "description": "Uključeno: označava stavku kao naručenu danas. Isključeno uklanja oznaku."
+        }
+      }
+    },
+    "remove_shopping_item": {
+      "name": "Ukloni stavku popisa za kupnju",
+      "description": "Uklanja stavku s popisa za kupnju.",
+      "fields": {
+        "id": {
+          "name": "Stavka",
+          "description": "ID stavke."
+        }
+      }
+    },
+    "set_shopping_line": {
+      "name": "Postavi boju na popisu za kupnju",
+      "description": "Postavlja koliko komada boje koja ponestaje treba kupiti ili je skriva s popisa za kupnju. Oboje se zaboravlja čim boje opet ima dovoljno.",
+      "fields": {
+        "key": {
+          "name": "Boja",
+          "description": "Ključ grupe boja s popisa onih koje ponestaju (materijal|boja|površina)."
+        },
+        "qty": {
+          "name": "Količina",
+          "description": "Koliko komada kupiti."
+        },
+        "hidden": {
+          "name": "Skriveno",
+          "description": "Uključeno skriva boju s popisa, isključeno je vraća."
         }
       }
     },

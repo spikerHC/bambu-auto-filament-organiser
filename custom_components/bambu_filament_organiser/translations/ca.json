@@ -311,6 +311,18 @@
     },
     "gcode_file_invalid": {
       "message": "El fitxer no és un .gcode.3mf o .gcode laminat de la carpeta configurada o no conté grams de filament."
+    },
+    "shop_item_name": {
+      "message": "Un article de la llista de la compra necessita un nom d'1 a 120 caràcters."
+    },
+    "shop_item_not_found": {
+      "message": "No s'ha trobat l'article de la llista de la compra."
+    },
+    "shop_full": {
+      "message": "La llista de la compra admet com a màxim {max} articles."
+    },
+    "shop_line_not_low": {
+      "message": "Només es pot amagar un color que s'acaba."
     }
   },
   "services": {
@@ -781,6 +793,60 @@
         "ordered": {
           "name": "Demanat",
           "description": "Desactivat treu la marca."
+        }
+      }
+    },
+    "save_shopping_item": {
+      "name": "Desa un article de la compra",
+      "description": "Afegeix un article a la llista de la compra o en modifica un.",
+      "fields": {
+        "id": {
+          "name": "Article",
+          "description": "Id d'un article existent per modificar. Deixa-ho buit per afegir-ne un de nou."
+        },
+        "name": {
+          "name": "Nom",
+          "description": "Què cal comprar. Obligatori per a un article nou."
+        },
+        "qty": {
+          "name": "Quantitat",
+          "description": "Quantes unitats cal comprar."
+        },
+        "like": {
+          "name": "Igual que la bobina",
+          "description": "Id o codi d'una bobina en estoc per tornar-la a comprar. Buit treu l'enllaç."
+        },
+        "ordered": {
+          "name": "Demanat",
+          "description": "Activat: marca l'article com a demanat avui. Desactivat treu la marca."
+        }
+      }
+    },
+    "remove_shopping_item": {
+      "name": "Elimina un article de la compra",
+      "description": "Elimina un article de la llista de la compra.",
+      "fields": {
+        "id": {
+          "name": "Article",
+          "description": "Id de l'article."
+        }
+      }
+    },
+    "set_shopping_line": {
+      "name": "Ajusta un color de la compra",
+      "description": "Defineix quantes unitats cal comprar d'un color que s'acaba, o l'amaga de la llista de la compra. Totes dues coses s'obliden quan el color torna a ser suficient.",
+      "fields": {
+        "key": {
+          "name": "Color",
+          "description": "Clau del grup de color de la llista dels que s'acaben (material|color|acabat)."
+        },
+        "qty": {
+          "name": "Quantitat",
+          "description": "Quantes unitats cal comprar."
+        },
+        "hidden": {
+          "name": "Amagat",
+          "description": "Activat amaga el color de la llista, desactivat el torna a mostrar."
         }
       }
     },

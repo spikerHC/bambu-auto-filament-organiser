@@ -311,6 +311,18 @@
     },
     "gcode_file_invalid": {
       "message": "설정된 폴더의 슬라이스된 .gcode.3mf 또는 .gcode 파일이 아니거나 필라멘트 그램 수가 없습니다."
+    },
+    "shop_item_name": {
+      "message": "구매 목록 항목에는 1~120자의 이름이 필요합니다."
+    },
+    "shop_item_not_found": {
+      "message": "구매 목록 항목을 찾을 수 없습니다."
+    },
+    "shop_full": {
+      "message": "구매 목록에는 최대 {max}개의 항목을 담을 수 있습니다."
+    },
+    "shop_line_not_low": {
+      "message": "부족한 색상만 숨길 수 있습니다."
     }
   },
   "services": {
@@ -781,6 +793,60 @@
         "ordered": {
           "name": "주문함",
           "description": "끄면 표시가 제거됩니다."
+        }
+      }
+    },
+    "save_shopping_item": {
+      "name": "구매 목록 항목 저장",
+      "description": "구매 목록에 항목을 추가하거나 항목을 변경합니다.",
+      "fields": {
+        "id": {
+          "name": "항목",
+          "description": "변경할 기존 항목의 ID. 비워 두면 새 항목을 추가합니다."
+        },
+        "name": {
+          "name": "이름",
+          "description": "살 것. 새 항목에는 필수입니다."
+        },
+        "qty": {
+          "name": "수량",
+          "description": "살 개수."
+        },
+        "like": {
+          "name": "같은 스풀",
+          "description": "다시 구매할 재고 스풀의 ID 또는 코드. 비워 두면 연결이 제거됩니다."
+        },
+        "ordered": {
+          "name": "주문함",
+          "description": "켜기: 항목을 오늘 주문함으로 표시합니다. 끄면 표시가 제거됩니다."
+        }
+      }
+    },
+    "remove_shopping_item": {
+      "name": "구매 목록 항목 삭제",
+      "description": "구매 목록에서 항목을 삭제합니다.",
+      "fields": {
+        "id": {
+          "name": "항목",
+          "description": "항목의 ID."
+        }
+      }
+    },
+    "set_shopping_line": {
+      "name": "구매 목록 색상 설정",
+      "description": "부족한 색상을 몇 개 살지 설정하거나 구매 목록에서 숨깁니다. 색상이 다시 충분해지면 두 설정 모두 지워집니다.",
+      "fields": {
+        "key": {
+          "name": "색상",
+          "description": "부족 목록의 색상 그룹 키 (재료|색상|표면)."
+        },
+        "qty": {
+          "name": "수량",
+          "description": "살 개수."
+        },
+        "hidden": {
+          "name": "숨김",
+          "description": "켜면 색상을 목록에서 숨기고, 끄면 다시 넣습니다."
         }
       }
     },

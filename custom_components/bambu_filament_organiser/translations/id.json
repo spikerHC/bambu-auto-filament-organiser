@@ -311,6 +311,18 @@
     },
     "gcode_file_invalid": {
       "message": "File bukan .gcode.3mf atau .gcode hasil slicing di folder yang diatur, atau tidak berisi gram filamen."
+    },
+    "shop_item_name": {
+      "message": "Item daftar belanja memerlukan nama sepanjang 1 hingga 120 karakter."
+    },
+    "shop_item_not_found": {
+      "message": "Item daftar belanja tidak ditemukan."
+    },
+    "shop_full": {
+      "message": "Daftar belanja memuat paling banyak {max} item."
+    },
+    "shop_line_not_low": {
+      "message": "Hanya warna yang hampir habis yang dapat disembunyikan."
     }
   },
   "services": {
@@ -781,6 +793,60 @@
         "ordered": {
           "name": "Sudah dipesan",
           "description": "Nonaktif menghapus tanda."
+        }
+      }
+    },
+    "save_shopping_item": {
+      "name": "Simpan item daftar belanja",
+      "description": "Menambahkan item ke daftar belanja atau mengubahnya.",
+      "fields": {
+        "id": {
+          "name": "Item",
+          "description": "ID item yang sudah ada untuk diubah. Biarkan kosong untuk menambahkan item baru."
+        },
+        "name": {
+          "name": "Nama",
+          "description": "Apa yang perlu dibeli. Wajib untuk item baru."
+        },
+        "qty": {
+          "name": "Jumlah",
+          "description": "Berapa buah yang akan dibeli."
+        },
+        "like": {
+          "name": "Sama seperti spool",
+          "description": "ID atau kode spool di stok yang akan dibeli lagi. Kosong menghapus tautan."
+        },
+        "ordered": {
+          "name": "Sudah dipesan",
+          "description": "Aktif: menandai item sebagai dipesan hari ini. Nonaktif menghapus tanda."
+        }
+      }
+    },
+    "remove_shopping_item": {
+      "name": "Hapus item daftar belanja",
+      "description": "Menghapus item dari daftar belanja.",
+      "fields": {
+        "id": {
+          "name": "Item",
+          "description": "ID item."
+        }
+      }
+    },
+    "set_shopping_line": {
+      "name": "Atur warna daftar belanja",
+      "description": "Mengatur berapa buah yang akan dibeli untuk warna yang hampir habis, atau menyembunyikannya dari daftar belanja. Keduanya dilupakan setelah warnanya cukup lagi.",
+      "fields": {
+        "key": {
+          "name": "Warna",
+          "description": "Kunci grup warna dari daftar hampir habis (bahan|warna|permukaan)."
+        },
+        "qty": {
+          "name": "Jumlah",
+          "description": "Berapa buah yang akan dibeli."
+        },
+        "hidden": {
+          "name": "Disembunyikan",
+          "description": "Aktif menyembunyikan warna dari daftar, nonaktif mengembalikannya."
         }
       }
     },
