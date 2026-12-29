@@ -70,6 +70,7 @@ Lookup: full code first (pt-BR, zh-Hant, sr-Latn), then the base (pt, zh → Sim
 
 - Version is `version` in `manifest.json` (semver). Every change users should get needs a bump.
 - Claude commits and pushes to `main`. **Tomas creates the GitHub release/tag** (`vX.Y.Z`) himself. HACS installs only releases and shows the README of the release, so nothing reaches users until he releases.
+- Trial version for Tomas: version `X.Y.Zb1` on the PR branch, he releases tag `vX.Y.Zb1` from that branch as a *pre-release*. HACS offers it only to users who turned pre-releases on; anyone can pick it by hand (*Redownload → Need a different version?*). Set the version back to `X.Y.Z` before merging.
 - Write the release text to `/mnt/project-files/bambu-auto-filament-organiser/release-vX.Y.Z.md` (Tag, Title, then "What's new"; end with the HACS update line) and attach it in the reply.
 - Commit messages: `X.Y.Z: what changed`. GitHub GraphQL is blocked here, so `gh release list`/`gh pr` fail; use `gh api repos/spikerHC/bambu-auto-filament-organiser/...` (REST). CI status: `gh api repos/spikerHC/bambu-auto-filament-organiser/commits/<sha>/check-runs`.
 - Do not ask HACS maintainers for reviews.

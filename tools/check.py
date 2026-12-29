@@ -50,8 +50,8 @@ for p in sorted([*COMP.glob("*.py"), *(ROOT / "tests").glob("*.py"), *(ROOT / "t
 
 # manifest
 manifest = json.loads((COMP / "manifest.json").read_text(encoding="utf-8"))
-if not re.fullmatch(r"\d+\.\d+\.\d+", manifest.get("version", "")):
-    errors.append("manifest.json: version must look like 1.2.3")
+if not re.fullmatch(r"\d+\.\d+\.\d+(b\d+)?", manifest.get("version", "")):
+    errors.append("manifest.json: version must look like 1.2.3 (or 1.2.3b1 for a trial version)")
 
 # translations: every file has the keys and placeholders of en.json
 folder = COMP / "translations"
