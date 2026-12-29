@@ -89,13 +89,19 @@ def code_key(value: Any) -> str:
 
 # ---------------------------------------------------------------- slots
 
+# the AMS Lite of an A2L is unit 16 in ha-bambulab 3.0.2: AMS number 17, flat slot indexes 24-27
+_LITE_UNIT = 16
+_LITE_FLAT = 24
+_LITE_TRAYS = 4
+
 
 def slot_from_weight_key(key: str, rack: int | None = None) -> str | None:
     """Slot id from a key of the print_weight attributes of the Bambu Lab integration.
 
     'AMS 1 Tray 3' -> '3', 'AMS 2 Tray 1' -> '2-1', 'External Spool' -> 'ext',
-    'External Spool 2' -> 'ext2', 'AMS HT 1' -> 'ht1'. A rack AMS (ha-bambulab 3.0:
-    'AMS 3H Tray 5', 'AMS 3P Tray 2') goes to the AMS number `rack`. Other keys return None.
+    'External Spool 2' -> 'ext2', 'AMS HT 1' -> 'ht1', 'AMS Lite Tray 2' (A2L) -> '17-2'.
+    A rack AMS (ha-bambulab 3.0: 'AMS 3H Tray 5', 'AMS 3P Tray 2') goes to the AMS number `rack`.
+    Other keys return None.
     """
     k = str(key).strip()
     low = k.lower()
@@ -104,6 +110,9 @@ def slot_from_weight_key(key: str, rack: int | None = None) -> str | None:
     m = re.fullmatch(r"ams\s+ht\s+(\d+)", low)
     if m:
         return f"ht{m.group(1)}"
+    m = re.fullmatch(r"ams\s+lite\s+tray\s+([1-4])", low)
+    if m:
+        return slot_id(_LITE_UNIT + 1, int(m.group(1)))
     m = re.fullmatch(r"ams\s+3[hp]\s+tray\s+(\d+)", low)
     if m:
         return slot_id(rack, int(m.group(1))) if rack else None
@@ -121,9 +130,10 @@ def slot_id(ams_number: int, tray_number: int) -> str:
 def slot_from_unit(ams: Any, tray: Any, slots: Any = None, rack: int | None = None) -> str | None:
     """Slot id from a 0-based unit and tray as ha-bambulab reports them (active tray, AMS mapping).
 
-    Units 0-3 are the AMS units, 128-135 the AMS HT units, 255 the external spool and 254 the
-    second external spool of printers with two nozzles (on single nozzle printers 254 is the only
-    external spool). Any other unit is a rack AMS (AMS 3H, AMS 3P); it gets the AMS number `rack`.
+    Units 0-3 are the AMS units, 16 the AMS Lite of an A2L (AMS number 17), 128-135 the AMS HT
+    units, 255 the external spool and 254 the second external spool of printers with two nozzles
+    (on single nozzle printers 254 is the only external spool). Any other unit is a rack AMS
+    (AMS 3H, AMS 3P); it gets the AMS number `rack`.
     """
     ams, tray = num(ams), num(tray)
     if ams is None:
@@ -139,6 +149,8 @@ def slot_from_unit(ams: Any, tray: Any, slots: Any = None, rack: int | None = No
         return None
     if 0 <= ams < 4:
         return slot_id(ams + 1, int(tray) + 1)
+    if ams == _LITE_UNIT:
+        return slot_id(ams + 1, int(tray) + 1) if tray < _LITE_TRAYS else None
     return slot_id(rack, int(tray) + 1) if rack else None
 
 
@@ -149,9 +161,9 @@ _RACK_FLAT = ((28, 9), (37, 7))
 def slot_from_mapping(entry: Any, slots: Any = None, rack: int | None = None) -> str | None:
     """Slot id from one ams_mapping entry (dict {'ams':0,'tray':2} or a flat slot index).
 
-    Flat indexes: 0-15 = AMS unit * 4 + tray, 16-23 = AMS HT units, 28-36 = AMS 3H and
-    37-43 = AMS 3P trays (ha-bambulab 3.0, Bambu Studio's flat ids), 247-253 = rack AMS slots
-    reported as 255 - tray (H3C, P3C), 254/255 = external spools.
+    Flat indexes: 0-15 = AMS unit * 4 + tray, 16-23 = AMS HT units, 24-27 = AMS Lite of an
+    A2L, 28-36 = AMS 3H and 37-43 = AMS 3P trays (ha-bambulab 3.0, Bambu Studio's flat ids),
+    247-253 = rack AMS slots reported as 255 - tray (H3C, P3C), 254/255 = external spools.
     """
     if isinstance(entry, dict):
         return slot_from_unit(entry.get("ams"), entry.get("tray"), slots, rack)
@@ -165,6 +177,8 @@ def slot_from_mapping(entry: Any, slots: Any = None, rack: int | None = None) ->
         return slot_id(rack, 255 - value + 1) if rack else None
     if 16 <= value < 24:
         return f"ht{value - 15}"
+    if _LITE_FLAT <= value < _LITE_FLAT + _LITE_TRAYS:
+        return slot_id(_LITE_UNIT + 1, value - _LITE_FLAT + 1)
     for base, count in _RACK_FLAT:
         if base <= value < base + count:
             return slot_id(rack, value - base + 1) if rack else None
@@ -187,7 +201,7 @@ def weights_by_slot(attributes: dict | None, rack: int | None = None) -> dict[st
     return out
 
 
-_WEIGHT_KEY = re.compile(r"\s*(ams(\s+ht)?\s+\d+(\s+tray\s+\d+)?|ams\s+3[hp]\s+tray\s+\d+|external spool(\s*\d)?)\s*", re.I)
+_WEIGHT_KEY = re.compile(r"\s*(ams(\s+ht)?\s+\d+(\s+tray\s+\d+)?|ams\s+3[hp]\s+tray\s+\d+|ams\s+lite\s+tray\s+\d+|external spool(\s*\d)?)\s*", re.I)
 
 
 def is_weight_key(key: Any) -> bool:
