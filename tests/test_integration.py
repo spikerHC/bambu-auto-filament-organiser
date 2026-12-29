@@ -595,6 +595,27 @@ async def test_discovery_big_printers(hass: HomeAssistant) -> None:
     assert rack_number(hass, trays) == 3
 
 
+async def test_discovery_a2l_ams_lite(hass: HomeAssistant) -> None:
+    """The AMS Lite of an A2L is AMS number 17 (device …_AMS_17), not a rack AMS (issue #54)."""
+    from homeassistant.helpers import device_registry as dr, entity_registry as er
+
+    from pytest_homeassistant_custom_component.common import MockConfigEntry
+
+    from custom_components.bambu_filament_organiser.discovery import discover, rack_number
+
+    serial = "26A8BB540200427"
+    entry = MockConfigEntry(domain="bambu_lab", title="A2L", data={"serial": serial, "device_type": "A2L"})
+    entry.add_to_hass(hass)
+    ent, dev = er.async_get(hass), dr.async_get(hass)
+    ams = dev.async_get_or_create(config_entry_id=entry.entry_id, identifiers={("bambu_lab", "LITE")}, name=f"A2L_{serial}_AMS_17")
+    for n in range(1, 5):
+        ent.async_get_or_create("sensor", "bambu_lab", f"A2L_{serial}_AMS_LITE_tray_{n}", config_entry=entry, device_id=ams.id)
+    found = discover(hass, entry.entry_id, serial)
+    trays = {k[5:]: v for k, v in found.items() if k.startswith("tray:")}
+    assert set(trays) == {"17-1", "17-2", "17-3", "17-4"}
+    assert rack_number(hass, trays) is None
+
+
 async def test_nfc_qr_label_asks_for_slot(hass: HomeAssistant, bambu) -> None:
     from homeassistant.helpers import device_registry as dr
     from pytest_homeassistant_custom_component.common import MockConfigEntry
