@@ -1065,5 +1065,32 @@ def test_clean_shop() -> None:
         {"id": "b", "name": "x" * 120, "qty": 1, "like": None, "ordered": None},
     ]
     assert shop["qty"] == {"k": 3, "big": 99} and shop["hidden"] == ["k"]
-    many = logic.clean_shop({"items": [{"id": str(i), "name": "n"} for i in range(300)]}, [])
+    many = logic.clean_shop({"items": [{"id": str(i), "name": str(i)} for i in range(300)]}, [])
     assert len(many["items"]) == logic.SHOP_MAX_ITEMS
+    # duplicates are joined before the limit, so they push nothing out
+    stored = [{"id": f"d{i}", "name": "dup"} for i in range(250)] + [{"id": "last", "name": "other"}]
+    joined = logic.clean_shop({"items": stored}, [])["items"]
+    assert [(i["id"], i["qty"]) for i in joined] == [("d0", 99), ("d99", 99), ("d198", 52), ("last", 1)]
+
+
+def test_merge_shop_items() -> None:
+    def item(ident, name, qty=1, like=None, ordered=None):
+        return {"id": ident, "name": name, "qty": qty, "like": like, "ordered": ordered}
+
+    items = [
+        item("a", "Lepidlo  Čierne"),
+        item("b", "glue", like="s1"),
+        item("c", " lepidlo\tC\u030cIERNE ", 2),  # decomposed Č
+        item("d", "Lepidlo Čierne", ordered="2026-01-02"),
+        item("e", "Lepidlo Čierne", ordered="2026-01-03"),
+        item("f", "glue"),
+        item("g", "Glue", 4, like="s1"),
+    ]
+    before = [dict(i) for i in items]
+    out = logic.merge_shop_items(items)
+    assert [(i["id"], i["name"], i["qty"]) for i in out] == [
+        ("a", "Lepidlo  Čierne", 3), ("b", "glue", 5), ("d", "Lepidlo Čierne", 1), ("e", "Lepidlo Čierne", 1), ("f", "glue", 1),
+    ]
+    assert items == before
+    out = logic.merge_shop_items([item("a", "x", 98), item("b", "x", 2), item("c", "x", 1)])
+    assert [(i["id"], i["qty"]) for i in out] == [("a", 99), ("b", 2)]

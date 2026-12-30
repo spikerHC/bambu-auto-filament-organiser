@@ -84,6 +84,97 @@ async def test_validation(hass: HomeAssistant, bambu) -> None:
     assert (await _item(hass, id="7", qty=2))["qty"] == 2
 
 
+def _rows(mgr):
+    return [(i["id"], i["qty"]) for i in mgr.snapshot_for_panel()["shop"]["items"]]
+
+
+async def test_same_thing_is_listed_once(hass: HomeAssistant, bambu) -> None:
+    entry = await setup(hass, bambu)
+    mgr = entry.runtime_data
+    first = await _item(hass, name="PLA black")
+    again = await _item(hass, name="  pla   BLACK ")
+    assert again == {**first, "qty": 2}
+    assert (await _item(hass, name="PLA black", qty=3))["qty"] == 5
+    assert _rows(mgr) == [(first["id"], 5)]
+    # ordered and still to buy stay apart, and so does another `like`
+    ordered = await _item(hass, name="PLA black", ordered=True)
+    spool = (await svc(hass, "add_spool", {"material": "PLA"}, True))["spool"]
+    like = await _item(hass, name="PLA black", like=spool["id"])
+    assert _rows(mgr) == [(first["id"], 5), (ordered["id"], 1), (like["id"], 1)]
+    assert (await _item(hass, name="pla black", ordered=True))["id"] == ordered["id"]
+    assert _rows(mgr) == [(first["id"], 5), (ordered["id"], 2), (like["id"], 1)]
+    # the spool is gone for good: the two are the same thing now
+    await svc(hass, "remove_spool", {"spool": spool["id"], "delete": True})
+    assert _rows(mgr) == [(first["id"], 6), (ordered["id"], 2)]
+
+
+async def test_changed_item_joins_its_twin(hass: HomeAssistant, bambu) -> None:
+    entry = await setup(hass, bambu)
+    mgr = entry.runtime_data
+    old = await _item(hass, name="Glue", ordered=True)
+    other = await _item(hass, name="Nozzle")
+    new = await _item(hass, name="glue", qty=2)
+    # ordered the same day: joined, the changed one survives in the earlier place
+    joined = await _item(hass, id=new["id"], ordered=True)
+    assert joined == {**new, "qty": 3, "ordered": old["ordered"]}
+    assert _rows(mgr) == [(new["id"], 3), (other["id"], 1)]
+    assert (await _item(hass, id=new["id"], qty=4))["qty"] == 4
+
+    # ordered another day: apart
+    mgr.data["shop"]["items"][0]["ordered"] = "2020-01-02"
+    later = await _item(hass, name="Glue")
+    await _item(hass, id=later["id"], ordered=True)
+    assert _rows(mgr) == [(new["id"], 4), (other["id"], 1), (later["id"], 1)]
+
+    # back to buy joins the one waiting there; the changed item is the earlier one
+    waiting = await _item(hass, name="Glue", qty=2)
+    await _item(hass, id=later["id"], ordered=False)
+    assert _rows(mgr) == [(new["id"], 4), (other["id"], 1), (later["id"], 3)]
+    assert waiting["id"] not in [i for i, _ in _rows(mgr)]
+    # a new name joins too
+    await _item(hass, id=other["id"], name="GLUE")
+    assert _rows(mgr) == [(new["id"], 4), (other["id"], 4)]
+
+
+async def test_pieces_limit_keeps_apart(hass: HomeAssistant, bambu) -> None:
+    entry = await setup(hass, bambu)
+    mgr = entry.runtime_data
+    big = await _item(hass, name="Glue", qty=98)
+    small = await _item(hass, name="Glue", qty=2)
+    assert big["id"] != small["id"]
+    assert (await _item(hass, name="Glue"))["id"] == big["id"]
+    assert _rows(mgr) == [(big["id"], 99), (small["id"], 2)]
+    # fewer pieces joins nothing
+    await _item(hass, id=big["id"], qty=1)
+    assert _rows(mgr) == [(big["id"], 1), (small["id"], 2)]
+    # ordering over the limit leaves two
+    await _item(hass, id=big["id"], qty=98, ordered=True)
+    await _item(hass, id=small["id"], ordered=True)
+    assert _rows(mgr) == [(big["id"], 98), (small["id"], 2)]
+
+
+async def test_full_list_takes_more_of_an_item(hass: HomeAssistant, bambu) -> None:
+    entry = await setup(hass, bambu)
+    mgr = entry.runtime_data
+    item = await _item(hass, name="Glue")
+    mgr.data["shop"]["items"] += [{**item, "id": str(i), "name": str(i)} for i in range(199)]
+    assert (await _item(hass, name="glue", qty=2))["qty"] == 3
+    for data in ({"name": "one more"}, {"name": "glue", "qty": 99}, {"name": "glue", "ordered": True}):
+        with _refused("shop_full"):
+            await svc(hass, "save_shopping_item", data)
+    assert len(_rows(mgr)) == 200 and _rows(mgr)[0] == (item["id"], 3)
+
+
+async def test_stored_duplicates_are_joined(hass: HomeAssistant, bambu, hass_storage) -> None:
+    items = [{"id": str(i), "name": "PLA black", "qty": 1, "like": None, "ordered": "2026-01-02"} for i in range(3)]
+    hass_storage[DOMAIN] = {
+        "version": 1, "minor_version": 1, "key": DOMAIN,
+        "data": {"spools": {}, "codes_v": 2, "shop": {"items": items, "qty": {}, "hidden": []}},
+    }
+    entry = await setup(hass, bambu)
+    assert entry.runtime_data.snapshot_for_panel()["shop"]["items"] == [{**items[0], "qty": 3}]
+
+
 async def test_order_date_set_kept_cleared(hass: HomeAssistant, bambu) -> None:
     await setup(hass, bambu)
     item = await _item(hass, name="Glue", ordered=True)

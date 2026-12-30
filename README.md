@@ -270,8 +270,9 @@ How the shopping list works:
 
 - A colour at or under the warning limit is on the list by itself and leaves it when there is enough again. The eye hides one that you do not want to buy; *Hidden* at the end of the list brings it back.
 - Type anything else into the field, for example a nozzle. A filament that you have or had is offered while you type and comes with its price.
+- **−** and **+** next to the field set how many pieces you add. The same buttons on every row change the number later, also after you marked it as ordered. Adding the same thing again raises its number, there is no second row.
 - The estimate adds up the price of the last spool of each filament. *At least* means that some items have no price.
-- *Mark ordered* moves an item to *Ordered*, also from the *Ordered* button of a low filament notification. *Arrived* opens *Add spool* with everything filled in; other things just leave the list.
+- *Mark ordered* moves an item to *Ordered*, also from the *Ordered* button of a low filament notification. *Arrived* on a filament opens *Add spool* with everything known filled in, also from a name you typed, such as "Black PLA Bambu Lab", and each spool you save takes one piece off. Other things leave the list at once.
 - The list is shared by all printers and users and is part of the [backup](#backup-and-restore).
 
 The header has the colour scheme and a **🎨** button with the look (new or classic) and, on the *Printer* tab, the progress colour and the frame of the printing spool (the `progress_color` and `active_spool_color` options). The panel remembers the tab, the colour scheme and the colours in this browser. With the classic look, *Overview* (the classic card with everything) replaces the first two tabs.

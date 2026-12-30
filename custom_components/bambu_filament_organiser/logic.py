@@ -1414,6 +1414,34 @@ def shop_name(value: Any) -> str | None:
     return name if 0 < len(name) <= SHOP_NAME_MAX else None
 
 
+def shop_key(item: dict[str, Any]) -> tuple[str, str | None, str | None]:
+    """Items with the same key are the same thing: the name (however it is written), `like` and the order date."""
+    name = unicodedata.normalize("NFC", unicodedata.normalize("NFC", item["name"]).casefold())
+    return " ".join(name.split()), item["like"], item["ordered"]
+
+
+def shop_fits(one: dict[str, Any], other: dict[str, Any]) -> bool:
+    """Whether two items can become one: the same thing and not more pieces than one item holds."""
+    return shop_key(one) == shop_key(other) and one["qty"] + other["qty"] <= SHOP_MAX_QTY
+
+
+def merge_shop_items(items: Iterable[dict[str, Any]]) -> list[dict[str, Any]]:
+    """The same things as one item with the pieces added up. The first one keeps its place, id and
+    spelling; what would go over SHOP_MAX_QTY stays apart, so no pieces are lost."""
+    out: list[dict[str, Any]] = []
+    groups: dict[tuple, list[dict[str, Any]]] = {}
+    for item in items:
+        group = groups.setdefault(shop_key(item), [])
+        into = next((i for i in group if shop_fits(i, item)), None)
+        if into is None:
+            into = dict(item)
+            group.append(into)
+            out.append(into)
+        else:
+            into["qty"] += item["qty"]
+    return out
+
+
 def clean_shop(value: Any, spool_ids: Iterable[str]) -> dict[str, Any]:
     """A stored or restored shopping list with everything malformed taken out."""
     out = empty_shop()
@@ -1433,8 +1461,6 @@ def clean_shop(value: Any, spool_ids: Iterable[str]) -> dict[str, Any]:
 
     items = value.get("items")
     for item in items if isinstance(items, list) else []:
-        if len(out["items"]) >= SHOP_MAX_ITEMS:
-            break
         if not isinstance(item, dict):
             continue
         ident, name, like = item.get("id"), item.get("name"), item.get("like")
@@ -1451,6 +1477,7 @@ def clean_shop(value: Any, spool_ids: Iterable[str]) -> dict[str, Any]:
                 "ordered": date(item.get("ordered")),
             }
         )
+    out["items"] = merge_shop_items(out["items"])[:SHOP_MAX_ITEMS]  # cut last: duplicates take no room
     counts = value.get("qty")
     for key, n in (counts if isinstance(counts, dict) else {}).items():
         if isinstance(key, str) and qty(n) > 1:  # 1 is the default, not stored

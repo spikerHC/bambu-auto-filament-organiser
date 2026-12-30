@@ -613,7 +613,9 @@ class Inventory:
         return item
 
     def save_shopping_item(self, fields: dict[str, Any]) -> dict[str, Any]:
-        """Add an item, or change the given fields of one (`id`). A refused call changes nothing."""
+        """Add an item, or change the given fields of one (`id`). The same thing is not listed twice:
+        a new one raises the pieces of the item already there, a changed one is joined with its twin.
+        A refused call changes nothing."""
         items = self.data["shop"]["items"]
         old = self._shop_item(fields["id"]) if fields.get("id") else None
         changes: dict[str, Any] = {}
@@ -629,15 +631,36 @@ class Inventory:
         if "ordered" in fields:
             changes["ordered"] = ((old or {}).get("ordered") or dt_util.now().date().isoformat()) if fields["ordered"] else None
         if old is None:
-            if len(items) >= logic.SHOP_MAX_ITEMS:
+            new = {"id": uuid.uuid4().hex[:8], "qty": 1, "like": None, "ordered": None, **changes}
+            old = next((i for i in items if logic.shop_fits(i, new)), None)
+            if old is not None:
+                old["qty"] += new["qty"]
+            elif len(items) >= logic.SHOP_MAX_ITEMS:
                 raise ServiceValidationError(
                     translation_domain=DOMAIN, translation_key="shop_full", translation_placeholders={"max": str(logic.SHOP_MAX_ITEMS)}
                 )
-            old = {"id": uuid.uuid4().hex[:8], "name": "", "qty": 1, "like": None, "ordered": None}
-            items.append(old)
-        old.update(changes)
+            else:
+                old = new
+                items.append(old)
+        else:
+            key = logic.shop_key(old)
+            old.update(changes)
+            if logic.shop_key(old) != key:  # changing only the pieces joins nothing
+                self._join_shop_item(old)
         self._shop_changed()
         return dict(old)
+
+    def _join_shop_item(self, item: dict[str, Any]) -> None:
+        """Take the same things into `item`, which moves to the place of the first of them."""
+        items = self.data["shop"]["items"]
+        place = items.index(item)
+        for other in [i for i in items if i is not item]:
+            if logic.shop_fits(item, other):
+                item["qty"] += other["qty"]
+                place = min(place, items.index(other))
+                items.remove(other)
+        items.remove(item)
+        items.insert(place, item)
 
     def remove_shopping_item(self, ident: str) -> None:
         self.data["shop"]["items"].remove(self._shop_item(ident))
@@ -660,9 +683,11 @@ class Inventory:
 
     def forget_spool(self, spool_id: str) -> None:
         """A spool is deleted for good: shopping list items bought like it keep only their name."""
-        for item in self.data["shop"]["items"]:
+        shop = self.data["shop"]
+        for item in shop["items"]:
             if item["like"] == spool_id:
                 item["like"] = None
+        shop["items"] = logic.merge_shop_items(shop["items"])  # they can be the same thing now
 
 
     # ---- backup and restore

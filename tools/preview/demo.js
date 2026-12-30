@@ -274,10 +274,22 @@ window.demoShop = (service, data) => {
   const shop = D.shop ||= {items: [], qty: {}, hidden: []};
   window.demoShop.response = {};
   if (service === "save_shopping_item") {
-    let it = shop.items.find(i => i.id === data.id);
-    if (!it) shop.items.push(it = {id: `s${Date.now().toString(36)}${shop.items.length}`, name: "", qty: 1, like: null, ordered: null});
-    for (const k of ["name", "qty", "like"]) if (k in data) it[k] = data[k];
-    if ("ordered" in data) it.ordered = data.ordered ? date() : null;
+    // as in the backend: the same thing (name however written, `like`, order date) is one row with the pieces added up
+    const key = i => JSON.stringify([i.name.normalize("NFC").toLowerCase().split(/\s+/).filter(Boolean).join(" "), i.like, i.ordered]);
+    const fits = (a, b) => key(a) === key(b) && a.qty + b.qty <= 99;
+    let it = data.id ? shop.items.find(i => i.id === data.id) : null;
+    const changes = {};
+    for (const k of ["name", "qty", "like"]) if (k in data) changes[k] = data[k];
+    if ("ordered" in data) changes.ordered = data.ordered ? it?.ordered || date() : null;
+    if (!it) {
+      const item = {id: `s${Date.now().toString(36)}${shop.items.length}`, name: "", qty: 1, like: null, ordered: null, ...changes};
+      const twin = shop.items.find(i => fits(i, item));
+      if (twin) twin.qty += item.qty; else shop.items.push(item);
+    } else {
+      const before = key(it);
+      Object.assign(it, changes);
+      if (key(it) !== before) for (const other of shop.items.filter(i => i !== it)) if (fits(it, other)) { it.qty += other.qty; shop.items.splice(shop.items.indexOf(other), 1); }
+    }
   } else if (service === "remove_shopping_item") shop.items = shop.items.filter(i => i.id !== data.id);
   else if (service === "set_shopping_line") {
     if ("qty" in data) shop.qty[data.key] = data.qty;
