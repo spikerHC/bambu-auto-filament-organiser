@@ -1,5 +1,9 @@
 """Unit tests of the pure logic."""
 
+import json
+from pathlib import Path
+import shutil
+import subprocess
 import unicodedata
 import zipfile
 
@@ -1149,3 +1153,69 @@ def test_maint_status_plate_uses_its_own_hours():
 def test_notice_kind_humidity_of_a_unit():
     assert logic.notice_kind("humidity_1") == "humidity" and logic.notice_kind("humidity_ht1") == "humidity"
     assert logic.notice_kind("humidity") == "humidity"
+
+
+def test_mat_base_as_the_card():
+    assert [logic.mat_base(m) for m in ("PLA Matte", "PETG-CF", "PLA+", "pa6-cf", "", None)] == ["PLA", "PETG", "PLA", "PA6", "", ""]
+
+
+_SHELF_SPOOLS = [
+    {"material": "PETG-CF", "brand": " Sunlu ", "color": "#FF0000"},
+    {"material": "PLA Matte", "brand": "eSUN", "color": "#000000"},
+    {"material": "Zeta", "brand": "", "color": ""},
+    {"material": "Alpha", "color": "#FFFFFF"},
+    {"material": "ABS", "brand": "Devil Design", "color": "#0000FF", "empty": True},
+    {"material": "TPU", "brand": "Gone", "color": "#00FF00", "archived": True},
+]
+
+
+def test_shelf_choices():
+    # material and colour: active spools; brand: every spool not archived; material in the order of MATERIALS
+    assert logic.shelf_choices(_SHELF_SPOOLS) == {
+        "mat": ["PLA", "PETG", "ALPHA", "ZETA"],
+        "brand": ["Devil Design", "eSUN", "Sunlu"],
+        "cg": ["white", "grey", "black", "red"],
+    }
+    assert logic.shelf_choices([]) == {"mat": [], "brand": [], "cg": []}
+
+
+def test_clean_shelf_view():
+    empty = {"mat": "", "brand": "", "cg": "", "by": "mat"}
+    assert logic.empty_shelf_view() == empty
+    view = {"mat": "PETG", "brand": "Sunlu", "cg": "red", "by": "type"}
+    assert logic.clean_shelf_view(view, _SHELF_SPOOLS) == view
+    gone = {"mat": "ABS", "brand": "Gone", "cg": "blue", "by": "weight"}
+    assert logic.clean_shelf_view(gone, _SHELF_SPOOLS) == empty
+    for junk in (None, 5, "x", [], {"mat": 1, "brand": ["Sunlu"], "cg": None, "by": {}, "more": 1}):
+        assert logic.clean_shelf_view(junk, _SHELF_SPOOLS) == empty
+
+
+def test_color_group_matches_the_card():
+    """The select entity and the card must put a spool into the same colour group."""
+    node = shutil.which("node")
+    if not node:
+        pytest.skip("node not installed")
+    card = (Path(__file__).parent.parent / "custom_components/bambu_filament_organiser/frontend/card.js").read_text(encoding="utf-8")
+
+    def cut(start, end):
+        a = card.index(start)
+        return card[a : card.index(end, a) + len(end)]
+
+    script = "\n".join(
+        [
+            cut("const hex = ", "\n"),
+            cut("const CG = ", "\n"),
+            cut("function colorGroup(", "\n}\n"),
+            'const list = JSON.parse(require("fs").readFileSync(0, "utf8"));',
+            "console.log(JSON.stringify([CG, list.map(colorGroup)]));",
+        ]
+    )
+    levels = (0, 16, 40, 62, 90, 115, 140, 165, 190, 215, 240, 255)
+    colors = [f"#{r:02X}{g:02X}{b:02X}" for r in levels for g in levels for b in levels]
+    colors += ["", None, "red", "FF0000", "#FF0000AA", "#ff8800", "#12345"]
+    out = subprocess.run([node, "-e", script], input=json.dumps(colors), capture_output=True, text=True, check=True)
+    groups, expected = json.loads(out.stdout)
+    assert list(logic.COLOR_GROUPS) == groups
+    wrong = [(c, want, logic.color_group(c)) for c, want in zip(colors, expected) if logic.color_group(c) != want]
+    assert not wrong, wrong[:10]
+    assert set(expected) == set(groups)

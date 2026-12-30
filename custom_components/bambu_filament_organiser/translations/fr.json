@@ -71,7 +71,8 @@
           "humidity_max": "Humidité maximale (%)",
           "stock_check_days": "Rappel de contrôle du stock après (jours)",
           "camera_entity": "Caméra dans l'imprimante (facultatif)",
-          "gcode_dir": "Dossier des fichiers découpés (.gcode.3mf ou .gcode, facultatif)"
+          "gcode_dir": "Dossier des fichiers découpés (.gcode.3mf ou .gcode, facultatif)",
+          "shared_shelf": "Partager les filtres de l’étagère entre les appareils"
         },
         "data_description": {
           "low_threshold": "Total en grammes d'une couleur (toutes les bobines de même matériau, couleur et finition) à partir duquel vous êtes averti.",
@@ -92,7 +93,8 @@
           "humidity_max": "Au-dessus de cette humidité, vous recevez une notification.",
           "stock_check_days": "Vous rappelle une fois par semaine de peser les bobines non pesées depuis ce nombre de jours. 0 désactive le rappel.",
           "camera_entity": "Une petite image de cette caméra sur la carte pendant que l'imprimante imprime, actualisée environ une fois par minute. Touchez-la pour voir le direct. Laissez vide pour désactiver.",
-          "gcode_dir": "Quand une impression est lancée depuis l'imprimante et que Home Assistant ne reçoit aucun gramme, les grammes sont lus dans le fichier .gcode.3mf ou .gcode découpé de ce dossier. Le nom peut être raccourci ; si aucun nom ne correspond, l'unique fichier récent (des dernières 24 heures) dont la durée d'impression correspond est utilisé automatiquement. Dans Bambu Studio, exportez-le là ( Export plate sliced file  ou  Export G-code ). Le dossier doit figurer dans allowlist_external_dirs. Laissez vide pour désactiver."
+          "gcode_dir": "Quand une impression est lancée depuis l'imprimante et que Home Assistant ne reçoit aucun gramme, les grammes sont lus dans le fichier .gcode.3mf ou .gcode découpé de ce dossier. Le nom peut être raccourci ; si aucun nom ne correspond, l'unique fichier récent (des dernières 24 heures) dont la durée d'impression correspond est utilisé automatiquement. Dans Bambu Studio, exportez-le là ( Export plate sliced file  ou  Export G-code ). Le dossier doit figurer dans allowlist_external_dirs. Laissez vide pour désactiver.",
+          "shared_shelf": "Les filtres et le regroupement de l’étagère de bobines sont alors identiques sur tous les écrans, et quatre entités select permettent de les modifier par des automatisations, des tableaux de bord et la voix. Un filtre réglé sur un téléphone change aussi la tablette au mur. Désactivé : chaque appareil garde les siens."
         },
         "sections": {
           "notify_by_kind": {
@@ -222,6 +224,47 @@
       },
       "spool_ext": {
         "name": "Bobine du support externe{n}"
+      },
+      "shelf_material": {
+        "name": "Filtre d’étagère : matériau",
+        "state": {
+          "all": "Toutes"
+        }
+      },
+      "shelf_brand": {
+        "name": "Filtre d’étagère : marque",
+        "state": {
+          "all": "Toutes"
+        }
+      },
+      "shelf_color": {
+        "name": "Filtre d’étagère : couleur",
+        "state": {
+          "all": "Toutes",
+          "white": "Blanc",
+          "grey": "Gris",
+          "black": "Noir",
+          "beige": "Beige",
+          "brown": "Marron",
+          "red": "Rouge",
+          "orange": "Orange",
+          "yellow": "Jaune",
+          "green": "Vert",
+          "turquoise": "Turquoise",
+          "blue": "Bleu",
+          "purple": "Violet",
+          "pink": "Rose"
+        }
+      },
+      "shelf_group": {
+        "name": "Regroupement de l’étagère",
+        "state": {
+          "mat": "Matériau",
+          "brand": "Marque",
+          "type": "Marque + type",
+          "color": "Couleur",
+          "rating": "Évaluation"
+        }
       }
     },
     "binary_sensor": {

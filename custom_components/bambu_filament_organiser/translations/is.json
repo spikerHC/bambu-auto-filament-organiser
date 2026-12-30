@@ -71,7 +71,8 @@
           "humidity_max": "Hámarksrakastig (%)",
           "stock_check_days": "Áminning um birgðaathugun eftir (daga)",
           "camera_entity": "Myndavél í prentaranum (valfrjálst)",
-          "gcode_dir": "Mappa með skornum skrám (.gcode.3mf eða .gcode, valfrjálst)"
+          "gcode_dir": "Mappa með skornum skrám (.gcode.3mf eða .gcode, valfrjálst)",
+          "shared_shelf": "Deila hillusíum á milli tækja"
         },
         "data_description": {
           "low_threshold": "Heildargrömm eins litar (öll kefli með sama efni, lit og áferð) þegar þú færð viðvörun.",
@@ -92,7 +93,8 @@
           "humidity_max": "Yfir þessu rakastigi færðu tilkynningu.",
           "stock_check_days": "Minnir þig einu sinni í viku á að vigta kefli sem hafa ekki verið vigtuð í þennan fjölda daga. 0 slekkur á þessu.",
           "camera_entity": "Lítil mynd frá þessari myndavél á spjaldinu meðan prentarinn prentar, uppfærð um það bil einu sinni á mínútu. Ýttu á hana til að sjá beint streymi. Hafðu tómt til að slökkva á þessu.",
-          "gcode_dir": "Þegar prentun er ræst frá prentaranum og Home Assistant fær engin grömm eru grömmin lesin úr skornu .gcode.3mf eða .gcode skránni í þessari möppu. Nafnið má vera stytt; ef ekkert nafn passar er sjálfkrafa notuð eina nýlega skráin (frá síðustu 24 klukkustundum) með samsvarandi prenttíma. Fluttu hana þangað út í Bambu Studio („Export plate sliced file“ eða „Export G-code“). Mappan þarf að vera skráð í allowlist_external_dirs. Hafðu tómt til að slökkva á þessu."
+          "gcode_dir": "Þegar prentun er ræst frá prentaranum og Home Assistant fær engin grömm eru grömmin lesin úr skornu .gcode.3mf eða .gcode skránni í þessari möppu. Nafnið má vera stytt; ef ekkert nafn passar er sjálfkrafa notuð eina nýlega skráin (frá síðustu 24 klukkustundum) með samsvarandi prenttíma. Fluttu hana þangað út í Bambu Studio („Export plate sliced file“ eða „Export G-code“). Mappan þarf að vera skráð í allowlist_external_dirs. Hafðu tómt til að slökkva á þessu.",
+          "shared_shelf": "Síur og flokkun keflahillunnar eru þá eins á öllum skjám og fjórar select-einingar leyfa sjálfvirkni, mælaborðum og raddstýringu að breyta þeim. Sía sem er stillt í síma breytir líka spjaldtölvu á vegg. Slökkt: hvert tæki heldur sínum."
         },
         "sections": {
           "notify_by_kind": {
@@ -222,6 +224,47 @@
       },
       "spool_ext": {
         "name": "Kefli á ytri haldara{n}"
+      },
+      "shelf_material": {
+        "name": "Hillusía: efni",
+        "state": {
+          "all": "Allt"
+        }
+      },
+      "shelf_brand": {
+        "name": "Hillusía: vörumerki",
+        "state": {
+          "all": "Allt"
+        }
+      },
+      "shelf_color": {
+        "name": "Hillusía: litur",
+        "state": {
+          "all": "Allt",
+          "white": "Hvítt",
+          "grey": "Grátt",
+          "black": "Svart",
+          "beige": "Drapplitað",
+          "brown": "Brúnt",
+          "red": "Rautt",
+          "orange": "Appelsínugult",
+          "yellow": "Gult",
+          "green": "Grænt",
+          "turquoise": "Grænblátt",
+          "blue": "Blátt",
+          "purple": "Fjólublátt",
+          "pink": "Bleikt"
+        }
+      },
+      "shelf_group": {
+        "name": "Flokkun hillunnar",
+        "state": {
+          "mat": "Efni",
+          "brand": "Vörumerki",
+          "type": "Vörumerki + gerð",
+          "color": "Litur",
+          "rating": "Einkunn"
+        }
       }
     },
     "binary_sensor": {

@@ -71,7 +71,8 @@
           "humidity_max": "Høyeste luftfuktighet (%)",
           "stock_check_days": "Påminnelse om lagersjekk etter (dager)",
           "camera_entity": "Kamera i skriveren (valgfritt)",
-          "gcode_dir": "Mappe med slicede filer (.gcode.3mf eller .gcode, valgfri)"
+          "gcode_dir": "Mappe med slicede filer (.gcode.3mf eller .gcode, valgfri)",
+          "shared_shelf": "Del hyllefiltrene mellom enheter"
         },
         "data_description": {
           "low_threshold": "Totalt antall gram av én farge (alle spoler med samme materiale, farge og overflate) der du får et varsel.",
@@ -92,7 +93,8 @@
           "humidity_max": "Over denne luftfuktigheten får du et varsel.",
           "stock_check_days": "Minner deg én gang i uken om å veie spoler som ikke er veid på så mange dager. 0 slår det av.",
           "camera_entity": "Et lite bilde fra dette kameraet på kortet mens skriveren skriver ut, oppdatert omtrent en gang i minuttet. Trykk på det for å se direkte. La feltet stå tomt for å slå det av.",
-          "gcode_dir": "Når en utskrift startes fra skriveren og Home Assistant ikke får gram, leses grammene fra den slicede .gcode.3mf- eller .gcode-filen i denne mappen. Navnet kan være forkortet; hvis ingen navn passer, brukes den eneste nyere filen (fra de siste 24 timene) med passende utskriftstid automatisk. Eksporter den dit i Bambu Studio (\"Export plate sliced file\" eller \"Export G-code\"). Mappen må stå i allowlist_external_dirs. La feltet stå tomt for å slå det av."
+          "gcode_dir": "Når en utskrift startes fra skriveren og Home Assistant ikke får gram, leses grammene fra den slicede .gcode.3mf- eller .gcode-filen i denne mappen. Navnet kan være forkortet; hvis ingen navn passer, brukes den eneste nyere filen (fra de siste 24 timene) med passende utskriftstid automatisk. Eksporter den dit i Bambu Studio (\"Export plate sliced file\" eller \"Export G-code\"). Mappen må stå i allowlist_external_dirs. La feltet stå tomt for å slå det av.",
+          "shared_shelf": "Filtrene og grupperingen i spolehyllen blir da like på alle skjermer, og fire select-entiteter lar automasjoner, dashbord og talestyring endre dem. Et filter satt på telefonen endrer også nettbrettet på veggen. Av: hver enhet beholder sine egne."
         },
         "sections": {
           "notify_by_kind": {
@@ -222,6 +224,47 @@
       },
       "spool_ext": {
         "name": "Spole på ekstern holder{n}"
+      },
+      "shelf_material": {
+        "name": "Hyllefilter: materiale",
+        "state": {
+          "all": "Alle"
+        }
+      },
+      "shelf_brand": {
+        "name": "Hyllefilter: merke",
+        "state": {
+          "all": "Alle"
+        }
+      },
+      "shelf_color": {
+        "name": "Hyllefilter: farge",
+        "state": {
+          "all": "Alle",
+          "white": "Hvit",
+          "grey": "Grå",
+          "black": "Svart",
+          "beige": "Beige",
+          "brown": "Brun",
+          "red": "Rød",
+          "orange": "Oransje",
+          "yellow": "Gul",
+          "green": "Grønn",
+          "turquoise": "Turkis",
+          "blue": "Blå",
+          "purple": "Lilla",
+          "pink": "Rosa"
+        }
+      },
+      "shelf_group": {
+        "name": "Gruppering av hyllen",
+        "state": {
+          "mat": "Materiale",
+          "brand": "Merke",
+          "type": "Merke + type",
+          "color": "Farge",
+          "rating": "Vurdering"
+        }
       }
     },
     "binary_sensor": {

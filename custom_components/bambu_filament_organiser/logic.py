@@ -11,7 +11,7 @@ import zipfile
 from typing import Any, Iterable
 from xml.etree import ElementTree
 
-from .const import BRANDS, COLOR_MATCH, DEFAULT_TARES, EXT, FINISHES, GENERIC_TARE, UNASSIGNED
+from .const import BRANDS, COLOR_MATCH, DEFAULT_TARES, EXT, FINISHES, GENERIC_TARE, MATERIALS, UNASSIGNED
 
 # ---------------------------------------------------------------- notification texts
 
@@ -956,9 +956,71 @@ def guess_color_name(hex_value: Any, language: str = "en") -> str:
     return name
 
 
-def material_from_tray(tray_type: Any) -> str:
-    from .const import MATERIALS
+# ---------------------------------------------------------------- shared shelf view
 
+# colour groups of the shelf, in the order of CG in card.js
+COLOR_GROUPS = ("white", "grey", "black", "beige", "brown", "red", "orange", "yellow", "green", "turquoise", "blue", "purple", "pink")
+_HUE_GROUPS = ((15, "red"), (40, "orange"), (65, "yellow"), (160, "green"), (200, "turquoise"), (255, "blue"), (290, "purple"), (335, "pink"), (360, "red"))
+SHELF_BY = ("mat", "brand", "type", "color", "rating")
+
+
+def color_group(value: Any) -> str:
+    """Exact port of colorGroup() in card.js (unlike guess_color_name it knows beige and brown)."""
+    h = value[:7] if isinstance(value, str) and re.match(r"#[0-9a-fA-F]{6}", value) else "#888888"
+    r, g, b = _rgb(h)
+    mx, mn = max(r, g, b), min(r, g, b)
+    light = (mx + mn) / 510
+    sat = 0 if mx == mn else (mx - mn) / (255 - abs(mx + mn - 255))
+    if light > 0.9:
+        return "white"
+    if light < 0.12:
+        return "black"
+    if sat < 0.15:
+        return "grey"
+    d = mx - mn
+    # fmod keeps the sign like % in JavaScript
+    part = math.fmod((g - b) / d, 6) if mx == r else (b - r) / d + 2 if mx == g else (r - g) / d + 4
+    hue = math.fmod(part * 60 + 360, 360)
+    if 10 <= hue < 50 and light > 0.65 and sat < 0.75:
+        return "beige"
+    if 10 <= hue < 50 and (light < 0.45 or (sat < 0.5 and light < 0.65)):
+        return "brown"
+    return next(name for limit, name in _HUE_GROUPS if hue < limit)
+
+
+def empty_shelf_view() -> dict[str, str]:
+    """Filters ("" = all) and grouping of the spool shelf."""
+    return {"mat": "", "brand": "", "cg": "", "by": "mat"}
+
+
+def shelf_choices(spools: Iterable[dict]) -> dict[str, list[str]]:
+    """What the card's shelf offers: material and colour of the active spools, brand of every spool not archived."""
+    stock = [s for s in spools if not s.get("archived")]
+    active = [s for s in stock if is_active(s)]
+    rank: dict[str, int] = {}
+    for i, material in enumerate(MATERIALS):
+        rank.setdefault(mat_base(material), i)
+    groups = {color_group(s.get("color")) for s in active}
+    return {
+        "mat": sorted({mat_base(s.get("material")) for s in active} - {""}, key=lambda m: (rank.get(m, len(MATERIALS)), m)),
+        "brand": sorted({str(s.get("brand") or "").strip() for s in stock} - {""}, key=lambda b: (b.casefold(), b)),
+        "cg": [g for g in COLOR_GROUPS if g in groups],
+    }
+
+
+def clean_shelf_view(view: Any, spools: Iterable[dict]) -> dict[str, str]:
+    """A stored or sent view with everything the inventory does not offer set back to "all"."""
+    out = empty_shelf_view()
+    if not isinstance(view, dict):
+        return out
+    for key, values in {**shelf_choices(spools), "by": SHELF_BY}.items():
+        value = view.get(key)
+        if isinstance(value, str) and value in values:
+            out[key] = value
+    return out
+
+
+def material_from_tray(tray_type: Any) -> str:
     t = str(tray_type or "PLA").upper().strip()
     for m in MATERIALS:
         if m.upper() == t:

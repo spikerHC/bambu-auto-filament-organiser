@@ -71,7 +71,8 @@
           "humidity_max": "Humitat màxima (%)",
           "stock_check_days": "Recordatori de revisió d'estoc després de (dies)",
           "camera_entity": "Càmera a la impressora (opcional)",
-          "gcode_dir": "Carpeta amb els fitxers laminats (.gcode.3mf o .gcode, opcional)"
+          "gcode_dir": "Carpeta amb els fitxers laminats (.gcode.3mf o .gcode, opcional)",
+          "shared_shelf": "Comparteix els filtres del prestatge entre dispositius"
         },
         "data_description": {
           "low_threshold": "Grams totals d'un color (totes les bobines del mateix material, color i acabat) als quals reps un avís.",
@@ -92,7 +93,8 @@
           "humidity_max": "Per sobre d'aquesta humitat reps una notificació.",
           "stock_check_days": "Et recorda un cop per setmana que pesis les bobines que no s'han pesat en tants dies. 0 ho desactiva.",
           "camera_entity": "Una petita imatge d'aquesta càmera a la targeta mentre la impressora imprimeix, actualitzada aproximadament un cop per minut. Toqueu-la per veure-ho en directe. Deixeu-ho buit per desactivar-ho.",
-          "gcode_dir": "Quan una impressió s'inicia des de la impressora i Home Assistant no rep els grams, els grams es llegeixen del fitxer .gcode.3mf o .gcode laminat d'aquesta carpeta. El nom pot estar abreujat; si cap nom coincideix, s'utilitza automàticament l'únic fitxer recent (de les últimes 24 hores) amb un temps d'impressió coincident. A Bambu Studio exporteu-lo allà (\"Export plate sliced file\" o \"Export G-code\"). La carpeta ha de constar a allowlist_external_dirs. Deixeu-ho buit per desactivar-ho."
+          "gcode_dir": "Quan una impressió s'inicia des de la impressora i Home Assistant no rep els grams, els grams es llegeixen del fitxer .gcode.3mf o .gcode laminat d'aquesta carpeta. El nom pot estar abreujat; si cap nom coincideix, s'utilitza automàticament l'únic fitxer recent (de les últimes 24 hores) amb un temps d'impressió coincident. A Bambu Studio exporteu-lo allà (\"Export plate sliced file\" o \"Export G-code\"). La carpeta ha de constar a allowlist_external_dirs. Deixeu-ho buit per desactivar-ho.",
+          "shared_shelf": "Els filtres i l'agrupació del prestatge de bobines són llavors iguals a totes les pantalles, i quatre entitats select permeten canviar-los amb automatitzacions, taulers i la veu. Un filtre posat al telèfon també canvia la tauleta de la paret. Desactivat: cada dispositiu conserva els seus."
         },
         "sections": {
           "notify_by_kind": {
@@ -222,6 +224,47 @@
       },
       "spool_ext": {
         "name": "Bobina al suport extern{n}"
+      },
+      "shelf_material": {
+        "name": "Filtre del prestatge: material",
+        "state": {
+          "all": "Totes"
+        }
+      },
+      "shelf_brand": {
+        "name": "Filtre del prestatge: marca",
+        "state": {
+          "all": "Totes"
+        }
+      },
+      "shelf_color": {
+        "name": "Filtre del prestatge: color",
+        "state": {
+          "all": "Totes",
+          "white": "Blanc",
+          "grey": "Gris",
+          "black": "Negre",
+          "beige": "Beix",
+          "brown": "Marró",
+          "red": "Vermell",
+          "orange": "Taronja",
+          "yellow": "Groc",
+          "green": "Verd",
+          "turquoise": "Turquesa",
+          "blue": "Blau",
+          "purple": "Lila",
+          "pink": "Rosa"
+        }
+      },
+      "shelf_group": {
+        "name": "Agrupació del prestatge",
+        "state": {
+          "mat": "Material",
+          "brand": "Marca",
+          "type": "Marca + tipus",
+          "color": "Color",
+          "rating": "Valoració"
+        }
       }
     },
     "binary_sensor": {

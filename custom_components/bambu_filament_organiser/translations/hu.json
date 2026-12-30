@@ -71,7 +71,8 @@
           "humidity_max": "Legmagasabb páratartalom (%)",
           "stock_check_days": "Készletellenőrzési emlékeztető (nap)",
           "camera_entity": "Kamera a nyomtatóban (nem kötelező)",
-          "gcode_dir": "Mappa a szeletelt fájlokkal (.gcode.3mf vagy .gcode, nem kötelező)"
+          "gcode_dir": "Mappa a szeletelt fájlokkal (.gcode.3mf vagy .gcode, nem kötelező)",
+          "shared_shelf": "A polc szűrőinek megosztása az eszközök között"
         },
         "data_description": {
           "low_threshold": "Egy szín összes grammja (azonos anyagú, színű és felületű orsók együtt), amelynél figyelmeztetést kap.",
@@ -92,7 +93,8 @@
           "humidity_max": "E páratartalom felett értesítést kap.",
           "stock_check_days": "Hetente egyszer emlékeztet azokra az orsókra, amelyeket ennyi napja nem mértek meg. A 0 kikapcsolja.",
           "camera_entity": "Kis kép erről a kameráról a kártyán, amíg a nyomtató nyomtat, körülbelül percenként frissül. Koppintson rá az élőképhez. Hagyja üresen a kikapcsoláshoz.",
-          "gcode_dir": "Ha a nyomtatást a nyomtatóról indítják, és a Home Assistant nem kap grammot, a grammokat a mappában lévő szeletelt .gcode.3mf vagy .gcode fájlból olvassa ki. A név lehet rövidített; ha egyetlen név sem egyezik, automatikusan az az egyetlen friss (az elmúlt 24 órából származó) fájl lesz használva, amelynek a nyomtatási ideje megfelel. A Bambu Studióban exportálja oda („Export plate sliced file” vagy „Export G-code”). A mappának szerepelnie kell az allowlist_external_dirs listában. Hagyja üresen a kikapcsoláshoz."
+          "gcode_dir": "Ha a nyomtatást a nyomtatóról indítják, és a Home Assistant nem kap grammot, a grammokat a mappában lévő szeletelt .gcode.3mf vagy .gcode fájlból olvassa ki. A név lehet rövidített; ha egyetlen név sem egyezik, automatikusan az az egyetlen friss (az elmúlt 24 órából származó) fájl lesz használva, amelynek a nyomtatási ideje megfelel. A Bambu Studióban exportálja oda („Export plate sliced file” vagy „Export G-code”). A mappának szerepelnie kell az allowlist_external_dirs listában. Hagyja üresen a kikapcsoláshoz.",
+          "shared_shelf": "Az orsópolc szűrői és csoportosítása ekkor minden képernyőn azonos, és négy select entitás révén automatizmusok, irányítópultok és hangvezérlés is módosíthatja őket. A telefonon beállított szűrő a falon lévő táblagépet is megváltoztatja. Kikapcsolva: minden eszköz megtartja a sajátját."
         },
         "sections": {
           "notify_by_kind": {
@@ -222,6 +224,47 @@
       },
       "spool_ext": {
         "name": "Orsó a külső tartón{n}"
+      },
+      "shelf_material": {
+        "name": "Polcszűrő: anyag",
+        "state": {
+          "all": "Mind"
+        }
+      },
+      "shelf_brand": {
+        "name": "Polcszűrő: márka",
+        "state": {
+          "all": "Mind"
+        }
+      },
+      "shelf_color": {
+        "name": "Polcszűrő: szín",
+        "state": {
+          "all": "Mind",
+          "white": "Fehér",
+          "grey": "Szürke",
+          "black": "Fekete",
+          "beige": "Bézs",
+          "brown": "Barna",
+          "red": "Piros",
+          "orange": "Narancs",
+          "yellow": "Sárga",
+          "green": "Zöld",
+          "turquoise": "Türkiz",
+          "blue": "Kék",
+          "purple": "Lila",
+          "pink": "Rózsaszín"
+        }
+      },
+      "shelf_group": {
+        "name": "Polc csoportosítása",
+        "state": {
+          "mat": "Anyag",
+          "brand": "Márka",
+          "type": "Márka + típus",
+          "color": "Szín",
+          "rating": "Értékelés"
+        }
       }
     },
     "binary_sensor": {

@@ -37,6 +37,7 @@ from .const import (
     PANEL_URL,
     CONF_3MF_DIR,
     CONF_CAMERA,
+    CONF_SHELF_SHARED,
     ROLE_CAMERA,
     CONF_AUTO_ASSIGN,
     CONF_BAMBU_ENTRY,
@@ -55,6 +56,7 @@ from .const import (
     CONF_HUMIDITY_MAX,
     DEFAULT_FM_DAILY,
     DEFAULT_DRY_DAYS,
+    DEFAULT_SHELF_SHARED,
     DEFAULT_HUMIDITY_MAX,
     FM_DAILY_HOUR,
     CONF_ENTITIES,
@@ -168,6 +170,7 @@ def _empty_data() -> dict[str, Any]:
         "templates": {},
         "shop": logic.empty_shop(),  # shopping list: own items, and pieces/hidden of colours running low
         "ratings": {},  # personal ratings of filaments, by logic.rating_key
+        "shelf_view": logic.empty_shelf_view(),  # filters and grouping of the shelf, used with the shared shelf option
         "codes_v": CODES_VERSION,
         "months": {},
         "days": {},
@@ -184,7 +187,7 @@ def _empty_data() -> dict[str, Any]:
 
 
 # kept once for all printers; everything else (slots, job, prints, months …) belongs to one printer
-SHARED_KEYS = ("spools", "tares", "low_notified", "brands", "materials", "templates", "codes_v", "fm_last", "fm_seen", "fm_offer", "ordered", "low_snooze", "projects", "active_project", "stock_notified", "weighed_v", "shop", "ratings")
+SHARED_KEYS = ("spools", "tares", "low_notified", "brands", "materials", "templates", "codes_v", "fm_last", "fm_seen", "fm_offer", "ordered", "low_snooze", "projects", "active_project", "stock_notified", "weighed_v", "shop", "ratings", "shelf_view")
 
 
 def _send_notice(hass: HomeAssistant, target: str, title: str, message: str, phone_data: dict | None = None) -> None:
@@ -293,6 +296,7 @@ class Inventory:
         data.setdefault("projects", {})
         data.setdefault("active_project", "")
         data.setdefault("stock_notified", "")
+        data.setdefault("shelf_view", logic.empty_shelf_view())
         data["shop"] = logic.clean_shop(data.get("shop"), data.get("spools") or {})
         data["ratings"] = logic.clean_ratings(data.get("ratings"))
         if not data.get("weighed_v"):
@@ -603,6 +607,31 @@ class Inventory:
         else:
             marks.pop(key, None)
         self._shop_changed()
+
+    # ---- shared shelf view
+
+    @property
+    def shelf_shared(self) -> bool:
+        """The option of the first printer: the shelf is one for all printers."""
+        primary = self.primary_id()
+        entry = self.hass.config_entries.async_get_entry(primary) if primary else None
+        return bool(entry and entry.options.get(CONF_SHELF_SHARED, DEFAULT_SHELF_SHARED))
+
+    def shelf_view(self) -> dict[str, str]:
+        return logic.clean_shelf_view(self.data.get("shelf_view"), self.data["spools"].values())
+
+    def tidy_shelf_view(self) -> None:
+        """A value whose last spool is gone is stored as "all", so it does not come back with a later spool."""
+        if self.shelf_shared and (view := self.shelf_view()) != self.data.get("shelf_view"):
+            self.data["shelf_view"] = view
+            self.save()
+
+    @callback
+    def set_shelf_view(self, **changes: str) -> None:
+        """Change the given filters or the grouping and tell every card and select entity."""
+        self.data["shelf_view"] = logic.clean_shelf_view({**self.shelf_view(), **changes}, self.data["spools"].values())
+        self.save()
+        self.printers()[0]._update()
 
     # ---- shopping list
 
@@ -1459,6 +1488,7 @@ class FilamentManager:
 
     @callback
     def _update(self) -> None:
+        self.inv.tidy_shelf_view()
         self._chip_sent = self.chip()
         async_dispatcher_send(self.hass, SIGNAL_UPDATE)
 
@@ -3668,6 +3698,7 @@ class FilamentManager:
             "low": self.low(),
             "ordered": dict(self.data.get("ordered") or {}),
             "shop": deepcopy(self.data["shop"]),
+            "shelf_view": self.inv.shelf_view() if self.inv.shelf_shared else None,
             "threshold": self.threshold,
             "unassigned_g": self.data["unassigned_g"],
             "print_count": self.data["print_count"],

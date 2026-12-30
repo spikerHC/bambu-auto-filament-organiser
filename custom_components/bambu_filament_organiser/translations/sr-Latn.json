@@ -71,7 +71,8 @@
           "humidity_max": "Najveća vlažnost (%)",
           "stock_check_days": "Podsetnik za proveru zaliha (dani)",
           "camera_entity": "Kamera u štampaču (opciono)",
-          "gcode_dir": "Fascikla sa isečenim datotekama (.gcode.3mf ili .gcode, opciono)"
+          "gcode_dir": "Fascikla sa isečenim datotekama (.gcode.3mf ili .gcode, opciono)",
+          "shared_shelf": "Deli filtere police između uređaja"
         },
         "data_description": {
           "low_threshold": "Ukupni grami jedne boje (svi kalemovi istog materijala, boje i površine) pri kojima dobijate upozorenje.",
@@ -92,7 +93,8 @@
           "humidity_max": "Iznad ove vlažnosti dobijate obaveštenje.",
           "stock_check_days": "Jednom nedeljno podseća da izvagate kalemove koji nisu vagani toliko dana. 0 ga isključuje.",
           "camera_entity": "Mala slika sa ove kamere na kartici dok štampač štampa, osvežava se otprilike jednom u minutu. Dodirnite je za prikaz uživo. Ostavite prazno za isključivanje.",
-          "gcode_dir": "Kada se štampa pokrene sa štampača, a Home Assistant ne dobije grame, grami se čitaju iz isečene .gcode.3mf ili .gcode datoteke u ovoj fascikli. Naziv može biti skraćen; ako nijedan naziv ne odgovara, automatski se koristi jedina skorašnja datoteka (iz poslednja 24 sata) sa odgovarajućim vremenom štampe. U Bambu Studio-u je izvezite tamo (\"Export plate sliced file\" ili \"Export G-code\"). Fascikla mora biti navedena u allowlist_external_dirs. Ostavite prazno za isključivanje."
+          "gcode_dir": "Kada se štampa pokrene sa štampača, a Home Assistant ne dobije grame, grami se čitaju iz isečene .gcode.3mf ili .gcode datoteke u ovoj fascikli. Naziv može biti skraćen; ako nijedan naziv ne odgovara, automatski se koristi jedina skorašnja datoteka (iz poslednja 24 sata) sa odgovarajućim vremenom štampe. U Bambu Studio-u je izvezite tamo (\"Export plate sliced file\" ili \"Export G-code\"). Fascikla mora biti navedena u allowlist_external_dirs. Ostavite prazno za isključivanje.",
+          "shared_shelf": "Filteri i grupisanje police kalemova tada su isti na svakom ekranu, a četiri select entiteta omogućavaju da ih menjaju automatizacije, kontrolne table i glas. Filter podešen na telefonu menja i tablet na zidu. Isključeno: svaki uređaj čuva svoje."
         },
         "sections": {
           "notify_by_kind": {
@@ -222,6 +224,47 @@
       },
       "spool_ext": {
         "name": "Kalem na spoljnom držaču{n}"
+      },
+      "shelf_material": {
+        "name": "Filter police: materijal",
+        "state": {
+          "all": "Sve"
+        }
+      },
+      "shelf_brand": {
+        "name": "Filter police: marka",
+        "state": {
+          "all": "Sve"
+        }
+      },
+      "shelf_color": {
+        "name": "Filter police: boja",
+        "state": {
+          "all": "Sve",
+          "white": "Bela",
+          "grey": "Siva",
+          "black": "Crna",
+          "beige": "Bež",
+          "brown": "Braon",
+          "red": "Crvena",
+          "orange": "Narandžasta",
+          "yellow": "Žuta",
+          "green": "Zelena",
+          "turquoise": "Tirkizna",
+          "blue": "Plava",
+          "purple": "Ljubičasta",
+          "pink": "Roze"
+        }
+      },
+      "shelf_group": {
+        "name": "Grupisanje police",
+        "state": {
+          "mat": "Materijal",
+          "brand": "Marka",
+          "type": "Marka + vrsta",
+          "color": "Boja",
+          "rating": "Ocena"
+        }
       }
     },
     "binary_sensor": {

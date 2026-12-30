@@ -71,7 +71,8 @@
           "humidity_max": "Najveća vlaga (%)",
           "stock_check_days": "Podsjetnik za provjeru zalihe nakon (dana)",
           "camera_entity": "Kamera u pisaču (neobavezno)",
-          "gcode_dir": "Mapa s izrezanim datotekama (.gcode.3mf ili .gcode, neobavezno)"
+          "gcode_dir": "Mapa s izrezanim datotekama (.gcode.3mf ili .gcode, neobavezno)",
+          "shared_shelf": "Dijeli filtre police između uređaja"
         },
         "data_description": {
           "low_threshold": "Ukupni grami jedne boje (svi koluti istog materijala, boje i površine) pri kojima dobivate upozorenje.",
@@ -92,7 +93,8 @@
           "humidity_max": "Iznad ove vlage dobivate obavijest.",
           "stock_check_days": "Jednom tjedno podsjeća da izvažete kolute koji nisu vagani toliko dana. 0 isključuje.",
           "camera_entity": "Mala slika s ove kamere na kartici dok pisač ispisuje, osvježava se otprilike jednom u minuti. Dodirnite je za prikaz uživo. Ostavite prazno za isključivanje.",
-          "gcode_dir": "Kada se ispis pokrene s pisača, a Home Assistant ne dobije grame, grami se čitaju iz izrezane .gcode.3mf ili .gcode datoteke u ovoj mapi. Naziv može biti skraćen; ako nijedan naziv ne odgovara, automatski se koristi jedina nedavna datoteka (iz posljednja 24 sata) s odgovarajućim vremenom ispisa. U Bambu Studiju je izvezite tamo (\"Export plate sliced file\" ili \"Export G-code\"). Mapa mora biti navedena u allowlist_external_dirs. Ostavite prazno za isključivanje."
+          "gcode_dir": "Kada se ispis pokrene s pisača, a Home Assistant ne dobije grame, grami se čitaju iz izrezane .gcode.3mf ili .gcode datoteke u ovoj mapi. Naziv može biti skraćen; ako nijedan naziv ne odgovara, automatski se koristi jedina nedavna datoteka (iz posljednja 24 sata) s odgovarajućim vremenom ispisa. U Bambu Studiju je izvezite tamo (\"Export plate sliced file\" ili \"Export G-code\"). Mapa mora biti navedena u allowlist_external_dirs. Ostavite prazno za isključivanje.",
+          "shared_shelf": "Filtri i grupiranje police koluta tada su isti na svakom zaslonu, a četiri select entiteta omogućuju da ih mijenjaju automatizacije, nadzorne ploče i glas. Filtar postavljen na telefonu mijenja i tablet na zidu. Isključeno: svaki uređaj zadržava svoje."
         },
         "sections": {
           "notify_by_kind": {
@@ -222,6 +224,47 @@
       },
       "spool_ext": {
         "name": "Kolut na vanjskom držaču{n}"
+      },
+      "shelf_material": {
+        "name": "Filtar police: materijal",
+        "state": {
+          "all": "Sve"
+        }
+      },
+      "shelf_brand": {
+        "name": "Filtar police: marka",
+        "state": {
+          "all": "Sve"
+        }
+      },
+      "shelf_color": {
+        "name": "Filtar police: boja",
+        "state": {
+          "all": "Sve",
+          "white": "Bijela",
+          "grey": "Siva",
+          "black": "Crna",
+          "beige": "Bež",
+          "brown": "Smeđa",
+          "red": "Crvena",
+          "orange": "Narančasta",
+          "yellow": "Žuta",
+          "green": "Zelena",
+          "turquoise": "Tirkizna",
+          "blue": "Plava",
+          "purple": "Ljubičasta",
+          "pink": "Ružičasta"
+        }
+      },
+      "shelf_group": {
+        "name": "Grupiranje police",
+        "state": {
+          "mat": "Materijal",
+          "brand": "Marka",
+          "type": "Marka + vrsta",
+          "color": "Boja",
+          "rating": "Ocjena"
+        }
       }
     },
     "binary_sensor": {

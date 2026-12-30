@@ -71,7 +71,8 @@
           "humidity_max": "Najwyższa wilgotność (%)",
           "stock_check_days": "Przypomnienie o kontroli zapasów po (dniach)",
           "camera_entity": "Kamera w drukarce (opcjonalnie)",
-          "gcode_dir": "Folder z pociętymi plikami (.gcode.3mf lub .gcode, opcjonalnie)"
+          "gcode_dir": "Folder z pociętymi plikami (.gcode.3mf lub .gcode, opcjonalnie)",
+          "shared_shelf": "Współdziel filtry półki między urządzeniami"
         },
         "data_description": {
           "low_threshold": "Suma gramów jednego koloru (wszystkie szpule z tym samym materiałem, kolorem i wykończeniem), przy której pojawi się ostrzeżenie.",
@@ -92,7 +93,8 @@
           "humidity_max": "Powyżej tej wilgotności przychodzi powiadomienie.",
           "stock_check_days": "Raz w tygodniu przypomina o zważeniu szpul, które nie były ważone przez tyle dni. 0 wyłącza przypomnienie.",
           "camera_entity": "Mały obraz z tej kamery na karcie podczas drukowania, odświeżany mniej więcej raz na minutę. Dotknij go, aby zobaczyć podgląd na żywo. Pozostaw puste, aby wyłączyć.",
-          "gcode_dir": "Gdy wydruk zostanie uruchomiony z drukarki, a Home Assistant nie otrzyma gramów, gramy zostaną odczytane z pociętego pliku .gcode.3mf lub .gcode w tym folderze. Nazwa może być skrócona; jeśli żadna nazwa nie pasuje, automatycznie użyty zostanie jedyny ostatni plik (z ostatnich 24 godzin) o pasującym czasie druku. W Bambu Studio wyeksportuj go tam (\"Export plate sliced file\" lub \"Export G-code\"). Folder musi być wpisany w allowlist_external_dirs. Pozostaw puste, aby wyłączyć."
+          "gcode_dir": "Gdy wydruk zostanie uruchomiony z drukarki, a Home Assistant nie otrzyma gramów, gramy zostaną odczytane z pociętego pliku .gcode.3mf lub .gcode w tym folderze. Nazwa może być skrócona; jeśli żadna nazwa nie pasuje, automatycznie użyty zostanie jedyny ostatni plik (z ostatnich 24 godzin) o pasującym czasie druku. W Bambu Studio wyeksportuj go tam (\"Export plate sliced file\" lub \"Export G-code\"). Folder musi być wpisany w allowlist_external_dirs. Pozostaw puste, aby wyłączyć.",
+          "shared_shelf": "Filtry i grupowanie półki ze szpulami są wtedy takie same na każdym ekranie, a cztery encje select pozwalają zmieniać je z automatyzacji, pulpitów i głosowo. Filtr ustawiony w telefonie zmienia też tablet na ścianie. Wyłączone: każde urządzenie ma własne."
         },
         "sections": {
           "notify_by_kind": {
@@ -222,6 +224,47 @@
       },
       "spool_ext": {
         "name": "Szpula na uchwycie zewnętrznym{n}"
+      },
+      "shelf_material": {
+        "name": "Filtr półki: materiał",
+        "state": {
+          "all": "Wszystkie"
+        }
+      },
+      "shelf_brand": {
+        "name": "Filtr półki: producent",
+        "state": {
+          "all": "Wszystkie"
+        }
+      },
+      "shelf_color": {
+        "name": "Filtr półki: kolor",
+        "state": {
+          "all": "Wszystkie",
+          "white": "Biały",
+          "grey": "Szary",
+          "black": "Czarny",
+          "beige": "Beżowy",
+          "brown": "Brązowy",
+          "red": "Czerwony",
+          "orange": "Pomarańczowy",
+          "yellow": "Żółty",
+          "green": "Zielony",
+          "turquoise": "Turkusowy",
+          "blue": "Niebieski",
+          "purple": "Fioletowy",
+          "pink": "Różowy"
+        }
+      },
+      "shelf_group": {
+        "name": "Grupowanie półki",
+        "state": {
+          "mat": "Materiał",
+          "brand": "Producent",
+          "type": "Producent + typ",
+          "color": "Kolor",
+          "rating": "Ocena"
+        }
       }
     },
     "binary_sensor": {

@@ -71,7 +71,8 @@
           "humidity_max": "Nejvyšší vlhkost (%)",
           "stock_check_days": "Připomenutí kontroly skladu po (dnech)",
           "camera_entity": "Kamera v tiskárně (nepovinné)",
-          "gcode_dir": "Složka se slicovanými soubory (.gcode.3mf nebo .gcode, volitelné)"
+          "gcode_dir": "Složka se slicovanými soubory (.gcode.3mf nebo .gcode, volitelné)",
+          "shared_shelf": "Sdílet filtry police mezi zařízeními"
         },
         "data_description": {
           "low_threshold": "Součet gramů jedné barvy (všechny cívky stejného materiálu, barvy a povrchu), při kterém přijde upozornění.",
@@ -92,7 +93,8 @@
           "humidity_max": "Nad touto vlhkostí přijde upozornění.",
           "stock_check_days": "Jednou týdně připomene zvážit cívky, které nebyly zvážené tolik dní. 0 připomínku vypne.",
           "camera_entity": "Malý obrázek z této kamery v kartě, zatímco tiskárna tiskne, obnovovaný zhruba jednou za minutu. Klepnutím na něj otevřete živý obraz. Když pole necháte prázdné, funkce se vypne.",
-          "gcode_dir": "Když se tisk spustí z tiskárny a Home Assistant nedostane gramy, gramy se přečtou ze slicovaného souboru .gcode.3mf nebo .gcode v této složce. Název může být zkrácený; pokud žádný název nesedí, použije se automaticky jediný nedávný soubor (z posledních 24 hodin) s odpovídající dobou tisku. V Bambu Studio ho tam exportujte (\"Export plate sliced file\" nebo \"Export G-code\"). Složka musí být uvedena v allowlist_external_dirs. Když ji necháte prázdnou, funkce se vypne."
+          "gcode_dir": "Když se tisk spustí z tiskárny a Home Assistant nedostane gramy, gramy se přečtou ze slicovaného souboru .gcode.3mf nebo .gcode v této složce. Název může být zkrácený; pokud žádný název nesedí, použije se automaticky jediný nedávný soubor (z posledních 24 hodin) s odpovídající dobou tisku. V Bambu Studio ho tam exportujte (\"Export plate sliced file\" nebo \"Export G-code\"). Složka musí být uvedena v allowlist_external_dirs. Když ji necháte prázdnou, funkce se vypne.",
+          "shared_shelf": "Filtry a seskupení police cívek jsou pak na každé obrazovce stejné a čtyři entity typu select umožňují měnit je z automatizací, dashboardů i hlasem. Filtr nastavený v telefonu změní i tablet na zdi. Vypnuto: každé zařízení má vlastní."
         },
         "sections": {
           "notify_by_kind": {
@@ -222,6 +224,47 @@
       },
       "spool_ext": {
         "name": "Cívka na externím držáku{n}"
+      },
+      "shelf_material": {
+        "name": "Filtr police: materiál",
+        "state": {
+          "all": "Všechny"
+        }
+      },
+      "shelf_brand": {
+        "name": "Filtr police: výrobce",
+        "state": {
+          "all": "Všechny"
+        }
+      },
+      "shelf_color": {
+        "name": "Filtr police: barva",
+        "state": {
+          "all": "Všechny",
+          "white": "Bílá",
+          "grey": "Šedá",
+          "black": "Černá",
+          "beige": "Béžová",
+          "brown": "Hnědá",
+          "red": "Červená",
+          "orange": "Oranžová",
+          "yellow": "Žlutá",
+          "green": "Zelená",
+          "turquoise": "Tyrkysová",
+          "blue": "Modrá",
+          "purple": "Fialová",
+          "pink": "Růžová"
+        }
+      },
+      "shelf_group": {
+        "name": "Seskupení police",
+        "state": {
+          "mat": "Materiál",
+          "brand": "Výrobce",
+          "type": "Výrobce + typ",
+          "color": "Barva",
+          "rating": "Hodnocení"
+        }
       }
     },
     "binary_sensor": {

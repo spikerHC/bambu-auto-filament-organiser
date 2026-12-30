@@ -20,7 +20,7 @@ from homeassistant.helpers.dispatcher import async_dispatcher_connect
 from homeassistant.helpers.typing import ConfigType
 from homeassistant.loader import async_get_integration
 
-from . import pictures
+from . import logic, pictures
 from .const import (
     CONF_BAMBU_ENTRY,
     CONF_ENTITIES,
@@ -511,6 +511,7 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
 
     websocket_api.async_register_command(hass, ws_subscribe)
     websocket_api.async_register_command(hass, ws_prints)
+    websocket_api.async_register_command(hass, ws_shelf_view)
     hass.http.register_view(PictureView())
     return True
 
@@ -546,6 +547,22 @@ def ws_prints(hass: HomeAssistant, connection: websocket_api.ActiveConnection, m
         connection.send_error(msg["id"], "not_loaded", "Bambu Auto Filament Organiser is not set up")
         return
     connection.send_result(msg["id"], {"entry_id": mgr.entry.entry_id, "prints": mgr.data["prints"]})
+
+
+@websocket_api.websocket_command(
+    {vol.Required("type"): f"{DOMAIN}/shelf_view", **{vol.Optional(key): str for key in logic.empty_shelf_view()}}
+)
+@callback
+def ws_shelf_view(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict) -> None:
+    """Change the shared shelf filters. The new snapshot goes to every card before the result."""
+    inv = get_inventory(hass)
+    if inv.data is None or not inv.printers():
+        connection.send_error(msg["id"], "not_loaded", "Bambu Auto Filament Organiser is not set up")
+    elif not inv.shelf_shared:
+        connection.send_error(msg["id"], "not_enabled", "Sharing the shelf filters is turned off")
+    else:
+        inv.set_shelf_view(**{key: msg[key] for key in logic.empty_shelf_view() if key in msg})
+        connection.send_result(msg["id"])
 
 
 @websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/subscribe", vol.Optional("printer"): cv.string})

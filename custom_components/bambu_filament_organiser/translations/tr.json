@@ -71,7 +71,8 @@
           "humidity_max": "En yüksek nem (%)",
           "stock_check_days": "Stok kontrolü hatırlatması (gün)",
           "camera_entity": "Yazıcıdaki kamera (isteğe bağlı)",
-          "gcode_dir": "Dilimlenmiş dosyaların klasörü (.gcode.3mf veya .gcode, isteğe bağlı)"
+          "gcode_dir": "Dilimlenmiş dosyaların klasörü (.gcode.3mf veya .gcode, isteğe bağlı)",
+          "shared_shelf": "Raf filtrelerini cihazlar arasında paylaş"
         },
         "data_description": {
           "low_threshold": "Bir rengin (aynı malzeme, renk ve yüzeydeki tüm makaralar) uyarı aldığınız toplam gram miktarı.",
@@ -92,7 +93,8 @@
           "humidity_max": "Bu nemin üzerinde bildirim alırsınız.",
           "stock_check_days": "Bu kadar gündür tartılmamış makaralar için haftada bir hatırlatır. 0 kapatır.",
           "camera_entity": "Yazıcı baskı yaparken bu kameradan küçük bir görüntü kartta gösterilir ve yaklaşık dakikada bir yenilenir. Canlı görüntü için üzerine dokunun. Kapatmak için boş bırakın.",
-          "gcode_dir": "Baskı yazıcıdan başlatıldığında ve Home Assistant gramları alamadığında, gramlar bu klasördeki dilimlenmiş .gcode.3mf veya .gcode dosyasından okunur. Ad kısaltılmış olabilir; hiçbir ad eşleşmezse, baskı süresi uyan tek yeni dosya (son 24 saat) otomatik olarak kullanılır. Bambu Studio'da dosyayı oraya dışa aktarın (\"Export plate sliced file\" veya \"Export G-code\"). Klasör allowlist_external_dirs içinde listelenmiş olmalıdır. Kapatmak için boş bırakın."
+          "gcode_dir": "Baskı yazıcıdan başlatıldığında ve Home Assistant gramları alamadığında, gramlar bu klasördeki dilimlenmiş .gcode.3mf veya .gcode dosyasından okunur. Ad kısaltılmış olabilir; hiçbir ad eşleşmezse, baskı süresi uyan tek yeni dosya (son 24 saat) otomatik olarak kullanılır. Bambu Studio'da dosyayı oraya dışa aktarın (\"Export plate sliced file\" veya \"Export G-code\"). Klasör allowlist_external_dirs içinde listelenmiş olmalıdır. Kapatmak için boş bırakın.",
+          "shared_shelf": "Makara rafının filtreleri ve gruplaması her ekranda aynı olur; dört select varlığı da bunları otomasyonlardan, panolardan ve sesle değiştirmeyi sağlar. Telefonda ayarlanan bir filtre duvardaki tableti de değiştirir. Kapalı: her cihaz kendi ayarını korur."
         },
         "sections": {
           "notify_by_kind": {
@@ -222,6 +224,47 @@
       },
       "spool_ext": {
         "name": "Harici tutucudaki makara{n}"
+      },
+      "shelf_material": {
+        "name": "Raf filtresi: malzeme",
+        "state": {
+          "all": "Tümü"
+        }
+      },
+      "shelf_brand": {
+        "name": "Raf filtresi: marka",
+        "state": {
+          "all": "Tümü"
+        }
+      },
+      "shelf_color": {
+        "name": "Raf filtresi: renk",
+        "state": {
+          "all": "Tümü",
+          "white": "Beyaz",
+          "grey": "Gri",
+          "black": "Siyah",
+          "beige": "Bej",
+          "brown": "Kahverengi",
+          "red": "Kırmızı",
+          "orange": "Turuncu",
+          "yellow": "Sarı",
+          "green": "Yeşil",
+          "turquoise": "Turkuaz",
+          "blue": "Mavi",
+          "purple": "Mor",
+          "pink": "Pembe"
+        }
+      },
+      "shelf_group": {
+        "name": "Raf gruplaması",
+        "state": {
+          "mat": "Malzeme",
+          "brand": "Marka",
+          "type": "Marka + tür",
+          "color": "Renk",
+          "rating": "Değerlendirme"
+        }
       }
     },
     "binary_sensor": {

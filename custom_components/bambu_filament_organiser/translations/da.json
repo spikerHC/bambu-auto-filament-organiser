@@ -71,7 +71,8 @@
           "humidity_max": "Højeste luftfugtighed (%)",
           "stock_check_days": "Påmindelse om lagertjek efter (dage)",
           "camera_entity": "Kamera i printeren (valgfrit)",
-          "gcode_dir": "Mappe med slicede filer (.gcode.3mf eller .gcode, valgfri)"
+          "gcode_dir": "Mappe med slicede filer (.gcode.3mf eller .gcode, valgfri)",
+          "shared_shelf": "Del hyldens filtre mellem enheder"
         },
         "data_description": {
           "low_threshold": "Samlet antal gram af én farve (alle spoler med samme materiale, farve og overflade), hvor du får en advarsel.",
@@ -92,7 +93,8 @@
           "humidity_max": "Over denne luftfugtighed får du en notifikation.",
           "stock_check_days": "Minder dig én gang om ugen om at veje spoler, der ikke er vejet i så mange dage. 0 slår det fra.",
           "camera_entity": "Et lille billede fra dette kamera på kortet, mens printeren udskriver, opdateret cirka en gang i minuttet. Tryk på det for at se live. Lad feltet være tomt for at slå det fra.",
-          "gcode_dir": "Når en udskrift startes fra printeren, og Home Assistant ikke får gram, aflæses grammene fra den slicede .gcode.3mf- eller .gcode-fil i denne mappe. Navnet må gerne være forkortet; hvis intet navn passer, bruges automatisk den ene seneste fil (fra de seneste 24 timer) med en passende udskrivningstid. Eksportér den dertil i Bambu Studio (\"Export plate sliced file\" eller \"Export G-code\"). Mappen skal stå i allowlist_external_dirs. Lad feltet være tomt for at slå det fra."
+          "gcode_dir": "Når en udskrift startes fra printeren, og Home Assistant ikke får gram, aflæses grammene fra den slicede .gcode.3mf- eller .gcode-fil i denne mappe. Navnet må gerne være forkortet; hvis intet navn passer, bruges automatisk den ene seneste fil (fra de seneste 24 timer) med en passende udskrivningstid. Eksportér den dertil i Bambu Studio (\"Export plate sliced file\" eller \"Export G-code\"). Mappen skal stå i allowlist_external_dirs. Lad feltet være tomt for at slå det fra.",
+          "shared_shelf": "Spolehyldens filtre og gruppering er så ens på alle skærme, og fire select-entiteter lader automatiseringer, dashboards og stemmestyring ændre dem. Et filter sat på telefonen ændrer også tabletten på væggen. Slået fra: hver enhed beholder sine egne."
         },
         "sections": {
           "notify_by_kind": {
@@ -222,6 +224,47 @@
       },
       "spool_ext": {
         "name": "Spole på ekstern holder{n}"
+      },
+      "shelf_material": {
+        "name": "Hyldefilter: materiale",
+        "state": {
+          "all": "Alle"
+        }
+      },
+      "shelf_brand": {
+        "name": "Hyldefilter: mærke",
+        "state": {
+          "all": "Alle"
+        }
+      },
+      "shelf_color": {
+        "name": "Hyldefilter: farve",
+        "state": {
+          "all": "Alle",
+          "white": "Hvid",
+          "grey": "Grå",
+          "black": "Sort",
+          "beige": "Beige",
+          "brown": "Brun",
+          "red": "Rød",
+          "orange": "Orange",
+          "yellow": "Gul",
+          "green": "Grøn",
+          "turquoise": "Turkis",
+          "blue": "Blå",
+          "purple": "Lilla",
+          "pink": "Rosa"
+        }
+      },
+      "shelf_group": {
+        "name": "Hyldens gruppering",
+        "state": {
+          "mat": "Materiale",
+          "brand": "Mærke",
+          "type": "Mærke + type",
+          "color": "Farve",
+          "rating": "Bedømmelse"
+        }
       }
     },
     "binary_sensor": {

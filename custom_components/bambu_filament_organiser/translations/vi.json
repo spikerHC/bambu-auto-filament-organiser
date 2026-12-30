@@ -71,7 +71,8 @@
           "humidity_max": "Độ ẩm tối đa (%)",
           "stock_check_days": "Nhắc kiểm kho sau (ngày)",
           "camera_entity": "Camera trong máy in (tùy chọn)",
-          "gcode_dir": "Thư mục chứa tệp đã cắt lớp (.gcode.3mf hoặc .gcode, tùy chọn)"
+          "gcode_dir": "Thư mục chứa tệp đã cắt lớp (.gcode.3mf hoặc .gcode, tùy chọn)",
+          "shared_shelf": "Dùng chung bộ lọc kệ giữa các thiết bị"
         },
         "data_description": {
           "low_threshold": "Tổng số gam của một màu (mọi cuộn cùng vật liệu, màu và bề mặt) mà khi đạt tới bạn sẽ nhận cảnh báo.",
@@ -92,7 +93,8 @@
           "humidity_max": "Trên độ ẩm này bạn sẽ nhận thông báo.",
           "stock_check_days": "Mỗi tuần nhắc một lần cân những cuộn chưa được cân trong chừng đó ngày. 0 là tắt.",
           "camera_entity": "Một ảnh nhỏ từ camera này trên thẻ trong khi máy in đang in, được làm mới khoảng mỗi phút một lần. Chạm vào ảnh để xem trực tiếp. Để trống để tắt.",
-          "gcode_dir": "Khi lệnh in được bắt đầu từ máy in và Home Assistant không nhận được số gam, số gam sẽ được đọc từ tệp .gcode.3mf hoặc .gcode đã cắt lớp trong thư mục này. Tên có thể bị rút gọn; nếu không có tên nào khớp, tệp gần đây duy nhất (trong 24 giờ qua) có thời gian in phù hợp sẽ được dùng tự động. Trong Bambu Studio, hãy xuất tệp vào đó (\"Export plate sliced file\" hoặc \"Export G-code\"). Thư mục phải nằm trong allowlist_external_dirs. Để trống để tắt."
+          "gcode_dir": "Khi lệnh in được bắt đầu từ máy in và Home Assistant không nhận được số gam, số gam sẽ được đọc từ tệp .gcode.3mf hoặc .gcode đã cắt lớp trong thư mục này. Tên có thể bị rút gọn; nếu không có tên nào khớp, tệp gần đây duy nhất (trong 24 giờ qua) có thời gian in phù hợp sẽ được dùng tự động. Trong Bambu Studio, hãy xuất tệp vào đó (\"Export plate sliced file\" hoặc \"Export G-code\"). Thư mục phải nằm trong allowlist_external_dirs. Để trống để tắt.",
+          "shared_shelf": "Khi đó bộ lọc và cách nhóm của kệ cuộn giống nhau trên mọi màn hình, và bốn thực thể select cho phép thay đổi chúng bằng tự động hóa, bảng điều khiển và giọng nói. Bộ lọc đặt trên điện thoại cũng thay đổi máy tính bảng trên tường. Tắt: mỗi thiết bị giữ riêng."
         },
         "sections": {
           "notify_by_kind": {
@@ -222,6 +224,47 @@
       },
       "spool_ext": {
         "name": "Cuộn trên giá ngoài{n}"
+      },
+      "shelf_material": {
+        "name": "Bộ lọc kệ: vật liệu",
+        "state": {
+          "all": "Tất cả"
+        }
+      },
+      "shelf_brand": {
+        "name": "Bộ lọc kệ: thương hiệu",
+        "state": {
+          "all": "Tất cả"
+        }
+      },
+      "shelf_color": {
+        "name": "Bộ lọc kệ: màu",
+        "state": {
+          "all": "Tất cả",
+          "white": "Trắng",
+          "grey": "Xám",
+          "black": "Đen",
+          "beige": "Be",
+          "brown": "Nâu",
+          "red": "Đỏ",
+          "orange": "Cam",
+          "yellow": "Vàng",
+          "green": "Xanh lá",
+          "turquoise": "Ngọc lam",
+          "blue": "Xanh dương",
+          "purple": "Tím",
+          "pink": "Hồng"
+        }
+      },
+      "shelf_group": {
+        "name": "Cách nhóm kệ",
+        "state": {
+          "mat": "Vật liệu",
+          "brand": "Thương hiệu",
+          "type": "Thương hiệu + loại",
+          "color": "Màu",
+          "rating": "Đánh giá"
+        }
       }
     },
     "binary_sensor": {

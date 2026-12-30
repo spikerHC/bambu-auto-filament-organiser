@@ -837,6 +837,7 @@ const STYLE = `${RATE_CSS}
   .sp-item .lo{color:#e08a00}
   .sp-item .sl{font-size:11px;color:var(--bfo-accent);font-weight:600}
   .sp-item.off{opacity:.45}
+  .sp-item.ro{cursor:default}.sp-item.ro:hover{background:none}.shdisp{margin:-4px 0 12px;font-size:13px;color:var(--secondary-text-color);overflow-wrap:anywhere}
   /* history */
   table{width:100%;border-collapse:collapse;font-size:13px}
   td{padding:7px 4px;border-bottom:1px solid var(--divider-color);vertical-align:top}
@@ -917,6 +918,7 @@ class FilamentOrganiserCard extends HTMLElement {
     super();
     this.attachShadow({mode: "open"});
     this._data = null; this._q = ""; this._mat = ""; this._brand = ""; this._by = (() => { try { return localStorage.getItem("bfo-group-by") || "mat"; } catch (e) { return "mat"; } })(); this._showEmpty = false; this._cg = ""; this._histAll = false; this._open = new Set(); this._dlg = null; this._err = ""; this._code = ""; this._codeRes = null;
+    this._vPending = 0;                                                               // own changes of the shared shelf filters on their way
     this._cam = null; this._pics = new Map(); this._older = null; this._gq = ""; this._galAll = false;   // gallery: pictures as blob URLs per entry/print
     this._pswLeft = 0;                                                                 // printer chips
   }
@@ -956,7 +958,7 @@ class FilamentOrganiserCard extends HTMLElement {
   _subscribe() {
     if (this._unsub || !this._hass) return;
     const msg = {type: `${DOMAIN}/subscribe`}; if (this._printer) msg.printer = this._printer;
-    const sub = Promise.resolve(this._hass.connection.subscribeMessage(d => { this._data = d; if (this.isConnected) this.render(); else this._stale = true; if (this._dlg && this._onData) this._onData(); }, msg));
+    const sub = Promise.resolve(this._hass.connection.subscribeMessage(d => { this._data = d; this._takeView(); if (this.isConnected) this.render(); else this._stale = true; if (this._dlg && this._onData) this._onData(); }, msg));
     this._unsub = sub;
     sub.catch(e => { if (this._unsub === sub) this._unsub = null; this._err = e.message || String(e); this.render(); });
   }
@@ -979,6 +981,27 @@ class FilamentOrganiserCard extends HTMLElement {
       if (ret) { const r = await this._hass.callService(DOMAIN, service, data, undefined, false, true); return r?.response || true; }
       await this._hass.callService(DOMAIN, service, data); return true;
     } catch (e) { this._err = e.message || String(e); this.render(); return false; }
+  }
+  // shelf filters shared between devices (integration option): the snapshot's `shelf_view`, null when off.
+  // While an own change is on its way incoming values are ignored, so the shelf does not flicker back
+  _takeView() {
+    const v = this._data?.shelf_view;
+    if (!v || this._vPending) return;
+    this._mat = v.mat || ""; this._brand = v.brand || ""; this._cg = v.cg || ""; this._by = v.by || "mat";
+  }
+  // a filter or the grouping chosen here (`change`: mat, brand, cg, by)
+  async _setView(change) {
+    const field = {mat: "_mat", brand: "_brand", cg: "_cg", by: "_by"};
+    for (const [k, v] of Object.entries(change)) this[field[k]] = v;
+    if (!this._data?.shelf_view) {
+      if ("by" in change) { try { localStorage.setItem("bfo-group-by", change.by); } catch (e) { /* private mode */ } }
+      this.render(); return;
+    }
+    this._err = ""; this._vPending++; this.render();
+    try { await this._hass.callWS({type: `${DOMAIN}/shelf_view`, ...change}); }
+    catch (e) { this._err = e.message || String(e); }
+    if (!--this._vPending) this._takeView();
+    if (this.isConnected) this.render(); else this._stale = true;
   }
   spool(id) { return (this._data?.spools || []).find(s => s.id === id); }
   mats() { return this._data?.materials || MATERIALS.map(name => ({name, prefix: "", group: name === "Other" ? "other" : "basic"})); }
@@ -1479,9 +1502,11 @@ class FilamentOrganiserCard extends HTMLElement {
     const cur = b.find(y => y.slot) || b.slice().sort((p, q) => (num(p.remaining_g) || 0) - (num(q.remaining_g) || 0))[0];
     const pct = Math.max(0, Math.min(100, (num(cur.remaining_g) || 0) / (num(cur.net_g) || 1000) * 100));
     const isLow = (num(cur.remaining_g) || 0) <= (num(cur.low_g) ?? num(this._data.threshold) ?? 0);
-    return `<button class="sp-item stk ${open ? "on" : ""}" data-stack="${esc(stackKey(x))}" title="${esc(open ? t.collapse : [...(cur.rating?.stars ? [`★ ${cur.rating.stars}`] : []), ...b.map(y => `${y.code} · ${g0(y.remaining_g)}`)].join("\n"))}">${pile(b, 72, cur)}
-      <span class="nm">${esc(x.color_name || x.material)}<span class="cnt">${open ? "▴ " : ""}×${b.length}</span></span><span class="cd mono">${esc(byType ? b.map(y => y.code).filter(Boolean).slice(0, 3).join(" ") : byBrand ? this.typeName(x) : x.brand || this.typeName(x))}</span>
-      <span class="gg mono ${low.has(x.line) ? "lo" : ""}">${g0(total)}</span><span class="bar"><i style="width:${pct.toFixed(0)}%;background:${isLow ? "#e5484d" : "#30a46c"}"></i></span>${cur.slot ? `<span class="sl">${esc(this.slotName(cur.slot))}</span>` : ""}${rateChip(cur, this._hass?.language)}</button>`;
+    const disp = this._config.shelf_display === true;   // no codes, not a button
+    const tag = disp ? `<div class="sp-item ro stk">` : `<button class="sp-item stk ${open ? "on" : ""}" data-stack="${esc(stackKey(x))}" title="${esc(open ? t.collapse : [...(cur.rating?.stars ? [`★ ${cur.rating.stars}`] : []), ...b.map(y => `${y.code} · ${g0(y.remaining_g)}`)].join("\n"))}">`;
+    return `${tag}${pile(b, 72, cur)}
+      <span class="nm">${esc(x.color_name || x.material)}<span class="cnt">${open ? "▴ " : ""}×${b.length}</span></span><span class="cd mono">${esc(byType ? (disp ? "" : b.map(y => y.code).filter(Boolean).slice(0, 3).join(" ")) : byBrand ? this.typeName(x) : x.brand || this.typeName(x))}</span>
+      <span class="gg mono ${low.has(x.line) ? "lo" : ""}">${g0(total)}</span><span class="bar"><i style="width:${pct.toFixed(0)}%;background:${isLow ? "#e5484d" : "#30a46c"}"></i></span>${cur.slot ? `<span class="sl">${esc(this.slotName(cur.slot))}</span>` : ""}${rateChip(cur, this._hass?.language)}</${disp ? "div" : "button"}>`;
   }
 
   // a spool is shown as low when its colour runs low or it is at its own limit (else the threshold)
@@ -1489,10 +1514,12 @@ class FilamentOrganiserCard extends HTMLElement {
   // heading of a group of the shelf grouped by rating ("0" = not rated)
   _rateHead(n) { const rt = rateText(this._hass?.language); return +n ? `<span class="rhs" role="img" aria-label="${esc(fmt(rt.nOf5, {n}))}">${starsText(+n)}</span>` : esc(rt.none); }
   sec_shelf() {
-    const t = this.t, d = this._data, q = this._q.trim().toLowerCase(), s = d.summary || {};
+    // display only (card option, for a wall screen): no controls, no spool codes, nothing to tap
+    const disp = this._config.shelf_display === true;
+    const t = this.t, d = this._data, q = disp ? "" : this._q.trim().toLowerCase(), s = d.summary || {};
     const all = (d.spools || []).filter(x => !x.archived);
     const mats = [...new Set(all.filter(isActive).map(x => matBase(x.material)))].sort();
-    let list = all.filter(x => this._showEmpty || isActive(x));
+    let list = all.filter(x => (!disp && this._showEmpty) || isActive(x));
     if (this._mat) list = list.filter(x => matBase(x.material) === this._mat);
     const brandOf = x => String(x.brand || "").trim();
     const brands = [...new Set(all.map(brandOf).filter(Boolean))].sort((a, b) => a.localeCompare(b));
@@ -1505,22 +1532,32 @@ class FilamentOrganiserCard extends HTMLElement {
     const low = new Set((d.low || []).map(g => g.key));
     const nLow = low.size || this.lowSpools().length;
     if (!nLow) this._lowOnly = false;
-    if (this._lowOnly) list = list.filter(x => this.isLow(x, low));
+    if (!disp && this._lowOnly) list = list.filter(x => this.isLow(x, low));
     const groups = {};
     for (const x of list) (groups[(byRating ? String(x.rating?.stars || 0) : byColor ? colorGroup(x.color) : byBrand ? brandOf(x) || "\uffff" : byType ? typeKey(x) : matBase(x.material)) || "?"] ||= []).push(x);
     const nStale = this.staleSpools().length;
-    const tile = x => `<button class="sp-item ${isActive(x) ? "" : "off"}" data-open="${esc(x.id)}"${x.rating?.stars ? ` title="★ ${x.rating.stars}"` : ""}>${reel(x, 72)}
-          <span class="nm">${esc(x.color_name || x.material)}</span><span class="cd mono">${esc(x.code || "")}${byType ? "" : showMat ? ` · ${esc(this.typeName(x))}` : x.brand ? ` · ${esc(x.brand)}` : ""}</span>
-          <span class="gg mono ${low.has(x.line) ? "lo" : ""}">${g0(x.remaining_g)}</span>${x.slot ? `<span class="sl">${esc(this.slotName(x.slot))}</span>` : x.elsewhere ? `<span class="sl muted">${esc(x.elsewhere)}</span>` : ""}${rateChip(x, this._hass?.language)}</button>`;
+    const sub = x => byType ? "" : showMat ? this.typeName(x) : x.brand || "";
+    const tile = x => `${disp ? `<div class="sp-item ro ${isActive(x) ? "" : "off"}">` : `<button class="sp-item ${isActive(x) ? "" : "off"}" data-open="${esc(x.id)}"${x.rating?.stars ? ` title="★ ${x.rating.stars}"` : ""}>`}${reel(x, 72)}
+          <span class="nm">${esc(x.color_name || x.material)}</span><span class="cd mono">${disp ? esc(sub(x)) : `${esc(x.code || "")}${byType ? "" : showMat ? ` · ${esc(this.typeName(x))}` : x.brand ? ` · ${esc(x.brand)}` : ""}`}</span>
+          <span class="gg mono ${low.has(x.line) ? "lo" : ""}">${g0(x.remaining_g)}</span>${x.slot ? `<span class="sl">${esc(this.slotName(x.slot))}</span>` : x.elsewhere ? `<span class="sl muted">${esc(x.elsewhere)}</span>` : ""}${rateChip(x, this._hass?.language)}</${disp ? "div" : "button"}>`;
     const keys = Object.keys(groups).sort(byRating ? (a, b) => b - a : byColor ? (a, b) => CG.indexOf(a) - CG.indexOf(b) : byType ? (a, b) => a.localeCompare(b) : undefined);
+    // piles opened by a tap (never on a display)
+    const open = b => !disp && this._open.has(stackKey(b[0]));
     const html = keys.map(m => {
       const items = groups[m].sort((a, b) => (showMat ? String(a.material).localeCompare(String(b.material)) : 0) || String(a.color_name).localeCompare(String(b.color_name)) || String(a.code).localeCompare(String(b.code)));
       const total = items.filter(isActive).reduce((a, x) => a + (num(x.remaining_g) || 0), 0);
       const head = byType ? `<div class="gh gth"><span class="badge ${esc(matBase(items[0].material))}">${esc(matBase(items[0].material))}</span><b class="gtn" title="${esc(m)}">${esc(m)}</b><span class="muted mono gtc">${items.length} · ${g0(total)}</span></div>` : "";
-      const n = this.piles(items).reduce((a, b) => a + (b.length === 1 || this._open.has(stackKey(b[0])) ? b.length + (b.length > 1) : 1), 0);
+      const n = this.piles(items).reduce((a, b) => a + (b.length === 1 || open(b) ? b.length + (b.length > 1) : 1), 0);
       return `<div class="group${byType ? (n > 2 ? " s3" : n > 1 ? " s2" : "") : ""}">${head || `<div class="gh">${byRating ? `<b>${this._rateHead(m)}</b>` : byColor ? `<span class="cgdot" style="background:${CG_SWATCH[m]}"></span><b>${esc(t.cg[m] || m)}</b>` : byBrand ? `<b>${esc(m === "\uffff" ? t.noBrand : m)}</b>` : `<span class="badge ${esc(m)}">${esc(m)}</span>`}<span class="muted mono">${items.length} · ${g0(total)}</span></div>`}
-        <div class="shelf">${this.piles(items).map(b => b.length === 1 || this._open.has(stackKey(b[0])) ? (b.length > 1 ? this.pileTile(b, low, showMat, true, byType) : "") + b.map(tile).join("") : this.pileTile(b, low, showMat, false, byType)).join("")}</div></div>`;
+        <div class="shelf">${this.piles(items).map(b => b.length === 1 || open(b) ? (b.length > 1 ? this.pileTile(b, low, showMat, true, byType) : "") + b.map(tile).join("") : this.pileTile(b, low, showMat, false, byType)).join("")}</div></div>`;
     }).join("");
+    if (disp) {
+      const line = [`${t.groupBy}: ${byBrand ? t.byBrand : byType ? t.byType : byColor ? t.byColor : byRating ? rateText(this._hass?.language).rating : t.byMat}`,
+        this._mat && `${t.byMat}: ${this._mat}`, this._brand && `${t.byBrand}: ${this._brand}`, this._cg && `${t.byColor}: ${t.cg[this._cg] || this._cg}`].filter(Boolean).join(" · ");
+      return `<div class="sec"><h2>${t.shelf} <span class="n mono">· ${s.spools ?? 0} ${t.spools} · ${g0(s.total_g)}${s.value ? ` · ${this.money(s.value)}` : ""}</span></h2>
+      <div class="shdisp">${esc(line)}</div>
+      ${html ? (byType ? `<div class="gwrap"><div class="gflow">${html}</div></div>` : html) : `<p class="muted">${t.noSpools}</p>`}</div>`;
+    }
     return `<div class="sec"><h2>${t.shelf} <span class="n mono">· ${s.spools ?? 0} ${t.spools} · ${g0(s.total_g)}${s.value ? ` · ${this.money(s.value)}` : ""}</span><span class="sp"></span><a class="kofi" href="${KOFI}" target="_blank" rel="noopener" title="${esc(t.kofi)}" aria-label="${esc(t.kofi)}">${KOFI_ICON}</a></h2>
       <div class="tools"><input type="search" id="q" placeholder="${esc(t.search)}" value="${esc(this._q)}">
         <button class="chip ${this._mat ? "" : "on"}" data-mat="">${t.all}</button>${mats.map(m => `<button class="chip ${this._mat === m ? "on" : ""}" data-mat="${esc(m)}">${esc(m)}</button>`).join("")}${nLow ? `<button class="chip ${this._lowOnly ? "on" : ""}" data-lowonly="1" aria-pressed="${!!this._lowOnly}">${esc(t.low)} · ${nLow}</button>` : ""}
@@ -1590,14 +1627,14 @@ class FilamentOrganiserCard extends HTMLElement {
     const gq = $("#gq"); if (gq) gq.oninput = () => { this._gq = gq.value; this._dlgRender?.(); };
     this._bindPics(r);
     $$("[data-lowonly]").forEach(el => el.onclick = () => { this._lowOnly = !this._lowOnly; this.render(); });
-    $$("[data-mat]").forEach(el => el.onclick = () => { this._mat = el.dataset.mat; this.render(); });
-    $$("[data-cg]").forEach(el => el.onclick = () => { this._cg = this._cg === el.dataset.cg ? "" : el.dataset.cg; this.render(); });
+    $$("[data-mat]").forEach(el => el.onclick = () => this._setView({mat: el.dataset.mat}));
+    $$("[data-cg]").forEach(el => el.onclick = () => this._setView({cg: this._cg === el.dataset.cg ? "" : el.dataset.cg}));
     $$("[data-more]").forEach(el => el.onclick = () => { this._histAll = !this._histAll; this.render(); });
     $$("[data-lowmore]").forEach(el => el.onclick = () => { this._lowAll = !this._lowAll; this.render(); });
     $$("[data-stack]").forEach(el => el.onclick = () => { const k = el.dataset.stack; this._open.has(k) ? this._open.delete(k) : this._open.add(k); this.render(); });
     $$("[data-printer]").forEach(el => el.onclick = () => this.pickPrinter(el.dataset.printer));
-    const br = $("#brand"); if (br) br.onchange = () => { this._brand = br.value; this.render(); };
-    const by = $("#by"); if (by) by.onchange = () => { this._by = by.value; try { localStorage.setItem("bfo-group-by", by.value); } catch (e) { /* private mode */ } this.render(); };
+    const br = $("#brand"); if (br) br.onchange = () => this._setView({brand: br.value});
+    const by = $("#by"); if (by) by.onchange = () => this._setView({by: by.value});
     const q = $("#q"); if (q) q.oninput = () => { this._q = q.value; const pos = q.selectionStart; this.render(); const n = r.querySelector("#q"); n.focus(); n.setSelectionRange(pos, pos); };
     const emp = $("#emp"); if (emp) emp.onchange = () => { this._showEmpty = emp.checked; this.render(); };
     const cf = $("#codef");
