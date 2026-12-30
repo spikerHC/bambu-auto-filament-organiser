@@ -300,6 +300,18 @@
     "task_name": {
       "message": "En brugerdefineret vedligeholdelsesopgave skal have et navn."
     },
+    "plate_not_found": {
+      "message": "Byggepladen blev ikke fundet."
+    },
+    "plate_name": {
+      "message": "En byggeplade skal have et navn."
+    },
+    "ams_not_found": {
+      "message": "AMS blev ikke fundet."
+    },
+    "bad_sensor": {
+      "message": "Vælg en sensorenhed."
+    },
     "project_not_found": {
       "message": "Projektet blev ikke fundet."
     },
@@ -926,7 +938,7 @@
         },
         "name": {
           "name": "Navn",
-          "description": "Navnet på en brugerdefineret opgave."
+          "description": "Navnet på en brugerdefineret opgave eller en byggeplade."
         },
         "every_h": {
           "name": "Hver (timer)",
@@ -959,6 +971,42 @@
         "task": {
           "name": "Opgave",
           "description": "Opgavens id."
+        }
+      }
+    },
+    "set_plate": {
+      "name": "Vælg byggeplade",
+      "description": "Vælger den byggeplade, der sidder i printeren nu. Printtimerne lægges kun til denne plade.",
+      "fields": {
+        "printer": {
+          "name": "Printer",
+          "description": "Printerens navn eller entry-id. Lad stå tomt for den første printer."
+        },
+        "plate": {
+          "name": "Plade",
+          "description": "Pladens id, det samme som dens vedligeholdelsesopgave."
+        }
+      }
+    },
+    "set_ams_humidity": {
+      "name": "Indstil AMS-luftfugtighed",
+      "description": "Indstiller fugtsensoren og grænsen for én AMS. Lad begge stå tomme for at gå tilbage til de fælles indstillinger.",
+      "fields": {
+        "printer": {
+          "name": "Printer",
+          "description": "Printerens navn eller entry-id. Lad stå tomt for den første printer."
+        },
+        "ams": {
+          "name": "AMS",
+          "description": "AMS-enhedens nummer, for eksempel 1, 2 eller ht1."
+        },
+        "sensor": {
+          "name": "Sensor",
+          "description": "Fugtsensor for denne AMS. Lad stå tomt for at bruge AMS-enhedens egen sensor."
+        },
+        "max": {
+          "name": "Højeste luftfugtighed (%)",
+          "description": "Over denne luftfugtighed får du en notifikation."
         }
       }
     },

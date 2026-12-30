@@ -300,6 +300,18 @@
     "task_name": {
       "message": "Tác vụ bảo trì tùy chỉnh cần có tên."
     },
+    "plate_not_found": {
+      "message": "Không tìm thấy bàn in."
+    },
+    "plate_name": {
+      "message": "Bàn in cần có tên."
+    },
+    "ams_not_found": {
+      "message": "Không tìm thấy AMS."
+    },
+    "bad_sensor": {
+      "message": "Hãy chọn một thực thể cảm biến."
+    },
     "project_not_found": {
       "message": "Không tìm thấy dự án."
     },
@@ -926,7 +938,7 @@
         },
         "name": {
           "name": "Tên",
-          "description": "Tên của tác vụ tùy chỉnh."
+          "description": "Tên của tác vụ tùy chỉnh hoặc của bàn in."
         },
         "every_h": {
           "name": "Mỗi (giờ)",
@@ -959,6 +971,42 @@
         "task": {
           "name": "Tác vụ",
           "description": "ID của tác vụ."
+        }
+      }
+    },
+    "set_plate": {
+      "name": "Đặt bàn in",
+      "description": "Chọn bàn in đang lắp trong máy in. Giờ in chỉ được cộng cho bàn in này.",
+      "fields": {
+        "printer": {
+          "name": "Máy in",
+          "description": "Tên máy in hoặc ID mục. Để trống để chọn máy in đầu tiên."
+        },
+        "plate": {
+          "name": "Bàn in",
+          "description": "ID của bàn in, giống ID tác vụ bảo trì của nó."
+        }
+      }
+    },
+    "set_ams_humidity": {
+      "name": "Đặt độ ẩm AMS",
+      "description": "Đặt cảm biến độ ẩm và giới hạn của một AMS. Để trống cả hai để quay về cài đặt chung.",
+      "fields": {
+        "printer": {
+          "name": "Máy in",
+          "description": "Tên máy in hoặc ID mục. Để trống để chọn máy in đầu tiên."
+        },
+        "ams": {
+          "name": "AMS",
+          "description": "Số của AMS, ví dụ 1, 2 hoặc ht1."
+        },
+        "sensor": {
+          "name": "Cảm biến",
+          "description": "Cảm biến độ ẩm của AMS này. Để trống để dùng cảm biến của chính AMS."
+        },
+        "max": {
+          "name": "Độ ẩm tối đa (%)",
+          "description": "Trên độ ẩm này bạn sẽ nhận thông báo."
         }
       }
     },

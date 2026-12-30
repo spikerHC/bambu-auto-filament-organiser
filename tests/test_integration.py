@@ -7,14 +7,16 @@ from datetime import timedelta
 from unittest.mock import patch
 
 import pytest
+import voluptuous as vol
 from pytest_homeassistant_custom_component.common import MockConfigEntry, async_fire_time_changed
 
 from homeassistant import config_entries
+from homeassistant.components import persistent_notification
 from homeassistant.components.notify import NotifyEntity, NotifyEntityFeature
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.data_entry_flow import FlowResultType
 from homeassistant.exceptions import ServiceValidationError
-from homeassistant.helpers import entity_registry as er
+from homeassistant.helpers import device_registry as dr, entity_registry as er
 from homeassistant.helpers.dispatcher import async_dispatcher_connect
 from homeassistant.helpers.entity_component import DATA_INSTANCES
 from homeassistant.setup import async_setup_component
@@ -1512,7 +1514,7 @@ async def test_print_hours_and_maintenance(hass: HomeAssistant, bambu) -> None:
     assert hass.states.get("binary_sensor.filament_maintenance").state == "off"
     assert set(mgr.data["maint"]) == {"plate", "lube", "nozzle"} and mgr.data["maint"]["plate"]["every_h"] == 25
     await svc(hass, "add_spool", {"brand": "Bambu Lab", "material": "PLA", "color_name": "Čierna", "color": [0, 0, 0], "remaining_g": 800, "slot": "1"})
-    mgr.data["print_s"] = 24 * 3600.0  # 24 h so far
+    mgr.data["print_s"] = mgr.data["maint"]["plate"]["print_s"] = 24 * 3600.0  # 24 h so far, all on the one plate
     await _print(hass)
     mgr.data["job"]["started"] -= 2 * 3600  # this print took 2 h
     await _finish(hass)
@@ -2797,3 +2799,288 @@ async def test_unread_tray_timer_ends_with_unload(hass: HomeAssistant, bambu) ->
     await hass.async_block_till_done()
     await later(hass)
     assert not warnings(calls)
+
+
+# ---- more build plates
+
+
+def _refused(key):
+    return pytest.raises(ServiceValidationError, check=lambda err: err.translation_key == key)
+
+
+async def _timed_print(hass, mgr, hours, during=None):
+    await _print(hass)
+    mgr.data["job"]["started"] -= hours * 3600
+    if during:
+        await during()
+    await _finish(hass)
+
+
+async def test_old_store_and_backup_get_plate_hours_without_anything_due(hass: HomeAssistant, bambu) -> None:
+    entry = await setup(hass, bambu)
+    mgr = entry.runtime_data
+    assert mgr.data["plate"] == "plate"
+    mgr.data["print_s"] = 100 * 3600.0
+    mgr.data["maint"]["plate"]["last_h"] = 90.0
+    old_backup = mgr.inv.backup()
+    for data in (old_backup["printers"][0]["data"], mgr.data):  # as written before the plates
+        data["maint"]["plate"].pop("print_s", None)
+        data.pop("plate", None)
+        data.pop("ams_hum", None)
+    await hass.config_entries.async_reload(entry.entry_id)
+    await hass.async_block_till_done()
+
+    def check():
+        m = entry.runtime_data
+        plate = m.data["maint"]["plate"]
+        assert m.data["plate"] == "plate" and m.data["ams_hum"] == {}
+        assert plate["print_s"] == 100 * 3600.0 and plate["last_h"] == 90.0 and m.print_hours == 100.0
+        row = next(t for t in m.maint() if t["id"] == "plate")
+        assert row["used_h"] == 10.0 and not row["due"] and row["hours"] == 100.0 and row["now"]
+        assert "maint_plate" not in m.data["notices"]
+
+    check()
+    await entry.runtime_data.inv.async_restore(old_backup)
+    check()
+
+
+async def test_hours_go_to_the_plate_in_the_printer(hass: HomeAssistant, bambu) -> None:
+    entry = await setup(hass, bambu)
+    mgr = entry.runtime_data
+    await svc(hass, "add_spool", {"material": "PLA", "color_name": "Black", "color": "#000000", "remaining_g": 800, "slot": "1"})
+    blue = (await svc(hass, "save_maintenance", {"kind": "plate", "name": "  Blue plate  ", "every_h": 25}, True))["task"]
+    assert blue["name"] == "Blue plate" and blue["print_s"] == 0 and blue["last_h"] == 0 and mgr.data["plate"] == "plate"
+
+    await _timed_print(hass, mgr, 2)
+    assert mgr.data["maint"]["plate"]["print_s"] == pytest.approx(7200, abs=2) and mgr.data["maint"][blue["id"]]["print_s"] == 0
+
+    async def change():  # corrected while the print runs: the plate chosen at the end gets the hours
+        await svc(hass, "set_plate", {"plate": blue["id"]})
+
+    await _timed_print(hass, mgr, 3, change)
+    assert mgr.data["maint"]["plate"]["print_s"] == pytest.approx(7200, abs=2)
+    assert mgr.data["maint"][blue["id"]]["print_s"] == pytest.approx(3 * 3600, abs=2)
+    assert mgr.print_hours == 5.0
+    rows = {t["id"]: t for t in (await svc(hass, "get_inventory", {}, True))["maint"]}
+    assert rows[blue["id"]]["now"] and not rows["plate"]["now"] and rows[blue["id"]]["hours"] == 3.0
+    assert "now" not in rows["lube"]
+
+
+async def test_plates_add_rename_remove_and_errors(hass: HomeAssistant, bambu) -> None:
+    entry = await setup(hass, bambu)
+    mgr = entry.runtime_data
+    with _refused("plate_name"):
+        await svc(hass, "save_maintenance", {"kind": "plate", "name": "  ", "every_h": 25})
+    second = (await svc(hass, "save_maintenance", {"kind": "plate", "name": "x" * 60, "every_h": 25}, True))["task"]
+    assert second["name"] == "x" * 40
+    await svc(hass, "save_maintenance", {"task": "plate", "kind": "plate", "name": "Original", "every_h": 30})
+    assert mgr.data["maint"]["plate"]["name"] == "Original" and mgr.data["maint"]["plate"]["every_h"] == 30
+    await svc(hass, "save_maintenance", {"task": "plate", "kind": "plate", "name": " ", "every_h": 25})
+    assert mgr.data["maint"]["plate"]["name"] == "Original"
+    for bad in ("nope", "lube"):
+        with _refused("plate_not_found"):
+            await svc(hass, "set_plate", {"plate": bad})
+    assert mgr.data["plate"] == "plate"
+    await svc(hass, "set_plate", {"plate": second["id"]})
+    await svc(hass, "remove_maintenance", {"task": second["id"]})
+    assert mgr.data["plate"] == "plate"
+    await svc(hass, "remove_maintenance", {"task": "plate"})
+    assert mgr.data["plate"] == ""
+    # the first plate needs no name and is the one in the printer
+    first = (await svc(hass, "save_maintenance", {"kind": "plate", "every_h": 25}, True))["task"]
+    assert mgr.data["plate"] == first["id"] and first["name"] == ""
+
+
+async def test_each_plate_has_its_own_done_and_notification(hass: HomeAssistant, bambu) -> None:
+    entry = await setup(hass, bambu)
+    mgr = entry.runtime_data
+    blue = (await svc(hass, "save_maintenance", {"kind": "plate", "name": "Blue", "every_h": 1}, True))["task"]["id"]
+    await svc(hass, "set_plate", {"plate": blue})
+    await svc(hass, "add_spool", {"material": "PLA", "color_name": "Black", "color": "#000000", "remaining_g": 800, "slot": "1"})
+    await _timed_print(hass, mgr, 2)
+    note = notes(hass)[f"bambu_filament_organiser_maint_{blue}"]
+    assert "Clean the build plate: Blue" in note["message"]
+    assert hass.states.get("binary_sensor.filament_maintenance").attributes["due"] == ["Clean the build plate: Blue"]
+    await svc(hass, "maintenance_done", {"task": blue})
+    assert mgr.data["maint"][blue]["last_h"] == 2.0 and mgr.data["maint"]["plate"]["last_h"] == 0.0
+    assert hass.states.get("binary_sensor.filament_maintenance").state == "off"
+    assert f"bambu_filament_organiser_maint_{blue}" not in notes(hass)
+
+
+# ---- humidity per AMS
+
+HUM1, HUM2, HUMC = "sensor.ams1_humidity", "sensor.ams2_humidity", "sensor.room_humidity"
+
+
+async def _two_ams(hass: HomeAssistant, bambu, options=None, own2=True):
+    """A second AMS (4 slots) and an own humidity sensor on each."""
+    ent = er.async_get(hass)
+    dev = dr.async_get(hass)
+    first = ent.async_get(P + "ams_1_zasobnik_1").device_id
+    second = dev.async_get_or_create(config_entry_id=bambu.entry_id, identifiers={("bambu_lab", "AMS0002")}, name=f"A1_{SERIAL}_AMS_2").id
+    for n in range(1, 5):
+        eid = ent.async_get_or_create(
+            "sensor", "bambu_lab", f"A1_{SERIAL}_AMS_AMS0002_tray_{n}", config_entry=bambu, device_id=second,
+            suggested_object_id=f"a1_ams_2_tray_{n}",
+        ).entity_id
+        hass.states.async_set(eid, "Empty", {"empty": True})
+    for uid, device, eid in [("AMS0001", first, HUM1), ("AMS0002", second, HUM2)][: 2 if own2 else 1]:
+        ent.async_get_or_create("sensor", "bambu_lab", f"{uid}_humidity", config_entry=bambu, device_id=device, suggested_object_id=eid.split(".")[1])
+    for eid in (HUM1, HUM2, HUMC):
+        hass.states.async_set(eid, "20")
+    result = await hass.config_entries.flow.async_init(D, context={"source": config_entries.SOURCE_USER})
+    result = await hass.config_entries.flow.async_configure(result["flow_id"], {"use_found": True})
+    entry = result["result"]
+    await hass.async_block_till_done()
+    if options:
+        hass.config_entries.async_update_entry(entry, options={**entry.options, **options})
+        await hass.async_block_till_done()
+    return entry
+
+
+async def _set_hum(hass, entity_id, value):
+    hass.states.async_set(entity_id, str(value))
+    await hass.async_block_till_done()
+
+
+def _hum_notes(hass):
+    return {k.removeprefix("bambu_filament_organiser_"): v for k, v in notes(hass).items() if "humidity" in k}
+
+
+def _clear_notes(hass):
+    from homeassistant.components.persistent_notification import async_dismiss_all
+
+    async_dismiss_all(hass)
+
+
+async def test_humidity_per_ams_snapshot_and_warnings(hass: HomeAssistant, bambu) -> None:
+    entry = await _two_ams(hass, bambu, {"humidity_max": 50})
+    mgr = entry.runtime_data
+    snap = mgr.snapshot_for_panel()
+    assert snap["ams_humidity"]["1"] == {"sensor": HUM1, "chosen": "", "own": HUM1, "value": 20.0, "max": 50.0, "high": False, "set": False}
+    assert snap["ams_humidity"]["2"]["own"] == HUM2 and snap["humidity"] is None
+    # nothing is set: nobody gets new warnings
+    await _set_hum(hass, HUM1, 90)
+    assert not _hum_notes(hass)
+    assert mgr.snapshot_for_panel()["ams_humidity"]["1"]["high"]
+
+    await svc(hass, "set_ams_humidity", {"ams": "1", "max": 30})  # evaluated at once
+    note = _hum_notes(hass)["humidity_1"]
+    assert note["title"].endswith(": AMS 1") and "90" in note["message"] and "30" in note["message"]
+    assert set(_hum_notes(hass)) == {"humidity_1"}
+    # hysteresis: again only after it fell to max - 5
+    _clear_notes(hass)
+    await _set_hum(hass, HUM1, 28)
+    await _set_hum(hass, HUM1, 40)
+    assert not _hum_notes(hass)
+    await _set_hum(hass, HUM1, 25)
+    await _set_hum(hass, HUM1, 31)
+    assert set(_hum_notes(hass)) == {"humidity_1"}
+    # AMS 2 is not set
+    await _set_hum(hass, HUM2, 99)
+    assert set(_hum_notes(hass)) == {"humidity_1"}
+
+
+async def test_humidity_chosen_sensor_and_reset(hass: HomeAssistant, bambu) -> None:
+    entry = await _two_ams(hass, bambu, own2=False)
+    mgr = entry.runtime_data
+    hass.states.async_set("sensor.box_humidity", "70")
+    row = mgr.snapshot_for_panel()["ams_humidity"]["2"]
+    assert row["sensor"] == "" and row["own"] == "" and row["value"] is None and not row["high"]
+    await svc(hass, "set_ams_humidity", {"ams": "2", "sensor": "sensor.box_humidity", "max": 40})
+    row = mgr.snapshot_for_panel()["ams_humidity"]["2"]
+    assert row["sensor"] == row["chosen"] == "sensor.box_humidity" and row["value"] == 70.0 and row["high"] and row["set"]
+    assert set(_hum_notes(hass)) == {"humidity_2"}
+    # listens to the chosen sensor
+    updates = []
+    async_dispatcher_connect(hass, SIGNAL_UPDATE, callback(lambda: updates.append(1)))
+    await _set_hum(hass, "sensor.box_humidity", 30)
+    assert updates
+    _clear_notes(hass)
+    await _set_hum(hass, "sensor.box_humidity", 45)
+    assert set(_hum_notes(hass)) == {"humidity_2"}
+    # changing only the limit keeps the sensor; "" goes back to the sensor of the AMS
+    await svc(hass, "set_ams_humidity", {"ams": "2", "max": 60})
+    assert mgr.data["ams_hum"]["2"]["sensor"] == "sensor.box_humidity"
+    await svc(hass, "set_ams_humidity", {"ams": "2", "sensor": ""})
+    assert mgr.data["ams_hum"]["2"]["sensor"] == "" and mgr.data["ams_hum"]["2"]["max"] == 60
+    # reset: gone, the old sensor is not listened to any more
+    await svc(hass, "set_ams_humidity", {"ams": "2"})
+    assert mgr.data["ams_hum"] == {} and not _hum_notes(hass)
+    updates.clear()
+    await _set_hum(hass, "sensor.box_humidity", 80)
+    assert not updates and not _hum_notes(hass)
+    # settings of a unit that is gone stay stored and are ignored
+    mgr.data["ams_hum"]["ht1"] = {"sensor": "sensor.box_humidity", "max": 10, "warned": False}
+    assert set(mgr.snapshot_for_panel()["ams_humidity"]) == {"1", "2"}
+
+
+async def test_humidity_errors(hass: HomeAssistant, bambu) -> None:
+    await _two_ams(hass, bambu)
+    with _refused("ams_not_found"):
+        await svc(hass, "set_ams_humidity", {"ams": "ht1", "max": 30})
+    for bad in ("light.x", "sensor", "sensor.Bad id"):
+        with _refused("bad_sensor"):
+            await svc(hass, "set_ams_humidity", {"ams": "1", "sensor": bad})
+    with pytest.raises(vol.Invalid):
+        await svc(hass, "set_ams_humidity", {"ams": "1", "max": 101})
+
+
+async def test_common_humidity_sensor_and_the_units(hass: HomeAssistant, bambu) -> None:
+    entry = await _two_ams(hass, bambu, {"humidity_sensor": HUMC, "humidity_max": 50})
+    mgr = entry.runtime_data
+    await _set_hum(hass, HUMC, 60)
+    assert set(_hum_notes(hass)) == {"humidity"}
+    _clear_notes(hass)
+    await _set_hum(hass, HUMC, 20)
+    # no unit set: the common value stays even when a unit uses the same sensor
+    await svc(hass, "set_ams_humidity", {"ams": "1", "sensor": HUMC})
+    await svc(hass, "set_ams_humidity", {"ams": "1"})
+    assert mgr.snapshot_for_panel()["humidity"]["value"] == 20.0
+    # the common sensor is now the sensor of a unit: shown and warned once
+    await svc(hass, "set_ams_humidity", {"ams": "1", "sensor": HUMC, "max": 30})
+    assert mgr.snapshot_for_panel()["humidity"] is None
+    await _set_hum(hass, HUMC, 60)
+    assert set(_hum_notes(hass)) == {"humidity_1"}
+    await svc(hass, "set_ams_humidity", {"ams": "1"})
+    assert mgr.snapshot_for_panel()["humidity"]["value"] == 60.0
+
+
+async def test_humidity_survives_restart_and_restore(hass: HomeAssistant, bambu) -> None:
+    entry = await _two_ams(hass, bambu)
+    hass.states.async_set("sensor.box_humidity", "20")
+    await svc(hass, "set_ams_humidity", {"ams": "1", "sensor": "sensor.box_humidity", "max": 30})
+    backup = entry.runtime_data.inv.backup()
+    await svc(hass, "set_ams_humidity", {"ams": "1"})
+    await entry.runtime_data.inv.async_restore(backup)
+    await _set_hum(hass, "sensor.box_humidity", 35)
+    assert set(_hum_notes(hass)) == {"humidity_1"}
+    _clear_notes(hass)
+    await hass.config_entries.async_reload(entry.entry_id)
+    await hass.async_block_till_done()
+    await _set_hum(hass, "sensor.box_humidity", 36)  # already warned
+    await _set_hum(hass, "sensor.box_humidity", 25)
+    await _set_hum(hass, "sensor.box_humidity", 37)
+    assert set(_hum_notes(hass)) == {"humidity_1"}
+
+
+async def test_humidity_title_with_one_unit(hass: HomeAssistant, bambu) -> None:
+    await setup(hass, bambu)
+    hass.states.async_set("sensor.box_humidity", "80")
+    await svc(hass, "set_ams_humidity", {"ams": "1", "sensor": "sensor.box_humidity"})
+    assert _hum_notes(hass)["humidity_1"]["title"].endswith(": AMS")
+
+
+async def test_humidity_warnings_of_two_printers_stay_apart(hass: HomeAssistant, bambu) -> None:
+    first, second, _q = await _two_printers(hass, bambu)
+    hass.states.async_set("sensor.box_humidity", "80")
+    for entry in (first, second):
+        await svc(hass, "set_ams_humidity", {"ams": "1", "sensor": "sensor.box_humidity", "printer": entry.runtime_data.printer_name})
+    notes_ = _hum_notes(hass)
+    assert set(notes_) == {f"humidity_{first.entry_id}_1", f"humidity_{second.entry_id}_1"}
+    for entry in (first, second):
+        assert notes_[f"humidity_{entry.entry_id}_1"]["title"].endswith(f": {entry.runtime_data.printer_name} · AMS")
+    # a warning from the time of one printer is taken back too
+    persistent_notification.async_create(hass, "old", notification_id=f"{D}_humidity_1")
+    await svc(hass, "set_ams_humidity", {"ams": "1", "printer": first.runtime_data.printer_name})
+    assert set(_hum_notes(hass)) == {f"humidity_{second.entry_id}_1"}

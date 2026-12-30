@@ -356,7 +356,16 @@ def _counts(mgr: Any) -> dict[str, Any]:
         "shopping": _shopping(data.get("shop") or {}),
         "ratings": len(data.get("ratings") or {}),  # never the notes
         "maintenance": len(data.get("maint") or {}),
+        "plates": sum(1 for t in (data.get("maint") or {}).values() if t.get("kind") == "plate"),
         "notices": notices,
+    }
+
+
+def _ams_hum(mgr: Any) -> dict[str, dict[str, Any]]:
+    """Humidity settings per AMS unit, never the entity ids. own_sensor: the sensor of the AMS itself is used."""
+    return {
+        unit: {"set": row["set"], "own_sensor": bool(row["own"]) and not row["chosen"], "max": row["max"]}
+        for unit, row in mgr.ams_humidity().items()
     }
 
 
@@ -464,6 +473,7 @@ async def async_get_config_entry_diagnostics(hass: HomeAssistant, entry: ConfigE
         "prints": _safe(lambda: [_print(r, names) for r in mgr.data["prints"][:MAX_PRINTS]]),
         "spools": _safe(_spools, mgr),
         "counts": _safe(_counts, mgr),
+        "ams_hum": _safe(_ams_hum, mgr),
         "trace": _safe(_trace, mgr, names),
     }
     try:

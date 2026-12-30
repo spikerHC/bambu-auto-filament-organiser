@@ -300,6 +300,18 @@
     "task_name": {
       "message": "O sarcină de întreținere personalizată are nevoie de un nume."
     },
+    "plate_not_found": {
+      "message": "Placa de construcție nu a fost găsită."
+    },
+    "plate_name": {
+      "message": "O placă de construcție are nevoie de un nume."
+    },
+    "ams_not_found": {
+      "message": "AMS-ul nu a fost găsit."
+    },
+    "bad_sensor": {
+      "message": "Alege o entitate de senzor."
+    },
     "project_not_found": {
       "message": "Proiectul nu a fost găsit."
     },
@@ -926,7 +938,7 @@
         },
         "name": {
           "name": "Nume",
-          "description": "Numele unei sarcini personalizate."
+          "description": "Numele unei sarcini personalizate sau al unei plăci de construcție."
         },
         "every_h": {
           "name": "La fiecare (ore)",
@@ -959,6 +971,42 @@
         "task": {
           "name": "Sarcină",
           "description": "ID-ul sarcinii."
+        }
+      }
+    },
+    "set_plate": {
+      "name": "Setează placa de construcție",
+      "description": "Alege placa de construcție aflată acum în imprimantă. Orele de imprimare se adaugă doar acestei plăci.",
+      "fields": {
+        "printer": {
+          "name": "Imprimantă",
+          "description": "Numele imprimantei sau ID-ul intrării. Lasă gol pentru prima imprimantă."
+        },
+        "plate": {
+          "name": "Placă",
+          "description": "ID-ul plăcii, același cu al sarcinii sale de întreținere."
+        }
+      }
+    },
+    "set_ams_humidity": {
+      "name": "Setează umiditatea AMS",
+      "description": "Setează senzorul de umiditate și limita unui AMS. Lasă ambele goale pentru a reveni la setările comune.",
+      "fields": {
+        "printer": {
+          "name": "Imprimantă",
+          "description": "Numele imprimantei sau ID-ul intrării. Lasă gol pentru prima imprimantă."
+        },
+        "ams": {
+          "name": "AMS",
+          "description": "Numărul AMS-ului, de exemplu 1, 2 sau ht1."
+        },
+        "sensor": {
+          "name": "Senzor",
+          "description": "Senzorul de umiditate al acestui AMS. Lasă gol pentru senzorul propriu al AMS-ului."
+        },
+        "max": {
+          "name": "Umiditate maximă (%)",
+          "description": "Peste această umiditate primiți o notificare."
         }
       }
     },

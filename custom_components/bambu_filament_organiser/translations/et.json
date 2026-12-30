@@ -300,6 +300,18 @@
     "task_name": {
       "message": "Oma hooldusülesandel peab olema nimi."
     },
+    "plate_not_found": {
+      "message": "Printimisplatvormi ei leitud."
+    },
+    "plate_name": {
+      "message": "Printimisplatvormil peab olema nimi."
+    },
+    "ams_not_found": {
+      "message": "AMS-i ei leitud."
+    },
+    "bad_sensor": {
+      "message": "Valige anduri olem."
+    },
     "project_not_found": {
       "message": "Projekti ei leitud."
     },
@@ -926,7 +938,7 @@
         },
         "name": {
           "name": "Nimi",
-          "description": "Oma ülesande nimi."
+          "description": "Oma ülesande või printimisplatvormi nimi."
         },
         "every_h": {
           "name": "Iga (tundi)",
@@ -959,6 +971,42 @@
         "task": {
           "name": "Ülesanne",
           "description": "Ülesande ID."
+        }
+      }
+    },
+    "set_plate": {
+      "name": "Määra printimisplatvorm",
+      "description": "Valib platvormi, mis on praegu printeris. Printimistunnid lisatakse ainult sellele platvormile.",
+      "fields": {
+        "printer": {
+          "name": "Printer",
+          "description": "Printeri nimi või kirje ID. Esimese printeri jaoks jätke tühjaks."
+        },
+        "plate": {
+          "name": "Platvorm",
+          "description": "Platvormi ID, sama mis selle hooldusülesandel."
+        }
+      }
+    },
+    "set_ams_humidity": {
+      "name": "Määra AMS-i niiskus",
+      "description": "Määrab ühe AMS-i niiskusanduri ja piiri. Ühiste seadete juurde naasmiseks jätke mõlemad tühjaks.",
+      "fields": {
+        "printer": {
+          "name": "Printer",
+          "description": "Printeri nimi või kirje ID. Esimese printeri jaoks jätke tühjaks."
+        },
+        "ams": {
+          "name": "AMS",
+          "description": "AMS-i number, näiteks 1, 2 või ht1."
+        },
+        "sensor": {
+          "name": "Andur",
+          "description": "Selle AMS-i niiskusandur. AMS-i enda anduri kasutamiseks jätke tühjaks."
+        },
+        "max": {
+          "name": "Suurim niiskus (%)",
+          "description": "Sellest niiskusest kõrgemal saate teavituse."
         }
       }
     },

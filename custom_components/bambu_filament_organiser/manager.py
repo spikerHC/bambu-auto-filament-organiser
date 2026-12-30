@@ -17,7 +17,7 @@ from homeassistant.components import persistent_notification
 from homeassistant.components.notify import NotifyEntityFeature
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import STATE_UNAVAILABLE, STATE_UNKNOWN
-from homeassistant.core import Event, EventStateChangedData, HomeAssistant, State, callback
+from homeassistant.core import Event, EventStateChangedData, HomeAssistant, State, callback, valid_entity_id
 from homeassistant.exceptions import ServiceValidationError
 from homeassistant.helpers import device_registry as dr, entity_registry as er
 from homeassistant.helpers.dispatcher import async_dispatcher_send
@@ -50,6 +50,7 @@ from .const import (
     CONF_STOCK_DAYS,
     DEFAULT_STOCK_DAYS,
     MAINT_DEFAULTS,
+    PLATE_NAME_MAX,
     CONF_HUMIDITY_SENSOR,
     CONF_HUMIDITY_MAX,
     DEFAULT_FM_DAILY,
@@ -175,6 +176,8 @@ def _empty_data() -> dict[str, Any]:
         "print_s": 0.0,  # seconds of printing in total (print hours)
         "maint": {},  # maintenance tasks, see logic.maint_status
         "maint_v": 0,  # 1: the default tasks were already created once, removed ones stay removed (1.6.6)
+        "plate": "",  # id of the maintenance task (kind plate) of the build plate in the printer now
+        "ams_hum": {},  # AMS unit id -> {"sensor": entity id or "" (the AMS's own), "max": number or None, "warned": bool}
         "last_pic": "",  # state of the cover image entity stored for the last print with a picture (1.7.0)
         "gcode_offer": {},  # print id -> sliced file names offered on the phone (newest 10 prints)
     }
@@ -808,6 +811,7 @@ class Inventory:
                 m._cancel_unread(slot)
             for slot in m.slots:
                 m._check_tray(slot, notify=False)
+            m._watch_humidity()
             m._save_own()
         self.save()
         for m in printers:
@@ -853,6 +857,7 @@ class FilamentManager:
         self.mismatch: dict[str, dict] = {}
         self._unread: dict[str, Callable[[], None]] = {}  # slot -> cancel of the wait for an unread tray
         self._unsubs: list = []
+        self._unsub_hum: Callable[[], None] | None = None  # humidity sensors, renewed when the settings change
         entities: dict[str, str] = dict(entry.data.get(CONF_ENTITIES, {}))
         shown = (*DISPLAY_ROLES, *PICTURE_ROLES, *CONTROL_ROLES)  # for the cards, never watched
         self.display = {k: v for k, v in entities.items() if k in shown and v}
@@ -1132,6 +1137,12 @@ class FilamentManager:
                     for kind, every in MAINT_DEFAULTS.items()
                 }
             data["maint_v"] = 1
+        plates = [t for t in (data.get("maint") or {}).values() if t.get("kind") == "plate"]
+        for plate in plates:  # plates from before they had their own hours: the printer's, so nothing becomes due or resets
+            plate.setdefault("print_s", data.get("print_s") or 0.0)
+        ids = [t["id"] for t in plates]
+        if data.get("plate") not in ids:
+            data["plate"] = ids[0] if ids else ""
 
     @staticmethod
     def _month(ts: float | None = None) -> str:
@@ -1240,9 +1251,7 @@ class FilamentManager:
         self._unsubs.append(async_track_time_change(self.hass, self._on_midnight, hour=0, minute=0, second=5))
         # the energy of a running print is summed minute by minute at the price of that minute
         self._unsubs.append(async_track_time_interval(self.hass, self._on_minute, timedelta(minutes=1)))
-        hum = self.options.get(CONF_HUMIDITY_SENSOR)
-        if hum:
-            self._unsubs.append(async_track_state_change_event(self.hass, [hum], self._on_humidity))
+        self._watch_humidity()
         power = self.options.get(CONF_POWER_SENSOR)
         if power:
             self._power_step()
@@ -1317,22 +1326,124 @@ class FilamentManager:
         limit = float(self.options.get(CONF_HUMIDITY_MAX, DEFAULT_HUMIDITY_MAX) or DEFAULT_HUMIDITY_MAX)
         return {"value": round(value, 1), "max": limit, "high": value > limit}
 
+    def ams_humidity(self) -> dict[str, dict[str, Any]]:
+        """Humidity of every AMS unit: its effective sensor (the chosen one, else the AMS's own) and limit."""
+        default = float(self.options.get(CONF_HUMIDITY_MAX, DEFAULT_HUMIDITY_MAX) or DEFAULT_HUMIDITY_MAX)
+        out = {}
+        for unit in self.units:
+            conf = self.data["ams_hum"].get(unit["id"])
+            own = unit["humidity"] or ""
+            chosen = (conf or {}).get("sensor") or ""
+            sensor = chosen or own
+            limit = logic.num((conf or {}).get("max"))
+            limit = default if limit is None else limit
+            state = self.hass.states.get(sensor) if sensor else None
+            value = logic.num(state.state) if _usable(state) else None
+            out[unit["id"]] = {
+                "sensor": sensor,
+                "chosen": chosen,
+                "own": own,
+                "value": None if value is None else round(value, 1),
+                "max": limit,
+                "high": value is not None and round(value, 1) > limit,
+                "set": conf is not None,
+            }
+        return out
+
+    def _panel_humidity(self, units: dict[str, dict]) -> dict[str, Any] | None:
+        """The common sensor for the card; None when an AMS unit already shows it and any unit has its own settings."""
+        common = self.options.get(CONF_HUMIDITY_SENSOR)
+        if any(u["set"] for u in units.values()) and any(u["sensor"] == common and u["value"] is not None for u in units.values()):
+            return None
+        return self.humidity()
+
+    def _watch_humidity(self) -> None:
+        """Listen to the common sensor and the effective sensor of every AMS unit."""
+        if self._unsub_hum:
+            self._unsub_hum()
+            self._unsub_hum = None
+        sensors = [self.options.get(CONF_HUMIDITY_SENSOR)] + [u["sensor"] for u in self.ams_humidity().values()]
+        watched = list(dict.fromkeys(s for s in sensors if s))
+        if watched:
+            self._unsub_hum = async_track_state_change_event(self.hass, watched, self._on_humidity)
+
+    def _humidity_warning(self, state: dict, key: str, hum: dict, notice_id: str, title: str) -> bool:
+        """Warn once when above the limit, again only after it fell 5 below. True when the flag changed."""
+        if hum["high"] and not state.get(key):
+            state[key] = True
+            self._notify(notice_id, title, text(self.language, "hum_body", value=f"{hum['value']:.0f}", limit=f"{hum['max']:.0f}"))
+        elif not hum["high"] and state.get(key) and hum["value"] <= hum["max"] - 5:
+            state[key] = False
+        else:
+            return False
+        return True
+
+    def _humidity_notice(self, unit: str, several: bool | None = None) -> str:
+        """Notice id of an AMS unit's warning; with more than one printer it names the printer."""
+        if several is None:
+            several = len(self.inv.printers()) > 1
+        return f"humidity_{self.entry.entry_id}_{unit}" if several else f"humidity_{unit}"
+
+    def _warn_unit(self, unit: str, row: dict) -> bool:
+        if not row["set"] or row["value"] is None:
+            return False
+        name = "AMS"
+        if len(self.units) > 1:
+            name = f"AMS HT {unit[2:]}" if unit.startswith("ht") else f"AMS {unit}"
+        if len(self.inv.printers()) > 1:
+            name = f"{self.printer_name} · {name}"
+        title = f"{text(self.language, 'hum_title')}: {name}"
+        return self._humidity_warning(self.data["ams_hum"][unit], "warned", row, self._humidity_notice(unit), title)
+
     @callback
-    def _on_humidity(self, _event: Event) -> None:
-        hum = self.humidity()
-        if hum is None:
-            return
-        if hum["high"] and not self.data.get("hum_warned"):
-            self.data["hum_warned"] = True
-            self._notify("humidity", text(self.language, "hum_title"), text(self.language, "hum_body", value=f"{hum['value']:.0f}", limit=f"{hum['max']:.0f}"))
-        elif not hum["high"] and self.data.get("hum_warned") and hum["value"] <= hum["max"] - 5:
-            self.data["hum_warned"] = False
+    def _on_humidity(self, event: Event) -> None:
+        entity_id = event.data["entity_id"]
+        units = self.ams_humidity()
+        changed = False
+        # a unit with its own limit takes over the common sensor, so there is one warning only
+        covered = any(u["set"] and u["sensor"] == entity_id for u in units.values())
+        if entity_id == self.options.get(CONF_HUMIDITY_SENSOR) and not covered and (hum := self.humidity()):
+            changed = self._humidity_warning(self.data, "hum_warned", hum, "humidity", text(self.language, "hum_title"))
+        for unit, row in units.items():
+            if row["sensor"] == entity_id:
+                changed = self._warn_unit(unit, row) or changed
+        if changed:
+            self._save_own()
         self._update()
+
+    async def async_set_ams_humidity(self, ams: str, sensor: str | None = None, limit: float | None = None) -> dict:
+        """Humidity sensor and limit of one AMS; what is not given stays. Neither given: back to the common settings."""
+        unit = str(ams).strip().lower()
+        if unit not in [u["id"] for u in self.units]:
+            raise ServiceValidationError(translation_domain=DOMAIN, translation_key="ams_not_found")
+        sensor = None if sensor is None else str(sensor).strip()
+        if sensor and not (valid_entity_id(sensor) and sensor.startswith("sensor.")):
+            raise ServiceValidationError(translation_domain=DOMAIN, translation_key="bad_sensor")
+        old = self.data["ams_hum"].pop(unit, None)
+        if sensor is not None or limit is not None:
+            conf = {"sensor": "", "max": None, **(old or {}), "warned": False}
+            if sensor is not None:
+                conf["sensor"] = sensor
+            if limit is not None:
+                conf["max"] = round(float(limit), 1)
+            self.data["ams_hum"][unit] = conf
+        self._watch_humidity()
+        row = self.ams_humidity()[unit]
+        self._warn_unit(unit, row)
+        if (old or {}).get("warned") and not (self.data["ams_hum"].get(unit) or {}).get("warned"):
+            for several in (False, True):  # the number of printers may have changed since the warning
+                self._dismiss(self._humidity_notice(unit, several))
+        self._save()
+        self._update()
+        return {"ams": unit, **row}
 
     async def async_unload(self) -> None:
         for unsub in self._unsubs:
             unsub()
         self._unsubs.clear()
+        if self._unsub_hum:
+            self._unsub_hum()
+            self._unsub_hum = None
         for slot in list(self._unread):
             self._cancel_unread(slot)
         self.inv.remove(self)
@@ -1840,6 +1951,9 @@ class FilamentManager:
         ended = late_at or time.time()
         if job.get("started") and ended > job["started"]:
             self.data["print_s"] = round((logic.num(self.data.get("print_s")) or 0.0) + ended - job["started"], 1)
+            # the plate chosen now, when the print ends, so it can still be corrected during the print
+            if plate := self.data["maint"].get(self.data.get("plate") or ""):
+                plate["print_s"] = round((logic.num(plate.get("print_s")) or 0.0) + ended - job["started"], 1)
         pairs = [(self.data["spools"].get(p["spool_id"]) if p["spool_id"] else None, p["grams"]) for p in record["parts"]]
         if split.get(UNASSIGNED):
             pairs.append((None, split[UNASSIGNED]))
@@ -2953,12 +3067,19 @@ class FilamentManager:
         return round((logic.num(self.data.get("print_s")) or 0.0) / 3600, 1)
 
     def maint(self) -> list[dict[str, Any]]:
-        return logic.maint_status(self.data["maint"], self.print_hours)
+        rows = logic.maint_status(self.data["maint"], self.print_hours)
+        for row in rows:
+            if row.get("kind") == "plate":
+                row["now"] = row["id"] == self.data.get("plate")
+        return rows
 
     def _task_name(self, task: dict) -> str:
         if task.get("kind") == "custom":
             return task.get("name") or "?"
-        return text(self.language, f"maint_{task.get('kind')}")
+        label = text(self.language, f"maint_{task.get('kind')}")
+        if task.get("kind") == "plate" and task.get("name"):
+            return f"{label}: {task['name']}"
+        return label
 
     def _check_maint(self) -> None:
         """One notification per due task, until it is done (or no longer due)."""
@@ -2992,22 +3113,32 @@ class FilamentManager:
         return task
 
     async def async_save_maint(self, task_id: str | None, kind: str, name: str | None, every_h: Any) -> dict:
-        """Add a maintenance task, or change the interval (and name of a custom task) of one."""
+        """Add a maintenance task (or build plate), or change the interval (and name of a custom task or plate) of one."""
         every = logic.num(every_h)
         if every is None or every < 0:
             raise ServiceValidationError(translation_domain=DOMAIN, translation_key="bad_number", translation_placeholders={"field": "every_h"})
         if task_id:
             task = self._task(task_id)
-            if task["kind"] == "custom" and str(name or "").strip():
-                task["name"] = str(name).strip()
+            new_name = str(name or "").strip()
+            if task["kind"] == "custom" and new_name:
+                task["name"] = new_name
+            elif task["kind"] == "plate" and new_name:
+                task["name"] = new_name[:PLATE_NAME_MAX]
         else:
             if kind not in ("plate", "lube", "nozzle", "custom"):
                 raise ServiceValidationError(translation_domain=DOMAIN, translation_key="bad_task_kind")
             name = str(name or "").strip()
             if kind == "custom" and not name:
                 raise ServiceValidationError(translation_domain=DOMAIN, translation_key="task_name")
+            plates = [t for t in self.data["maint"].values() if t.get("kind") == "plate"]
+            if kind == "plate" and plates and not name:
+                raise ServiceValidationError(translation_domain=DOMAIN, translation_key="plate_name")
             tid = kind if kind != "custom" and kind not in self.data["maint"] else uuid.uuid4().hex[:6]
             task = {"id": tid, "kind": kind, "name": name if kind == "custom" else "", "every_h": 0.0, "last_h": self.print_hours, "last_at": ""}
+            if kind == "plate":  # a new plate has printed nothing yet
+                task.update({"name": name[:PLATE_NAME_MAX], "last_h": 0.0, "print_s": 0.0})
+                if not plates:
+                    self.data["plate"] = tid
             self.data["maint"][tid] = task
         task["every_h"] = round(every, 1)
         self._maint_changed()
@@ -3015,7 +3146,10 @@ class FilamentManager:
 
     async def async_maint_done(self, task_id: str) -> dict:
         task = self._task(task_id)
-        task["last_h"], task["last_at"] = self.print_hours, dt_util.now().date().isoformat()
+        hours = self.print_hours
+        if task["kind"] == "plate":
+            hours = round((logic.num(task.get("print_s")) or 0.0) / 3600, 1)
+        task["last_h"], task["last_at"] = hours, dt_util.now().date().isoformat()
         self._dismiss(f"maint_{task['id']}")
         self.data["notices"].pop(f"maint_{task['id']}", None)
         self._maint_changed()
@@ -3024,10 +3158,21 @@ class FilamentManager:
     async def async_remove_maint(self, task_id: str) -> dict:
         task = self._task(task_id)
         self.data["maint"].pop(task["id"], None)
+        if self.data.get("plate") == task["id"]:
+            self.data["plate"] = next((i for i, t in self.data["maint"].items() if t.get("kind") == "plate"), "")
         if self.data["notices"].pop(f"maint_{task['id']}", None) is not None:
             self._dismiss(f"maint_{task['id']}")
         self._maint_changed()
         return {"removed": task["id"]}
+
+    async def async_set_plate(self, plate_id: str) -> dict:
+        """The build plate that is in the printer now."""
+        task = self.data["maint"].get(str(plate_id or ""))
+        if task is None or task.get("kind") != "plate":
+            raise ServiceValidationError(translation_domain=DOMAIN, translation_key="plate_not_found")
+        self.data["plate"] = task["id"]
+        self._maint_changed()
+        return {"plate": task["id"]}
 
     # ------------------------------------------------------------ projects and report
 
@@ -3503,6 +3648,7 @@ class FilamentManager:
             if here:
                 row["elsewhere"] = f"{here[0].printer_name} · {here[0].slot_label(here[1], self.language)}"
             spools.append(row)
+        ams_humidity = self.ams_humidity()
         return {
             "spools": spools,
             "slots": {
@@ -3537,7 +3683,8 @@ class FilamentManager:
             "projects": self.projects(),
             "active_project": self.data.get("active_project") or "",
             "price_kg": logic.price_per_kg(list(self.data["spools"].values())),
-            "humidity": self.humidity(),
+            "humidity": self._panel_humidity(ams_humidity),
+            "ams_humidity": ams_humidity,
             "currency": self.currency,
             "summary": self.summary(),
             "entry_id": self.entry.entry_id,

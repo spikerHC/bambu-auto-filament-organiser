@@ -300,6 +300,18 @@
     "task_name": {
       "message": "Un'attività di manutenzione personalizzata richiede un nome."
     },
+    "plate_not_found": {
+      "message": "Piatto di stampa non trovato."
+    },
+    "plate_name": {
+      "message": "Un piatto di stampa richiede un nome."
+    },
+    "ams_not_found": {
+      "message": "AMS non trovato."
+    },
+    "bad_sensor": {
+      "message": "Scegli un'entità sensore."
+    },
     "project_not_found": {
       "message": "Progetto non trovato."
     },
@@ -926,7 +938,7 @@
         },
         "name": {
           "name": "Nome",
-          "description": "Nome di un'attività personalizzata."
+          "description": "Nome di un'attività personalizzata o di un piatto di stampa."
         },
         "every_h": {
           "name": "Ogni (ore)",
@@ -959,6 +971,42 @@
         "task": {
           "name": "Attività",
           "description": "ID dell'attività."
+        }
+      }
+    },
+    "set_plate": {
+      "name": "Imposta il piatto di stampa",
+      "description": "Sceglie il piatto che è ora nella stampante. Le ore di stampa vengono aggiunte solo a questo piatto.",
+      "fields": {
+        "printer": {
+          "name": "Stampante",
+          "description": "Nome della stampante o ID della voce. Lascia vuoto per la prima stampante."
+        },
+        "plate": {
+          "name": "Piatto",
+          "description": "ID del piatto, lo stesso della sua attività di manutenzione."
+        }
+      }
+    },
+    "set_ams_humidity": {
+      "name": "Imposta l'umidità dell'AMS",
+      "description": "Imposta il sensore di umidità e il limite di un AMS. Lascia vuoti entrambi per tornare alle impostazioni comuni.",
+      "fields": {
+        "printer": {
+          "name": "Stampante",
+          "description": "Nome della stampante o ID della voce. Lascia vuoto per la prima stampante."
+        },
+        "ams": {
+          "name": "AMS",
+          "description": "Numero dell'AMS, ad esempio 1, 2 o ht1."
+        },
+        "sensor": {
+          "name": "Sensore",
+          "description": "Sensore di umidità di questo AMS. Lascia vuoto per il sensore dell'AMS stesso."
+        },
+        "max": {
+          "name": "Umidità massima (%)",
+          "description": "Oltre questa umidità ricevi una notifica."
         }
       }
     },

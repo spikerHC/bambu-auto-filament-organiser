@@ -300,6 +300,18 @@
     "task_name": {
       "message": "Una tarea de mantenimiento personalizada necesita un nombre."
     },
+    "plate_not_found": {
+      "message": "No se encontró la placa de impresión."
+    },
+    "plate_name": {
+      "message": "Una placa de impresión necesita un nombre."
+    },
+    "ams_not_found": {
+      "message": "No se encontró el AMS."
+    },
+    "bad_sensor": {
+      "message": "Elige una entidad de sensor."
+    },
     "project_not_found": {
       "message": "No se encontró el proyecto."
     },
@@ -926,7 +938,7 @@
         },
         "name": {
           "name": "Nombre",
-          "description": "Nombre de una tarea personalizada."
+          "description": "Nombre de una tarea personalizada o de una placa de impresión."
         },
         "every_h": {
           "name": "Cada (horas)",
@@ -959,6 +971,42 @@
         "task": {
           "name": "Tarea",
           "description": "Id de la tarea."
+        }
+      }
+    },
+    "set_plate": {
+      "name": "Definir la placa de impresión",
+      "description": "Elige la placa que está ahora en la impresora. Las horas de impresión se suman solo a esta placa.",
+      "fields": {
+        "printer": {
+          "name": "Impresora",
+          "description": "Nombre de la impresora o id de la entrada. Déjalo vacío para la primera impresora."
+        },
+        "plate": {
+          "name": "Placa",
+          "description": "Id de la placa, el mismo que el de su tarea de mantenimiento."
+        }
+      }
+    },
+    "set_ams_humidity": {
+      "name": "Definir la humedad del AMS",
+      "description": "Define el sensor de humedad y el límite de un AMS. Deja los dos vacíos para volver a los ajustes comunes.",
+      "fields": {
+        "printer": {
+          "name": "Impresora",
+          "description": "Nombre de la impresora o id de la entrada. Déjalo vacío para la primera impresora."
+        },
+        "ams": {
+          "name": "AMS",
+          "description": "Número del AMS, por ejemplo 1, 2 o ht1."
+        },
+        "sensor": {
+          "name": "Sensor",
+          "description": "Sensor de humedad de este AMS. Déjalo vacío para usar el sensor del propio AMS."
+        },
+        "max": {
+          "name": "Humedad máxima (%)",
+          "description": "Por encima de esta humedad recibes una notificación."
         }
       }
     },

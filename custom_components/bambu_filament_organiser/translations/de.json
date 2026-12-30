@@ -300,6 +300,18 @@
     "task_name": {
       "message": "Eine eigene Wartungsaufgabe braucht einen Namen."
     },
+    "plate_not_found": {
+      "message": "Die Druckplatte wurde nicht gefunden."
+    },
+    "plate_name": {
+      "message": "Eine Druckplatte braucht einen Namen."
+    },
+    "ams_not_found": {
+      "message": "Das AMS wurde nicht gefunden."
+    },
+    "bad_sensor": {
+      "message": "Wähle eine Sensor-Entität."
+    },
     "project_not_found": {
       "message": "Das Projekt wurde nicht gefunden."
     },
@@ -926,7 +938,7 @@
         },
         "name": {
           "name": "Name",
-          "description": "Name einer eigenen Aufgabe."
+          "description": "Name einer eigenen Aufgabe oder einer Druckplatte."
         },
         "every_h": {
           "name": "Alle (Stunden)",
@@ -959,6 +971,42 @@
         "task": {
           "name": "Aufgabe",
           "description": "ID der Aufgabe."
+        }
+      }
+    },
+    "set_plate": {
+      "name": "Druckplatte festlegen",
+      "description": "Legt fest, welche Druckplatte jetzt im Drucker ist. Die Druckstunden werden nur dieser Platte angerechnet.",
+      "fields": {
+        "printer": {
+          "name": "Drucker",
+          "description": "Druckername oder Entry-ID. Leer lassen für den ersten Drucker."
+        },
+        "plate": {
+          "name": "Platte",
+          "description": "ID der Druckplatte, dieselbe wie die ihrer Wartungsaufgabe."
+        }
+      }
+    },
+    "set_ams_humidity": {
+      "name": "AMS-Feuchtigkeit festlegen",
+      "description": "Legt den Feuchtigkeitssensor und den Grenzwert eines AMS fest. Lass beides leer, um zu den allgemeinen Einstellungen zurückzukehren.",
+      "fields": {
+        "printer": {
+          "name": "Drucker",
+          "description": "Druckername oder Entry-ID. Leer lassen für den ersten Drucker."
+        },
+        "ams": {
+          "name": "AMS",
+          "description": "Nummer des AMS, zum Beispiel 1, 2 oder ht1."
+        },
+        "sensor": {
+          "name": "Sensor",
+          "description": "Feuchtigkeitssensor dieses AMS. Leer lassen für den Sensor des AMS selbst."
+        },
+        "max": {
+          "name": "Höchste Luftfeuchtigkeit (%)",
+          "description": "Über diesem Wert kommt eine Benachrichtigung."
         }
       }
     },

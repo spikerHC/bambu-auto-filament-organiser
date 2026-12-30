@@ -300,6 +300,18 @@
     "task_name": {
       "message": "Une tâche d'entretien personnalisée a besoin d'un nom."
     },
+    "plate_not_found": {
+      "message": "Le plateau d'impression est introuvable."
+    },
+    "plate_name": {
+      "message": "Un plateau d'impression a besoin d'un nom."
+    },
+    "ams_not_found": {
+      "message": "L'AMS est introuvable."
+    },
+    "bad_sensor": {
+      "message": "Choisissez une entité de capteur."
+    },
     "project_not_found": {
       "message": "Le projet est introuvable."
     },
@@ -926,7 +938,7 @@
         },
         "name": {
           "name": "Nom",
-          "description": "Nom d'une tâche personnalisée."
+          "description": "Nom d'une tâche personnalisée ou d'un plateau d'impression."
         },
         "every_h": {
           "name": "Toutes les (heures)",
@@ -959,6 +971,42 @@
         "task": {
           "name": "Tâche",
           "description": "Identifiant de la tâche."
+        }
+      }
+    },
+    "set_plate": {
+      "name": "Définir le plateau d'impression",
+      "description": "Choisit le plateau qui est maintenant dans l'imprimante. Les heures d'impression ne sont ajoutées qu'à ce plateau.",
+      "fields": {
+        "printer": {
+          "name": "Imprimante",
+          "description": "Nom de l'imprimante ou identifiant de l'entrée. Laissez vide pour la première imprimante."
+        },
+        "plate": {
+          "name": "Plateau",
+          "description": "Identifiant du plateau, le même que celui de sa tâche d'entretien."
+        }
+      }
+    },
+    "set_ams_humidity": {
+      "name": "Définir l'humidité de l'AMS",
+      "description": "Définit le capteur d'humidité et la limite d'un AMS. Laissez les deux vides pour revenir aux réglages communs.",
+      "fields": {
+        "printer": {
+          "name": "Imprimante",
+          "description": "Nom de l'imprimante ou identifiant de l'entrée. Laissez vide pour la première imprimante."
+        },
+        "ams": {
+          "name": "AMS",
+          "description": "Numéro de l'AMS, par exemple 1, 2 ou ht1."
+        },
+        "sensor": {
+          "name": "Capteur",
+          "description": "Capteur d'humidité de cet AMS. Laissez vide pour utiliser le capteur de l'AMS lui-même."
+        },
+        "max": {
+          "name": "Humidité maximale (%)",
+          "description": "Au-dessus de cette humidité, vous recevez une notification."
         }
       }
     },

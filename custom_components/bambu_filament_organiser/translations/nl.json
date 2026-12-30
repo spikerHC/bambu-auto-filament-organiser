@@ -300,6 +300,18 @@
     "task_name": {
       "message": "Een eigen onderhoudstaak heeft een naam nodig."
     },
+    "plate_not_found": {
+      "message": "De bouwplaat is niet gevonden."
+    },
+    "plate_name": {
+      "message": "Een bouwplaat heeft een naam nodig."
+    },
+    "ams_not_found": {
+      "message": "De AMS is niet gevonden."
+    },
+    "bad_sensor": {
+      "message": "Kies een sensorentiteit."
+    },
     "project_not_found": {
       "message": "Het project is niet gevonden."
     },
@@ -926,7 +938,7 @@
         },
         "name": {
           "name": "Naam",
-          "description": "Naam van een eigen taak."
+          "description": "Naam van een eigen taak of van een bouwplaat."
         },
         "every_h": {
           "name": "Elke (uren)",
@@ -959,6 +971,42 @@
         "task": {
           "name": "Taak",
           "description": "Id van de taak."
+        }
+      }
+    },
+    "set_plate": {
+      "name": "Bouwplaat instellen",
+      "description": "Kiest de bouwplaat die nu in de printer zit. De printuren worden alleen bij deze plaat opgeteld.",
+      "fields": {
+        "printer": {
+          "name": "Printer",
+          "description": "Printernaam of entry-id. Laat leeg voor de eerste printer."
+        },
+        "plate": {
+          "name": "Plaat",
+          "description": "Id van de plaat, hetzelfde als dat van haar onderhoudstaak."
+        }
+      }
+    },
+    "set_ams_humidity": {
+      "name": "AMS-luchtvochtigheid instellen",
+      "description": "Stelt de vochtigheidssensor en de grenswaarde van één AMS in. Laat beide leeg om terug te gaan naar de gemeenschappelijke instellingen.",
+      "fields": {
+        "printer": {
+          "name": "Printer",
+          "description": "Printernaam of entry-id. Laat leeg voor de eerste printer."
+        },
+        "ams": {
+          "name": "AMS",
+          "description": "Nummer van de AMS, bijvoorbeeld 1, 2 of ht1."
+        },
+        "sensor": {
+          "name": "Sensor",
+          "description": "Vochtigheidssensor van deze AMS. Laat leeg voor de sensor van de AMS zelf."
+        },
+        "max": {
+          "name": "Hoogste luchtvochtigheid (%)",
+          "description": "Boven deze luchtvochtigheid krijg je een melding."
         }
       }
     },

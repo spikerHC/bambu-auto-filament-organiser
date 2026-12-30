@@ -7,7 +7,8 @@ ha-card{display:block;background:var(--card-background-color);border-radius:12px
      Open:  http://localhost:8766/tools/preview/index.html?lang=sk&scheme=bambu   (lang: any file in translations/, scheme: default|bambu|bambu_light;
      also &sections=a,b, &cover=0, &camera=1 and &look=classic, see below; &keep=1 keeps the look chosen before;
      &card=mini shows the small card, &card=printer (with &model=H2D, &lan=1, &units=ams2,ht) the printer card,
-     &card=stock the stock card, &w=358 gives the card a fixed width) -->
+     &card=stock the stock card, &w=358 gives the card a fixed width;
+     build plates and humidity per AMS: see the end of demo.js, &single=1 one AMS, &old=1 a snapshot without them) -->
 <script src="demo.js"></script>
 <script>// Home Assistant's per user storage
 window.userData = async m => {
@@ -53,6 +54,7 @@ window.calls = [];
 const hass = {language: LANG, states: window.STATES, localize, callWS, loadBackendTranslation: async () => {}, connection: {subscribeMessage: async cb => { window.push = () => cb(window.DATA); setTimeout(window.push, 30); return () => {}; }}, callService: async (dom, svc, data) => {
     window.calls.push([dom, svc, data]);
     if (dom === "bambu_filament_organiser" && svc === "assign_slot" && window.DATA.slots[data.slot]) { window.DATA.slots[data.slot].spool_id = data.spool; window.push?.(); }
+    else if (dom === "bambu_filament_organiser" && window.demoMaint?.(svc, data)) {}
     else if (dom === "bambu_filament_organiser" && window.demoShop(svc, data)) return {response: window.demoShop.response};
     else if (window.demoControl(dom, svc, data)) el.hass = {...hass, states: {...window.STATES}};
     return {response: svc === "report" ? window.demoReport(data.month) : {}};

@@ -340,6 +340,30 @@ remove_maintenance:
       example: plate
       selector:
         text:
+set_plate:
+  fields:
+    printer: *printer
+    plate:
+      required: true
+      example: plate
+      selector:
+        text:
+set_ams_humidity:
+  fields:
+    printer: *printer
+    ams:
+      required: true
+      example: "1"
+      selector:
+        text:
+    sensor:
+      example: sensor.ams_humidity
+      selector:
+        entity:
+          domain: sensor
+    max:
+      selector:
+        number: {min: 0, max: 100, step: 1, unit_of_measurement: "%", mode: box}
 save_project:
   fields:
     project:

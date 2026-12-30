@@ -300,6 +300,18 @@
     "task_name": {
       "message": "Tugas perawatan kustom membutuhkan nama."
     },
+    "plate_not_found": {
+      "message": "Plat cetak tidak ditemukan."
+    },
+    "plate_name": {
+      "message": "Plat cetak membutuhkan nama."
+    },
+    "ams_not_found": {
+      "message": "AMS tidak ditemukan."
+    },
+    "bad_sensor": {
+      "message": "Pilih entitas sensor."
+    },
     "project_not_found": {
       "message": "Proyek tidak ditemukan."
     },
@@ -926,7 +938,7 @@
         },
         "name": {
           "name": "Nama",
-          "description": "Nama tugas kustom."
+          "description": "Nama tugas kustom atau plat cetak."
         },
         "every_h": {
           "name": "Setiap (jam)",
@@ -959,6 +971,42 @@
         "task": {
           "name": "Tugas",
           "description": "ID tugas."
+        }
+      }
+    },
+    "set_plate": {
+      "name": "Atur plat cetak",
+      "description": "Memilih plat cetak yang sekarang ada di printer. Jam cetak hanya ditambahkan ke plat ini.",
+      "fields": {
+        "printer": {
+          "name": "Printer",
+          "description": "Nama printer atau ID entri. Kosongkan untuk printer pertama."
+        },
+        "plate": {
+          "name": "Plat",
+          "description": "ID plat, sama dengan tugas perawatannya."
+        }
+      }
+    },
+    "set_ams_humidity": {
+      "name": "Atur kelembapan AMS",
+      "description": "Mengatur sensor kelembapan dan batas satu AMS. Kosongkan keduanya untuk kembali ke pengaturan umum.",
+      "fields": {
+        "printer": {
+          "name": "Printer",
+          "description": "Nama printer atau ID entri. Kosongkan untuk printer pertama."
+        },
+        "ams": {
+          "name": "AMS",
+          "description": "Nomor AMS, misalnya 1, 2, atau ht1."
+        },
+        "sensor": {
+          "name": "Sensor",
+          "description": "Sensor kelembapan AMS ini. Kosongkan untuk memakai sensor AMS itu sendiri."
+        },
+        "max": {
+          "name": "Kelembapan tertinggi (%)",
+          "description": "Di atas kelembapan ini Anda mendapat notifikasi."
         }
       }
     },

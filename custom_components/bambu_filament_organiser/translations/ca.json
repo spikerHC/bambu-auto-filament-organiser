@@ -300,6 +300,18 @@
     "task_name": {
       "message": "Una tasca de manteniment personalitzada necessita un nom."
     },
+    "plate_not_found": {
+      "message": "No s'ha trobat la placa d'impressió."
+    },
+    "plate_name": {
+      "message": "Una placa d'impressió necessita un nom."
+    },
+    "ams_not_found": {
+      "message": "No s'ha trobat l'AMS."
+    },
+    "bad_sensor": {
+      "message": "Tria una entitat de sensor."
+    },
     "project_not_found": {
       "message": "No s'ha trobat el projecte."
     },
@@ -926,7 +938,7 @@
         },
         "name": {
           "name": "Nom",
-          "description": "Nom d'una tasca personalitzada."
+          "description": "Nom d'una tasca personalitzada o d'una placa d'impressió."
         },
         "every_h": {
           "name": "Cada (hores)",
@@ -959,6 +971,42 @@
         "task": {
           "name": "Tasca",
           "description": "Identificador de la tasca."
+        }
+      }
+    },
+    "set_plate": {
+      "name": "Defineix la placa d'impressió",
+      "description": "Tria la placa que hi ha ara a la impressora. Les hores d'impressió només se sumen a aquesta placa.",
+      "fields": {
+        "printer": {
+          "name": "Impressora",
+          "description": "Nom de la impressora o identificador de l'entrada. Deixa-ho buit per a la primera impressora."
+        },
+        "plate": {
+          "name": "Placa",
+          "description": "Identificador de la placa, el mateix que el de la seva tasca de manteniment."
+        }
+      }
+    },
+    "set_ams_humidity": {
+      "name": "Defineix la humitat de l'AMS",
+      "description": "Defineix el sensor d'humitat i el límit d'un AMS. Deixa tots dos buits per tornar a la configuració comuna.",
+      "fields": {
+        "printer": {
+          "name": "Impressora",
+          "description": "Nom de la impressora o identificador de l'entrada. Deixa-ho buit per a la primera impressora."
+        },
+        "ams": {
+          "name": "AMS",
+          "description": "Número de l'AMS, per exemple 1, 2 o ht1."
+        },
+        "sensor": {
+          "name": "Sensor",
+          "description": "Sensor d'humitat d'aquest AMS. Deixa-ho buit per fer servir el sensor del mateix AMS."
+        },
+        "max": {
+          "name": "Humitat màxima (%)",
+          "description": "Per sobre d'aquesta humitat reps una notificació."
         }
       }
     },

@@ -300,6 +300,18 @@
     "task_name": {
       "message": "Mukautetulle huoltotehtävälle on annettava nimi."
     },
+    "plate_not_found": {
+      "message": "Tulostusalustaa ei löytynyt."
+    },
+    "plate_name": {
+      "message": "Tulostusalustalle on annettava nimi."
+    },
+    "ams_not_found": {
+      "message": "AMS-yksikköä ei löytynyt."
+    },
+    "bad_sensor": {
+      "message": "Valitse anturientiteetti."
+    },
     "project_not_found": {
       "message": "Projektia ei löytynyt."
     },
@@ -926,7 +938,7 @@
         },
         "name": {
           "name": "Nimi",
-          "description": "Mukautetun tehtävän nimi."
+          "description": "Mukautetun tehtävän tai tulostusalustan nimi."
         },
         "every_h": {
           "name": "Joka (tuntia)",
@@ -959,6 +971,42 @@
         "task": {
           "name": "Tehtävä",
           "description": "Tehtävän tunnus."
+        }
+      }
+    },
+    "set_plate": {
+      "name": "Aseta tulostusalusta",
+      "description": "Valitsee tulostimessa nyt olevan alustan. Tulostustunnit lisätään vain tälle alustalle.",
+      "fields": {
+        "printer": {
+          "name": "Tulostin",
+          "description": "Tulostimen nimi tai entry-tunnus. Jätä tyhjäksi, niin käytetään ensimmäistä tulostinta."
+        },
+        "plate": {
+          "name": "Alusta",
+          "description": "Alustan tunnus, sama kuin sen huoltotehtävällä."
+        }
+      }
+    },
+    "set_ams_humidity": {
+      "name": "Aseta AMS:n kosteus",
+      "description": "Asettaa yhden AMS-yksikön kosteusanturin ja rajan. Jätä molemmat tyhjiksi, niin palataan yhteisiin asetuksiin.",
+      "fields": {
+        "printer": {
+          "name": "Tulostin",
+          "description": "Tulostimen nimi tai entry-tunnus. Jätä tyhjäksi, niin käytetään ensimmäistä tulostinta."
+        },
+        "ams": {
+          "name": "AMS",
+          "description": "AMS-yksikön numero, esimerkiksi 1, 2 tai ht1."
+        },
+        "sensor": {
+          "name": "Anturi",
+          "description": "Tämän AMS-yksikön kosteusanturi. Jätä tyhjäksi, niin käytetään AMS:n omaa anturia."
+        },
+        "max": {
+          "name": "Suurin kosteus (%)",
+          "description": "Tätä kosteampana saat ilmoituksen."
         }
       }
     },
