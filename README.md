@@ -17,12 +17,15 @@ No helpers, no automations, no YAML: install it from HACS, pick your printer, ad
 
 ## New in 1.11.0
 
-- **Four tabs in the *Filament* panel.** *Printer* with the print history, *Stock*, *Charts* and *Shopping list*. See [The Filament panel](#the-filament-panel).
-- **A shopping list.** Colours that run low are on it by themselves, with a price estimate, and you add whatever else you need. Mark what you ordered; when it arrives, the new spool goes into stock with everything filled in.
+- **Four tabs in the *Filament* panel.** *Printer*, *Stock*, *Charts* and *Shopping list*. See [The Filament panel](#the-filament-panel).
+- **See what is being printed.** Under the printer you switch between the model and the camera of the printer, and see how much every filament has used, still needs and leaves on the spool.
+- **A shopping list.** Colours that run low are on it by themselves, with a price estimate, and you add whatever else you need. Set how many pieces you want and mark what you ordered; when it arrives, the new spool goes into stock with everything filled in.
 - **Charts.** Costs, filament by colour and finished or failed prints by week, month and year.
 - **A printer card.** Your printer drawn with its AMS and the spools in their colours, the model filling up as it prints, and lines to the nozzle, chamber and bed temperatures. All Bambu Lab models from the A1 mini to the H3C. If your printer accepts commands from Home Assistant, it also has pause, stop, speed and temperatures. See [Printer card](#printer-card).
 - **A stock card.** The spool shelf on its own, to put beside the printer card or on another dashboard. See [Stock card](#stock-card).
 - **Your own ratings.** Give a filament 1 to 5 stars, rate its colour, surface, adhesion and stringing, add a note, and see on the shopping list whether you would buy it again. See [Filament ratings](#filament-ratings).
+- **Several build plates.** Each has its own name, print hours and cleaning reminder, and you choose which one is in the printer.
+- **Humidity per AMS.** Each AMS can have its own sensor and limit, with its own notification.
 - **Same filters on every screen, and a shelf to hang on the wall** (both off by default). The shelf filters can be shared by all devices and set from automations, and the shelf can be shown without any buttons. See [Same filters on every screen](#same-filters-on-every-screen).
 
 ## New in 1.10.0
@@ -296,7 +299,7 @@ The gallery of prints:
 
 **Filament** in the sidebar has four tabs. Nothing needs to be added to a dashboard.
 
-- **Printer**: the [printer card](#printer-card) and the print history under it.
+- **Printer**: the [printer card](#printer-card). Under it is the model that is being printed, filling up with the percentage, or the camera of the printer: switch with *Model* and *Camera* (the picture is refreshed every 10 seconds while you look at it, a tap opens the live view; the switch is there only when ha-bambulab has a camera of your printer). Beside it is every filament of the print with the grams used so far, the grams it needs and what will be left on the spool. When nothing prints, the last print is shown with its spools, time and cost, and *Edit* corrects it. *All prints* opens the whole history, which is also in the **☰** menu.
 - **Stock**: the [stock card](#stock-card).
 - **Charts**: for a week, a month, a year or all time the costs (filament and electricity), the filament by colour and the finished, failed and cancelled prints; under them the split by material, brand, colour or printer and the most expensive prints. Tap a column to open its period.
 - **Shopping list**: what to buy and what is on the way.
