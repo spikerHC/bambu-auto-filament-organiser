@@ -850,6 +850,44 @@
         }
       }
     },
+    "rate_filament": {
+      "name": "Valora el filament",
+      "description": "La teva valoració d'un filament. Va lligada a la marca, el tipus i el color, de manera que totes les seves bobines la comparteixen.",
+      "fields": {
+        "spool": {
+          "name": "Bobina",
+          "description": "Id o codi de qualsevol bobina d'aquest filament."
+        },
+        "stars": {
+          "name": "General",
+          "description": "D'1 a 5 estrelles. 0 les treu."
+        },
+        "color": {
+          "name": "Uniformitat del color",
+          "description": "D'1 a 5 estrelles. 0 les treu."
+        },
+        "surface": {
+          "name": "Qualitat de la superfície",
+          "description": "D'1 a 5 estrelles. 0 les treu."
+        },
+        "bed": {
+          "name": "Adherència al llit",
+          "description": "D'1 a 5 estrelles. 0 les treu."
+        },
+        "strings": {
+          "name": "Sense fils",
+          "description": "D'1 a 5 estrelles; 5 vol dir cap fil. 0 les treu."
+        },
+        "again": {
+          "name": "Tornar a comprar",
+          "description": "Activat: el tornaries a comprar. Desactivat: no."
+        },
+        "note": {
+          "name": "Nota",
+          "description": "La teva nota, fins a 500 caràcters."
+        }
+      }
+    },
     "backup": {
       "name": "Còpia de seguretat",
       "description": "Retorna tot l'inventari com a còpia de seguretat (bobines, marques, materials, plantilles, ranures, impressions, estadístiques mensuals) o el desa en un fitxer.",

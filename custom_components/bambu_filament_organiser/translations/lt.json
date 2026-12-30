@@ -850,6 +850,44 @@
         }
       }
     },
+    "rate_filament": {
+      "name": "Įvertinti giją",
+      "description": "Jūsų pačių gijos įvertinimas. Jis priklauso prekės ženklui, tipui ir spalvai, todėl yra bendras visoms tos gijos ritėms.",
+      "fields": {
+        "spool": {
+          "name": "Ritė",
+          "description": "Bet kurios šios gijos ritės id arba kodas."
+        },
+        "stars": {
+          "name": "Bendras įvertinimas",
+          "description": "Nuo 1 iki 5 žvaigždučių. 0 jas pašalina."
+        },
+        "color": {
+          "name": "Spalvos pastovumas",
+          "description": "Nuo 1 iki 5 žvaigždučių. 0 jas pašalina."
+        },
+        "surface": {
+          "name": "Paviršiaus kokybė",
+          "description": "Nuo 1 iki 5 žvaigždučių. 0 jas pašalina."
+        },
+        "bed": {
+          "name": "Sukibimas su pagrindu",
+          "description": "Nuo 1 iki 5 žvaigždučių. 0 jas pašalina."
+        },
+        "strings": {
+          "name": "Be siūlų",
+          "description": "Nuo 1 iki 5 žvaigždučių, 5 reiškia, kad siūlų visai nėra. 0 jas pašalina."
+        },
+        "again": {
+          "name": "Pirkti vėl",
+          "description": "Įjungta: pirktumėte vėl. Išjungta: nepirktumėte."
+        },
+        "note": {
+          "name": "Pastaba",
+          "description": "Jūsų pastaba, iki 500 simbolių."
+        }
+      }
+    },
     "backup": {
       "name": "Atsarginė kopija",
       "description": "Grąžina visas atsargas kaip atsarginę kopiją (ritės, prekės ženklai, medžiagos, šablonai, lizdai, spaudiniai, mėnesio statistika) arba išsaugo ją faile.",

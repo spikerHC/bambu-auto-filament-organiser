@@ -850,6 +850,44 @@
         }
       }
     },
+    "rate_filament": {
+      "name": "Évaluer un filament",
+      "description": "Votre propre évaluation d'un filament. Elle est liée à la marque, au type et à la couleur : toutes ses bobines la partagent.",
+      "fields": {
+        "spool": {
+          "name": "Bobine",
+          "description": "Id ou code d'une bobine quelconque de ce filament."
+        },
+        "stars": {
+          "name": "Note globale",
+          "description": "1 à 5 étoiles. 0 les retire."
+        },
+        "color": {
+          "name": "Constance de la couleur",
+          "description": "1 à 5 étoiles. 0 les retire."
+        },
+        "surface": {
+          "name": "Qualité de surface",
+          "description": "1 à 5 étoiles. 0 les retire."
+        },
+        "bed": {
+          "name": "Adhérence au plateau",
+          "description": "1 à 5 étoiles. 0 les retire."
+        },
+        "strings": {
+          "name": "Pas de stringing",
+          "description": "1 à 5 étoiles, 5 signifie aucun fil. 0 les retire."
+        },
+        "again": {
+          "name": "Racheter",
+          "description": "Activé : vous le rachèteriez. Désactivé : non."
+        },
+        "note": {
+          "name": "Note",
+          "description": "Votre note personnelle, 500 caractères au maximum."
+        }
+      }
+    },
     "backup": {
       "name": "Sauvegarde",
       "description": "Renvoie tout l'inventaire comme sauvegarde (bobines, marques, matériaux, modèles, emplacements, impressions, statistiques mensuelles) ou l'enregistre dans un fichier.",

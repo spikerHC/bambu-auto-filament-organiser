@@ -850,6 +850,44 @@
         }
       }
     },
+    "rate_filament": {
+      "name": "Ocijeni filament",
+      "description": "Vaša vlastita ocjena filamenta. Vezana je uz marku, vrstu i boju pa je dijele svi njegovi koluti.",
+      "fields": {
+        "spool": {
+          "name": "Kolut",
+          "description": "Id ili kod bilo kojeg koluta tog filamenta."
+        },
+        "stars": {
+          "name": "Ukupna ocjena",
+          "description": "1 do 5 zvjezdica. 0 ih uklanja."
+        },
+        "color": {
+          "name": "Ujednačenost boje",
+          "description": "1 do 5 zvjezdica. 0 ih uklanja."
+        },
+        "surface": {
+          "name": "Kvaliteta površine",
+          "description": "1 do 5 zvjezdica. 0 ih uklanja."
+        },
+        "bed": {
+          "name": "Prianjanje na podlogu",
+          "description": "1 do 5 zvjezdica. 0 ih uklanja."
+        },
+        "strings": {
+          "name": "Bez končanja",
+          "description": "1 do 5 zvjezdica, 5 znači da uopće nema niti. 0 ih uklanja."
+        },
+        "again": {
+          "name": "Kupiti ponovno",
+          "description": "Uključeno: kupili biste ga ponovno. Isključeno: ne biste."
+        },
+        "note": {
+          "name": "Bilješka",
+          "description": "Vaša bilješka, do 500 znakova."
+        }
+      }
+    },
     "backup": {
       "name": "Sigurnosna kopija",
       "description": "Vraća cijelu zalihu kao sigurnosnu kopiju (koluti, marke, materijali, predlošci, utori, ispisi, mjesečna statistika) ili je sprema u datoteku.",

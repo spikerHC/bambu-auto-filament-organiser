@@ -326,6 +326,154 @@ const L = {
   th: {title:"Filament Organiser", chamber:"ห้องพิมพ์", nozzleL:"หัวฉีดซ้าย", nozzleR:"หัวฉีดขวา", speedL:"ความเร็ว", fanL:"พัดลม", lightL:"ไฟเครื่องพิมพ์", pauseP:"หยุดชั่วคราว", resumeP:"พิมพ์ต่อ", stopP:"หยุด", stopAsk:"หยุดงานพิมพ์หรือไม่ หลังจากนั้นจะพิมพ์ต่อไม่ได้", stopYes:"หยุดงานพิมพ์", stopNo:"พิมพ์ต่อไป", setT:"ตั้งค่า", lowerT:"ลด", higherT:"เพิ่ม", spoolIn:"ม้วนในช่อง", spoolMore:"รายละเอียดม้วน", modelL:"รูปเครื่องพิมพ์", modelAuto:"ตามเครื่องพิมพ์ที่เชื่อมต่อ", stockT:"คลัง", lookL:"รูปลักษณ์", lookUser:"ตามที่ผู้ใช้แต่ละคนเลือก", lookNew:"ใหม่", lookClassic:"คลาสสิก", lookMenu:"รูปลักษณ์คลาสสิก", lookTry:"ลองรูปลักษณ์ใหม่", miniOpen:"เปิด Filament Organiser", gallery:"แกลเลอรี", galleryEmpty:"รูปโมเดลจะแสดงที่นี่ตั้งแต่การพิมพ์ครั้งถัดไป", ready:"เครื่องพิมพ์พร้อมแล้ว", onSpool:"บนม้วนมี {g} เหลือ {r} หลังพิมพ์เสร็จ", lowOnly:"แสดงเฉพาะรายการเหล่านี้", showAll:"แสดงทั้งหมด", fnAll:"ฟังก์ชันทั้งหมด", camera:"กล้อง", impExp:"นำเข้าและส่งออก", modelPic:"ตัวอย่างงานพิมพ์ เสร็จแล้ว {p} %", grams_missing:"ไม่มีจำนวนกรัม", from_file:"อ่านกรัมจากไฟล์", plate:"เพลต", maint:"บำรุงรักษา", maintT:"การบำรุงรักษาเครื่องพิมพ์", maintHint:"ชั่วโมงการพิมพ์รวมจากงานพิมพ์ที่บันทึกไว้ที่นี่ เมื่องานถึงกำหนด คุณจะได้รับการแจ้งเตือน แตะเสร็จแล้วหลังจากทำเสร็จ", maintKind:{plate:"ทำความสะอาดแผ่นพิมพ์", lube:"หล่อลื่นแกนและสกรูนำ", nozzle:"ตรวจหรือเปลี่ยนหัวฉีด"}, maintDue:"ถึงกำหนด", maintLeft:"เหลืออีก {h} ชม.", maintEvery:"ทุก {h} ชม.", maintLast:"ทำล่าสุด {d}", maintNever:"ยังไม่เคยทำ", maintDone:"เสร็จแล้ว", maintAdd:"เพิ่มงาน", maintName:"ชื่องาน", hoursL:"ชั่วโมงการพิมพ์", remove:"ลบ", intervalH:"ช่วงเวลา (ชม.)", projects:"โปรเจกต์", projectsT:"โปรเจกต์", projNew:"โปรเจกต์ใหม่", projName:"ชื่อโปรเจกต์", customer:"ลูกค้า", pieces:"จำนวนชิ้น", extraCost:"ค่าใช้จ่ายอื่น (บรรจุภัณฑ์ ค่าแรง…)", margin:"กำไรส่วนเพิ่ม (%)", note:"หมายเหตุ", closedL:"โปรเจกต์ปิดแล้ว", activeProj:"งานพิมพ์ใหม่ไปที่", noneL:"— ไม่มี —", projCost:"เส้นพลาสติกและพลังงาน", projTotal:"ต้นทุนรวม", projPrice:"ราคาขาย", projPiece:"ต่อชิ้น", projProfit:"กำไร", projEmpty:"ยังไม่มีโปรเจกต์ สร้างหนึ่งโปรเจกต์เพื่อจัดกลุ่มงานพิมพ์และดูว่าควรคิดราคาเท่าไร", project:"โปรเจกต์", projConfirm:"แตะอีกครั้งเพื่อลบ", prices:"/กก.", pricesT:"ราคาต่อกก.", pricesHint:"คำนวณจากราคาม้วนและน้ำหนักสุทธิ รวมม้วนเปล่าที่คุณซื้อไว้ก่อนหน้านี้", byBrandType:"ตามยี่ห้อและชนิด", perKg:"/กก.", pricesEmpty:"ยังไม่มีม้วนไหนที่มีราคา", check:"ตรวจสต็อก", checkT:"ตรวจสต็อก", checkHint:"ม้วนเหล่านี้ไม่ได้ชั่งมานานแล้ว ชั่งแต่ละม้วนพร้อมแกนบนเครื่องชั่ง หรือยืนยันว่าน้ำหนักยังถูกต้อง", checkAgo:"ชั่งเมื่อ {n} วันที่แล้ว", checkNever:"ไม่เคยชั่ง", checkOk:"ยังถูกต้อง", checkEmpty:"ม้วนทั้งหมดถูกชั่งภายใน {days} วันที่ผ่านมา", report:"รายงาน", reportT:"รายงานรายเดือน", csv:"ดาวน์โหลด CSV", pdf:"PDF / พิมพ์", reportHint:"งานพิมพ์และต้นทุนของเดือนสำหรับการทำบัญชีของคุณ PDF จะเปิดหน้าต่างพิมพ์: เลือกบันทึกเป็น PDF", reportTotal:"รวม", dateL:"วันที่", gramsL:"กรัม", hoursH:"ชั่วโมง", pausedHint:"งานพิมพ์หยุดชั่วคราว เวลาที่เหลือจะหยุดจนกว่าจะพิมพ์ต่อ", failedHint:"งานพิมพ์ล้มเหลว ตรวจเครื่องพิมพ์", printSuggest:"สำหรับกรัมที่ไม่มีม้วน จะแนะนำม้วนที่อยู่ในช่องตอนนี้ ตรวจก่อนบันทึก", fmEmpty:"คุณบันทึกม้วนใน Bambu Handy หรือ Bambu Studio หรือไม่? นำเข้าจาก Filament Manager", noSpoolG:"{g} g ไม่มีม้วน · กำหนด", pcL:"สีความคืบหน้า", pcMode:{accent:"สีเน้น (ค่าเริ่มต้น)", fixed:"สีเดียว", thresholds:"ตามความคืบหน้า"}, colorL:"สี", stepFrom:"ขั้น {n}: จาก %", stepColor:"ขั้น {n}: สี", smooth:"เปลี่ยนสีอย่างนุ่มนวล", acL:"กรอบม้วนที่กำลังพิมพ์", acMode:{accent:"สีเน้น (ค่าเริ่มต้น)", filament:"สีฟิลาเมนต์", custom:"สีของตนเอง"}, backup:"สำรองข้อมูล", bkTitle:"สำรองและกู้คืน", bkHint:"ข้อมูลสำรองมีคลังทั้งหมด: ม้วน ยี่ห้อ วัสดุ เทมเพลต และสำหรับแต่ละเครื่องพิมพ์ ช่อง งานพิมพ์ และสถิติรายเดือน ทุกคืนจะบันทึกไฟล์สำรองไปที่ {dir} ด้วย (เก็บ 7 ไฟล์ล่าสุด) และการสำรองของ Home Assistant ก็มีคลังด้วย", bkDownload:"ดาวน์โหลดข้อมูลสำรอง", bkRestore:"กู้คืนจากข้อมูลสำรอง", bkFound:"ข้อมูลสำรองจาก {date}: {n} ม้วน {p} งานพิมพ์", bkWarn:"การกู้คืนจะแทนที่คลังปัจจุบัน สถานะปัจจุบันจะถูกบันทึกก่อน คุณจึงย้อนกลับได้", bkGo:"กู้คืน", bkDone:"กู้คืน {n} ม้วนแล้ว สถานะก่อนหน้าบันทึกเป็น {file}", bkBad:"ไฟล์นี้ไม่ใช่ข้อมูลสำรองของการผสานรวมนี้", markOrdered:"ทำเครื่องหมายว่าสั่งแล้ว", ordered:"สั่งแล้ว {d}", kofi:"สนับสนุนบน Ko-fi", overview:"ภาพรวม", stock:"ในคลัง", lastPrint:"งานพิมพ์ล่าสุด", showMore:"แสดงเพิ่ม", showLess:"แสดงน้อยลง", lowSpools:"ม้วนใกล้หมด", templates:"เทมเพลต", fromTpl:"จากเทมเพลต", saveTpl:"บันทึกเป็นเทมเพลต", tplSaved:"บันทึกเทมเพลตแล้ว: {name}", tplName:"ชื่อเทมเพลต", tplHint:"เทมเพลตเก็บทุกอย่างของม้วนยกเว้นสี: ยี่ห้อ วัสดุ พื้นผิว น้ำหนักสุทธิ ราคา และน้ำหนักม้วนเปล่า บันทึกในรายละเอียดม้วน แล้วเลือกใน เพิ่มม้วน → จากเทมเพลต", noTpl:"ยังไม่มีเทมเพลต เปิดม้วนแล้วแตะ บันทึกเป็นเทมเพลต", byColor:"สี", leftPct:"เหลือ {p} %", cg:{white:"ขาว", grey:"เทา", black:"ดำ", beige:"เบจ", brown:"น้ำตาล", red:"แดง", orange:"ส้ม", yellow:"เหลือง", green:"เขียว", turquoise:"เขียวอมฟ้า", blue:"น้ำเงิน", purple:"ม่วง", pink:"ชมพู"}, printHint:"เลือกม้วนที่พิมพ์แต่ละส่วนจริงและแก้กรัมหากจำเป็น ม้วนจะได้คืนหรือเสียกรัม", edited:"แก้ไขแล้ว", stats:"สถิติ", allTime:"ทั้งหมด", dried:"อบแห้ง", driedToday:"วันนี้", dryDue:"ควรอบ", daysAgo:"{n} วันที่แล้ว", humidity:"ความชื้น", noData:"ไม่มีงานพิมพ์ในช่วงนี้", labels:"ฉลาก", labelsT:"พิมพ์ฉลาก", labelsHint:"ฉลากพร้อมรหัส QR สำหรับม้วนที่เลือก พิมพ์บนแผ่นเดียวแล้วตัด หรือทีละแผ่นบนเครื่องพิมพ์ฉลาก", sheet:"แผ่น A4 (3 × 8)", roll:"เครื่องพิมพ์ฉลาก (ทีละฉลาก)", selAll:"ทั้งหมด", selNone:"ไม่เลือก", third:"สีที่สาม", collapse:"ย่อ", fmSimilar:"มีม้วนที่คล้ายกันในคลัง", fmLinkTo:"เชื่อมโยงกับม้วนที่มีอยู่", fmAsNew:"เพิ่มเป็นม้วนใหม่", camBtn:"จากกล้อง", camHint:"ถือม้วนในแสงกลางวันโดยไม่ใช้แฟลช ให้ฟิลาเมนต์เต็มวงกลม แล้วแตะ จับภาพ ฟิลาเมนต์มันวาว ซิลค์ และใส เป็นเพียงค่าประมาณ", camNoLive:"กล้องสดต้องใช้ HTTPS (เช่น Nabu Casa) ถ่ายรูปแทน", camCapture:"จับภาพ", camPhoto:"ถ่ายรูป", camWhite:"ปรับเทียบบนกระดาษขาว", camReset:"รีเซ็ตการปรับเทียบ", camWhiteHint:"เล็งวงกลมไปที่กระดาษขาวในแสงเดียวกันแล้วแตะ จับภาพ หรือถ่ายรูป", camWhiteDone:"บันทึกสมดุลแสงขาวแล้ว ตอนนี้จับภาพฟิลาเมนต์", camUse:"ใช้สีนี้", printersL:"เครื่องพิมพ์", groupBy:"จัดกลุ่มตาม", byMat:"วัสดุ", byBrand:"ยี่ห้อ", byType:"ยี่ห้อ + ประเภท", allBrands:"ทุกยี่ห้อ", noBrand:"ไม่มียี่ห้อ", fm:"Bambu Filament Manager", fmHint:"ม้วนจาก Filament Manager ใน Bambu Handy หรือ Bambu Studio ไม่มีการเขียนทับในคลังของคุณ ม้วนที่มีอยู่คงน้ำหนักเดิม เลือกสิ่งที่จะเพิ่ม", fmNew:"ม้วนใหม่", fmSame:"อาจมีในคลังแล้ว", fmSameHint:"เลือกเพื่อเพิ่มเป็นม้วนอื่น หากไม่เลือก จะเชื่อมโยงกับม้วนของคุณเท่านั้น", fmLinked:"{n} ม้วนนำเข้าแล้วก่อนหน้านี้และถูกข้าม", fmDiff:"น้ำหนักต่างกัน คงน้ำหนักของคุณไว้", fmDone:"เพิ่ม {a} เชื่อมโยง {l}", fmUndo:"ยกเลิกการนำเข้าล่าสุด", fmUndone:"ลบ {r} ม้วน เก็บไว้ {k} ม้วนเพราะถูกใช้ระหว่างนั้น", fmNothing:"ไม่มีอะไรใหม่ให้นำเข้า", label:"QR / NFC", labelHint:"ติดฉลากบนม้วน สแกนรหัส QR ด้วยแอป Home Assistant หรือเขียนแท็ก {id} ลงสติกเกอร์ NFC หลังสแกน โทรศัพท์จะถามว่าใส่ม้วนในช่องใด", print:"พิมพ์", copyTag:"คัดลอกแท็ก", copied:"คัดลอกแล้ว", printer:"เครื่องพิมพ์", ams:"AMS และม้วนภายนอก", low:"ใกล้หมด", shelf:"ชั้นม้วน", history:"งานพิมพ์", code:"รหัสม้วน", add:"เพิ่มม้วน", edit:"แก้ไข", weigh:"ชั่ง", save:"บันทึก", cancel:"ยกเลิก", del:"ลบ", archive:"เก็บถาวร", close:"ปิด", search:"ค้นหาสี ยี่ห้อ รหัส…", none:"— ไม่มีม้วน —", reports:"ใน AMS", unknown:"AMS รายงาน {t} แต่ช่องไม่มีม้วนจากคลัง", changed:"AMS รายงานสีที่ต่างจาก {n} เปลี่ยนม้วนหรือไม่?", isIt:"นี่คือ {n} หรือไม่?", addAms:"ม้วนใหม่จาก AMS", empty:"ว่าง", showEmpty:"หมด", gross:"น้ำหนักบนตาชั่ง (g)", tare:"ม้วนเปล่า (g)", remember:"จำไว้สำหรับยี่ห้อ", result:"คงเหลือ", revert:"ยกเลิก", reverted:"ยกเลิกแล้ว", unassigned:"ไม่มีช่อง", printing:"กำลังพิมพ์", spools:"ม้วน", value:"มูลค่า", noSpools:"ยังไม่มีม้วน เพิ่มม้วนแรก", confirmDel:"ลบม้วนนี้ถาวรหรือไม่?", estimate:"ประมาณ", scaleHint:"วางม้วนบนตาชั่งแล้วพิมพ์น้ำหนัก ฟิลาเมนต์ที่เหลือคำนวณจากน้ำหนักม้วนเปล่า", byScale:"ตามน้ำหนัก เหลือ {r} ({g} − ม้วนเปล่า {t})", cost:"ค่าพิมพ์", lastCost:"ค่าพิมพ์งานล่าสุด", costMat:"ฟิลาเมนต์", costEnergy:"พลังงาน", measured:"วัดจริง", guessed:"ม้วนไม่มีราคา ใช้ค่าเฉลี่ย", brands:"ยี่ห้อ", newBrand:"+ ยี่ห้อใหม่…", brandName:"ชื่อยี่ห้อ", abbr:"ตัวย่อรหัส", abbrHint:"เพิ่มในรหัสม้วน เช่น A-BLA-{a}", brandsHint:"แตะยี่ห้อเพื่อเปลี่ยนตัวย่อหรือน้ำหนักม้วนเปล่า หรือพิมพ์ยี่ห้อใหม่", exportCsv:"ส่งออก CSV", importCsv:"นำเข้า CSV", importTitle:"นำเข้าม้วนจาก CSV", importHint:"ไฟล์ CSV ที่มีแถวหัว: code, brand, material, finish, color_name, color, net_g, remaining_g, tare_g, price, location, low_g, note ไฟล์จาก ส่งออก CSV ใช้ได้ทันที เซลล์ว่างจะคงค่าเดิม", importFound:"{n} ม้วนในไฟล์: ใหม่ {a} มีในคลังแล้ว {u}", updateExisting:"อัปเดตม้วนที่มีในคลังแล้ว", doImport:"นำเข้า", importDone:"เพิ่ม {a} อัปเดต {u} ข้าม {s}", importRow:"แถว {r}: {e}", importNone:"ไม่พบม้วนในไฟล์", month:"เดือนนี้", printsN:"งานพิมพ์", tareSrc:{spool:"ชั่งสำหรับม้วนนี้", brand:"ชั่งสำหรับยี่ห้อ", web:"ค่าที่ทราบของยี่ห้อ (±10 g)", generic:"ค่าประมาณทั่วไป"}, all:"ทั้งหมด", slot:"ช่อง", nothing:"ยังไม่มีงานพิมพ์", ext:"ภายนอก", hideExt:"ซ่อนม้วนภายนอก", st:{running:"กำลังพิมพ์", pause:"หยุดชั่วคราว", prepare:"กำลังเตรียม", slicing:"กำลังสไลซ์", init:"กำลังเริ่ม", finish:"เสร็จสิ้น", failed:"ล้มเหลว", idle:"ว่าง", offline:"ออฟไลน์", unknown:"ไม่ทราบ"}, left:"เหลือ", doneAt:"เสร็จเวลา", perJob:"กรัมสำหรับงาน", needs:"ยังต้องใช้", nozzle:"หัวฉีด", bed:"ฐานพิมพ์", target:"เป้าหมาย", layer:"ชั้น", notEnough:"ไม่พอ: ขาดประมาณ {g} g", camLive:"กล้องเครื่องพิมพ์ เปิดดูภาพสด", subSpool:"ม้วนอื่นมีพอ: {spool}", feeds:"ป้อน {s}", materials:"วัสดุ", newMaterial:"+ วัสดุใหม่", matName:"ชื่อวัสดุ", codeStart:"จุดเริ่มต้นรหัส", codeStartHint:"รหัสของวัสดุนี้เริ่มด้วย {p} เช่น {p}-BLA-BL", matsHint:"วัสดุในตัวและวัสดุของตนเอง คลิกวัสดุของตนเองเพื่อเปลี่ยนจุดเริ่มต้นรหัส", removeMat:"ลบ", grp:{basic:"ใช้ทั่วไป", tech:"วิศวกรรม (เครื่องพิมพ์แบบปิด)", hot:"อุณหภูมิสูง", support:"ซัพพอร์ต", own:"ของตนเอง", other:"อื่นๆ"}, need:{enclosure:"ดีที่สุดในเครื่องพิมพ์แบบปิด", hardened:"หัวฉีดชุบแข็ง", dry:"อบก่อนพิมพ์", hot:"ต้องใช้เครื่องพิมพ์อุณหภูมิสูง"}, scheme:"ชุดสี", schemes:{default:"Home Assistant", bambu:"Bambu มืด", bambu_light:"Bambu สว่าง"}, sectionsL:"ส่วน", cardTitle:"ชื่อเรื่อง", bySlot:"ตามช่อง · บนม้วน / ยังต้องใช้", codePh:"รหัสม้วน เช่น A-BLA-BL-2", codeHint:"พิมพ์รหัสจากฉลากม้วนเพื่อค้นหาและใส่ในช่อง", notFound:"ไม่มีม้วน {c} ในคลัง", newWithCode:"เพิ่มม้วนใหม่ {c}", toSlot:"ไปที่ช่อง", inSlot:"ใน {s}", allAbove:"ทุกสีมากกว่า {g}", spool1:"ม้วน", spoolsN:"ม้วน", fromAms:"โหลดจาก AMS", statWeek:"สัปดาห์", statMonth:"เดือน", statYear:"ปี", costTotal:"ค่าใช้จ่าย", grams:"เส้นพลาสติกที่ใช้", successRate:"อัตราสำเร็จ", failedN:"ล้มเหลว", cancelledN:"ยกเลิกแล้ว", wasted:"สูญเปล่า", wasteRow:"สูญเปล่า {g}", topPrints:"งานพิมพ์ที่แพงที่สุด", weekNote:"รายสัปดาห์คำนวณจากรายการงานพิมพ์", cancelled:"ยกเลิกแล้ว", resultP:"ผลลัพธ์"},
 };
 
+// ---------------------------------------------------------------- filament ratings (shared with card-classic.js and shopping.js)
+// the texts of the rating, one line per language
+const RATE_L = {
+  en: {rating:"Rating", none:"Not rated", applies:"Applies to every spool of {n}, including ones you buy later.", more:"Details and note", color:"Colour consistency", surface:"Surface quality", bed:"Bed adhesion", strings:"No stringing", again:"Would you buy it again?", yes:"Yes", no:"No", note:"Note", notePh:"e.g. print at 215 °C", nOf5:"{n} of 5", would:"would buy again", wouldNot:"would not buy again"},
+  sk: {rating:"Hodnotenie", none:"Bez hodnotenia", applies:"Platí pre každú cievku {n}, aj pre tie, ktoré kúpiš neskôr.", more:"Podrobnosti a poznámka", color:"Stálosť farby", surface:"Kvalita povrchu", bed:"Priľnavosť k podložke", strings:"Bez stringovania", again:"Kúpiť ho znova?", yes:"Áno", no:"Nie", note:"Poznámka", notePh:"napr. tlačiť na 215 °C", nOf5:"{n} z 5", would:"kúpiť znova", wouldNot:"znova nekupovať"},
+  cs: {rating:"Hodnocení", none:"Bez hodnocení", applies:"Platí pro každou cívku {n}, i pro ty, které koupíte později.", more:"Podrobnosti a poznámka", color:"Stálost barvy", surface:"Kvalita povrchu", bed:"Přilnavost k podložce", strings:"Bez stringování", again:"Koupit ho znovu?", yes:"Ano", no:"Ne", note:"Poznámka", notePh:"např. tisknout na 215 °C", nOf5:"{n} z 5", would:"koupit znovu", wouldNot:"znovu nekupovat"},
+  de: {rating:"Bewertung", none:"Nicht bewertet", applies:"Gilt für jede Spule von {n}, auch für später gekaufte.", more:"Details und Notiz", color:"Farbkonstanz", surface:"Oberflächenqualität", bed:"Betthaftung", strings:"Kein Stringing", again:"Wieder kaufen?", yes:"Ja", no:"Nein", note:"Notiz", notePh:"z. B. mit 215 °C drucken", nOf5:"{n} von 5", would:"wieder kaufen", wouldNot:"nicht wieder kaufen"},
+  fr: {rating:"Évaluation", none:"Pas évalué", applies:"S'applique à toutes les bobines de {n}, y compris celles achetées plus tard.", more:"Détails et note", color:"Constance de la couleur", surface:"Qualité de surface", bed:"Adhérence au plateau", strings:"Pas de stringing", again:"Le racheter ?", yes:"Oui", no:"Non", note:"Note", notePh:"p. ex. imprimer à 215 °C", nOf5:"{n} sur 5", would:"à racheter", wouldNot:"à ne pas racheter"},
+  pl: {rating:"Ocena", none:"Bez oceny", applies:"Dotyczy każdej szpuli {n}, także kupionych później.", more:"Szczegóły i notatka", color:"Powtarzalność koloru", surface:"Jakość powierzchni", bed:"Przyczepność do stołu", strings:"Brak nitkowania", again:"Kupić go ponownie?", yes:"Tak", no:"Nie", note:"Notatka", notePh:"np. drukować w 215 °C", nOf5:"{n} na 5", would:"kupić ponownie", wouldNot:"nie kupować ponownie"},
+  ru: {rating:"Оценка", none:"Без оценки", applies:"Действует для всех катушек {n}, включая купленные позже.", more:"Подробности и заметка", color:"Стабильность цвета", surface:"Качество поверхности", bed:"Адгезия к столу", strings:"Без паутины", again:"Купить ещё раз?", yes:"Да", no:"Нет", note:"Заметка", notePh:"напр. печатать при 215 °C", nOf5:"{n} из 5", would:"куплю ещё", wouldNot:"больше не куплю"},
+  es: {rating:"Valoración", none:"Sin valorar", applies:"Vale para todas las bobinas de {n}, también las que compres más adelante.", more:"Detalles y nota", color:"Uniformidad del color", surface:"Calidad de la superficie", bed:"Adherencia a la cama", strings:"Sin hilos", again:"¿Volverías a comprarlo?", yes:"Sí", no:"No", note:"Nota", notePh:"p. ej. imprimir a 215 °C", nOf5:"{n} de 5", would:"volvería a comprarlo", wouldNot:"no volvería a comprarlo"},
+  zh: {rating:"评价", none:"未评价", applies:"适用于 {n} 的所有料盘，包括以后购买的。", more:"详细评分和备注", color:"颜色稳定性", surface:"表面质量", bed:"热床附着力", strings:"无拉丝", again:"还会再买吗？", yes:"会", no:"不会", note:"备注", notePh:"例如：用 215 °C 打印", nOf5:"{n} 分（满分 5 分）", would:"会回购", wouldNot:"不会回购"},
+  ja: {rating:"評価", none:"未評価", applies:"{n} のすべてのスプールに適用されます。今後購入するものも含みます。", more:"詳細とメモ", color:"色の安定性", surface:"表面の品質", bed:"ベッドへの定着", strings:"糸引きの少なさ", again:"また買いますか？", yes:"はい", no:"いいえ", note:"メモ", notePh:"例：215 °C で印刷", nOf5:"5段階中{n}", would:"また買う", wouldNot:"もう買わない"},
+  it: {rating:"Valutazione", none:"Non valutato", applies:"Vale per tutte le bobine di {n}, anche quelle comprate in futuro.", more:"Dettagli e nota", color:"Costanza del colore", surface:"Qualità della superficie", bed:"Adesione al piatto", strings:"Niente stringing", again:"Lo ricompreresti?", yes:"Sì", no:"No", note:"Nota", notePh:"ad es. stampare a 215 °C", nOf5:"{n} su 5", would:"da ricomprare", wouldNot:"da non ricomprare"},
+  ro: {rating:"Evaluare", none:"Neevaluat", applies:"Se aplică tuturor bobinelor {n}, inclusiv celor cumpărate mai târziu.", more:"Detalii și notă", color:"Constanța culorii", surface:"Calitatea suprafeței", bed:"Aderența la pat", strings:"Fără fire (stringing)", again:"L-ați mai cumpăra?", yes:"Da", no:"Nu", note:"Notă", notePh:"de ex. imprimare la 215 °C", nOf5:"{n} din 5", would:"aș mai cumpăra", wouldNot:"nu aș mai cumpăra"},
+  pt: {rating:"Avaliação", none:"Sem avaliação", applies:"Aplica-se a todas as bobinas de {n}, incluindo as que comprar mais tarde.", more:"Detalhes e nota", color:"Consistência da cor", surface:"Qualidade da superfície", bed:"Aderência à placa", strings:"Sem fiapos", again:"Voltaria a comprá-lo?", yes:"Sim", no:"Não", note:"Nota", notePh:"p. ex. imprimir a 215 °C", nOf5:"{n} de 5", would:"voltaria a comprar", wouldNot:"não voltaria a comprar"},
+  "pt-BR": {rating:"Avaliação", none:"Sem avaliação", applies:"Vale para todos os carretéis de {n}, inclusive os que você comprar depois.", more:"Detalhes e observação", color:"Consistência da cor", surface:"Qualidade da superfície", bed:"Adesão à mesa", strings:"Sem fiapos", again:"Compraria de novo?", yes:"Sim", no:"Não", note:"Observação", notePh:"por ex. imprimir a 215 °C", nOf5:"{n} de 5", would:"compraria de novo", wouldNot:"não compraria de novo"},
+  nl: {rating:"Beoordeling", none:"Niet beoordeeld", applies:"Geldt voor elke spoel {n}, ook voor spoelen die je later koopt.", more:"Details en notitie", color:"Kleurconsistentie", surface:"Oppervlaktekwaliteit", bed:"Hechting op het bed", strings:"Geen stringing", again:"Zou je het opnieuw kopen?", yes:"Ja", no:"Nee", note:"Notitie", notePh:"bijv. printen op 215 °C", nOf5:"{n} van 5", would:"opnieuw kopen", wouldNot:"niet meer kopen"},
+  sv: {rating:"Betyg", none:"Inget betyg", applies:"Gäller alla spolar av {n}, även sådana du köper senare.", more:"Detaljer och anteckning", color:"Jämn färg", surface:"Ytkvalitet", bed:"Vidhäftning mot bädden", strings:"Ingen trådning", again:"Skulle du köpa det igen?", yes:"Ja", no:"Nej", note:"Anteckning", notePh:"t.ex. skriv ut på 215 °C", nOf5:"{n} av 5", would:"köper gärna igen", wouldNot:"köper inte igen"},
+  da: {rating:"Bedømmelse", none:"Ikke bedømt", applies:"Gælder for alle spoler med {n}, også dem du køber senere.", more:"Detaljer og note", color:"Ensartet farve", surface:"Overfladekvalitet", bed:"Vedhæftning til pladen", strings:"Ingen tråde", again:"Ville du købe det igen?", yes:"Ja", no:"Nej", note:"Note", notePh:"f.eks. print ved 215 °C", nOf5:"{n} af 5", would:"køber gerne igen", wouldNot:"køber ikke igen"},
+  nb: {rating:"Vurdering", none:"Ikke vurdert", applies:"Gjelder alle spoler med {n}, også dem du kjøper senere.", more:"Detaljer og notat", color:"Jevn farge", surface:"Overflatekvalitet", bed:"Heft til platen", strings:"Ingen tråder", again:"Ville du kjøpt det igjen?", yes:"Ja", no:"Nei", note:"Notat", notePh:"f.eks. skriv ut på 215 °C", nOf5:"{n} av 5", would:"kjøper gjerne igjen", wouldNot:"kjøper ikke igjen"},
+  fi: {rating:"Arvio", none:"Ei arvioitu", applies:"Koskee jokaista tämän filamentin kelaa ({n}), myös myöhemmin ostettuja.", more:"Tarkemmat tiedot ja muistiinpano", color:"Värin tasalaatuisuus", surface:"Pinnan laatu", bed:"Tarttuvuus alustaan", strings:"Ei lankoja", again:"Ostaisitko uudelleen?", yes:"Kyllä", no:"Ei", note:"Muistiinpano", notePh:"esim. tulosta 215 °C:ssa", nOf5:"{n}/5", would:"ostaisin uudelleen", wouldNot:"en ostaisi uudelleen"},
+  is: {rating:"Einkunn", none:"Engin einkunn", applies:"Gildir um öll kefli af {n}, líka þau sem þú kaupir síðar.", more:"Nánar og athugasemd", color:"Stöðugleiki litar", surface:"Gæði yfirborðs", bed:"Viðloðun við prentflötinn", strings:"Engir þræðir", again:"Myndirðu kaupa það aftur?", yes:"Já", no:"Nei", note:"Athugasemd", notePh:"t.d. prenta við 215 °C", nOf5:"{n} af 5", would:"myndi kaupa aftur", wouldNot:"myndi ekki kaupa aftur"},
+  uk: {rating:"Оцінка", none:"Без оцінки", applies:"Діє для всіх котушок {n}, зокрема куплених пізніше.", more:"Подробиці та нотатка", color:"Стабільність кольору", surface:"Якість поверхні", bed:"Адгезія до столу", strings:"Без павутиння", again:"Купити ще раз?", yes:"Так", no:"Ні", note:"Нотатка", notePh:"напр. друкувати за 215 °C", nOf5:"{n} з 5", would:"куплю ще", wouldNot:"більше не куплю"},
+  hu: {rating:"Értékelés", none:"Nincs értékelve", applies:"A(z) {n} minden orsójára érvényes, a később vásároltakra is.", more:"Részletek és megjegyzés", color:"Színállandóság", surface:"Felületminőség", bed:"Tapadás az asztalhoz", strings:"Nincs szálazás", again:"Megvenné újra?", yes:"Igen", no:"Nem", note:"Megjegyzés", notePh:"pl. nyomtatás 215 °C-on", nOf5:"5-ből {n}", would:"újra megvenném", wouldNot:"nem venném meg újra"},
+  ko: {rating:"평가", none:"평가 없음", applies:"{n}의 모든 스풀에 적용되며, 나중에 구입하는 스풀도 포함됩니다.", more:"세부 평가 및 메모", color:"색상 균일성", surface:"표면 품질", bed:"베드 접착력", strings:"스트링 없음", again:"다시 구매하시겠어요?", yes:"예", no:"아니요", note:"메모", notePh:"예: 215 °C로 출력", nOf5:"5점 중 {n}점", would:"재구매 의사 있음", wouldNot:"재구매 의사 없음"},
+  "zh-Hant": {rating:"評價", none:"尚未評價", applies:"適用於 {n} 的所有料盤，包括日後購買的。", more:"詳細評分與備註", color:"顏色穩定性", surface:"表面品質", bed:"熱床附著力", strings:"無拉絲", again:"還會再買嗎？", yes:"會", no:"不會", note:"備註", notePh:"例如：用 215 °C 列印", nOf5:"{n} 分（滿分 5 分）", would:"會回購", wouldNot:"不會回購"},
+  tr: {rating:"Değerlendirme", none:"Değerlendirilmedi", applies:"Sonradan alacaklarınız dahil tüm {n} makaraları için geçerlidir.", more:"Ayrıntılar ve not", color:"Renk tutarlılığı", surface:"Yüzey kalitesi", bed:"Tablaya yapışma", strings:"İplenme yok", again:"Tekrar alır mıydınız?", yes:"Evet", no:"Hayır", note:"Not", notePh:"ör. 215 °C'de bas", nOf5:"5 üzerinden {n}", would:"tekrar alırım", wouldNot:"tekrar almam"},
+  hr: {rating:"Ocjena", none:"Nije ocijenjeno", applies:"Vrijedi za svaki kolut {n}, i za one koje kupite kasnije.", more:"Pojedinosti i bilješka", color:"Ujednačenost boje", surface:"Kvaliteta površine", bed:"Prianjanje na podlogu", strings:"Bez končanja", again:"Kupiti ga ponovno?", yes:"Da", no:"Ne", note:"Bilješka", notePh:"npr. ispis na 215 °C", nOf5:"{n} od 5", would:"kupiti ponovno", wouldNot:"ne kupovati ponovno"},
+  sl: {rating:"Ocena", none:"Brez ocene", applies:"Velja za vsako tuljavo {n}, tudi za tiste, ki jih kupite pozneje.", more:"Podrobnosti in opomba", color:"Enakomernost barve", surface:"Kakovost površine", bed:"Oprijem na ploščo", strings:"Brez nitk", again:"Bi ga kupili znova?", yes:"Da", no:"Ne", note:"Opomba", notePh:"npr. tiskati pri 215 °C", nOf5:"{n} od 5", would:"kupiti znova", wouldNot:"ne kupiti znova"},
+  sr: {rating:"Оцена", none:"Без оцене", applies:"Важи за сваки калем {n}, и за оне које купите касније.", more:"Детаљи и белешка", color:"Уједначеност боје", surface:"Квалитет површине", bed:"Пријањање за подлогу", strings:"Без нити", again:"Купити га поново?", yes:"Да", no:"Не", note:"Белешка", notePh:"нпр. штампати на 215 °C", nOf5:"{n} од 5", would:"купити поново", wouldNot:"не куповати поново"},
+  "sr-Latn": {rating:"Ocena", none:"Bez ocene", applies:"Važi za svaki kalem {n}, i za one koje kupite kasnije.", more:"Detalji i beleška", color:"Ujednačenost boje", surface:"Kvalitet površine", bed:"Prijanjanje za podlogu", strings:"Bez niti", again:"Kupiti ga ponovo?", yes:"Da", no:"Ne", note:"Beleška", notePh:"npr. štampati na 215 °C", nOf5:"{n} od 5", would:"kupiti ponovo", wouldNot:"ne kupovati ponovo"},
+  bg: {rating:"Оценка", none:"Без оценка", applies:"Важи за всяка макара {n}, включително купените по-късно.", more:"Подробности и бележка", color:"Постоянство на цвета", surface:"Качество на повърхността", bed:"Адхезия към платформата", strings:"Без нишки", again:"Бихте ли го купили отново?", yes:"Да", no:"Не", note:"Бележка", notePh:"напр. печат на 215 °C", nOf5:"{n} от 5", would:"ще купя пак", wouldNot:"няма да купя пак"},
+  el: {rating:"Αξιολόγηση", none:"Χωρίς αξιολόγηση", applies:"Ισχύει για κάθε καρούλι {n}, και για όσα αγοράσετε αργότερα.", more:"Λεπτομέρειες και σημείωση", color:"Σταθερότητα χρώματος", surface:"Ποιότητα επιφάνειας", bed:"Πρόσφυση στην πλάκα", strings:"Χωρίς τριχίδια", again:"Θα το αγοράζατε ξανά;", yes:"Ναι", no:"Όχι", note:"Σημείωση", notePh:"π.χ. εκτύπωση στους 215 °C", nOf5:"{n} από 5", would:"θα το ξαναέπαιρνα", wouldNot:"δεν θα το ξαναέπαιρνα"},
+  lt: {rating:"Įvertinimas", none:"Neįvertinta", applies:"Galioja visoms {n} ritėms, taip pat ir įsigytoms vėliau.", more:"Išsamiau ir pastaba", color:"Spalvos pastovumas", surface:"Paviršiaus kokybė", bed:"Sukibimas su pagrindu", strings:"Be siūlų", again:"Ar pirktumėte vėl?", yes:"Taip", no:"Ne", note:"Pastaba", notePh:"pvz., spausdinti 215 °C temperatūroje", nOf5:"{n} iš 5", would:"pirkčiau vėl", wouldNot:"nebepirkčiau"},
+  lv: {rating:"Vērtējums", none:"Nav novērtēts", applies:"Attiecas uz visām {n} spolēm, arī vēlāk pirktajām.", more:"Sīkāk un piezīme", color:"Krāsas vienmērīgums", surface:"Virsmas kvalitāte", bed:"Saķere ar pamatni", strings:"Bez diedziņiem", again:"Vai pirktu vēlreiz?", yes:"Jā", no:"Nē", note:"Piezīme", notePh:"piem., drukāt 215 °C", nOf5:"{n} no 5", would:"pirktu vēlreiz", wouldNot:"vairs nepirktu"},
+  et: {rating:"Hinnang", none:"Hindamata", applies:"Kehtib kõigile {n} poolidele, ka hiljem ostetutele.", more:"Üksikasjad ja märkus", color:"Värvi ühtlus", surface:"Pinna kvaliteet", bed:"Nakkumine alusega", strings:"Ei tõmba niite", again:"Kas ostaksid uuesti?", yes:"Jah", no:"Ei", note:"Märkus", notePh:"nt prindi 215 °C juures", nOf5:"{n} 5-st", would:"ostaksin uuesti", wouldNot:"uuesti ei ostaks"},
+  ca: {rating:"Valoració", none:"Sense valorar", applies:"S'aplica a totes les bobines de {n}, també les que compris més endavant.", more:"Detalls i nota", color:"Uniformitat del color", surface:"Qualitat de la superfície", bed:"Adherència al llit", strings:"Sense fils", again:"El tornaries a comprar?", yes:"Sí", no:"No", note:"Nota", notePh:"p. ex. imprimir a 215 °C", nOf5:"{n} de 5", would:"el tornaria a comprar", wouldNot:"no el tornaria a comprar"},
+  vi: {rating:"Đánh giá", none:"Chưa đánh giá", applies:"Áp dụng cho mọi cuộn {n}, kể cả cuộn bạn mua sau này.", more:"Chi tiết và ghi chú", color:"Độ ổn định màu", surface:"Chất lượng bề mặt", bed:"Độ bám bàn in", strings:"Không kéo tơ", again:"Bạn có mua lại không?", yes:"Có", no:"Không", note:"Ghi chú", notePh:"ví dụ: in ở 215 °C", nOf5:"{n} trên 5", would:"sẽ mua lại", wouldNot:"sẽ không mua lại"},
+  id: {rating:"Penilaian", none:"Belum dinilai", applies:"Berlaku untuk setiap spool {n}, termasuk yang Anda beli nanti.", more:"Rincian dan catatan", color:"Konsistensi warna", surface:"Kualitas permukaan", bed:"Daya rekat ke bed", strings:"Tanpa stringing", again:"Mau membelinya lagi?", yes:"Ya", no:"Tidak", note:"Catatan", notePh:"mis. cetak pada 215 °C", nOf5:"{n} dari 5", would:"akan beli lagi", wouldNot:"tidak akan beli lagi"},
+  th: {rating:"คะแนน", none:"ยังไม่ได้ให้คะแนน", applies:"ใช้กับทุกม้วนของ {n} รวมถึงม้วนที่ซื้อภายหลัง", more:"รายละเอียดและบันทึก", color:"ความสม่ำเสมอของสี", surface:"คุณภาพพื้นผิว", bed:"การยึดเกาะฐานพิมพ์", strings:"ไม่ยืดเป็นใย", again:"จะซื้ออีกไหม", yes:"ซื้อ", no:"ไม่ซื้อ", note:"บันทึก", notePh:"เช่น พิมพ์ที่ 215 °C", nOf5:"{n} จาก 5", would:"จะซื้ออีก", wouldNot:"จะไม่ซื้ออีก"},
+};
+const RC = {};
+const rateText = lang => { const k = langKey(RATE_L, lang); return RC[k] ||= {...RATE_L.en, ...RATE_L[k]}; };
+const RATE_PARTS = ["color", "surface", "bed", "strings"];
+const starsText = n => "★".repeat(n || 0) + "☆".repeat(5 - (n || 0));
+// "★ 4", "" without stars
+const rateChip = (spool, lang) => { const n = spool?.rating?.stars; if (!n) return "";
+  const rt = rateText(lang), label = esc(`${rt.rating}: ${fmt(rt.nOf5, {n})}`);
+  return `<span class="rchip" role="img" aria-label="${label}" title="${label}"><i>★</i> ${n}</span>`; };
+// the filament a rating belongs to, as in the backend (logic.rating_key): brand, type and colour
+const rateNorm = v => String(v ?? "").normalize("NFD").replace(/\p{M}/gu, "").toUpperCase().replace(/\|/g, " ").split(/\s+/).filter(Boolean).join(" ");
+const rateKey = s => [s.brand, FilamentOrganiserCard.prototype.typeName(s), rateNorm(s.color_name) || `${s.color || ""} ${s.colors || ""}`].map(rateNorm).join("|");
+// the block of the spool dialog; bindRate() fills in the values
+function rateHtml(spool, lang) {
+  const rt = rateText(lang), r = spool.rating || {};
+  const stars = (f, label) => `<div class="rstars" role="group" data-f="${f}" aria-label="${esc(label)}">${[1, 2, 3, 4, 5].map(n => `<button type="button" data-v="${n}" aria-label="${esc(fmt(rt.nOf5, {n}))}" aria-pressed="false">☆</button>`).join("")}</div>`;
+  const name = [spool.brand, FilamentOrganiserCard.prototype.typeName(spool), spool.color_name].filter(Boolean).join(" ");
+  const open = RATE_PARTS.some(f => r[f]) || r.again != null || r.note;
+  return `<div class="rate"><h4>${esc(rt.rating)}</h4>${stars("stars", rt.rating)}
+    <p class="muted rapp">${esc(fmt(rt.applies, {n: name}))}</p>
+    <details ${open ? "open" : ""}><summary>${esc(rt.more)}</summary>
+      ${RATE_PARTS.map(f => `<div class="rrow"><span>${esc(rt[f])}</span>${stars(f, rt[f])}</div>`).join("")}
+      <div class="rrow"><span>${esc(rt.again)}</span><div class="ryn" role="group" data-f="again" aria-label="${esc(rt.again)}"><button type="button" data-v="1" aria-pressed="false">${esc(rt.yes)}</button><button type="button" data-v="0" aria-pressed="false">${esc(rt.no)}</button></div></div>
+      <label class="rnote">${esc(rt.note)}<textarea rows="2" maxlength="500" placeholder="${esc(rt.notePh)}"></textarea></label>
+    </details></div>`;
+}
+// Saves at once and repaints in place. Unanswered changes are kept per filament in card._rates, so a dialog opened
+// again meanwhile shows them; only the newest answer counts, whatever order the answers arrive in.
+function bindRate(root, spool, card) {
+  const box = root.querySelector(".rate"); if (!box) return;
+  const key = rateKey(spool), all = card._rates ||= new Map();
+  const fresh = () => ({base: (card.spool(spool.id) || spool).rating || {}, pend: {}, seq: 0, seen: 0, open: 0});
+  const value = () => { const st = all.get(key) || fresh(), r = {...st.base}; for (const f in st.pend) r[f] = st.pend[f].v; return r; };
+  const paint = (k, err) => {
+    if (k !== key) return;
+    const r = value();
+    box.querySelectorAll("[data-f]").forEach(g => g.querySelectorAll("button").forEach(b => {
+      const f = g.dataset.f, v = +b.dataset.v;
+      if (f === "again") return b.setAttribute("aria-pressed", r.again === !!v);
+      const on = v <= (r[f] || 0);
+      b.classList.toggle("on", on); b.textContent = on ? "★" : "☆"; b.setAttribute("aria-pressed", v === r[f]);
+    }));
+    if (err == null) return;
+    box.querySelector(".err")?.remove();
+    if (err) box.insertAdjacentHTML("beforeend", `<div class="err" role="alert">${esc(err)}</div>`);
+  };
+  const send = async (f, v) => {
+    let st = all.get(key); if (!st) all.set(key, st = fresh());
+    const seq = ++st.seq; st.open++; st.pend[f] = {v, seq};
+    card._ratePaint(key, "");
+    const res = await card.call("rate_filament", {spool: spool.id, [f]: v}, true), err = res ? null : card._err;
+    st.open--;
+    if (res && seq > st.seen) {
+      st.seen = seq; st.base = res === true ? {...st.base, [f]: v} : res.rating || {};
+      // the next snapshot brings the same; until then every spool of the filament has it here
+      for (const s of card._data?.spools || []) if (rateKey(s) === key) s.rating = Object.keys(st.base).length ? {...st.base} : null;
+    }
+    if (st.pend[f]?.seq === seq) delete st.pend[f];
+    if (!st.open) all.delete(key);
+    card._ratePaint(key, err);
+    if (!card._dlg) card.render();
+    return !!res;
+  };
+  box.querySelectorAll("[data-f] button").forEach(b => b.onclick = () => {
+    const f = b.parentElement.dataset.f, v = f === "again" ? b.dataset.v === "1" : +b.dataset.v;
+    b.focus();   // Safari does not focus a clicked button
+    send(f, value()[f] !== v ? v : f === "again" ? null : 0);
+  });
+  // the note: a moment after the last key, on leaving the field and when the dialog goes away; only what was typed
+  const note = box.querySelector("textarea"); let timer = 0, typed = false;
+  note.value = value().note || "";
+  const flush = () => {
+    clearTimeout(timer);
+    if (!typed) return;
+    typed = false;
+    const v = note.value.trim();
+    if (v !== (value().note || "")) send("note", v).then(ok => { if (!ok) typed = true; });   // tried again on the next occasion
+  };
+  note.oninput = () => { typed = true; clearTimeout(timer); timer = setTimeout(flush, 700); };
+  note.onchange = flush;
+  card._rateFlush = flush; card._ratePaint = paint;
+  paint(key);
+}
+const RATE_CSS = `
+  .rate{margin:0 0 14px;padding-top:10px;border-top:1px solid var(--divider-color)}
+  .rate h4{margin:0;font-size:14px;font-weight:600}
+  .rate .rapp{margin:0 0 4px;font-size:12px;overflow-wrap:anywhere}
+  .rstars{display:flex;flex:none}
+  .rstars button{width:44px;height:44px;flex:none;padding:0;border:0;border-radius:8px;background:none;color:var(--secondary-text-color);font:inherit;font-size:30px;line-height:1;cursor:pointer}
+  .rrow .rstars button{width:36px;height:36px;font-size:23px}
+  .rstars button.on,.rchip i,.rhs{color:#e8960c}
+  .rate summary{cursor:pointer;padding:9px 0;font-size:14px;font-weight:500}
+  .rrow{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 10px;min-height:40px;margin-bottom:4px}
+  .rrow>span{flex:1 1 120px;min-width:0;font-size:13px;overflow-wrap:anywhere}
+  .ryn{display:flex;gap:6px}
+  .ryn button{min-width:56px;min-height:36px;padding:4px 14px;border:1px solid var(--divider-color);border-radius:18px;background:none;color:inherit;font:inherit;font-size:13px;cursor:pointer}
+  .ryn button[aria-pressed=true]{background:var(--primary-text-color);border-color:var(--primary-text-color);color:var(--card-background-color)}
+  .rate button:focus-visible,.rate summary:focus-visible{outline:2px solid var(--bfo-accent);outline-offset:-2px}
+  .rnote{display:flex;flex-direction:column;gap:4px;margin-top:4px;font-size:13px}
+  .rnote textarea{resize:vertical}
+  .rate .err{margin:8px 0 0}
+  .dlg h3:focus{outline:none}
+  .sp-item{position:relative}
+  .sp-item>.rchip{position:absolute;top:2px;left:2px;padding:1px 5px;border-radius:9px;background:var(--card-background-color);box-shadow:0 0 0 1px var(--divider-color);font-size:11px;font-weight:600;line-height:14px;white-space:nowrap;pointer-events:none}
+  .rchip{white-space:nowrap}.rchip i{font-style:normal}
+  .rhs{letter-spacing:1px;white-space:nowrap}`;
+
 const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const num = v => { const n = Number(v); return Number.isFinite(n) ? n : null; };
 const g0 = v => `${Math.round(num(v) || 0).toLocaleString().replace(/,/g, " ")} g`;
@@ -773,7 +921,7 @@ const REEL_CSS = `
   .reel u{background:var(--im) 0 100%/100% 200%;opacity:var(--h)}
   ${Object.entries(TEX).map(([k, v]) => `.reel.tx-${k}{--t:${v}}`).join("")}`;
 
-const STYLE = `${SCHEME_CSS}
+const STYLE = `${SCHEME_CSS}${RATE_CSS}
   ha-card{display:block;padding:16px;overflow:hidden;container-type:inline-size}
   :host([scheme=bambu]) .badge{filter:brightness(1.7) saturate(.9)}
 ${REEL_CSS}
@@ -2165,10 +2313,10 @@ class FilamentOrganiserCard extends HTMLElement {
     const pct = Math.max(0, Math.min(100, (num(cur.remaining_g) || 0) / (num(cur.net_g) || 1000) * 100));
     const isLow = this.isLow(cur, low);
     const cnt = `<span class="cnt">${open ? "▴ " : ""}×${b.length}</span>`;
-    return `<button class="sp-item stk ${open ? "on" : ""}" data-stack="${esc(stackKey(x))}" data-fx="p:${esc(stackKey(x))}" data-fxs="${esc(cur.id)}" style="--g:${glowOf(hex(cur.color))}" title="${esc(open ? t.collapse : [this.label(x), ...b.map(y => `${y.code} · ${g0(y.remaining_g)}`)].join("\n"))}">${pile(b, cur)}
+    return `<button class="sp-item stk ${open ? "on" : ""}" data-stack="${esc(stackKey(x))}" data-fx="p:${esc(stackKey(x))}" data-fxs="${esc(cur.id)}" style="--g:${glowOf(hex(cur.color))}" title="${esc(open ? t.collapse : [this.label(x), ...(cur.rating?.stars ? [`★ ${cur.rating.stars}`] : []), ...b.map(y => `${y.code} · ${g0(y.remaining_g)}`)].join("\n"))}">${pile(b, cur)}
       ${byType ? `<span class="tn">${esc(x.color_name || x.material)}${cnt}</span><span class="cd mono">${esc(b.map(y => y.code).filter(Boolean).slice(0, 3).join(" "))}</span>`
         : `<span class="tn">${esc(this.typeName(x))}${cnt}</span>${byBrand || !x.brand ? "" : `<span class="br">${esc(x.brand)}</span>`}<span class="br">${esc(x.color_name || "")}</span>`}
-      <span class="gg ${isLow ? "lo" : ""}">${g0(total)}</span><span class="bar"><i style="width:${pct.toFixed(0)}%;background:${isLow ? "#e5484d" : "#30a46c"}"></i></span>${cur.slot ? `<span class="sl">${esc(this.slotName(cur.slot))}</span>` : ""}</button>`;
+      <span class="gg ${isLow ? "lo" : ""}">${g0(total)}</span><span class="bar"><i style="width:${pct.toFixed(0)}%;background:${isLow ? "#e5484d" : "#30a46c"}"></i></span>${cur.slot ? `<span class="sl">${esc(this.slotName(cur.slot))}</span>` : ""}${rateChip(cur, this._hass?.language)}</button>`;
   }
 
   // a spool is shown as low when its colour runs low or it is at its own limit (else the threshold)
@@ -2180,6 +2328,8 @@ class FilamentOrganiserCard extends HTMLElement {
     const t = this.t;
     return `<div class="tools tbar">${tb('data-cam="1"', "cam", t.camera)}${tb('data-sect="code"', "qr", t.code)}${tb('data-import="1"', "imp", t.importCsv)}${tb('data-export="1"', "exp", t.exportCsv)}${this._data.fm ? tb('data-fm="1"', "box", t.fm) : ""}${check}${tb('data-menu="1"', "menu", t.fnAll)}</div>`;
   }
+  // heading of a group of the shelf grouped by rating ("0" = not rated)
+  _rateHead(n) { const rt = rateText(this._hass?.language); return +n ? `<span class="rhs" role="img" aria-label="${esc(fmt(rt.nOf5, {n}))}">${starsText(+n)}</span>` : esc(rt.none); }
   sec_shelf() {
     const t = this.t, d = this._data, q = this._q.trim().toLowerCase(), s = d.summary || {};
     const all = (d.spools || []).filter(x => !x.archived);
@@ -2189,7 +2339,7 @@ class FilamentOrganiserCard extends HTMLElement {
     const brandOf = x => String(x.brand || "").trim();
     const brands = [...new Set(all.map(brandOf).filter(Boolean))].sort((a, b) => a.localeCompare(b));
     if (this._brand) list = list.filter(x => brandOf(x) === this._brand);
-    const byBrand = this._by === "brand", byColor = this._by === "color", byType = this._by === "type";
+    const byBrand = this._by === "brand", byColor = this._by === "color", byType = this._by === "type", byRating = this._by === "rating";
     const typeKey = x => [brandOf(x), this.typeName(x)].filter(Boolean).join(" ");
     const cgs = CG.filter(g => all.some(x => isActive(x) && colorGroup(x.color) === g));
     if (this._cg) list = list.filter(x => colorGroup(x.color) === this._cg);
@@ -2199,13 +2349,13 @@ class FilamentOrganiserCard extends HTMLElement {
     if (!nLow) this._lowOnly = false;
     if (this._lowOnly) list = list.filter(x => this.isLow(x, low));
     const groups = {};
-    for (const x of list) (groups[(byColor ? colorGroup(x.color) : byBrand ? brandOf(x) || "\uffff" : byType ? typeKey(x) : matBase(x.material)) || "?"] ||= []).push(x);
+    for (const x of list) (groups[(byRating ? String(x.rating?.stars || 0) : byColor ? colorGroup(x.color) : byBrand ? brandOf(x) || "\uffff" : byType ? typeKey(x) : matBase(x.material)) || "?"] ||= []).push(x);
     const nStale = this.staleSpools().length;
-    const tile = x => `<button class="sp-item ${isActive(x) ? "" : "off"}" data-open="${esc(x.id)}" data-fx="s:${esc(x.id)}" data-fxs="${esc(x.id)}" style="--g:${glowOf(hex(x.color))}" title="${esc(`${this.label(x)} · ${g0(x.remaining_g)}`)}">${reel(x, 116)}
+    const tile = x => `<button class="sp-item ${isActive(x) ? "" : "off"}" data-open="${esc(x.id)}" data-fx="s:${esc(x.id)}" data-fxs="${esc(x.id)}" style="--g:${glowOf(hex(x.color))}" title="${esc([this.label(x), g0(x.remaining_g), x.rating?.stars ? `★ ${x.rating.stars}` : ""].filter(Boolean).join(" · "))}">${reel(x, 116)}
           ${byType ? `<span class="tn">${esc(x.color_name || x.material)}</span><span class="cd mono">${esc(x.code || "")}</span>`
             : `<span class="tn">${esc(this.typeName(x))}</span>${byBrand || !x.brand ? "" : `<span class="br">${esc(x.brand)}</span>`}<span class="br">${esc(x.color_name || "")}</span>`}
-          <span class="gg ${this.isLow(x, low) ? "lo" : ""}">${g0(x.remaining_g)}</span>${x.slot ? `<span class="sl">${esc(this.slotName(x.slot))}</span>` : x.elsewhere ? `<span class="sl muted">${esc(x.elsewhere)}</span>` : ""}${byType ? "" : `<span class="cd mono">${esc(x.code || "")}</span>`}</button>`;
-    const keys = Object.keys(groups).sort(byColor ? (a, b) => CG.indexOf(a) - CG.indexOf(b) : byType ? (a, b) => a.localeCompare(b) : byBrand ? undefined : byMaterial);
+          <span class="gg ${this.isLow(x, low) ? "lo" : ""}">${g0(x.remaining_g)}</span>${x.slot ? `<span class="sl">${esc(this.slotName(x.slot))}</span>` : x.elsewhere ? `<span class="sl muted">${esc(x.elsewhere)}</span>` : ""}${byType ? "" : `<span class="cd mono">${esc(x.code || "")}</span>`}${rateChip(x, this._hass?.language)}</button>`;
+    const keys = Object.keys(groups).sort(byRating ? (a, b) => b - a : byColor ? (a, b) => CG.indexOf(a) - CG.indexOf(b) : byType ? (a, b) => a.localeCompare(b) : byBrand ? undefined : byMaterial);
     // inside a group by colour: the order of the colour groups, then light to dark
     const luma = x => { const [r, g, b] = rgbOf(hex(x.color)); return r * 299 + g * 587 + b * 114; };
     const byShade = (a, b) => CG.indexOf(colorGroup(a.color)) - CG.indexOf(colorGroup(b.color)) || luma(b) - luma(a) || String(a.color_name).localeCompare(String(b.color_name)) || String(a.code).localeCompare(String(b.code));
@@ -2214,7 +2364,7 @@ class FilamentOrganiserCard extends HTMLElement {
       const total = items.filter(isActive).reduce((a, x) => a + (num(x.remaining_g) || 0), 0);
       const sum = `<span class="muted mono">${items.length} · ${g0(total)}</span>`;
       const head = byType ? `<div class="gh gth"><span class="badge ${esc(matBase(items[0].material))}">${esc(matBase(items[0].material))}</span><b class="gtn" title="${esc(m)}">${esc(m)}</b><span class="muted mono gtc">${items.length} · ${g0(total)}</span></div>`
-        : `<div class="gh">${byColor ? `<span class="cgdot" style="background:${CG_SWATCH[m]}"></span>` : ""}<h3>${esc(byColor ? t.cg[m] || m : byBrand && m === "\uffff" ? t.noBrand : m)}</h3>${sum}</div>`;
+        : `<div class="gh">${byColor ? `<span class="cgdot" style="background:${CG_SWATCH[m]}"></span>` : ""}<h3>${byRating ? this._rateHead(m) : esc(byColor ? t.cg[m] || m : byBrand && m === "\uffff" ? t.noBrand : m)}</h3>${sum}</div>`;
       const piles = this.piles(items), n = piles.reduce((a, b) => a + (b.length === 1 || this._open.has(stackKey(b[0])) ? b.length + (b.length > 1) : 1), 0);
       return `<div class="group${byType ? (n > 2 ? " s3" : n > 1 ? " s2" : "") : ""}">${head}
         <div class="shelf">${piles.map(b => b.length === 1 || this._open.has(stackKey(b[0])) ? (b.length > 1 ? this.pileTile(b, low, byBrand, true, byType) : "") + b.map(tile).join("") : this.pileTile(b, low, byBrand, false, byType)).join("")}</div></div>`;
@@ -2224,7 +2374,7 @@ class FilamentOrganiserCard extends HTMLElement {
     return `<div class="sec"><h2 class="sh">${esc(this._shelfName())} <span class="n">${s.spools ?? 0} ${t.spools} · ${g0(s.total_g)}${s.value ? ` · ${this.money(s.value)}` : ""}</span><span class="sp"></span><a class="kofi" href="${KOFI}" target="_blank" rel="noopener" title="${esc(t.kofi)}" aria-label="${esc(t.kofi)}">${KOFI_ICON}</a>${this._sections.includes("printer") ? "" : this.headButtons()}</h2>
       ${this._shelfTools(tb, nStale ? tb('data-check="1"', "check", `${t.check} · ${nStale}`, ` style="color:${ALERT_COLOR.pause}"`) : "")}
       <div class="tools flt"><input type="search" id="q" placeholder="${esc(t.search)}" aria-label="${esc(t.search)}" value="${esc(this._q)}">
-        <label class="muted">${t.groupBy} ${sel("by", byBrand ? "brand" : byType ? "type" : byColor ? "color" : "mat", [["mat", t.byMat], ["brand", t.byBrand], ["type", t.byType], ["color", t.byColor]])}</label>
+        <label class="muted">${t.groupBy} ${sel("by", byBrand ? "brand" : byType ? "type" : byColor ? "color" : byRating ? "rating" : "mat", [["mat", t.byMat], ["brand", t.byBrand], ["type", t.byType], ["color", t.byColor], ["rating", rateText(this._hass?.language).rating]])}</label>
         ${brands.length ? sel("brand", this._brand, [["", t.allBrands], ...brands.map(b => [b, b])]) : ""}
         <label class="muted"><input type="checkbox" id="emp" ${this._showEmpty ? "checked" : ""}>${t.showEmpty}</label></div>
       <div class="tools"><button class="chip mc ${this._mat ? "" : "on"}" data-mat="">${t.all}</button>${mats.map(m => `<button class="chip mc ${this._mat === m ? "on" : ""}" data-mat="${esc(m)}">${esc(m)}</button>`).join("")}</div>
@@ -2313,6 +2463,7 @@ class FilamentOrganiserCard extends HTMLElement {
   refreshCode() { if (this._codeRes?.spool) this._codeRes.spool = this.spool(this._codeRes.spool.id) || this._codeRes.spool; }
 
   dialog(html, onReady, section = false) {
+    this._rateFlush?.(); this._rateFlush = null;   // a note still waiting goes out first
     this._fxClear();
     const dlg = this.shadowRoot.getElementById("dlg");
     dlg.innerHTML = `<div class="dlg">${html}</div>`;
@@ -2320,6 +2471,7 @@ class FilamentOrganiserCard extends HTMLElement {
     this._dlg = dlg; this._onData = this._dlgRender = null;
     const seq = this._seq = (this._seq || 0) + 1;
     dlg.onclose = () => {
+      this._rateFlush?.();   // also closed with Esc
       if (this._seq !== seq) return;
       this._dlg = this._onData = this._dlgRender = null;
       if (section) dlg.innerHTML = "";
@@ -2506,13 +2658,15 @@ class FilamentOrganiserCard extends HTMLElement {
   openSpool(id) {
     const t = this.t, s = this.spool(id); if (!s) return;
     const row = (k, v) => v || v === 0 ? `<span class="muted">${esc(k)}</span><span>${esc(v)}</span>` : "";
-    this.dialog(`<h3>${esc(s.code)} · ${esc(this.name(s))}</h3>
+    this.dialog(`<h3 tabindex="-1" autofocus>${esc(s.code)} · ${esc(this.name(s))}</h3>
       <div class="detail">${reel(s, 150, {face: true, finish: s.finish})}<div class="kv">
         ${row(this.field("remaining_g"), `${g0(s.remaining_g)} / ${g0(s.net_g)}${s.estimate ? ` (${t.estimate})` : ""}`)}${row(this.field("brand"), s.brand)}${row(this.field("product"), s.product)}${row(this.field("finish"), s.finish ? this.finishName(s.finish) : "")}${row(t.dried, s.dried ? `${s.dried} (${fmt(t.daysAgo, {n: daysSince(s.dried)})})` : "")}
         ${row(this.field("slot"), s.slot ? this.slotName(s.slot) : "")}${row(this.field("tare_g"), `${g0(s.tare_eff)} · ${t.tareSrc[s.tare_src] || ""}`)}${row(this.field("price"), s.price != null ? `${this._n(s.price)} €` : "")}
         ${row(this.field("location"), s.location)}${row(this.field("note"), s.note)}</div></div>
+      ${rateHtml(s, this._hass?.language)}
       <div class="form"><label class="full">${t.toSlot}<select id="slot"><option value="">${t.none}</option>${Object.entries(this._data.slots || {}).map(([k, v]) => `<option value="${esc(k)}" ${s.slot === k ? "selected" : ""}>${esc(v.label)}</option>`).join("")}</select></label></div>
       <div class="dacts"><span class="left"><button class="b s" id="w">${t.weigh}</button><button class="b s" id="e">${t.edit}</button><button class="b s" id="q">${t.label}</button><button class="b s" id="tpl">${t.saveTpl}</button></span><button class="b s" id="c">${t.close}</button></div>`, dlg => {
+      bindRate(dlg, s, this);
       dlg.querySelector("#c").onclick = () => dlg.close();
       dlg.querySelector("#tpl").onclick = async () => {
         const r = await this.call("save_template", {spool: id}, true);
@@ -4224,4 +4378,4 @@ for (const [tag, card, editor, name, description] of [
 }
 
 // for the panel's own modules (panel.js, charts.js, shopping.js), which load this file with the same version query
-export {FilamentOrganiserCard, STYLE, langKey, langOf, esc, num, g0, hex, hex6, rgbOf, toHex, fmt, pad2, dKey, dParse, mondayOf, weekRange, sNorm, sAdd, statKeys, codeKey, isActive, today, colorGroup, CG, CG_SWATCH, byMaterial, matBase, finishOf, spoolColors, reel, icon, activeFrame, progressColor};
+export {RATE_CSS, rateText, starsText, rateChip, rateHtml, bindRate, FilamentOrganiserCard, STYLE, langKey, langOf, esc, num, g0, hex, hex6, rgbOf, toHex, fmt, pad2, dKey, dParse, mondayOf, weekRange, sNorm, sAdd, statKeys, codeKey, isActive, today, colorGroup, CG, CG_SWATCH, byMaterial, matBase, finishOf, spoolColors, reel, icon, activeFrame, progressColor};

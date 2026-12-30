@@ -850,6 +850,44 @@
         }
       }
     },
+    "rate_filament": {
+      "name": "Đánh giá sợi nhựa",
+      "description": "Đánh giá của riêng bạn về một loại sợi nhựa. Đánh giá gắn với thương hiệu, loại và màu, nên mọi cuộn của nó đều dùng chung.",
+      "fields": {
+        "spool": {
+          "name": "Cuộn",
+          "description": "Id hoặc mã của một cuộn bất kỳ thuộc sợi nhựa này."
+        },
+        "stars": {
+          "name": "Đánh giá chung",
+          "description": "1 đến 5 sao. 0 sẽ xóa."
+        },
+        "color": {
+          "name": "Độ ổn định màu",
+          "description": "1 đến 5 sao. 0 sẽ xóa."
+        },
+        "surface": {
+          "name": "Chất lượng bề mặt",
+          "description": "1 đến 5 sao. 0 sẽ xóa."
+        },
+        "bed": {
+          "name": "Độ bám bàn in",
+          "description": "1 đến 5 sao. 0 sẽ xóa."
+        },
+        "strings": {
+          "name": "Không kéo tơ",
+          "description": "1 đến 5 sao, 5 nghĩa là hoàn toàn không kéo tơ. 0 sẽ xóa."
+        },
+        "again": {
+          "name": "Mua lại",
+          "description": "Bật: bạn sẽ mua lại. Tắt: sẽ không."
+        },
+        "note": {
+          "name": "Ghi chú",
+          "description": "Ghi chú của riêng bạn, tối đa 500 ký tự."
+        }
+      }
+    },
     "backup": {
       "name": "Sao lưu",
       "description": "Trả về toàn bộ kho dưới dạng bản sao lưu (cuộn, thương hiệu, vật liệu, mẫu, khe, lần in, thống kê tháng) hoặc lưu thành tệp.",

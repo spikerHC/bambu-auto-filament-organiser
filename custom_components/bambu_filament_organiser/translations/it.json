@@ -850,6 +850,44 @@
         }
       }
     },
+    "rate_filament": {
+      "name": "Valuta filamento",
+      "description": "La tua valutazione di un filamento. È legata a marca, tipo e colore, quindi tutte le sue bobine la condividono.",
+      "fields": {
+        "spool": {
+          "name": "Bobina",
+          "description": "Id o codice di una bobina qualsiasi di quel filamento."
+        },
+        "stars": {
+          "name": "Giudizio generale",
+          "description": "Da 1 a 5 stelle. 0 le rimuove."
+        },
+        "color": {
+          "name": "Costanza del colore",
+          "description": "Da 1 a 5 stelle. 0 le rimuove."
+        },
+        "surface": {
+          "name": "Qualità della superficie",
+          "description": "Da 1 a 5 stelle. 0 le rimuove."
+        },
+        "bed": {
+          "name": "Adesione al piatto",
+          "description": "Da 1 a 5 stelle. 0 le rimuove."
+        },
+        "strings": {
+          "name": "Niente stringing",
+          "description": "Da 1 a 5 stelle; 5 significa nessun filo. 0 le rimuove."
+        },
+        "again": {
+          "name": "Ricomprare",
+          "description": "Attivato: lo ricompreresti. Disattivato: no."
+        },
+        "note": {
+          "name": "Nota",
+          "description": "La tua nota, fino a 500 caratteri."
+        }
+      }
+    },
     "backup": {
       "name": "Backup",
       "description": "Restituisce l'intero magazzino come backup (bobine, marche, materiali, modelli, slot, stampe, statistiche mensili) oppure lo salva come file.",

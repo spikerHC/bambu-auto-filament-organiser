@@ -850,6 +850,44 @@
         }
       }
     },
+    "rate_filament": {
+      "name": "Rate filament",
+      "description": "Your own rating of a filament. It belongs to the brand, type and colour, so every spool of it shares the rating.",
+      "fields": {
+        "spool": {
+          "name": "Spool",
+          "description": "Id or code of any spool of the filament."
+        },
+        "stars": {
+          "name": "Overall",
+          "description": "1 to 5 stars. 0 removes them."
+        },
+        "color": {
+          "name": "Colour consistency",
+          "description": "1 to 5 stars. 0 removes them."
+        },
+        "surface": {
+          "name": "Surface quality",
+          "description": "1 to 5 stars. 0 removes them."
+        },
+        "bed": {
+          "name": "Bed adhesion",
+          "description": "1 to 5 stars. 0 removes them."
+        },
+        "strings": {
+          "name": "No stringing",
+          "description": "1 to 5 stars, 5 means no strings at all. 0 removes them."
+        },
+        "again": {
+          "name": "Buy again",
+          "description": "On: you would buy it again. Off: you would not."
+        },
+        "note": {
+          "name": "Note",
+          "description": "Your own note, up to 500 characters."
+        }
+      }
+    },
     "backup": {
       "name": "Backup",
       "description": "Returns the whole inventory as a backup (spools, brands, materials, templates, slots, prints, monthly statistics), or saves it as a file.",

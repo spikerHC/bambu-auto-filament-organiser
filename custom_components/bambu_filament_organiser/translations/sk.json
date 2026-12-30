@@ -850,6 +850,44 @@
         }
       }
     },
+    "rate_filament": {
+      "name": "Ohodnotiť filament",
+      "description": "Vlastné hodnotenie filamentu. Patrí k výrobcovi, typu a farbe, takže ho majú spoločné všetky jeho cievky.",
+      "fields": {
+        "spool": {
+          "name": "Cievka",
+          "description": "Id alebo kód ktorejkoľvek cievky tohto filamentu."
+        },
+        "stars": {
+          "name": "Celkovo",
+          "description": "1 až 5 hviezdičiek. 0 ich odstráni."
+        },
+        "color": {
+          "name": "Stálosť farby",
+          "description": "1 až 5 hviezdičiek. 0 ich odstráni."
+        },
+        "surface": {
+          "name": "Kvalita povrchu",
+          "description": "1 až 5 hviezdičiek. 0 ich odstráni."
+        },
+        "bed": {
+          "name": "Priľnavosť k podložke",
+          "description": "1 až 5 hviezdičiek. 0 ich odstráni."
+        },
+        "strings": {
+          "name": "Bez stringovania",
+          "description": "1 až 5 hviezdičiek, 5 znamená úplne bez vlákien. 0 ich odstráni."
+        },
+        "again": {
+          "name": "Kúpiť znova",
+          "description": "Zapnuté: kúpiť znova. Vypnuté: znova nekupovať."
+        },
+        "note": {
+          "name": "Poznámka",
+          "description": "Vlastná poznámka, najviac 500 znakov."
+        }
+      }
+    },
     "backup": {
       "name": "Záloha",
       "description": "Vráti celý sklad ako zálohu (cievky, výrobcovia, materiály, šablóny, sloty, tlače, mesačné štatistiky) alebo ju uloží ako súbor.",

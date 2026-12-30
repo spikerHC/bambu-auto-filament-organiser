@@ -1,5 +1,5 @@
 // Screenshot of the card preview and a layout check.
-// Needs the preview served (see index.html) and Playwright:  node tools/preview/shot.js [lang] [scheme] [width] [out.png] [print status] [dialog[:mode[:dim]]] [more query, e.g. card=mini&w=358]  (dialog: stats, print or gallery, e.g. stats:week:col)
+// Needs the preview served (see index.html) and Playwright:  node tools/preview/shot.js [lang] [scheme] [width] [out.png] [print status] [dialog[:mode[:dim]]] [more query, e.g. card=mini&w=358]  (dialog: stats, print, gallery or spool, e.g. stats:week:col)
 // Prints page errors and buttons that stick out of the card; exits 1 when there are any.
 const { chromium } = require("playwright");
 (async () => {
@@ -16,7 +16,9 @@ const { chromium } = require("playwright");
   // content of an open dialog that is wider than the dialog
   const dlgOver = await p.evaluate(() => { const d = card().getElementById("dlg"); if (!d || !d.open) return []; const w = d.getBoundingClientRect(), bad = [];
     for (const x of d.querySelectorAll("*")) { const r = x.getBoundingClientRect(); if (r.width && (r.right > w.right + 1 || r.left < w.left - 1)) bad.push(x.className || x.tagName); } return bad.slice(0, 8); });
-  if (dlg) { await p.evaluate(() => { const d = card().getElementById("dlg"); d.style.maxHeight = "none"; d.style.overflow = "visible"; }); }
+  if (dlg) { await p.evaluate(() => { const d = card().getElementById("dlg"); d.style.maxHeight = "none"; d.style.overflow = "visible"; });
+    // a long dialog: a window high enough to show all of it
+    await p.setViewportSize({width: +width, height: Math.max(1000, await p.evaluate(() => card().getElementById("dlg").scrollHeight + 40))}); }
   await p.screenshot({path: out, fullPage: !dlg});
   console.log(JSON.stringify({lang, scheme, width: +width, errors: errs, buttonsOutside: bad, horizontalScroll: wide, dialogOverflow: dlgOver, screenshot: out}));
   await b.close();

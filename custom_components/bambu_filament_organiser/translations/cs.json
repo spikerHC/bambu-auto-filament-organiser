@@ -850,6 +850,44 @@
         }
       }
     },
+    "rate_filament": {
+      "name": "Ohodnotit filament",
+      "description": "Vaše vlastní hodnocení filamentu. Patří k výrobci, typu a barvě, takže ho sdílejí všechny jeho cívky.",
+      "fields": {
+        "spool": {
+          "name": "Cívka",
+          "description": "Id nebo kód kterékoli cívky tohoto filamentu."
+        },
+        "stars": {
+          "name": "Celkově",
+          "description": "1 až 5 hvězdiček. 0 je odstraní."
+        },
+        "color": {
+          "name": "Stálost barvy",
+          "description": "1 až 5 hvězdiček. 0 je odstraní."
+        },
+        "surface": {
+          "name": "Kvalita povrchu",
+          "description": "1 až 5 hvězdiček. 0 je odstraní."
+        },
+        "bed": {
+          "name": "Přilnavost k podložce",
+          "description": "1 až 5 hvězdiček. 0 je odstraní."
+        },
+        "strings": {
+          "name": "Bez stringování",
+          "description": "1 až 5 hvězdiček, 5 znamená úplně bez vláken. 0 je odstraní."
+        },
+        "again": {
+          "name": "Koupit znovu",
+          "description": "Zapnuto: koupili byste ho znovu. Vypnuto: nekoupili."
+        },
+        "note": {
+          "name": "Poznámka",
+          "description": "Vlastní poznámka, nejvýše 500 znaků."
+        }
+      }
+    },
     "backup": {
       "name": "Záloha",
       "description": "Vrátí celý sklad jako zálohu (cívky, výrobci, materiály, šablony, sloty, tisky, měsíční statistiky) nebo ji uloží jako soubor.",

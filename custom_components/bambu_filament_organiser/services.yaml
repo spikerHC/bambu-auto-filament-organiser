@@ -446,6 +446,35 @@ set_shopping_line:
       selector:
         boolean:
 
+rate_filament:
+  fields:
+    spool:
+      required: true
+      selector:
+        text:
+    stars:
+      selector:
+        number: {min: 0, max: 5, step: 1, mode: slider}
+    color:
+      selector:
+        number: {min: 0, max: 5, step: 1, mode: slider}
+    surface:
+      selector:
+        number: {min: 0, max: 5, step: 1, mode: slider}
+    bed:
+      selector:
+        number: {min: 0, max: 5, step: 1, mode: slider}
+    strings:
+      selector:
+        number: {min: 0, max: 5, step: 1, mode: slider}
+    again:
+      selector:
+        boolean:
+    note:
+      selector:
+        text:
+          multiline: true
+
 backup:
   fields:
     save_file:

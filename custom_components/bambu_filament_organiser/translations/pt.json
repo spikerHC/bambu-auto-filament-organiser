@@ -850,6 +850,44 @@
         }
       }
     },
+    "rate_filament": {
+      "name": "Avaliar filamento",
+      "description": "A sua avaliação de um filamento. Pertence à marca, ao tipo e à cor, por isso é partilhada por todas as bobinas dele.",
+      "fields": {
+        "spool": {
+          "name": "Bobina",
+          "description": "Id ou código de qualquer bobina desse filamento."
+        },
+        "stars": {
+          "name": "Geral",
+          "description": "1 a 5 estrelas. 0 remove-as."
+        },
+        "color": {
+          "name": "Consistência da cor",
+          "description": "1 a 5 estrelas. 0 remove-as."
+        },
+        "surface": {
+          "name": "Qualidade da superfície",
+          "description": "1 a 5 estrelas. 0 remove-as."
+        },
+        "bed": {
+          "name": "Aderência à placa",
+          "description": "1 a 5 estrelas. 0 remove-as."
+        },
+        "strings": {
+          "name": "Sem fiapos",
+          "description": "1 a 5 estrelas; 5 significa nenhum fiapo. 0 remove-as."
+        },
+        "again": {
+          "name": "Voltar a comprar",
+          "description": "Ligado: voltaria a comprá-lo. Desligado: não."
+        },
+        "note": {
+          "name": "Nota",
+          "description": "A sua nota, até 500 caracteres."
+        }
+      }
+    },
     "backup": {
       "name": "Cópia de segurança",
       "description": "Devolve todo o inventário como cópia de segurança (bobinas, marcas, materiais, modelos, ranhuras, impressões, estatísticas mensais) ou guarda-a como ficheiro.",

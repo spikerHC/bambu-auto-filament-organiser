@@ -850,6 +850,44 @@
         }
       }
     },
+    "rate_filament": {
+      "name": "评价耗材",
+      "description": "你对某种耗材的个人评价。它按品牌、类型和颜色记录，因此该耗材的所有料盘共用。",
+      "fields": {
+        "spool": {
+          "name": "料盘",
+          "description": "该耗材任一料盘的 id 或代码。"
+        },
+        "stars": {
+          "name": "总体评价",
+          "description": "1 到 5 星。0 表示清除。"
+        },
+        "color": {
+          "name": "颜色稳定性",
+          "description": "1 到 5 星。0 表示清除。"
+        },
+        "surface": {
+          "name": "表面质量",
+          "description": "1 到 5 星。0 表示清除。"
+        },
+        "bed": {
+          "name": "热床附着力",
+          "description": "1 到 5 星。0 表示清除。"
+        },
+        "strings": {
+          "name": "无拉丝",
+          "description": "1 到 5 星，5 表示完全不拉丝。0 表示清除。"
+        },
+        "again": {
+          "name": "再次购买",
+          "description": "开启：还会再买。关闭：不会再买。"
+        },
+        "note": {
+          "name": "备注",
+          "description": "你的备注，最多 500 个字符。"
+        }
+      }
+    },
     "backup": {
       "name": "备份",
       "description": "以备份形式返回整个库存（料盘、品牌、材料、模板、槽位、打印记录、月度统计），或保存为文件。",

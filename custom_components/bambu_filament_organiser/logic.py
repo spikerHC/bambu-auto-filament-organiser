@@ -11,7 +11,7 @@ import zipfile
 from typing import Any, Iterable
 from xml.etree import ElementTree
 
-from .const import BRANDS, COLOR_MATCH, DEFAULT_TARES, EXT, GENERIC_TARE, UNASSIGNED
+from .const import BRANDS, COLOR_MATCH, DEFAULT_TARES, EXT, FINISHES, GENERIC_TARE, UNASSIGNED
 
 # ---------------------------------------------------------------- notification texts
 
@@ -712,7 +712,7 @@ def _same_brand(a: Any, b: Any) -> bool:
 
 def fm_spool(item: dict) -> dict:
     """A Filament Manager spool (ha-bambulab 'Filament inventory' sensor) as fields for a new spool."""
-    from .const import FINISHES, MATERIALS
+    from .const import MATERIALS
 
     name = str(item.get("name") or "").strip()
     known = {m.upper(): m for m in MATERIALS}
@@ -1485,6 +1485,64 @@ def clean_shop(value: Any, spool_ids: Iterable[str]) -> dict[str, Any]:
     hidden = value.get("hidden")
     out["hidden"] = list(dict.fromkeys(k for k in hidden if isinstance(k, str))) if isinstance(hidden, list) else []
     return out
+
+
+# ---------------------------------------------------------------- filament ratings
+
+RATING_PARTS = ("stars", "color", "surface", "bed", "strings")  # 1 to 5 each
+RATING_NOTE_MAX = 500
+_FINISH_NAMES = {"dual": "Dual Color", "tri": "Tri Color"}  # the others are the capitalised key (card.js FINISH_EN)
+
+
+def filament_type(spool: dict) -> str:
+    """The product line, else the material with the finish word unless it holds one already (card.js `typeName`)."""
+    product = str(spool.get("product") or "").strip()
+    if product:
+        return product
+    words = str(spool.get("material") or "").split()
+    finish = spool.get("finish")
+    if finish and finish in FINISHES and not any(w.lower() in FINISHES for w in words[1:]):
+        words.append(finish)
+    return " ".join(
+        _FINISH_NAMES.get(w.lower(), w.capitalize()) if i and w.lower() in FINISHES else w for i, w in enumerate(words)
+    )
+
+
+def rating_key(spool: dict) -> str:
+    """"brand|type|colour": spools with the same key are the same filament and share a rating."""
+    color = str(spool.get("color_name") or "").strip() or f"{spool.get('color') or ''} {spool.get('colors') or ''}"
+    parts = (spool.get("brand"), filament_type(spool), color)
+    return "|".join(" ".join(deacc(p).replace("|", " ").split()) for p in parts)
+
+
+def clean_rating(value: Any) -> dict[str, Any]:
+    """A rating with everything malformed or empty taken out; {} when nothing is rated."""
+    if not isinstance(value, dict):
+        return {}
+    out: dict[str, Any] = {}
+    for part in RATING_PARTS:
+        n = value.get(part)
+        if isinstance(n, (int, float)) and not isinstance(n, bool) and n in (1, 2, 3, 4, 5):
+            out[part] = int(n)
+    if isinstance(value.get("again"), bool):
+        out["again"] = value["again"]
+    note = value.get("note")
+    if isinstance(note, str) and note.strip():
+        out["note"] = note.strip()[:RATING_NOTE_MAX].rstrip()
+    if out:
+        try:
+            out["updated"] = datetime.date.fromisoformat(value.get("updated")).isoformat()
+        except (TypeError, ValueError):
+            pass
+    return out
+
+
+def clean_ratings(value: Any) -> dict[str, dict[str, Any]]:
+    """Stored or restored ratings {rating_key: rating} with everything malformed taken out."""
+    if not isinstance(value, dict):
+        return {}
+    cleaned = {k: clean_rating(v) for k, v in value.items() if isinstance(k, str) and k}
+    return {k: v for k, v in cleaned.items() if v}
 
 
 # ---------------------------------------------------------------- backup

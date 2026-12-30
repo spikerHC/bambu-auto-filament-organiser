@@ -850,6 +850,44 @@
         }
       }
     },
+    "rate_filament": {
+      "name": "Filament beoordelen",
+      "description": "Je eigen beoordeling van een filament. Ze hoort bij merk, type en kleur, dus alle spoelen ervan delen de beoordeling.",
+      "fields": {
+        "spool": {
+          "name": "Spoel",
+          "description": "Id of code van een willekeurige spoel van dit filament."
+        },
+        "stars": {
+          "name": "Algemeen",
+          "description": "1 tot 5 sterren. 0 verwijdert ze."
+        },
+        "color": {
+          "name": "Kleurconsistentie",
+          "description": "1 tot 5 sterren. 0 verwijdert ze."
+        },
+        "surface": {
+          "name": "Oppervlaktekwaliteit",
+          "description": "1 tot 5 sterren. 0 verwijdert ze."
+        },
+        "bed": {
+          "name": "Hechting op het bed",
+          "description": "1 tot 5 sterren. 0 verwijdert ze."
+        },
+        "strings": {
+          "name": "Geen stringing",
+          "description": "1 tot 5 sterren, 5 betekent helemaal geen draadjes. 0 verwijdert ze."
+        },
+        "again": {
+          "name": "Opnieuw kopen",
+          "description": "Aan: je zou het opnieuw kopen. Uit: niet."
+        },
+        "note": {
+          "name": "Notitie",
+          "description": "Je eigen notitie, tot 500 tekens."
+        }
+      }
+    },
     "backup": {
       "name": "Back-up",
       "description": "Geeft de hele voorraad terug als back-up (spoelen, merken, materialen, sjablonen, slots, prints, maandstatistieken) of slaat die op als bestand.",

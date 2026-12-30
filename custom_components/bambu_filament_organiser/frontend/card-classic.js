@@ -2,6 +2,9 @@
 // It has the same functions as card.js: a new function or fix goes to both files, a change of appearance only to card.js.
 // Loaded by card.js only for users who chose the classic look; card.js renders this element inside its own.
 // sections: [overview, printer, ams, code, low, shelf, history]   (default: all)
+// the filament ratings are written once, in card.js (same version query, so it is the instance already loaded)
+const {RATE_CSS, rateText, starsText, rateChip, rateHtml, bindRate} =
+  await import(new URL("./card.js" + new URL(import.meta.url).search, import.meta.url).href);
 const DOMAIN = "bambu_filament_organiser";
 const TAG = "bambu-filament-organiser-card-classic";
 const MATERIALS = ["PLA","PLA+","PLA Matte","PLA Silk","PLA Wood","PLA Marble","PLA-CF","PLA HF","PETG","PETG HF","PETG-CF","PCTG","TPU",
@@ -609,7 +612,7 @@ function pile(items, size, cur) {
 // a cube in layers: the model when the printer has no picture of the print
 const CUBE = cls => `<svg class="${cls}" viewBox="0 0 200 220" aria-hidden="true"><path fill="currentColor" d="M100 6 190 56V164L100 214 10 164V56Z"/><path fill="#000" opacity=".16" d="M10 56 100 106V214L10 164Z"/><path fill="#000" opacity=".34" d="M190 56 100 106V214L190 164Z"/><path fill="#fff" opacity=".22" d="M100 6 190 56 100 106 10 56Z"/><path fill="none" stroke="#000" stroke-opacity=".2" d="${Array.from({length: 11}, (_, i) => `M10 ${65 + i * 9}l90 50 90-50`).join("")}"/></svg>`;
 
-const STYLE = `
+const STYLE = `${RATE_CSS}
   :host{--bfo-flange:var(--secondary-background-color,#f3f3f3);--bfo-hub:#e8e8e8;--bfo-hole:#9a9a9a;--bfo-accent:#d9541e;display:block}
   ha-card{display:block;padding:16px;overflow:hidden;container-type:inline-size}
   @media (prefers-reduced-motion:no-preference){.reel.spin .rot{animation:bfo-spin 7s linear infinite;animation-delay:var(--spin-d,0s)}@keyframes bfo-spin{to{transform:rotate(360deg)}}}
@@ -1449,13 +1452,15 @@ class FilamentOrganiserCard extends HTMLElement {
     const cur = b.find(y => y.slot) || b.slice().sort((p, q) => (num(p.remaining_g) || 0) - (num(q.remaining_g) || 0))[0];
     const pct = Math.max(0, Math.min(100, (num(cur.remaining_g) || 0) / (num(cur.net_g) || 1000) * 100));
     const isLow = (num(cur.remaining_g) || 0) <= (num(cur.low_g) ?? num(this._data.threshold) ?? 0);
-    return `<button class="sp-item stk ${open ? "on" : ""}" data-stack="${esc(stackKey(x))}" title="${esc(open ? t.collapse : b.map(y => `${y.code} · ${g0(y.remaining_g)}`).join("\n"))}">${pile(b, 72, cur)}
+    return `<button class="sp-item stk ${open ? "on" : ""}" data-stack="${esc(stackKey(x))}" title="${esc(open ? t.collapse : [...(cur.rating?.stars ? [`★ ${cur.rating.stars}`] : []), ...b.map(y => `${y.code} · ${g0(y.remaining_g)}`)].join("\n"))}">${pile(b, 72, cur)}
       <span class="nm">${esc(x.color_name || x.material)}<span class="cnt">${open ? "▴ " : ""}×${b.length}</span></span><span class="cd mono">${esc(byType ? b.map(y => y.code).filter(Boolean).slice(0, 3).join(" ") : byBrand ? this.typeName(x) : x.brand || this.typeName(x))}</span>
-      <span class="gg mono ${low.has(x.line) ? "lo" : ""}">${g0(total)}</span><span class="bar"><i style="width:${pct.toFixed(0)}%;background:${isLow ? "#e5484d" : "#30a46c"}"></i></span>${cur.slot ? `<span class="sl">${esc(this.slotName(cur.slot))}</span>` : ""}</button>`;
+      <span class="gg mono ${low.has(x.line) ? "lo" : ""}">${g0(total)}</span><span class="bar"><i style="width:${pct.toFixed(0)}%;background:${isLow ? "#e5484d" : "#30a46c"}"></i></span>${cur.slot ? `<span class="sl">${esc(this.slotName(cur.slot))}</span>` : ""}${rateChip(cur, this._hass?.language)}</button>`;
   }
 
   // a spool is shown as low when its colour runs low or it is at its own limit (else the threshold)
   isLow(x, lines) { return lines.has(x.line) || (isActive(x) && (num(x.remaining_g) || 0) <= (num(x.low_g) ?? num(this._data.threshold) ?? 0)); }
+  // heading of a group of the shelf grouped by rating ("0" = not rated)
+  _rateHead(n) { const rt = rateText(this._hass?.language); return +n ? `<span class="rhs" role="img" aria-label="${esc(fmt(rt.nOf5, {n}))}">${starsText(+n)}</span>` : esc(rt.none); }
   sec_shelf() {
     const t = this.t, d = this._data, q = this._q.trim().toLowerCase(), s = d.summary || {};
     const all = (d.spools || []).filter(x => !x.archived);
@@ -1465,7 +1470,7 @@ class FilamentOrganiserCard extends HTMLElement {
     const brandOf = x => String(x.brand || "").trim();
     const brands = [...new Set(all.map(brandOf).filter(Boolean))].sort((a, b) => a.localeCompare(b));
     if (this._brand) list = list.filter(x => brandOf(x) === this._brand);
-    const byBrand = this._by === "brand", byColor = this._by === "color", byType = this._by === "type", showMat = byBrand || byColor;
+    const byBrand = this._by === "brand", byColor = this._by === "color", byType = this._by === "type", byRating = this._by === "rating", showMat = byBrand || byColor || byRating;
     const typeKey = x => [brandOf(x), this.typeName(x)].filter(Boolean).join(" ");
     const cgs = CG.filter(g => all.some(x => isActive(x) && colorGroup(x.color) === g));
     if (this._cg) list = list.filter(x => colorGroup(x.color) === this._cg);
@@ -1475,25 +1480,25 @@ class FilamentOrganiserCard extends HTMLElement {
     if (!nLow) this._lowOnly = false;
     if (this._lowOnly) list = list.filter(x => this.isLow(x, low));
     const groups = {};
-    for (const x of list) (groups[(byColor ? colorGroup(x.color) : byBrand ? brandOf(x) || "\uffff" : byType ? typeKey(x) : matBase(x.material)) || "?"] ||= []).push(x);
+    for (const x of list) (groups[(byRating ? String(x.rating?.stars || 0) : byColor ? colorGroup(x.color) : byBrand ? brandOf(x) || "\uffff" : byType ? typeKey(x) : matBase(x.material)) || "?"] ||= []).push(x);
     const nStale = this.staleSpools().length;
-    const tile = x => `<button class="sp-item ${isActive(x) ? "" : "off"}" data-open="${esc(x.id)}">${reel(x, 72)}
+    const tile = x => `<button class="sp-item ${isActive(x) ? "" : "off"}" data-open="${esc(x.id)}"${x.rating?.stars ? ` title="★ ${x.rating.stars}"` : ""}>${reel(x, 72)}
           <span class="nm">${esc(x.color_name || x.material)}</span><span class="cd mono">${esc(x.code || "")}${byType ? "" : showMat ? ` · ${esc(this.typeName(x))}` : x.brand ? ` · ${esc(x.brand)}` : ""}</span>
-          <span class="gg mono ${low.has(x.line) ? "lo" : ""}">${g0(x.remaining_g)}</span>${x.slot ? `<span class="sl">${esc(this.slotName(x.slot))}</span>` : x.elsewhere ? `<span class="sl muted">${esc(x.elsewhere)}</span>` : ""}</button>`;
-    const keys = Object.keys(groups).sort(byColor ? (a, b) => CG.indexOf(a) - CG.indexOf(b) : byType ? (a, b) => a.localeCompare(b) : undefined);
+          <span class="gg mono ${low.has(x.line) ? "lo" : ""}">${g0(x.remaining_g)}</span>${x.slot ? `<span class="sl">${esc(this.slotName(x.slot))}</span>` : x.elsewhere ? `<span class="sl muted">${esc(x.elsewhere)}</span>` : ""}${rateChip(x, this._hass?.language)}</button>`;
+    const keys = Object.keys(groups).sort(byRating ? (a, b) => b - a : byColor ? (a, b) => CG.indexOf(a) - CG.indexOf(b) : byType ? (a, b) => a.localeCompare(b) : undefined);
     const html = keys.map(m => {
       const items = groups[m].sort((a, b) => (showMat ? String(a.material).localeCompare(String(b.material)) : 0) || String(a.color_name).localeCompare(String(b.color_name)) || String(a.code).localeCompare(String(b.code)));
       const total = items.filter(isActive).reduce((a, x) => a + (num(x.remaining_g) || 0), 0);
       const head = byType ? `<div class="gh gth"><span class="badge ${esc(matBase(items[0].material))}">${esc(matBase(items[0].material))}</span><b class="gtn" title="${esc(m)}">${esc(m)}</b><span class="muted mono gtc">${items.length} · ${g0(total)}</span></div>` : "";
       const n = this.piles(items).reduce((a, b) => a + (b.length === 1 || this._open.has(stackKey(b[0])) ? b.length + (b.length > 1) : 1), 0);
-      return `<div class="group${byType ? (n > 2 ? " s3" : n > 1 ? " s2" : "") : ""}">${head || `<div class="gh">${byColor ? `<span class="cgdot" style="background:${CG_SWATCH[m]}"></span><b>${esc(t.cg[m] || m)}</b>` : byBrand ? `<b>${esc(m === "\uffff" ? t.noBrand : m)}</b>` : `<span class="badge ${esc(m)}">${esc(m)}</span>`}<span class="muted mono">${items.length} · ${g0(total)}</span></div>`}
+      return `<div class="group${byType ? (n > 2 ? " s3" : n > 1 ? " s2" : "") : ""}">${head || `<div class="gh">${byRating ? `<b>${this._rateHead(m)}</b>` : byColor ? `<span class="cgdot" style="background:${CG_SWATCH[m]}"></span><b>${esc(t.cg[m] || m)}</b>` : byBrand ? `<b>${esc(m === "\uffff" ? t.noBrand : m)}</b>` : `<span class="badge ${esc(m)}">${esc(m)}</span>`}<span class="muted mono">${items.length} · ${g0(total)}</span></div>`}
         <div class="shelf">${this.piles(items).map(b => b.length === 1 || this._open.has(stackKey(b[0])) ? (b.length > 1 ? this.pileTile(b, low, showMat, true, byType) : "") + b.map(tile).join("") : this.pileTile(b, low, showMat, false, byType)).join("")}</div></div>`;
     }).join("");
     return `<div class="sec"><h2>${t.shelf} <span class="n mono">· ${s.spools ?? 0} ${t.spools} · ${g0(s.total_g)}${s.value ? ` · ${this.money(s.value)}` : ""}</span><span class="sp"></span><a class="kofi" href="${KOFI}" target="_blank" rel="noopener" title="${esc(t.kofi)}" aria-label="${esc(t.kofi)}">${KOFI_ICON}</a></h2>
       <div class="tools"><input type="search" id="q" placeholder="${esc(t.search)}" value="${esc(this._q)}">
         <button class="chip ${this._mat ? "" : "on"}" data-mat="">${t.all}</button>${mats.map(m => `<button class="chip ${this._mat === m ? "on" : ""}" data-mat="${esc(m)}">${esc(m)}</button>`).join("")}${nLow ? `<button class="chip ${this._lowOnly ? "on" : ""}" data-lowonly="1" aria-pressed="${!!this._lowOnly}">${esc(t.low)} · ${nLow}</button>` : ""}
         ${brands.length ? `<select id="brand" class="chip" style="width:auto">${[["", t.allBrands], ...brands.map(b => [b, b])].map(([v, l]) => `<option value="${esc(v)}" ${this._brand === v ? "selected" : ""}>${esc(l)}</option>`).join("")}</select>` : ""}
-        <label class="muted" style="display:flex;gap:6px;align-items:center">${t.groupBy} <select id="by" class="chip" style="width:auto"><option value="mat" ${byBrand || byType || byColor ? "" : "selected"}>${t.byMat}</option><option value="brand" ${byBrand ? "selected" : ""}>${t.byBrand}</option><option value="type" ${byType ? "selected" : ""}>${esc(t.byType)}</option><option value="color" ${byColor ? "selected" : ""}>${t.byColor}</option></select></label>
+        <label class="muted" style="display:flex;gap:6px;align-items:center">${t.groupBy} <select id="by" class="chip" style="width:auto"><option value="mat" ${byBrand || byType || byColor || byRating ? "" : "selected"}>${t.byMat}</option><option value="brand" ${byBrand ? "selected" : ""}>${t.byBrand}</option><option value="type" ${byType ? "selected" : ""}>${esc(t.byType)}</option><option value="color" ${byColor ? "selected" : ""}>${t.byColor}</option><option value="rating" ${byRating ? "selected" : ""}>${esc(rateText(this._hass?.language).rating)}</option></select></label>
         <label class="muted" style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="emp" style="width:auto" ${this._showEmpty ? "checked" : ""}>${t.showEmpty}</label>
         <button class="b s" data-brands="1">${t.brands}</button><button class="b s" data-mats="1">${t.materials}</button><button class="b s" data-tpls="1">${t.templates}</button><button class="b s" data-export="1">${t.exportCsv}</button><button class="b s" data-import="1">${t.importCsv}</button><button class="b s" data-backup="1">${t.backup}</button><button class="b s" data-fm="1">${t.fm}</button><button class="b s" data-labels="1">${t.labels}</button><button class="b s" data-prices="1">${esc(`${d.currency || "EUR"}${t.prices}`)}</button>${nStale ? `<button class="b s" data-check="1" style="color:${ALERT_COLOR.pause}">${esc(t.check)} · ${nStale}</button>` : ""}<button class="b" data-add="1">${t.add}</button></div>
       ${cgs.length > 1 ? `<div class="cgs" role="group" aria-label="${esc(t.byColor)}"><span class="muted">${t.byColor}</span>${cgs.map(g => `<button class="cgb ${this._cg === g ? "on" : ""}" data-cg="${g}" style="--c:${CG_SWATCH[g]}" title="${esc(t.cg[g])}" aria-label="${esc(t.cg[g])}" aria-pressed="${this._cg === g}"></button>`).join("")}</div>` : ""}
@@ -1577,12 +1582,14 @@ class FilamentOrganiserCard extends HTMLElement {
   refreshCode() { if (this._codeRes?.spool) this._codeRes.spool = this.spool(this._codeRes.spool.id) || this._codeRes.spool; }
 
   dialog(html, onReady, section = false) {
+    this._rateFlush?.(); this._rateFlush = null;   // a note still waiting goes out first
     const dlg = this.shadowRoot.getElementById("dlg");
     dlg.innerHTML = `<div class="dlg">${html}</div>`;
     dlg.className = ""; dlg.onclick = dlg.onchange = null; // left from an earlier dialog in the same element
     this._dlg = dlg; this._onData = this._dlgRender = null;
     const seq = this._seq = (this._seq || 0) + 1;
     dlg.onclose = () => {
+      this._rateFlush?.();   // also closed with Esc
       if (this._seq !== seq) return;
       this._dlg = this._onData = this._dlgRender = null;
       if (section) dlg.innerHTML = "";
@@ -1739,13 +1746,15 @@ class FilamentOrganiserCard extends HTMLElement {
   openSpool(id) {
     const t = this.t, s = this.spool(id); if (!s) return;
     const row = (k, v) => v || v === 0 ? `<span class="muted">${esc(k)}</span><span>${esc(v)}</span>` : "";
-    this.dialog(`<h3>${esc(s.code)} · ${esc(this.name(s))}</h3>
+    this.dialog(`<h3 tabindex="-1" autofocus>${esc(s.code)} · ${esc(this.name(s))}</h3>
       <div class="detail">${reel(s, 110, {finish: s.finish})}<div class="kv">
         ${row(this.field("remaining_g"), `${g0(s.remaining_g)} / ${g0(s.net_g)}${s.estimate ? ` (${t.estimate})` : ""}`)}${row(this.field("brand"), s.brand)}${row(this.field("product"), s.product)}${row(this.field("finish"), s.finish ? this.finishName(s.finish) : "")}${row(t.dried, s.dried ? `${s.dried} (${fmt(t.daysAgo, {n: daysSince(s.dried)})})` : "")}
         ${row(this.field("slot"), s.slot ? this.slotName(s.slot) : "")}${row(this.field("tare_g"), `${g0(s.tare_eff)} · ${t.tareSrc[s.tare_src] || ""}`)}${row(this.field("price"), s.price != null ? `${this._n(s.price)} €` : "")}
         ${row(this.field("location"), s.location)}${row(this.field("note"), s.note)}</div></div>
+      ${rateHtml(s, this._hass?.language)}
       <div class="form"><label class="full">${t.toSlot}<select id="slot"><option value="">${t.none}</option>${Object.entries(this._data.slots || {}).map(([k, v]) => `<option value="${esc(k)}" ${s.slot === k ? "selected" : ""}>${esc(v.label)}</option>`).join("")}</select></label></div>
       <div class="dacts"><span class="left"><button class="b s" id="w">${t.weigh}</button><button class="b s" id="e">${t.edit}</button><button class="b s" id="q">${t.label}</button><button class="b s" id="tpl">${t.saveTpl}</button></span><button class="b s" id="c">${t.close}</button></div>`, dlg => {
+      bindRate(dlg, s, this);
       dlg.querySelector("#c").onclick = () => dlg.close();
       dlg.querySelector("#tpl").onclick = async () => {
         const r = await this.call("save_template", {spool: id}, true);

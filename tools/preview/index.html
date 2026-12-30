@@ -65,11 +65,12 @@ if (q.get("w")) holder.style.width = `${+q.get("w")}px`;
 holder.appendChild(el);
 document.body.appendChild(holder);
 window.el = el;
-// ?dialog=stats|print|gallery (and &mode=week|month|year|all, &dim=brand|col|printer) opens a dialog after the first render
+// ?dialog=stats|print|gallery|spool (spool: a rated one, &id= another; and &mode=week|month|year|all, &dim=brand|col|printer) opens a dialog after the first render
 if (q.get("dialog")) setTimeout(() => {
   const r = el.shadowRoot, $ = s => r.querySelector(s);
   if (q.get("dialog") === "stats") { $("[data-stats]").click(); const d = r.getElementById("dlg"); for (const k of ["mode", "dim"]) if (q.get(k)) d.querySelector(`[data-${k}="${q.get(k)}"]`).click(); }
   else if (q.get("dialog") === "gallery") $("[data-gallery]") ? $("[data-gallery]").click() : ($("[data-menu]").click(), $('#dlg [data-fn="gallery"]').click());
+  else if (q.get("dialog") === "spool") card().host.openSpool(q.get("id") || "d00");
   else if (q.get("dialog") === "print") $(`[data-pedit="${q.get("id") || "p2"}"]`).click();
 }, 300);
 // the shadow root of the card that shows: the classic one sits inside

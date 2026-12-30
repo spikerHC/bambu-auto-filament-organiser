@@ -850,6 +850,44 @@
         }
       }
     },
+    "rate_filament": {
+      "name": "Nilai filamen",
+      "description": "Penilaian Anda sendiri untuk suatu filamen. Penilaian melekat pada merek, jenis, dan warna, sehingga semua spool-nya memakai penilaian yang sama.",
+      "fields": {
+        "spool": {
+          "name": "Spool",
+          "description": "Id atau kode spool mana pun dari filamen tersebut."
+        },
+        "stars": {
+          "name": "Keseluruhan",
+          "description": "1 sampai 5 bintang. 0 menghapusnya."
+        },
+        "color": {
+          "name": "Konsistensi warna",
+          "description": "1 sampai 5 bintang. 0 menghapusnya."
+        },
+        "surface": {
+          "name": "Kualitas permukaan",
+          "description": "1 sampai 5 bintang. 0 menghapusnya."
+        },
+        "bed": {
+          "name": "Daya rekat ke bed",
+          "description": "1 sampai 5 bintang. 0 menghapusnya."
+        },
+        "strings": {
+          "name": "Tanpa stringing",
+          "description": "1 sampai 5 bintang, 5 berarti tidak ada serabut sama sekali. 0 menghapusnya."
+        },
+        "again": {
+          "name": "Beli lagi",
+          "description": "Aktif: Anda akan membelinya lagi. Nonaktif: tidak."
+        },
+        "note": {
+          "name": "Catatan",
+          "description": "Catatan Anda sendiri, maksimal 500 karakter."
+        }
+      }
+    },
     "backup": {
       "name": "Cadangan",
       "description": "Mengembalikan seluruh stok sebagai cadangan (spool, merek, bahan, templat, slot, cetakan, statistik bulanan), atau menyimpannya sebagai file.",

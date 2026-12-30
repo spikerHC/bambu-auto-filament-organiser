@@ -850,6 +850,44 @@
         }
       }
     },
+    "rate_filament": {
+      "name": "Filament értékelése",
+      "description": "A saját értékelése egy filamentről. A márkához, típushoz és színhez tartozik, így minden orsója ugyanazt az értékelést kapja.",
+      "fields": {
+        "spool": {
+          "name": "Orsó",
+          "description": "A filament bármelyik orsójának azonosítója vagy kódja."
+        },
+        "stars": {
+          "name": "Összbenyomás",
+          "description": "1–5 csillag. A 0 törli őket."
+        },
+        "color": {
+          "name": "Színállandóság",
+          "description": "1–5 csillag. A 0 törli őket."
+        },
+        "surface": {
+          "name": "Felületminőség",
+          "description": "1–5 csillag. A 0 törli őket."
+        },
+        "bed": {
+          "name": "Tapadás az asztalhoz",
+          "description": "1–5 csillag. A 0 törli őket."
+        },
+        "strings": {
+          "name": "Nincs szálazás",
+          "description": "1–5 csillag, az 5 azt jelenti, hogy egyáltalán nem szálazik. A 0 törli őket."
+        },
+        "again": {
+          "name": "Újravásárlás",
+          "description": "Be: megvenné újra. Ki: nem venné meg."
+        },
+        "note": {
+          "name": "Megjegyzés",
+          "description": "Saját megjegyzés, legfeljebb 500 karakter."
+        }
+      }
+    },
     "backup": {
       "name": "Biztonsági mentés",
       "description": "Visszaadja a teljes raktárat biztonsági mentésként (orsók, márkák, anyagok, sablonok, helyek, nyomtatások, havi statisztika), vagy fájlba menti.",

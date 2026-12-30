@@ -354,6 +354,7 @@ def _counts(mgr: Any) -> dict[str, Any]:
         "templates": len(data.get("templates") or {}),
         "projects": len(data.get("projects") or {}),
         "shopping": _shopping(data.get("shop") or {}),
+        "ratings": len(data.get("ratings") or {}),  # never the notes
         "maintenance": len(data.get("maint") or {}),
         "notices": notices,
     }

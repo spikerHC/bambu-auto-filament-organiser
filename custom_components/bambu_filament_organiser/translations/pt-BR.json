@@ -850,6 +850,44 @@
         }
       }
     },
+    "rate_filament": {
+      "name": "Avaliar filamento",
+      "description": "A sua avaliação de um filamento. Ela pertence à marca, ao tipo e à cor, por isso todos os carretéis dele a compartilham.",
+      "fields": {
+        "spool": {
+          "name": "Carretel",
+          "description": "Id ou código de qualquer carretel desse filamento."
+        },
+        "stars": {
+          "name": "Geral",
+          "description": "De 1 a 5 estrelas. 0 as remove."
+        },
+        "color": {
+          "name": "Consistência da cor",
+          "description": "De 1 a 5 estrelas. 0 as remove."
+        },
+        "surface": {
+          "name": "Qualidade da superfície",
+          "description": "De 1 a 5 estrelas. 0 as remove."
+        },
+        "bed": {
+          "name": "Adesão à mesa",
+          "description": "De 1 a 5 estrelas. 0 as remove."
+        },
+        "strings": {
+          "name": "Sem fiapos",
+          "description": "De 1 a 5 estrelas; 5 significa nenhum fiapo. 0 as remove."
+        },
+        "again": {
+          "name": "Comprar de novo",
+          "description": "Ligado: você compraria de novo. Desligado: não."
+        },
+        "note": {
+          "name": "Observação",
+          "description": "Sua observação, até 500 caracteres."
+        }
+      }
+    },
     "backup": {
       "name": "Backup",
       "description": "Retorna todo o estoque como backup (carretéis, marcas, materiais, modelos, slots, impressões, estatísticas mensais) ou o salva como arquivo.",

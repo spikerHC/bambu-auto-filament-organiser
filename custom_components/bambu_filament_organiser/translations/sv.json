@@ -850,6 +850,44 @@
         }
       }
     },
+    "rate_filament": {
+      "name": "Betygsätt filament",
+      "description": "Ditt eget betyg på ett filament. Det hör till märke, typ och färg, så alla spolar av det delar betyget.",
+      "fields": {
+        "spool": {
+          "name": "Spole",
+          "description": "Id eller kod för valfri spole av filamentet."
+        },
+        "stars": {
+          "name": "Helhetsbetyg",
+          "description": "1 till 5 stjärnor. 0 tar bort dem."
+        },
+        "color": {
+          "name": "Jämn färg",
+          "description": "1 till 5 stjärnor. 0 tar bort dem."
+        },
+        "surface": {
+          "name": "Ytkvalitet",
+          "description": "1 till 5 stjärnor. 0 tar bort dem."
+        },
+        "bed": {
+          "name": "Vidhäftning mot bädden",
+          "description": "1 till 5 stjärnor. 0 tar bort dem."
+        },
+        "strings": {
+          "name": "Ingen trådning",
+          "description": "1 till 5 stjärnor, 5 betyder inga trådar alls. 0 tar bort dem."
+        },
+        "again": {
+          "name": "Köpa igen",
+          "description": "På: du skulle köpa det igen. Av: det skulle du inte."
+        },
+        "note": {
+          "name": "Anteckning",
+          "description": "Din egen anteckning, högst 500 tecken."
+        }
+      }
+    },
     "backup": {
       "name": "Säkerhetskopia",
       "description": "Returnerar hela lagret som säkerhetskopia (spolar, märken, material, mallar, platser, utskrifter, månadsstatistik) eller sparar den som fil.",

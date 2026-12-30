@@ -850,6 +850,44 @@
         }
       }
     },
+    "rate_filament": {
+      "name": "評價線材",
+      "description": "您對某款線材的個人評價。它依品牌、類型和顏色記錄，因此該線材的所有料盤共用。",
+      "fields": {
+        "spool": {
+          "name": "料盤",
+          "description": "該線材任一料盤的 ID 或代碼。"
+        },
+        "stars": {
+          "name": "整體評價",
+          "description": "1 到 5 顆星。0 表示清除。"
+        },
+        "color": {
+          "name": "顏色穩定性",
+          "description": "1 到 5 顆星。0 表示清除。"
+        },
+        "surface": {
+          "name": "表面品質",
+          "description": "1 到 5 顆星。0 表示清除。"
+        },
+        "bed": {
+          "name": "熱床附著力",
+          "description": "1 到 5 顆星。0 表示清除。"
+        },
+        "strings": {
+          "name": "無拉絲",
+          "description": "1 到 5 顆星，5 表示完全不拉絲。0 表示清除。"
+        },
+        "again": {
+          "name": "再次購買",
+          "description": "開啟：還會再買。關閉：不會再買。"
+        },
+        "note": {
+          "name": "備註",
+          "description": "您的備註，最多 500 個字元。"
+        }
+      }
+    },
     "backup": {
       "name": "備份",
       "description": "以備份形式傳回整個庫存（料盤、品牌、材料、範本、槽位、列印、每月統計），或儲存為檔案。",

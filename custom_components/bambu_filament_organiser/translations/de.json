@@ -850,6 +850,44 @@
         }
       }
     },
+    "rate_filament": {
+      "name": "Filament bewerten",
+      "description": "Deine eigene Bewertung eines Filaments. Sie gehört zu Marke, Typ und Farbe, daher teilen sich alle Spulen davon die Bewertung.",
+      "fields": {
+        "spool": {
+          "name": "Spule",
+          "description": "Id oder Code einer beliebigen Spule dieses Filaments."
+        },
+        "stars": {
+          "name": "Gesamt",
+          "description": "1 bis 5 Sterne. 0 entfernt sie."
+        },
+        "color": {
+          "name": "Farbkonstanz",
+          "description": "1 bis 5 Sterne. 0 entfernt sie."
+        },
+        "surface": {
+          "name": "Oberflächenqualität",
+          "description": "1 bis 5 Sterne. 0 entfernt sie."
+        },
+        "bed": {
+          "name": "Betthaftung",
+          "description": "1 bis 5 Sterne. 0 entfernt sie."
+        },
+        "strings": {
+          "name": "Kein Stringing",
+          "description": "1 bis 5 Sterne, 5 bedeutet gar keine Fäden. 0 entfernt sie."
+        },
+        "again": {
+          "name": "Wieder kaufen",
+          "description": "Ein: Du würdest es wieder kaufen. Aus: eher nicht."
+        },
+        "note": {
+          "name": "Notiz",
+          "description": "Deine eigene Notiz, bis zu 500 Zeichen."
+        }
+      }
+    },
     "backup": {
       "name": "Sicherung",
       "description": "Gibt das ganze Lager als Sicherung zurück (Spulen, Hersteller, Materialien, Vorlagen, Slots, Drucke, Monatsstatistiken) oder speichert sie als Datei.",
