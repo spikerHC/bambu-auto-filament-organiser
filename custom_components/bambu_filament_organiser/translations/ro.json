@@ -71,7 +71,8 @@
           "humidity_max": "Umiditate maximă (%)",
           "stock_check_days": "Memento verificare stoc după (zile)",
           "camera_entity": "Cameră în imprimantă (opțional)",
-          "gcode_dir": "Dosar cu fișiere tăiate (.gcode.3mf sau .gcode, opțional)"
+          "gcode_dir": "Dosar cu fișiere tăiate (.gcode.3mf sau .gcode, opțional)",
+          "shared_shelf": "Partajează filtrele raftului între dispozitive"
         },
         "data_description": {
           "low_threshold": "Gramele totale ale unei culori (toate bobinele cu același material, culoare și finisaj) la care primiți o avertizare.",
@@ -92,7 +93,8 @@
           "humidity_max": "Peste această umiditate primiți o notificare.",
           "stock_check_days": "Îți amintește o dată pe săptămână să cântărești bobinele care nu au fost cântărite de atâtea zile. 0 îl dezactivează.",
           "camera_entity": "O imagine mică de la această cameră pe card în timp ce imprimanta imprimă, actualizată aproximativ o dată pe minut. Atingeți-o pentru imaginea în direct. Lăsați gol pentru a dezactiva.",
-          "gcode_dir": "Când o imprimare este pornită de la imprimantă și Home Assistant nu primește gramele, gramele sunt citite din fișierul .gcode.3mf sau .gcode tăiat din acest dosar. Numele poate fi scurtat; dacă niciun nume nu se potrivește, se folosește automat singurul fișier recent (din ultimele 24 de ore) cu un timp de imprimare potrivit. În Bambu Studio exportați-l acolo („Export plate sliced file” sau „Export G-code”). Dosarul trebuie să fie listat în allowlist_external_dirs. Lăsați gol pentru a dezactiva."
+          "gcode_dir": "Când o imprimare este pornită de la imprimantă și Home Assistant nu primește gramele, gramele sunt citite din fișierul .gcode.3mf sau .gcode tăiat din acest dosar. Numele poate fi scurtat; dacă niciun nume nu se potrivește, se folosește automat singurul fișier recent (din ultimele 24 de ore) cu un timp de imprimare potrivit. În Bambu Studio exportați-l acolo („Export plate sliced file” sau „Export G-code”). Dosarul trebuie să fie listat în allowlist_external_dirs. Lăsați gol pentru a dezactiva.",
+          "shared_shelf": "Filtrele și gruparea raftului cu bobine sunt atunci aceleași pe fiecare ecran, iar patru entități select permit schimbarea lor din automatizări, tablouri de bord și prin voce. Un filtru setat pe telefon schimbă și tableta de pe perete. Dezactivat: fiecare dispozitiv le păstrează pe ale sale."
         },
         "sections": {
           "notify_by_kind": {
@@ -222,6 +224,46 @@
       },
       "spool_ext": {
         "name": "Bobina de pe suportul extern{n}"
+      },
+      "shelf_material": {
+        "name": "Filtru raft: material",
+        "state": {
+          "all": "Toate"
+        }
+      },
+      "shelf_brand": {
+        "name": "Filtru raft: marcă",
+        "state": {
+          "all": "Toate"
+        }
+      },
+      "shelf_color": {
+        "name": "Filtru raft: culoare",
+        "state": {
+          "all": "Toate",
+          "white": "Alb",
+          "grey": "Gri",
+          "black": "Negru",
+          "beige": "Bej",
+          "brown": "Maro",
+          "red": "Roșu",
+          "orange": "Portocaliu",
+          "yellow": "Galben",
+          "green": "Verde",
+          "turquoise": "Turcoaz",
+          "blue": "Albastru",
+          "purple": "Mov",
+          "pink": "Roz"
+        }
+      },
+      "shelf_group": {
+        "name": "Grupare raft",
+        "state": {
+          "mat": "Material",
+          "brand": "Marcă",
+          "type": "Marcă + tip",
+          "color": "Culoare"
+        }
       }
     },
     "binary_sensor": {

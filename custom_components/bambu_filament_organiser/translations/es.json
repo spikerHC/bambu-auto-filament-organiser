@@ -71,7 +71,8 @@
           "humidity_max": "Humedad máxima (%)",
           "stock_check_days": "Recordatorio de control de existencias tras (días)",
           "camera_entity": "Cámara en la impresora (opcional)",
-          "gcode_dir": "Carpeta con archivos laminados (.gcode.3mf o .gcode, opcional)"
+          "gcode_dir": "Carpeta con archivos laminados (.gcode.3mf o .gcode, opcional)",
+          "shared_shelf": "Compartir los filtros del estante entre dispositivos"
         },
         "data_description": {
           "low_threshold": "Total en gramos de un color (todas las bobinas del mismo material, color y acabado) a partir del cual recibes un aviso.",
@@ -92,7 +93,8 @@
           "humidity_max": "Por encima de esta humedad recibes una notificación.",
           "stock_check_days": "Te recuerda una vez por semana pesar las bobinas que no se han pesado en este número de días. 0 lo desactiva.",
           "camera_entity": "Una pequeña imagen de esta cámara en la tarjeta mientras la impresora imprime, actualizada aproximadamente una vez por minuto. Tóquela para ver en directo. Déjelo vacío para desactivarlo.",
-          "gcode_dir": "Cuando una impresión se inicia desde la impresora y Home Assistant no recibe los gramos, estos se leen del archivo .gcode.3mf o .gcode laminado de esta carpeta. El nombre puede estar abreviado; si ningún nombre coincide, se usa automáticamente el único archivo reciente (de las últimas 24 horas) cuyo tiempo de impresión coincide. En Bambu Studio expórtelo allí (\"Export plate sliced file\" o \"Export G-code\"). La carpeta debe figurar en allowlist_external_dirs. Déjela vacía para desactivarlo."
+          "gcode_dir": "Cuando una impresión se inicia desde la impresora y Home Assistant no recibe los gramos, estos se leen del archivo .gcode.3mf o .gcode laminado de esta carpeta. El nombre puede estar abreviado; si ningún nombre coincide, se usa automáticamente el único archivo reciente (de las últimas 24 horas) cuyo tiempo de impresión coincide. En Bambu Studio expórtelo allí (\"Export plate sliced file\" o \"Export G-code\"). La carpeta debe figurar en allowlist_external_dirs. Déjela vacía para desactivarlo.",
+          "shared_shelf": "Los filtros y la agrupación del estante de bobinas son entonces iguales en todas las pantallas, y cuatro entidades select permiten cambiarlos con automatizaciones, paneles y por voz. Un filtro puesto en el teléfono cambia también la tableta de la pared. Desactivado: cada dispositivo conserva los suyos."
         },
         "sections": {
           "notify_by_kind": {
@@ -222,6 +224,46 @@
       },
       "spool_ext": {
         "name": "Bobina en soporte externo{n}"
+      },
+      "shelf_material": {
+        "name": "Filtro del estante: material",
+        "state": {
+          "all": "Todas"
+        }
+      },
+      "shelf_brand": {
+        "name": "Filtro del estante: marca",
+        "state": {
+          "all": "Todas"
+        }
+      },
+      "shelf_color": {
+        "name": "Filtro del estante: color",
+        "state": {
+          "all": "Todas",
+          "white": "Blanco",
+          "grey": "Gris",
+          "black": "Negro",
+          "beige": "Beige",
+          "brown": "Marrón",
+          "red": "Rojo",
+          "orange": "Naranja",
+          "yellow": "Amarillo",
+          "green": "Verde",
+          "turquoise": "Turquesa",
+          "blue": "Azul",
+          "purple": "Morado",
+          "pink": "Rosa"
+        }
+      },
+      "shelf_group": {
+        "name": "Agrupación del estante",
+        "state": {
+          "mat": "Material",
+          "brand": "Marca",
+          "type": "Marca + tipo",
+          "color": "Color"
+        }
       }
     },
     "binary_sensor": {

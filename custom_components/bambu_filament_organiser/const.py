@@ -74,12 +74,14 @@ DEFAULT_FM_DAILY = False
 DEFAULT_DRY_DAYS = 0
 CONF_3MF_DIR = "gcode_dir"  # folder with sliced .gcode.3mf files, read when the printer reports no grams ("" = off)
 CONF_CAMERA = "camera_entity"  # camera or image entity shown on the card ("" = off)
+CONF_SHELF_SHARED = "shared_shelf"  # shelf filters shared by all devices; only the first printer's option counts
 ROLE_CAMERA = "camera"
 CONF_STOCK_DAYS = "stock_check_days"  # remind to weigh spools not weighed for this many days (0 = off)
 DEFAULT_STOCK_DAYS = 60
 # printer maintenance: print hours between two times a task is due
 MAINT_DEFAULTS = {"plate": 25, "lube": 200, "nozzle": 500}
 DEFAULT_HUMIDITY_MAX = 40
+DEFAULT_SHELF_SHARED = False
 FM_DAILY_HOUR = 10
 DEFAULT_ENERGY_PRICE = 0.20  # per kWh, in the Home Assistant currency
 DEFAULT_PRINTER_POWER = 100  # W, average draw of a Bambu Lab A1 / P1 while printing PLA

@@ -71,7 +71,8 @@
           "humidity_max": "Högsta luftfuktighet (%)",
           "stock_check_days": "Påminnelse om lagerkontroll efter (dagar)",
           "camera_entity": "Kamera i skrivaren (valfritt)",
-          "gcode_dir": "Mapp med slicade filer (.gcode.3mf eller .gcode, valfritt)"
+          "gcode_dir": "Mapp med slicade filer (.gcode.3mf eller .gcode, valfritt)",
+          "shared_shelf": "Dela hyllans filter mellan enheter"
         },
         "data_description": {
           "low_threshold": "Totalt antal gram av en färg (alla spolar med samma material, färg och yta) då du får en varning.",
@@ -92,7 +93,8 @@
           "humidity_max": "Över den här luftfuktigheten får du en avisering.",
           "stock_check_days": "Påminner dig en gång i veckan om att väga spolar som inte har vägts på så många dagar. 0 stänger av den.",
           "camera_entity": "En liten bild från den här kameran på kortet medan skrivaren skriver ut, uppdaterad ungefär en gång i minuten. Tryck på den för livebilden. Lämna tomt för att stänga av.",
-          "gcode_dir": "När en utskrift startas från skrivaren och Home Assistant inte får några gram läses gramvikten från den slicade .gcode.3mf- eller .gcode-filen i den här mappen. Namnet får vara förkortat; om inget namn stämmer används automatiskt den enda senaste filen (från de senaste 24 timmarna) med en matchande utskriftstid. Exportera den dit i Bambu Studio (\"Export plate sliced file\" eller \"Export G-code\"). Mappen måste finnas i allowlist_external_dirs. Lämna tomt för att stänga av."
+          "gcode_dir": "När en utskrift startas från skrivaren och Home Assistant inte får några gram läses gramvikten från den slicade .gcode.3mf- eller .gcode-filen i den här mappen. Namnet får vara förkortat; om inget namn stämmer används automatiskt den enda senaste filen (från de senaste 24 timmarna) med en matchande utskriftstid. Exportera den dit i Bambu Studio (\"Export plate sliced file\" eller \"Export G-code\"). Mappen måste finnas i allowlist_external_dirs. Lämna tomt för att stänga av.",
+          "shared_shelf": "Spolhyllans filter och gruppering blir då lika på alla skärmar, och fyra select-entiteter låter automationer, instrumentpaneler och röststyrning ändra dem. Ett filter som ställs in i telefonen ändrar även surfplattan på väggen. Av: varje enhet behåller sina egna."
         },
         "sections": {
           "notify_by_kind": {
@@ -222,6 +224,46 @@
       },
       "spool_ext": {
         "name": "Spole på extern hållare{n}"
+      },
+      "shelf_material": {
+        "name": "Hyllfilter: material",
+        "state": {
+          "all": "Alla"
+        }
+      },
+      "shelf_brand": {
+        "name": "Hyllfilter: märke",
+        "state": {
+          "all": "Alla"
+        }
+      },
+      "shelf_color": {
+        "name": "Hyllfilter: färg",
+        "state": {
+          "all": "Alla",
+          "white": "Vit",
+          "grey": "Grå",
+          "black": "Svart",
+          "beige": "Beige",
+          "brown": "Brun",
+          "red": "Röd",
+          "orange": "Orange",
+          "yellow": "Gul",
+          "green": "Grön",
+          "turquoise": "Turkos",
+          "blue": "Blå",
+          "purple": "Lila",
+          "pink": "Rosa"
+        }
+      },
+      "shelf_group": {
+        "name": "Hyllans gruppering",
+        "state": {
+          "mat": "Material",
+          "brand": "Märke",
+          "type": "Märke + typ",
+          "color": "Färg"
+        }
       }
     },
     "binary_sensor": {

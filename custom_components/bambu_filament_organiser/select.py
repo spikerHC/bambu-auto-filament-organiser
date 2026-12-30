@@ -1,23 +1,37 @@
-"""Select per AMS slot: which spool from the inventory is in it."""
+"""Select per AMS slot: which spool from the inventory is in it. Optionally the filters of the shared spool shelf."""
 
 from __future__ import annotations
 
 from homeassistant.components.select import SelectEntity
 from homeassistant.core import HomeAssistant
+from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
 from . import FilamentConfigEntry
+from .const import DOMAIN
 from .entity import FilamentEntity, slot_key
-from .logic import is_active, num
+from .logic import SHELF_BY, is_active, num, shelf_choices
 
 NONE = "—"
+ALL = "all"
+# unique id and translation key -> (field of the shelf view, entity id suffix)
+SHELF_SELECTS = {"shelf_material": ("mat", "material"), "shelf_brand": ("brand", "brand"), "shelf_color": ("cg", "color"), "shelf_group": ("by", "group")}
 
 
 async def async_setup_entry(
     hass: HomeAssistant, entry: FilamentConfigEntry, async_add_entities: AddConfigEntryEntitiesCallback
 ) -> None:
     mgr = entry.runtime_data
-    async_add_entities(SlotSelect(mgr, slot) for slot in mgr.slots)
+    entities: list[SelectEntity] = [SlotSelect(mgr, slot) for slot in mgr.slots]
+    if mgr.is_primary and mgr.inv.shelf_shared:
+        entities += [ShelfSelect(mgr, key) for key in SHELF_SELECTS]
+    else:
+        # turned off again: nothing stays behind as "no longer provided"
+        registry = er.async_get(hass)
+        for key in SHELF_SELECTS:
+            if entity_id := registry.async_get_entity_id("select", DOMAIN, f"{entry.entry_id}_{key}"):
+                registry.async_remove(entity_id)
+    async_add_entities(entities)
 
 
 def label(spool: dict) -> str:
@@ -69,3 +83,28 @@ class SlotSelect(FilamentEntity, SelectEntity):
     async def async_select_option(self, option: str) -> None:
         spool_id = None if option == NONE else self._choices().get(option)
         await self.manager.async_assign(self.slot, spool_id)
+
+
+class ShelfSelect(FilamentEntity, SelectEntity):
+    """One filter, or the grouping, of the spool shelf; the same on every card."""
+
+    def __init__(self, manager, key: str) -> None:
+        self.field, suffix = SHELF_SELECTS[key]
+        super().__init__(manager, key, f"filament_shelf_filter_{suffix}")
+        self._attr_translation_key = key
+        self._attr_icon = "mdi:group" if self.field == "by" else "mdi:filter-variant"
+        self.entity_id = self.eid(f"select.filament_shelf_filter_{suffix}")
+
+    @property
+    def options(self) -> list[str]:
+        if self.field == "by":
+            return list(SHELF_BY)
+        values = shelf_choices(self.manager.data["spools"].values())[self.field]
+        return [ALL, *(v for v in values if v != ALL)]
+
+    @property
+    def current_option(self) -> str | None:
+        return self.manager.inv.shelf_view()[self.field] or ALL
+
+    async def async_select_option(self, option: str) -> None:
+        self.manager.inv.set_shelf_view(**{self.field: "" if option == ALL else option})

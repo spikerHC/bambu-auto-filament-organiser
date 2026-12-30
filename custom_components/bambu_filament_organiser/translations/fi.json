@@ -71,7 +71,8 @@
           "humidity_max": "Suurin kosteus (%)",
           "stock_check_days": "Varastotarkistuksen muistutus (päivää)",
           "camera_entity": "Kamera tulostimessa (valinnainen)",
-          "gcode_dir": "Viipaloitujen tiedostojen kansio (.gcode.3mf tai .gcode, valinnainen)"
+          "gcode_dir": "Viipaloitujen tiedostojen kansio (.gcode.3mf tai .gcode, valinnainen)",
+          "shared_shelf": "Jaa hyllyn suodattimet laitteiden kesken"
         },
         "data_description": {
           "low_threshold": "Yhden värin grammat yhteensä (kaikki kelat, joilla on sama materiaali, väri ja pinta), joiden kohdalla saat varoituksen.",
@@ -92,7 +93,8 @@
           "humidity_max": "Tätä kosteampana saat ilmoituksen.",
           "stock_check_days": "Muistuttaa kerran viikossa punnitsemaan kelat, joita ei ole punnittu näin moneen päivään. 0 poistaa muistutuksen käytöstä.",
           "camera_entity": "Pieni kuva tästä kamerasta kortilla tulostimen tulostaessa, päivitetään noin kerran minuutissa. Napauta kuvaa nähdäksesi suoran näkymän. Jätä tyhjäksi poistaaksesi toiminnon käytöstä.",
-          "gcode_dir": "Kun tulostus käynnistetään tulostimesta eikä Home Assistant saa grammoja, grammat luetaan tämän kansion viipaloidusta .gcode.3mf- tai .gcode-tiedostosta. Nimi saa olla lyhennetty; jos mikään nimi ei täsmää, käytetään automaattisesti ainoaa viimeaikaista tiedostoa (viimeisen 24 tunnin ajalta), jonka tulostusaika täsmää. Vie tiedosto Bambu Studiossa tähän kansioon (\"Export plate sliced file\" tai \"Export G-code\"). Kansion on oltava listattuna kohdassa allowlist_external_dirs. Jätä tyhjäksi poistaaksesi toiminnon käytöstä."
+          "gcode_dir": "Kun tulostus käynnistetään tulostimesta eikä Home Assistant saa grammoja, grammat luetaan tämän kansion viipaloidusta .gcode.3mf- tai .gcode-tiedostosta. Nimi saa olla lyhennetty; jos mikään nimi ei täsmää, käytetään automaattisesti ainoaa viimeaikaista tiedostoa (viimeisen 24 tunnin ajalta), jonka tulostusaika täsmää. Vie tiedosto Bambu Studiossa tähän kansioon (\"Export plate sliced file\" tai \"Export G-code\"). Kansion on oltava listattuna kohdassa allowlist_external_dirs. Jätä tyhjäksi poistaaksesi toiminnon käytöstä.",
+          "shared_shelf": "Kelahyllyn suodattimet ja ryhmittely ovat tällöin samat kaikilla näytöillä, ja neljän select-entiteetin avulla niitä voi muuttaa automaatioista, kojelaudoista ja puheella. Puhelimessa asetettu suodatin muuttaa myös seinällä olevan tabletin näkymää. Pois: jokaisella laitteella on omansa."
         },
         "sections": {
           "notify_by_kind": {
@@ -222,6 +224,46 @@
       },
       "spool_ext": {
         "name": "Kela ulkoisessa pidikkeessä{n}"
+      },
+      "shelf_material": {
+        "name": "Hyllyn suodatin: materiaali",
+        "state": {
+          "all": "Kaikki"
+        }
+      },
+      "shelf_brand": {
+        "name": "Hyllyn suodatin: merkki",
+        "state": {
+          "all": "Kaikki"
+        }
+      },
+      "shelf_color": {
+        "name": "Hyllyn suodatin: väri",
+        "state": {
+          "all": "Kaikki",
+          "white": "Valkoinen",
+          "grey": "Harmaa",
+          "black": "Musta",
+          "beige": "Beige",
+          "brown": "Ruskea",
+          "red": "Punainen",
+          "orange": "Oranssi",
+          "yellow": "Keltainen",
+          "green": "Vihreä",
+          "turquoise": "Turkoosi",
+          "blue": "Sininen",
+          "purple": "Violetti",
+          "pink": "Pinkki"
+        }
+      },
+      "shelf_group": {
+        "name": "Hyllyn ryhmittely",
+        "state": {
+          "mat": "Materiaali",
+          "brand": "Merkki",
+          "type": "Merkki + tyyppi",
+          "color": "Väri"
+        }
       }
     },
     "binary_sensor": {

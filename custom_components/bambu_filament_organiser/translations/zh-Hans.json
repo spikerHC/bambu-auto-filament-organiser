@@ -71,7 +71,8 @@
           "humidity_max": "最高湿度（%）",
           "stock_check_days": "库存检查提醒（天数）",
           "camera_entity": "打印机内的摄像头（可选）",
-          "gcode_dir": "已切片文件所在文件夹（.gcode.3mf 或 .gcode，可选）"
+          "gcode_dir": "已切片文件所在文件夹（.gcode.3mf 或 .gcode，可选）",
+          "shared_shelf": "在设备间共享料盘架筛选"
         },
         "data_description": {
           "low_threshold": "同一颜色（材料、颜色和表面相同的所有料盘）的总克数降到此值时发出提醒。",
@@ -92,7 +93,8 @@
           "humidity_max": "高于此湿度时发送通知。",
           "stock_check_days": "每周提醒一次，称重超过这么多天未称重的料盘。0 表示关闭。",
           "camera_entity": "打印机打印时，在卡片上显示来自此摄像头的小图，大约每分钟刷新一次。点按小图可查看实时画面。留空则关闭此功能。",
-          "gcode_dir": "当打印从打印机上启动且 Home Assistant 未获得克数时，将从此文件夹中已切片的 .gcode.3mf 或 .gcode 文件读取克数。文件名可以被缩短；如果没有名称匹配，则自动使用唯一一个打印时间相符的近期文件（最近 24 小时内）。请在 Bambu Studio 中将其导出到该文件夹（“Export plate sliced file” 或 “Export G-code”）。该文件夹必须列在 allowlist_external_dirs 中。留空则关闭此功能。"
+          "gcode_dir": "当打印从打印机上启动且 Home Assistant 未获得克数时，将从此文件夹中已切片的 .gcode.3mf 或 .gcode 文件读取克数。文件名可以被缩短；如果没有名称匹配，则自动使用唯一一个打印时间相符的近期文件（最近 24 小时内）。请在 Bambu Studio 中将其导出到该文件夹（“Export plate sliced file” 或 “Export G-code”）。该文件夹必须列在 allowlist_external_dirs 中。留空则关闭此功能。",
+          "shared_shelf": "料盘架的筛选和分组在所有屏幕上保持一致，并可通过四个 select 实体由自动化、仪表盘和语音进行修改。在手机上设置的筛选也会改变墙上的平板。关闭时：每台设备各自保存。"
         },
         "sections": {
           "notify_by_kind": {
@@ -222,6 +224,46 @@
       },
       "spool_ext": {
         "name": "外挂料架上的料盘{n}"
+      },
+      "shelf_material": {
+        "name": "料盘架筛选：材料",
+        "state": {
+          "all": "全部"
+        }
+      },
+      "shelf_brand": {
+        "name": "料盘架筛选：品牌",
+        "state": {
+          "all": "全部"
+        }
+      },
+      "shelf_color": {
+        "name": "料盘架筛选：颜色",
+        "state": {
+          "all": "全部",
+          "white": "白色",
+          "grey": "灰色",
+          "black": "黑色",
+          "beige": "米色",
+          "brown": "棕色",
+          "red": "红色",
+          "orange": "橙色",
+          "yellow": "黄色",
+          "green": "绿色",
+          "turquoise": "青色",
+          "blue": "蓝色",
+          "purple": "紫色",
+          "pink": "粉色"
+        }
+      },
+      "shelf_group": {
+        "name": "料盘架分组",
+        "state": {
+          "mat": "材料",
+          "brand": "品牌",
+          "type": "品牌 + 类型",
+          "color": "颜色"
+        }
       }
     },
     "binary_sensor": {

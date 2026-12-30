@@ -71,7 +71,8 @@
           "humidity_max": "Suurim niiskus (%)",
           "stock_check_days": "Laoseisu kontrolli meeldetuletus pärast (päeva)",
           "camera_entity": "Kaamera printeris (valikuline)",
-          "gcode_dir": "Lõigatud failide kaust (.gcode.3mf või .gcode, valikuline)"
+          "gcode_dir": "Lõigatud failide kaust (.gcode.3mf või .gcode, valikuline)",
+          "shared_shelf": "Jaga riiuli filtreid seadmete vahel"
         },
         "data_description": {
           "low_threshold": "Ühe värvi grammid kokku (kõik sama materjali, värvi ja pinnaga poolid), mille juures saate hoiatuse.",
@@ -92,7 +93,8 @@
           "humidity_max": "Sellest niiskusest kõrgemal saate teavituse.",
           "stock_check_days": "Tuletab kord nädalas meelde kaaluda poole, mida pole nii mitu päeva kaalutud. 0 lülitab välja.",
           "camera_entity": "Väike pilt sellest kaamerast kaardil, kuni printer prindib, uuendatakse umbes kord minutis. Otsepildi nägemiseks puuduta seda. Jäta tühjaks, et välja lülitada.",
-          "gcode_dir": "Kui printimine käivitatakse printerist ja Home Assistant ei saa grammid kätte, loetakse grammid selle kausta lõigatud .gcode.3mf või .gcode failist. Nimi võib olla lühendatud; kui ükski nimi ei sobi, kasutatakse automaatselt ainsat hiljutist faili (viimase 24 tunni jooksul) sobiva printimisajaga. Ekspordi see Bambu Studios sinna („Export plate sliced file” või „Export G-code”). Kaust peab olema loetletud allowlist_external_dirs all. Jäta tühjaks, et välja lülitada."
+          "gcode_dir": "Kui printimine käivitatakse printerist ja Home Assistant ei saa grammid kätte, loetakse grammid selle kausta lõigatud .gcode.3mf või .gcode failist. Nimi võib olla lühendatud; kui ükski nimi ei sobi, kasutatakse automaatselt ainsat hiljutist faili (viimase 24 tunni jooksul) sobiva printimisajaga. Ekspordi see Bambu Studios sinna („Export plate sliced file” või „Export G-code”). Kaust peab olema loetletud allowlist_external_dirs all. Jäta tühjaks, et välja lülitada.",
+          "shared_shelf": "Poolide riiuli filtrid ja rühmitamine on siis igal ekraanil samad ning neli select-olemit võimaldavad neid muuta automatiseeringutest, töölaudadelt ja häälega. Telefonis seatud filter muudab ka seinal olevat tahvelarvutit. Väljas: igal seadmel on oma."
         },
         "sections": {
           "notify_by_kind": {
@@ -222,6 +224,46 @@
       },
       "spool_ext": {
         "name": "Pool välisel hoidjal{n}"
+      },
+      "shelf_material": {
+        "name": "Riiuli filter: materjal",
+        "state": {
+          "all": "Kõik"
+        }
+      },
+      "shelf_brand": {
+        "name": "Riiuli filter: kaubamärk",
+        "state": {
+          "all": "Kõik"
+        }
+      },
+      "shelf_color": {
+        "name": "Riiuli filter: värv",
+        "state": {
+          "all": "Kõik",
+          "white": "Valge",
+          "grey": "Hall",
+          "black": "Must",
+          "beige": "Beež",
+          "brown": "Pruun",
+          "red": "Punane",
+          "orange": "Oranž",
+          "yellow": "Kollane",
+          "green": "Roheline",
+          "turquoise": "Türkiis",
+          "blue": "Sinine",
+          "purple": "Lilla",
+          "pink": "Roosa"
+        }
+      },
+      "shelf_group": {
+        "name": "Riiuli rühmitamine",
+        "state": {
+          "mat": "Materjal",
+          "brand": "Kaubamärk",
+          "type": "Kaubamärk + tüüp",
+          "color": "Värv"
+        }
       }
     },
     "binary_sensor": {

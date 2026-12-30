@@ -71,7 +71,8 @@
           "humidity_max": "Kelembapan tertinggi (%)",
           "stock_check_days": "Pengingat cek stok setelah (hari)",
           "camera_entity": "Kamera di dalam printer (opsional)",
-          "gcode_dir": "Folder berisi file hasil slicing (.gcode.3mf atau .gcode, opsional)"
+          "gcode_dir": "Folder berisi file hasil slicing (.gcode.3mf atau .gcode, opsional)",
+          "shared_shelf": "Bagikan filter rak antar perangkat"
         },
         "data_description": {
           "low_threshold": "Total gram satu warna (semua spool dengan bahan, warna, dan permukaan yang sama) saat Anda mendapat peringatan.",
@@ -92,7 +93,8 @@
           "humidity_max": "Di atas kelembapan ini Anda mendapat notifikasi.",
           "stock_check_days": "Mengingatkan seminggu sekali untuk menimbang spool yang belum ditimbang selama sekian hari. 0 untuk mematikan.",
           "camera_entity": "Gambar kecil dari kamera ini di kartu selama printer mencetak, diperbarui kira-kira sekali per menit. Ketuk untuk tampilan langsung. Kosongkan untuk menonaktifkan.",
-          "gcode_dir": "Saat cetak dimulai dari printer dan Home Assistant tidak menerima gram, gram dibaca dari file .gcode.3mf atau .gcode hasil slicing di folder ini. Nama boleh disingkat; jika tidak ada nama yang cocok, satu-satunya file terbaru (24 jam terakhir) dengan waktu cetak yang sesuai dipakai secara otomatis. Di Bambu Studio, ekspor ke sana (\"Export plate sliced file\" atau \"Export G-code\"). Folder harus terdaftar di allowlist_external_dirs. Kosongkan untuk menonaktifkan."
+          "gcode_dir": "Saat cetak dimulai dari printer dan Home Assistant tidak menerima gram, gram dibaca dari file .gcode.3mf atau .gcode hasil slicing di folder ini. Nama boleh disingkat; jika tidak ada nama yang cocok, satu-satunya file terbaru (24 jam terakhir) dengan waktu cetak yang sesuai dipakai secara otomatis. Di Bambu Studio, ekspor ke sana (\"Export plate sliced file\" atau \"Export G-code\"). Folder harus terdaftar di allowlist_external_dirs. Kosongkan untuk menonaktifkan.",
+          "shared_shelf": "Filter dan pengelompokan rak spool menjadi sama di setiap layar, dan empat entitas select memungkinkan otomatisasi, dasbor, serta suara mengubahnya. Filter yang dipasang di ponsel juga mengubah tablet di dinding. Mati: setiap perangkat menyimpan pilihannya sendiri."
         },
         "sections": {
           "notify_by_kind": {
@@ -222,6 +224,46 @@
       },
       "spool_ext": {
         "name": "Spool di dudukan eksternal{n}"
+      },
+      "shelf_material": {
+        "name": "Filter rak: bahan",
+        "state": {
+          "all": "Semua"
+        }
+      },
+      "shelf_brand": {
+        "name": "Filter rak: merek",
+        "state": {
+          "all": "Semua"
+        }
+      },
+      "shelf_color": {
+        "name": "Filter rak: warna",
+        "state": {
+          "all": "Semua",
+          "white": "Putih",
+          "grey": "Abu-abu",
+          "black": "Hitam",
+          "beige": "Krem",
+          "brown": "Cokelat",
+          "red": "Merah",
+          "orange": "Oranye",
+          "yellow": "Kuning",
+          "green": "Hijau",
+          "turquoise": "Toska",
+          "blue": "Biru",
+          "purple": "Ungu",
+          "pink": "Merah muda"
+        }
+      },
+      "shelf_group": {
+        "name": "Pengelompokan rak",
+        "state": {
+          "mat": "Bahan",
+          "brand": "Merek",
+          "type": "Merek + jenis",
+          "color": "Warna"
+        }
       }
     },
     "binary_sensor": {

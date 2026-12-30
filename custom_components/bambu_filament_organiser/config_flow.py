@@ -26,10 +26,12 @@ from .const import (
     CONF_HUMIDITY_SENSOR,
     CONF_HUMIDITY_MAX,
     CONF_CAMERA,
+    CONF_SHELF_SHARED,
     DEFAULT_FM_DAILY,
     DEFAULT_DRY_DAYS,
     DEFAULT_STOCK_DAYS,
     DEFAULT_HUMIDITY_MAX,
+    DEFAULT_SHELF_SHARED,
     CONF_ENTITIES,
     CONF_LOW_THRESHOLD,
     CONF_NOTIFY_BY_KIND,
@@ -59,6 +61,7 @@ from .const import (
     TRAY_PREFIX,
 )
 from .discovery import bambu_printers
+from .manager import get_inventory
 
 MANUAL = "manual"
 MANUAL_TRAYS = ["1", "2", "3", "4", "ext"]
@@ -214,6 +217,7 @@ def _default_options() -> dict[str, Any]:
         CONF_NOTIFY_KINDS: list(DEFAULT_NOTIFY_KINDS),
         CONF_NOTIFY_BY_KIND: {},
         CONF_3MF_DIR: "",
+        CONF_SHELF_SHARED: DEFAULT_SHELF_SHARED,
     }
 
 
@@ -260,6 +264,10 @@ class FilamentOrganiserOptionsFlow(OptionsFlow):
                 selector.SelectSelectorConfig(options=options, multiple=True, custom_value=True, mode=selector.SelectSelectorMode.DROPDOWN)
             )
 
+        # the shelf is shared by all printers, so only the first printer has this switch
+        shared: dict = {}
+        if self.config_entry.entry_id == get_inventory(self.hass).primary_id():
+            shared[vol.Required(CONF_SHELF_SHARED, default=opts[CONF_SHELF_SHARED])] = selector.BooleanSelector()
         schema = vol.Schema(
             {
                 vol.Required(CONF_LOW_THRESHOLD, default=opts[CONF_LOW_THRESHOLD]): selector.NumberSelector(
@@ -313,6 +321,7 @@ class FilamentOrganiserOptionsFlow(OptionsFlow):
                     CONF_CAMERA, description={"suggested_value": opts.get(CONF_CAMERA) or None}
                 ): selector.EntitySelector(selector.EntitySelectorConfig(domain=["camera", "image"])),
                 vol.Optional(CONF_3MF_DIR, description={"suggested_value": opts.get(CONF_3MF_DIR) or ""}): selector.TextSelector(),
+                **shared,
             }
         )
         return self.async_show_form(step_id="init", data_schema=schema, errors=errors)

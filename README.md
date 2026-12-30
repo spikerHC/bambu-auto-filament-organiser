@@ -22,6 +22,7 @@ No helpers, no automations, no YAML: install it from HACS, pick your printer, ad
 - **Charts.** Costs, filament by colour and finished or failed prints by week, month and year.
 - **A printer card.** Your printer drawn with its AMS and the spools in their colours, the model filling up as it prints, and lines to the nozzle, chamber and bed temperatures. All Bambu Lab models from the A1 mini to the H3C. If your printer accepts commands from Home Assistant, it also has pause, stop, speed and temperatures. See [Printer card](#printer-card).
 - **A stock card.** The spool shelf on its own, to put beside the printer card or on another dashboard. See [Stock card](#stock-card).
+- **Same filters on every screen, and a shelf to hang on the wall** (both off by default). The shelf filters can be shared by all devices and set from automations, and the shelf can be shown without any buttons. See [Same filters on every screen](#same-filters-on-every-screen).
 
 ## New in 1.10.0
 
@@ -155,6 +156,7 @@ type: custom:bambu-filament-organiser-card
 # scheme: bambu          # default (Home Assistant), bambu (dark, green accent) or bambu_light
 # printer: P1S           # with several printers: always show this one (otherwise the card has a printer switch)
 # hide_external: true    # hide the external spool tile in the AMS section
+# shelf_display: true    # the shelf only shows the spools: no buttons, filters or spool codes, see below
 # progress_color: "#00ae42"          # colour of the progress percentage and overview tile
 # active_spool_color: filament       # frame of the printing spool: filament (its own colour) or a colour like "#2196f3"
 ```
@@ -247,6 +249,41 @@ The spool shelf without the printer: search, filters, grouping, *Running low*, t
 type: custom:bambu-filament-organiser-stock
 # title: Stock             # another heading
 # scheme: bambu            # default (Home Assistant), bambu or bambu_light
+# shelf_display: true      # only show the spools: no buttons, filters or spool codes, see below
+```
+
+### Same filters on every screen
+
+Normally each card keeps its own shelf filters. Turn on *Share the shelf filters between devices* in the integration options of your first printer (**Settings → Devices & services → Bambu Auto Filament Organiser → Configure**; off by default) and the material, brand, colour and *Group by* are the same on every screen. A change on the phone shows on the tablet at once. Search and *Show only these* stay on the screen you use them on. Home Assistant then has four entities for them:
+
+| Entity | Values |
+|---|---|
+| `select.filament_shelf_filter_material` | `all`, or a material you have in stock: `PLA`, `PETG` … |
+| `select.filament_shelf_filter_brand` | `all`, or a brand of your spools |
+| `select.filament_shelf_filter_color` | `all`, or a colour you have in stock: `white`, `grey`, `black`, `beige`, `brown`, `red`, `orange`, `yellow`, `green`, `turquoise`, `blue`, `purple`, `pink` |
+| `select.filament_shelf_filter_group` | `mat` (material), `brand`, `type` (brand + type), `color` |
+
+You can set them from automations, scripts and dashboards. A value that is no longer in the inventory goes back to `all`. For example, show all materials again every evening:
+
+```yaml
+alias: Shelf shows all materials in the evening
+triggers:
+  - trigger: time
+    at: "20:00:00"
+actions:
+  - action: select.select_option
+    target:
+      entity_id: select.filament_shelf_filter_material
+    data:
+      option: all
+```
+
+**A shelf for a wall screen.** With `shelf_display: true` (also in the visual editor) the shelf has no buttons, search or filters, shows no spool codes and nothing opens on a tap; one line says how it is grouped and which filters are on. With the shared filters you choose on your phone what the wall shows:
+
+```yaml
+type: custom:bambu-filament-organiser-card
+sections: [shelf]
+shelf_display: true
 ```
 
 The gallery of prints:
