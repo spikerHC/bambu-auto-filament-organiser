@@ -300,6 +300,18 @@
     "task_name": {
       "message": "Vlastná úloha údržby musí mať názov."
     },
+    "plate_not_found": {
+      "message": "Tlačová podložka sa nenašla."
+    },
+    "plate_name": {
+      "message": "Tlačová podložka musí mať názov."
+    },
+    "ams_not_found": {
+      "message": "AMS sa nenašlo."
+    },
+    "bad_sensor": {
+      "message": "Vyberte entitu senzora."
+    },
     "project_not_found": {
       "message": "Projekt sa nenašiel."
     },
@@ -888,7 +900,7 @@
         },
         "name": {
           "name": "Názov",
-          "description": "Názov vlastnej úlohy."
+          "description": "Názov vlastnej úlohy alebo tlačovej podložky."
         },
         "every_h": {
           "name": "Každých (hodín)",
@@ -921,6 +933,42 @@
         "task": {
           "name": "Úloha",
           "description": "ID úlohy."
+        }
+      }
+    },
+    "set_plate": {
+      "name": "Nastaviť tlačovú podložku",
+      "description": "Vyberie podložku, ktorá je teraz v tlačiarni. Hodiny tlače sa pripočítavajú len k tejto podložke.",
+      "fields": {
+        "printer": {
+          "name": "Tlačiareň",
+          "description": "Názov tlačiarne alebo ID záznamu. Nechajte prázdne pre prvú tlačiareň."
+        },
+        "plate": {
+          "name": "Podložka",
+          "description": "ID podložky, rovnaké ako ID jej úlohy údržby."
+        }
+      }
+    },
+    "set_ams_humidity": {
+      "name": "Nastaviť vlhkosť AMS",
+      "description": "Nastaví senzor vlhkosti a limit jedného AMS. Ak necháte obe polia prázdne, vráti sa spoločné nastavenie.",
+      "fields": {
+        "printer": {
+          "name": "Tlačiareň",
+          "description": "Názov tlačiarne alebo ID záznamu. Nechajte prázdne pre prvú tlačiareň."
+        },
+        "ams": {
+          "name": "AMS",
+          "description": "Číslo AMS, napríklad 1, 2 alebo ht1."
+        },
+        "sensor": {
+          "name": "Senzor",
+          "description": "Senzor vlhkosti tohto AMS. Nechajte prázdne pre senzor samotného AMS."
+        },
+        "max": {
+          "name": "Najvyššia vlhkosť (%)",
+          "description": "Nad touto vlhkosťou príde upozornenie."
         }
       }
     },

@@ -300,6 +300,18 @@
     "task_name": {
       "message": "Az egyéni karbantartási feladatnak nevet kell adni."
     },
+    "plate_not_found": {
+      "message": "A nyomtatótálca nem található."
+    },
+    "plate_name": {
+      "message": "A nyomtatótálcának nevet kell adni."
+    },
+    "ams_not_found": {
+      "message": "Az AMS nem található."
+    },
+    "bad_sensor": {
+      "message": "Válasszon érzékelő entitást."
+    },
     "project_not_found": {
       "message": "A projekt nem található."
     },
@@ -888,7 +900,7 @@
         },
         "name": {
           "name": "Név",
-          "description": "Az egyéni feladat neve."
+          "description": "Egy egyéni feladat vagy egy nyomtatótálca neve."
         },
         "every_h": {
           "name": "Gyakoriság (óra)",
@@ -921,6 +933,42 @@
         "task": {
           "name": "Feladat",
           "description": "A feladat azonosítója."
+        }
+      }
+    },
+    "set_plate": {
+      "name": "Nyomtatótálca beállítása",
+      "description": "Kiválasztja a nyomtatóban lévő nyomtatótálcát. A nyomtatási órák csak ehhez a tálcához adódnak hozzá.",
+      "fields": {
+        "printer": {
+          "name": "Nyomtató",
+          "description": "A nyomtató neve vagy bejegyzésazonosítója. Üresen az első nyomtatót jelenti."
+        },
+        "plate": {
+          "name": "Tálca",
+          "description": "A tálca azonosítója, megegyezik a karbantartási feladatáéval."
+        }
+      }
+    },
+    "set_ams_humidity": {
+      "name": "AMS páratartalom beállítása",
+      "description": "Beállítja egy AMS páratartalom-érzékelőjét és határértékét. Hagyja mindkettőt üresen a közös beállításokhoz való visszatéréshez.",
+      "fields": {
+        "printer": {
+          "name": "Nyomtató",
+          "description": "A nyomtató neve vagy bejegyzésazonosítója. Üresen az első nyomtatót jelenti."
+        },
+        "ams": {
+          "name": "AMS",
+          "description": "Az AMS száma, például 1, 2 vagy ht1."
+        },
+        "sensor": {
+          "name": "Érzékelő",
+          "description": "Ennek az AMS-nek a páratartalom-érzékelője. Üresen hagyva az AMS saját érzékelője."
+        },
+        "max": {
+          "name": "Legmagasabb páratartalom (%)",
+          "description": "E páratartalom felett értesítést kap."
         }
       }
     },

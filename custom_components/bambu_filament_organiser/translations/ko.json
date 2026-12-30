@@ -300,6 +300,18 @@
     "task_name": {
       "message": "사용자 지정 정비 작업에는 이름이 필요합니다."
     },
+    "plate_not_found": {
+      "message": "빌드 플레이트를 찾을 수 없습니다."
+    },
+    "plate_name": {
+      "message": "빌드 플레이트에는 이름이 필요합니다."
+    },
+    "ams_not_found": {
+      "message": "AMS를 찾을 수 없습니다."
+    },
+    "bad_sensor": {
+      "message": "센서 엔티티를 선택하세요."
+    },
     "project_not_found": {
       "message": "프로젝트를 찾을 수 없습니다."
     },
@@ -888,7 +900,7 @@
         },
         "name": {
           "name": "이름",
-          "description": "사용자 지정 작업의 이름."
+          "description": "사용자 지정 작업 또는 빌드 플레이트의 이름."
         },
         "every_h": {
           "name": "주기(시간)",
@@ -921,6 +933,42 @@
         "task": {
           "name": "작업",
           "description": "작업 ID."
+        }
+      }
+    },
+    "set_plate": {
+      "name": "빌드 플레이트 설정",
+      "description": "지금 프린터에 있는 빌드 플레이트를 선택합니다. 출력 시간은 이 플레이트에만 더해집니다.",
+      "fields": {
+        "printer": {
+          "name": "프린터",
+          "description": "프린터 이름 또는 항목 ID. 비워 두면 첫 번째 프린터입니다."
+        },
+        "plate": {
+          "name": "플레이트",
+          "description": "플레이트의 ID. 해당 정비 작업의 ID와 같습니다."
+        }
+      }
+    },
+    "set_ams_humidity": {
+      "name": "AMS 습도 설정",
+      "description": "AMS 한 대의 습도 센서와 상한을 설정합니다. 둘 다 비워 두면 공통 설정으로 돌아갑니다.",
+      "fields": {
+        "printer": {
+          "name": "프린터",
+          "description": "프린터 이름 또는 항목 ID. 비워 두면 첫 번째 프린터입니다."
+        },
+        "ams": {
+          "name": "AMS",
+          "description": "AMS 번호, 예: 1, 2 또는 ht1."
+        },
+        "sensor": {
+          "name": "센서",
+          "description": "이 AMS의 습도 센서. 비워 두면 AMS 자체 센서를 사용합니다."
+        },
+        "max": {
+          "name": "최대 습도 (%)",
+          "description": "이 습도를 넘으면 알림을 받습니다."
         }
       }
     },

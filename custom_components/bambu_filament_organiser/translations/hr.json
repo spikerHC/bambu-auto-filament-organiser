@@ -300,6 +300,18 @@
     "task_name": {
       "message": "Vlastiti zadatak održavanja treba naziv."
     },
+    "plate_not_found": {
+      "message": "Podloga za ispis nije pronađena."
+    },
+    "plate_name": {
+      "message": "Podloga za ispis treba naziv."
+    },
+    "ams_not_found": {
+      "message": "AMS nije pronađen."
+    },
+    "bad_sensor": {
+      "message": "Odaberite entitet senzora."
+    },
     "project_not_found": {
       "message": "Projekt nije pronađen."
     },
@@ -888,7 +900,7 @@
         },
         "name": {
           "name": "Naziv",
-          "description": "Naziv vlastitog zadatka."
+          "description": "Naziv vlastitog zadatka ili podloge za ispis."
         },
         "every_h": {
           "name": "Svakih (sati)",
@@ -921,6 +933,42 @@
         "task": {
           "name": "Zadatak",
           "description": "ID zadatka."
+        }
+      }
+    },
+    "set_plate": {
+      "name": "Postavi podlogu za ispis",
+      "description": "Odabire podlogu koja je sada u pisaču. Sati ispisa dodaju se samo toj podlozi.",
+      "fields": {
+        "printer": {
+          "name": "Pisač",
+          "description": "Naziv pisača ili ID unosa. Ostavite prazno za prvi pisač."
+        },
+        "plate": {
+          "name": "Podloga",
+          "description": "ID podloge, isti kao kod njezina zadatka održavanja."
+        }
+      }
+    },
+    "set_ams_humidity": {
+      "name": "Postavi vlagu AMS-a",
+      "description": "Postavlja senzor vlage i granicu jednog AMS-a. Ostavite oboje prazno za povratak na zajedničke postavke.",
+      "fields": {
+        "printer": {
+          "name": "Pisač",
+          "description": "Naziv pisača ili ID unosa. Ostavite prazno za prvi pisač."
+        },
+        "ams": {
+          "name": "AMS",
+          "description": "Broj AMS-a, na primjer 1, 2 ili ht1."
+        },
+        "sensor": {
+          "name": "Senzor",
+          "description": "Senzor vlage ovog AMS-a. Ostavite prazno za senzor samog AMS-a."
+        },
+        "max": {
+          "name": "Najveća vlaga (%)",
+          "description": "Iznad ove vlage dobivate obavijest."
         }
       }
     },

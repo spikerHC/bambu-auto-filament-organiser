@@ -300,6 +300,18 @@
     "task_name": {
       "message": "Sérsniðið viðhaldsverkefni þarf að hafa nafn."
     },
+    "plate_not_found": {
+      "message": "Prentflöturinn fannst ekki."
+    },
+    "plate_name": {
+      "message": "Prentflötur þarf að hafa nafn."
+    },
+    "ams_not_found": {
+      "message": "AMS fannst ekki."
+    },
+    "bad_sensor": {
+      "message": "Veldu skynjaraeiningu."
+    },
     "project_not_found": {
       "message": "Verkefnið fannst ekki."
     },
@@ -888,7 +900,7 @@
         },
         "name": {
           "name": "Heiti",
-          "description": "Heiti sérsniðins verkefnis."
+          "description": "Heiti sérsniðins verkefnis eða prentflatar."
         },
         "every_h": {
           "name": "Á hverjum (klst.)",
@@ -921,6 +933,42 @@
         "task": {
           "name": "Verkefni",
           "description": "Auðkenni verkefnisins."
+        }
+      }
+    },
+    "set_plate": {
+      "name": "Stilla prentflöt",
+      "description": "Velur prentflötinn sem er í prentaranum núna. Prenttímar bætast aðeins við þennan flöt.",
+      "fields": {
+        "printer": {
+          "name": "Prentari",
+          "description": "Heiti prentara eða auðkenni færslu. Skildu eftir autt fyrir fyrsta prentarann."
+        },
+        "plate": {
+          "name": "Plata",
+          "description": "Auðkenni plötunnar, það sama og viðhaldsverkefnis hennar."
+        }
+      }
+    },
+    "set_ams_humidity": {
+      "name": "Stilla rakastig AMS",
+      "description": "Stillir rakaskynjara og mörk eins AMS. Skildu bæði eftir auð til að fara aftur í sameiginlegu stillingarnar.",
+      "fields": {
+        "printer": {
+          "name": "Prentari",
+          "description": "Heiti prentara eða auðkenni færslu. Skildu eftir autt fyrir fyrsta prentarann."
+        },
+        "ams": {
+          "name": "AMS",
+          "description": "Númer AMS, til dæmis 1, 2 eða ht1."
+        },
+        "sensor": {
+          "name": "Skynjari",
+          "description": "Rakaskynjari þessa AMS. Skildu eftir autt til að nota skynjara AMS-tækisins sjálfs."
+        },
+        "max": {
+          "name": "Hámarksrakastig (%)",
+          "description": "Yfir þessu rakastigi færðu tilkynningu."
         }
       }
     },

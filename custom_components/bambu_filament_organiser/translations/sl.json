@@ -300,6 +300,18 @@
     "task_name": {
       "message": "Lastna naloga vzdrževanja potrebuje ime."
     },
+    "plate_not_found": {
+      "message": "Tiskalna plošča ni bila najdena."
+    },
+    "plate_name": {
+      "message": "Tiskalna plošča potrebuje ime."
+    },
+    "ams_not_found": {
+      "message": "AMS ni bil najden."
+    },
+    "bad_sensor": {
+      "message": "Izberite entiteto senzorja."
+    },
     "project_not_found": {
       "message": "Projekt ni bil najden."
     },
@@ -888,7 +900,7 @@
         },
         "name": {
           "name": "Ime",
-          "description": "Ime lastne naloge."
+          "description": "Ime lastne naloge ali tiskalne plošče."
         },
         "every_h": {
           "name": "Vsakih (ur)",
@@ -921,6 +933,42 @@
         "task": {
           "name": "Naloga",
           "description": "ID naloge."
+        }
+      }
+    },
+    "set_plate": {
+      "name": "Nastavi tiskalno ploščo",
+      "description": "Izbere ploščo, ki je zdaj v tiskalniku. Ure tiskanja se prištejejo samo tej plošči.",
+      "fields": {
+        "printer": {
+          "name": "Tiskalnik",
+          "description": "Ime tiskalnika ali ID vnosa. Pustite prazno za prvi tiskalnik."
+        },
+        "plate": {
+          "name": "Plošča",
+          "description": "ID plošče, enak ID-ju njene naloge vzdrževanja."
+        }
+      }
+    },
+    "set_ams_humidity": {
+      "name": "Nastavi vlago AMS",
+      "description": "Nastavi senzor vlage in mejo enega AMS. Pustite oboje prazno za vrnitev na skupne nastavitve.",
+      "fields": {
+        "printer": {
+          "name": "Tiskalnik",
+          "description": "Ime tiskalnika ali ID vnosa. Pustite prazno za prvi tiskalnik."
+        },
+        "ams": {
+          "name": "AMS",
+          "description": "Številka AMS, na primer 1, 2 ali ht1."
+        },
+        "sensor": {
+          "name": "Senzor",
+          "description": "Senzor vlage tega AMS. Pustite prazno za senzor samega AMS."
+        },
+        "max": {
+          "name": "Najvišja vlaga (%)",
+          "description": "Nad to vlago prejmete obvestilo."
         }
       }
     },

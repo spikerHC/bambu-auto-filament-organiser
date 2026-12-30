@@ -300,6 +300,18 @@
     "task_name": {
       "message": "Özel bir bakım görevinin adı olmalıdır."
     },
+    "plate_not_found": {
+      "message": "Baskı plakası bulunamadı."
+    },
+    "plate_name": {
+      "message": "Baskı plakasının bir adı olmalıdır."
+    },
+    "ams_not_found": {
+      "message": "AMS bulunamadı."
+    },
+    "bad_sensor": {
+      "message": "Bir sensör varlığı seçin."
+    },
     "project_not_found": {
       "message": "Proje bulunamadı."
     },
@@ -888,7 +900,7 @@
         },
         "name": {
           "name": "Ad",
-          "description": "Özel görevin adı."
+          "description": "Özel görevin veya baskı plakasının adı."
         },
         "every_h": {
           "name": "Her (saat)",
@@ -921,6 +933,42 @@
         "task": {
           "name": "Görev",
           "description": "Görevin kimliği."
+        }
+      }
+    },
+    "set_plate": {
+      "name": "Baskı plakasını ayarla",
+      "description": "Şu anda yazıcıda olan baskı plakasını seçer. Baskı saatleri yalnızca bu plakaya eklenir.",
+      "fields": {
+        "printer": {
+          "name": "Yazıcı",
+          "description": "Yazıcı adı veya kayıt kimliği. Boş bırakılırsa ilk yazıcı kullanılır."
+        },
+        "plate": {
+          "name": "Plaka",
+          "description": "Plakanın kimliği; bakım görevinin kimliğiyle aynıdır."
+        }
+      }
+    },
+    "set_ams_humidity": {
+      "name": "AMS nemini ayarla",
+      "description": "Bir AMS'nin nem sensörünü ve sınırını ayarlar. Ortak ayarlara dönmek için ikisini de boş bırakın.",
+      "fields": {
+        "printer": {
+          "name": "Yazıcı",
+          "description": "Yazıcı adı veya kayıt kimliği. Boş bırakılırsa ilk yazıcı kullanılır."
+        },
+        "ams": {
+          "name": "AMS",
+          "description": "AMS numarası, örneğin 1, 2 veya ht1."
+        },
+        "sensor": {
+          "name": "Sensör",
+          "description": "Bu AMS'nin nem sensörü. AMS'nin kendi sensörü için boş bırakın."
+        },
+        "max": {
+          "name": "En yüksek nem (%)",
+          "description": "Bu nemin üzerinde bildirim alırsınız."
         }
       }
     },

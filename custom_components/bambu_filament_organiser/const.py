@@ -70,6 +70,7 @@ CONF_FM_DAILY = "fm_daily"  # look for new spools in the Bambu Filament Manager 
 CONF_DRY_DAYS = "dry_days"  # remind to dry a spool in the AMS this many days after it was dried (0 = off)
 CONF_HUMIDITY_SENSOR = "humidity_sensor"
 CONF_HUMIDITY_MAX = "humidity_max"
+PLATE_NAME_MAX = 40  # characters of a build plate name
 DEFAULT_FM_DAILY = False
 DEFAULT_DRY_DAYS = 0
 CONF_3MF_DIR = "gcode_dir"  # folder with sliced .gcode.3mf files, read when the printer reports no grams ("" = off)

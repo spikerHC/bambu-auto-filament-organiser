@@ -300,6 +300,18 @@
     "task_name": {
       "message": "Własne zadanie konserwacji musi mieć nazwę."
     },
+    "plate_not_found": {
+      "message": "Nie znaleziono płyty roboczej."
+    },
+    "plate_name": {
+      "message": "Płyta robocza musi mieć nazwę."
+    },
+    "ams_not_found": {
+      "message": "Nie znaleziono AMS."
+    },
+    "bad_sensor": {
+      "message": "Wybierz encję czujnika."
+    },
     "project_not_found": {
       "message": "Nie znaleziono projektu."
     },
@@ -888,7 +900,7 @@
         },
         "name": {
           "name": "Nazwa",
-          "description": "Nazwa własnego zadania."
+          "description": "Nazwa własnego zadania lub płyty roboczej."
         },
         "every_h": {
           "name": "Co (godzin)",
@@ -921,6 +933,42 @@
         "task": {
           "name": "Zadanie",
           "description": "Identyfikator zadania."
+        }
+      }
+    },
+    "set_plate": {
+      "name": "Ustaw płytę roboczą",
+      "description": "Wybiera płytę roboczą, która jest teraz w drukarce. Godziny druku są dodawane tylko do tej płyty.",
+      "fields": {
+        "printer": {
+          "name": "Drukarka",
+          "description": "Nazwa drukarki lub identyfikator wpisu. Zostaw puste, aby wybrać pierwszą drukarkę."
+        },
+        "plate": {
+          "name": "Płyta",
+          "description": "Identyfikator płyty, taki sam jak jej zadania konserwacji."
+        }
+      }
+    },
+    "set_ams_humidity": {
+      "name": "Ustaw wilgotność AMS",
+      "description": "Ustawia czujnik wilgotności i limit jednego AMS. Zostaw oba puste, aby wrócić do wspólnych ustawień.",
+      "fields": {
+        "printer": {
+          "name": "Drukarka",
+          "description": "Nazwa drukarki lub identyfikator wpisu. Zostaw puste, aby wybrać pierwszą drukarkę."
+        },
+        "ams": {
+          "name": "AMS",
+          "description": "Numer AMS, na przykład 1, 2 lub ht1."
+        },
+        "sensor": {
+          "name": "Czujnik",
+          "description": "Czujnik wilgotności tego AMS. Zostaw puste, aby użyć czujnika samego AMS."
+        },
+        "max": {
+          "name": "Najwyższa wilgotność (%)",
+          "description": "Powyżej tej wilgotności przychodzi powiadomienie."
         }
       }
     },

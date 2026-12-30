@@ -212,7 +212,7 @@ window.SAMPLES = ["vase", "pot", "ball", "box"];
     }
     let humidity = null;
     if (type !== "lite") humidity = add(`hum${u}`, [24, 12, 33, 29][u % 4]);
-    D.printer.units.push({id: String(u + 1), type, slots: keys, humidity});
+    D.printer.units.push({id: type === "ht" ? `ht${ht}` : String(main), type, slots: keys, humidity});
   });
   if (types.length === 1 && types[0] === "lite") delete D.humidity;
   const slots = Object.keys(D.slots), feed = q.get("feed") || slots[Math.min(2, slots.length - 1)];
@@ -315,3 +315,77 @@ window.demoShop = (service, data) => {
   setTimeout(() => window.push?.(), 20);
   return true;
 };
+
+// Build plates and humidity per AMS. By default the big card's printer has two AMS units; &single=1 keeps one, and ?ams=,
+// ?card=printer and &model= bring their own units. &old=1 is a snapshot of a backend without any of these fields
+(() => {
+  const q = new URLSearchParams(location.search), D = window.DATA, S = window.STATES;
+  const printerCard = q.get("card") === "printer" || q.get("model");
+  if (!q.get("ams") && !printerCard && !q.get("single")) {
+    ["d09", "d06", "d11", "d17"].forEach((id, i) => {
+      const sp = D.spools.find(x => x.id === id), k = `2-${i + 1}`;
+      D.slots[k] = {spool_id: id, label: `AMS 2 · Slot ${i + 1}`, tray: {type: sp.material, color: sp.color, active: false}};
+      sp.slot = k;
+    });
+    for (const i of [1, 2, 3, 4]) D.slots[i].label = `AMS 1 · Slot ${i}`;
+    const ext = D.slots.ext; delete D.slots.ext; D.slots.ext = ext;
+  }
+  if (q.get("old")) return;
+  // two plates: the one in the printer and another that is due
+  const plate = (id, name, hours, every, done, last_at, now) => ({id, kind: "plate", name, every_h: every, last_h: done, last_at, hours, used_h: +(hours - done).toFixed(1), left_h: +(every - hours + done).toFixed(1), due: hours - done >= every, pct: Math.round((hours - done) / every * 100), now});
+  D.maint = [plate("plate", "Bambu original", 96.4, 25, 84.2, "2026-11-12", true), plate("p2b1c3", "Blue plate", 41, 25, 13.5, "2026-10-28", false), ...D.maint.filter(x => x.kind !== "plate")];
+  D.plate = "plate";
+  // humidity: one entry per AMS unit; the second one has its own sensor and limit, and is above it
+  const ids = Object.keys(D.slots).filter(k => !k.startsWith("ext"));
+  const units = D.printer.units?.length ? D.printer.units.map(u => u.id) : [...new Set(ids.map(k => k.startsWith("ht") ? k : k.includes("-") ? k.split("-")[0] : "1"))];
+  const sensor = (id, state, name) => { S[id] = {state: String(state), attributes: {device_class: "humidity", friendly_name: name, unit_of_measurement: "%"}}; return id; };
+  sensor("sensor.dry_box_humidity", 52, "Dry box <shelf> & drawer");
+  sensor("sensor.workshop_humidity", 46, "Workshop humidity");
+  const options = D.humidity?.max ?? 40;
+  const set = {};   // unit -> {sensor, max}, as the backend stores it
+  const own = {};
+  units.forEach((u, i) => {
+    const has = D.printer.units?.length ? D.printer.units[i].humidity : sensor(`sensor.a1_ams${u}_humidity`, [28, 36, 31][i % 3], `AMS ${u} humidity`);
+    own[u] = has || "";
+    if (has) S[has].attributes = {...S[has].attributes, device_class: "humidity", friendly_name: S[has].attributes?.friendly_name || `AMS ${u} humidity`};
+  });
+  if (units.length) set[units[units.length - 1]] = {sensor: "", max: 30};
+  const hums = () => Object.fromEntries(units.map(u => {
+    const chosen = set[u]?.sensor || "", eff = chosen || own[u], v = parseFloat(S[eff]?.state), value = Number.isFinite(v) ? v : null, max = set[u]?.max ?? options;
+    return [u, {sensor: eff, chosen, own: own[u], value, max, high: value != null && value > max, set: !!set[u]}];
+  }));
+  D.ams_humidity = hums();
+
+  // the services of the plates, the maintenance tasks and the AMS humidity; true when handled
+  window.demoMaint = (service, data) => {
+    const plates = () => D.maint.filter(x => x.kind === "plate");
+    const fix = x => { if (x.kind === "plate") x.used_h = +(x.hours - x.last_h).toFixed(1); x.left_h = +(x.every_h - x.used_h).toFixed(1); x.due = x.every_h > 0 && x.used_h >= x.every_h; x.pct = x.every_h ? Math.round(x.used_h / x.every_h * 100) : 0; };
+    const choose = id => { D.plate = id; for (const x of plates()) x.now = x.id === id; };
+    const task = D.maint.find(x => x.id === data.task);
+    if (service === "set_plate") {
+      if (!plates().some(x => x.id === data.plate)) throw new Error("Build plate was not found.");
+      choose(data.plate);
+    } else if (service === "save_maintenance") {
+      const name = String(data.name || "").trim();
+      if (task) { if (name && task.kind !== "lube" && task.kind !== "nozzle") task.name = name; task.every_h = data.every_h; fix(task); }
+      else {
+        if (data.kind === "plate" && !name && plates().length) throw new Error("A build plate needs a name.");
+        const t = {id: `n${D.maint.length}${Date.now().toString(36)}`, kind: data.kind, name, every_h: data.every_h, last_h: data.kind === "plate" ? 0 : D.print_hours, last_at: "", used_h: 0, ...(data.kind === "plate" ? {hours: 0, now: !plates().length} : {})};
+        fix(t); D.maint.push(t);
+        if (t.now) D.plate = t.id;
+      }
+    } else if (service === "maintenance_done") {
+      task.last_h = task.kind === "plate" ? task.hours : D.print_hours; task.used_h = 0; task.last_at = new Date().toISOString().slice(0, 10); fix(task);
+    } else if (service === "remove_maintenance") {
+      D.maint = D.maint.filter(x => x.id !== data.task);
+      if (data.task === D.plate) choose(plates()[0]?.id || "");
+    } else if (service === "set_ams_humidity") {
+      if (!units.includes(data.ams)) throw new Error("AMS was not found.");
+      if (!("sensor" in data) && !("max" in data)) delete set[data.ams];
+      else set[data.ams] = {sensor: data.sensor ?? set[data.ams]?.sensor ?? "", max: data.max ?? set[data.ams]?.max};
+      D.ams_humidity = hums();
+    } else return false;
+    setTimeout(() => window.push?.(), 20);
+    return true;
+  };
+})();

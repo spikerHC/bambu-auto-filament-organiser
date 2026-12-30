@@ -300,6 +300,18 @@
     "task_name": {
       "message": "A custom maintenance task needs a name."
     },
+    "plate_not_found": {
+      "message": "Build plate was not found."
+    },
+    "plate_name": {
+      "message": "A build plate needs a name."
+    },
+    "ams_not_found": {
+      "message": "AMS was not found."
+    },
+    "bad_sensor": {
+      "message": "Choose a sensor entity."
+    },
     "project_not_found": {
       "message": "Project was not found."
     },
@@ -888,7 +900,7 @@
         },
         "name": {
           "name": "Name",
-          "description": "Name of a custom task."
+          "description": "Name of a custom task or of a build plate."
         },
         "every_h": {
           "name": "Every (hours)",
@@ -921,6 +933,42 @@
         "task": {
           "name": "Task",
           "description": "Id of the task."
+        }
+      }
+    },
+    "set_plate": {
+      "name": "Set build plate",
+      "description": "Chooses the build plate that is in the printer now. Print hours are added to this plate only.",
+      "fields": {
+        "printer": {
+          "name": "Printer",
+          "description": "Printer name or entry id. Leave empty for the first printer."
+        },
+        "plate": {
+          "name": "Plate",
+          "description": "Id of the plate, the same as its maintenance task."
+        }
+      }
+    },
+    "set_ams_humidity": {
+      "name": "Set AMS humidity",
+      "description": "Sets the humidity sensor and the limit of one AMS. Leave both empty to go back to the common settings.",
+      "fields": {
+        "printer": {
+          "name": "Printer",
+          "description": "Printer name or entry id. Leave empty for the first printer."
+        },
+        "ams": {
+          "name": "AMS",
+          "description": "Number of the AMS, for example 1, 2 or ht1."
+        },
+        "sensor": {
+          "name": "Sensor",
+          "description": "Humidity sensor of this AMS. Leave empty for the sensor of the AMS itself."
+        },
+        "max": {
+          "name": "Highest humidity (%)",
+          "description": "Above this humidity you get a notification."
         }
       }
     },

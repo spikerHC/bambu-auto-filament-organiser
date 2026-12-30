@@ -300,6 +300,18 @@
     "task_name": {
       "message": "カスタムのメンテナンスタスクには名前が必要です。"
     },
+    "plate_not_found": {
+      "message": "ビルドプレートが見つかりません。"
+    },
+    "plate_name": {
+      "message": "ビルドプレートには名前が必要です。"
+    },
+    "ams_not_found": {
+      "message": "AMS が見つかりません。"
+    },
+    "bad_sensor": {
+      "message": "センサーのエンティティを選んでください。"
+    },
     "project_not_found": {
       "message": "プロジェクトが見つかりません。"
     },
@@ -888,7 +900,7 @@
         },
         "name": {
           "name": "名前",
-          "description": "カスタムタスクの名前。"
+          "description": "カスタムタスクまたはビルドプレートの名前。"
         },
         "every_h": {
           "name": "間隔（時間）",
@@ -921,6 +933,42 @@
         "task": {
           "name": "タスク",
           "description": "タスクの ID。"
+        }
+      }
+    },
+    "set_plate": {
+      "name": "ビルドプレートを設定",
+      "description": "現在プリンターに装着しているビルドプレートを選びます。印刷時間はこのプレートにのみ加算されます。",
+      "fields": {
+        "printer": {
+          "name": "プリンター",
+          "description": "プリンター名またはエントリー ID。空欄の場合は最初のプリンター。"
+        },
+        "plate": {
+          "name": "プレート",
+          "description": "プレートの ID。そのメンテナンスタスクと同じです。"
+        }
+      }
+    },
+    "set_ams_humidity": {
+      "name": "AMS の湿度を設定",
+      "description": "1 台の AMS の湿度センサーと上限を設定します。両方を空欄にすると共通の設定に戻ります。",
+      "fields": {
+        "printer": {
+          "name": "プリンター",
+          "description": "プリンター名またはエントリー ID。空欄の場合は最初のプリンター。"
+        },
+        "ams": {
+          "name": "AMS",
+          "description": "AMS の番号。例：1、2、ht1。"
+        },
+        "sensor": {
+          "name": "センサー",
+          "description": "この AMS の湿度センサー。空欄の場合は AMS 本体のセンサーを使います。"
+        },
+        "max": {
+          "name": "最大湿度（%）",
+          "description": "この湿度を超えると通知します。"
         }
       }
     },

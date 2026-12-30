@@ -300,6 +300,18 @@
     "task_name": {
       "message": "Prilagođeni zadatak održavanja mora imati naziv."
     },
+    "plate_not_found": {
+      "message": "Radna ploča nije pronađena."
+    },
+    "plate_name": {
+      "message": "Radna ploča mora imati naziv."
+    },
+    "ams_not_found": {
+      "message": "AMS nije pronađen."
+    },
+    "bad_sensor": {
+      "message": "Izaberite entitet senzora."
+    },
     "project_not_found": {
       "message": "Projekat nije pronađen."
     },
@@ -888,7 +900,7 @@
         },
         "name": {
           "name": "Naziv",
-          "description": "Naziv prilagođenog zadatka."
+          "description": "Naziv prilagođenog zadatka ili radne ploče."
         },
         "every_h": {
           "name": "Na svakih (sati)",
@@ -921,6 +933,42 @@
         "task": {
           "name": "Zadatak",
           "description": "Id zadatka."
+        }
+      }
+    },
+    "set_plate": {
+      "name": "Postavi radnu ploču",
+      "description": "Bira ploču koja je sada u štampaču. Sati štampe se dodaju samo ovoj ploči.",
+      "fields": {
+        "printer": {
+          "name": "Štampač",
+          "description": "Naziv štampača ili id unosa. Ostavite prazno za prvi štampač."
+        },
+        "plate": {
+          "name": "Ploča",
+          "description": "Id ploče, isti kao kod njenog zadatka održavanja."
+        }
+      }
+    },
+    "set_ams_humidity": {
+      "name": "Postavi vlažnost AMS-a",
+      "description": "Postavlja senzor vlažnosti i granicu jednog AMS-a. Ostavite oba polja prazna da biste se vratili na zajednička podešavanja.",
+      "fields": {
+        "printer": {
+          "name": "Štampač",
+          "description": "Naziv štampača ili id unosa. Ostavite prazno za prvi štampač."
+        },
+        "ams": {
+          "name": "AMS",
+          "description": "Broj AMS-a, na primer 1, 2 ili ht1."
+        },
+        "sensor": {
+          "name": "Senzor",
+          "description": "Senzor vlažnosti ovog AMS-a. Ostavite prazno za senzor samog AMS-a."
+        },
+        "max": {
+          "name": "Najveća vlažnost (%)",
+          "description": "Iznad ove vlažnosti dobijate obaveštenje."
         }
       }
     },

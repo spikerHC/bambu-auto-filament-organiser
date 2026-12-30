@@ -300,6 +300,18 @@
     "task_name": {
       "message": "Savam apkopes uzdevumam nepieciešams nosaukums."
     },
+    "plate_not_found": {
+      "message": "Drukas pamatne nav atrasta."
+    },
+    "plate_name": {
+      "message": "Drukas pamatnei nepieciešams nosaukums."
+    },
+    "ams_not_found": {
+      "message": "AMS nav atrasts."
+    },
+    "bad_sensor": {
+      "message": "Izvēlieties sensora entītiju."
+    },
     "project_not_found": {
       "message": "Projekts nav atrasts."
     },
@@ -888,7 +900,7 @@
         },
         "name": {
           "name": "Nosaukums",
-          "description": "Pielāgotā uzdevuma nosaukums."
+          "description": "Pielāgotā uzdevuma vai drukas pamatnes nosaukums."
         },
         "every_h": {
           "name": "Ik pēc (stundām)",
@@ -921,6 +933,42 @@
         "task": {
           "name": "Uzdevums",
           "description": "Uzdevuma ID."
+        }
+      }
+    },
+    "set_plate": {
+      "name": "Iestatīt drukas pamatni",
+      "description": "Izvēlas pamatni, kas pašlaik ir printerī. Drukas stundas tiek pieskaitītas tikai šai pamatnei.",
+      "fields": {
+        "printer": {
+          "name": "Printeris",
+          "description": "Printera nosaukums vai ieraksta ID. Atstājiet tukšu pirmajam printerim."
+        },
+        "plate": {
+          "name": "Pamatne",
+          "description": "Pamatnes ID, tāds pats kā tās apkopes uzdevumam."
+        }
+      }
+    },
+    "set_ams_humidity": {
+      "name": "Iestatīt AMS mitrumu",
+      "description": "Iestata viena AMS mitruma sensoru un robežu. Atstājiet abus tukšus, lai atgrieztos pie kopīgajiem iestatījumiem.",
+      "fields": {
+        "printer": {
+          "name": "Printeris",
+          "description": "Printera nosaukums vai ieraksta ID. Atstājiet tukšu pirmajam printerim."
+        },
+        "ams": {
+          "name": "AMS",
+          "description": "AMS numurs, piemēram, 1, 2 vai ht1."
+        },
+        "sensor": {
+          "name": "Sensors",
+          "description": "Šī AMS mitruma sensors. Atstājiet tukšu, lai izmantotu paša AMS sensoru."
+        },
+        "max": {
+          "name": "Augstākais mitrums (%)",
+          "description": "Virs šī mitruma saņemat paziņojumu."
         }
       }
     },

@@ -300,6 +300,18 @@
     "task_name": {
       "message": "Savai priežiūros užduočiai reikia pavadinimo."
     },
+    "plate_not_found": {
+      "message": "Spausdinimo pagrindas nerastas."
+    },
+    "plate_name": {
+      "message": "Spausdinimo pagrindui reikia pavadinimo."
+    },
+    "ams_not_found": {
+      "message": "AMS nerastas."
+    },
+    "bad_sensor": {
+      "message": "Pasirinkite jutiklio objektą."
+    },
     "project_not_found": {
       "message": "Projektas nerastas."
     },
@@ -888,7 +900,7 @@
         },
         "name": {
           "name": "Pavadinimas",
-          "description": "Savos užduoties pavadinimas."
+          "description": "Savos užduoties arba spausdinimo pagrindo pavadinimas."
         },
         "every_h": {
           "name": "Kas (valandų)",
@@ -921,6 +933,42 @@
         "task": {
           "name": "Užduotis",
           "description": "Užduoties ID."
+        }
+      }
+    },
+    "set_plate": {
+      "name": "Nustatyti spausdinimo pagrindą",
+      "description": "Parenka pagrindą, kuris dabar yra spausdintuve. Spausdinimo valandos pridedamos tik šiam pagrindui.",
+      "fields": {
+        "printer": {
+          "name": "Spausdintuvas",
+          "description": "Spausdintuvo pavadinimas arba įrašo ID. Palikite tuščią pirmam spausdintuvui."
+        },
+        "plate": {
+          "name": "Pagrindas",
+          "description": "Pagrindo ID, toks pat kaip jo priežiūros užduoties."
+        }
+      }
+    },
+    "set_ams_humidity": {
+      "name": "Nustatyti AMS drėgmę",
+      "description": "Nustato vieno AMS drėgmės jutiklį ir ribą. Palikite abu tuščius, kad grįžtumėte prie bendrų nuostatų.",
+      "fields": {
+        "printer": {
+          "name": "Spausdintuvas",
+          "description": "Spausdintuvo pavadinimas arba įrašo ID. Palikite tuščią pirmam spausdintuvui."
+        },
+        "ams": {
+          "name": "AMS",
+          "description": "AMS numeris, pavyzdžiui, 1, 2 arba ht1."
+        },
+        "sensor": {
+          "name": "Jutiklis",
+          "description": "Šio AMS drėgmės jutiklis. Palikite tuščią, kad būtų naudojamas paties AMS jutiklis."
+        },
+        "max": {
+          "name": "Didžiausia drėgmė (%)",
+          "description": "Viršijus šią drėgmę gaunate pranešimą."
         }
       }
     },

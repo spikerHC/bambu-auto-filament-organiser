@@ -1094,3 +1094,20 @@ def test_merge_shop_items() -> None:
     assert items == before
     out = logic.merge_shop_items([item("a", "x", 98), item("b", "x", 2), item("c", "x", 1)])
     assert [(i["id"], i["qty"]) for i in out] == [("a", 99), ("b", 2)]
+
+
+def test_maint_status_plate_uses_its_own_hours():
+    tasks = {
+        "plate": {"id": "plate", "kind": "plate", "every_h": 25, "last_h": 2, "print_s": 36000.0},
+        "p2": {"id": "p2", "kind": "plate", "every_h": 25, "last_h": 0, "print_s": 100.0 * 3600},
+        "lube": {"id": "lube", "kind": "lube", "every_h": 200, "last_h": 10},
+    }
+    rows = {r["id"]: r for r in logic.maint_status(tasks, 30.0)}
+    assert rows["plate"]["hours"] == 10.0 and rows["plate"]["used_h"] == 8 and not rows["plate"]["due"]
+    assert rows["p2"]["hours"] == 100.0 and rows["p2"]["due"]
+    assert rows["lube"]["used_h"] == 20 and "hours" not in rows["lube"]
+
+
+def test_notice_kind_humidity_of_a_unit():
+    assert logic.notice_kind("humidity_1") == "humidity" and logic.notice_kind("humidity_ht1") == "humidity"
+    assert logic.notice_kind("humidity") == "humidity"

@@ -416,6 +416,29 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
 
     reg(DOMAIN, "remove_maintenance", remove_maintenance, vol.Schema({vol.Required("task"): cv.string, **_PRINTER}), supports_response=opt)
 
+    async def set_plate(call: ServiceCall) -> ServiceResponse:
+        return await _for(hass, call).async_set_plate(call.data["plate"])
+
+    reg(DOMAIN, "set_plate", set_plate, vol.Schema({vol.Required("plate"): cv.string, **_PRINTER}), supports_response=opt)
+
+    async def set_ams_humidity(call: ServiceCall) -> ServiceResponse:
+        return await _for(hass, call).async_set_ams_humidity(call.data["ams"], call.data.get("sensor"), call.data.get("max"))
+
+    reg(
+        DOMAIN,
+        "set_ams_humidity",
+        set_ams_humidity,
+        vol.Schema(
+            {
+                vol.Required("ams"): cv.string,
+                vol.Optional("sensor"): cv.string,
+                vol.Optional("max"): vol.All(vol.Coerce(float), vol.Range(min=0, max=100)),
+                **_PRINTER,
+            }
+        ),
+        supports_response=opt,
+    )
+
     async def save_project(call: ServiceCall) -> ServiceResponse:
         return await _manager(hass).async_save_project(dict(call.data))
 

@@ -300,6 +300,18 @@
     "task_name": {
       "message": "自定义保养任务需要名称。"
     },
+    "plate_not_found": {
+      "message": "未找到打印板。"
+    },
+    "plate_name": {
+      "message": "打印板需要名称。"
+    },
+    "ams_not_found": {
+      "message": "未找到 AMS。"
+    },
+    "bad_sensor": {
+      "message": "请选择一个传感器实体。"
+    },
     "project_not_found": {
       "message": "未找到项目。"
     },
@@ -888,7 +900,7 @@
         },
         "name": {
           "name": "名称",
-          "description": "自定义任务的名称。"
+          "description": "自定义任务或打印板的名称。"
         },
         "every_h": {
           "name": "每隔（小时）",
@@ -921,6 +933,42 @@
         "task": {
           "name": "任务",
           "description": "任务 ID。"
+        }
+      }
+    },
+    "set_plate": {
+      "name": "设置打印板",
+      "description": "选择当前装在打印机中的打印板。打印时长只计入这块打印板。",
+      "fields": {
+        "printer": {
+          "name": "打印机",
+          "description": "打印机名称或条目 ID。留空则使用第一台打印机。"
+        },
+        "plate": {
+          "name": "打印板",
+          "description": "打印板的 ID，与其保养任务的 ID 相同。"
+        }
+      }
+    },
+    "set_ams_humidity": {
+      "name": "设置 AMS 湿度",
+      "description": "设置单个 AMS 的湿度传感器和上限。两项都留空则恢复使用通用设置。",
+      "fields": {
+        "printer": {
+          "name": "打印机",
+          "description": "打印机名称或条目 ID。留空则使用第一台打印机。"
+        },
+        "ams": {
+          "name": "AMS",
+          "description": "AMS 的编号，例如 1、2 或 ht1。"
+        },
+        "sensor": {
+          "name": "传感器",
+          "description": "此 AMS 的湿度传感器。留空则使用 AMS 自带的传感器。"
+        },
+        "max": {
+          "name": "最高湿度（%）",
+          "description": "高于此湿度时发送通知。"
         }
       }
     },

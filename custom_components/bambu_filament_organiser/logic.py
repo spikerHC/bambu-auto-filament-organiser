@@ -745,7 +745,7 @@ def notice_kind(notice_id: str) -> str | None:
     head = nid.split("_", 1)[0]
     if nid == "stock_check":
         return "stock_check"
-    return head if head in ("low", "empty", "slot", "maint", "gcode") else None
+    return head if head in ("low", "empty", "slot", "maint", "gcode", "humidity") else None
 
 
 def duration_text(seconds: Any) -> str:
@@ -1533,14 +1533,17 @@ def map_backup_printers(saved: list[dict], current: list[tuple[str, str]]) -> di
 
 
 def maint_status(tasks: dict, hours: float) -> list[dict]:
-    """Maintenance tasks with the print hours used since last done and left until due, the most urgent first."""
+    """Maintenance tasks with the print hours used since last done and left until due, the most urgent first.
+    A build plate with its own print seconds counts only those (`hours`), not the printer's."""
     out = []
     for t in (tasks or {}).values():
         every = num(t.get("every_h")) or 0.0
-        used = max(0.0, (num(hours) or 0.0) - (num(t.get("last_h")) or 0.0))
+        own = round((num(t.get("print_s")) or 0.0) / 3600, 1) if t.get("kind") == "plate" and "print_s" in t else None
+        used = max(0.0, (own if own is not None else num(hours) or 0.0) - (num(t.get("last_h")) or 0.0))
         out.append(
             {
                 **t,
+                **({} if own is None else {"hours": own}),
                 "every_h": every,
                 "used_h": round(used, 1),
                 "left_h": round(every - used, 1),
