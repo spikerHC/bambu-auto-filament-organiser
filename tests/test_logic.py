@@ -291,6 +291,30 @@ def test_rack_ams_keys_of_ha_bambulab_3() -> None:
     assert logic.split_print(20, {}, [{"ams": 33, "tray": 6}], None, 1, slots, 1) == {"7": 20.0}
 
 
+def test_ams_lite_of_a2l_is_unit_16() -> None:
+    """ha-bambulab 3.0.2: the AMS Lite of an A2L is unit 16 (AMS number 17), flat slots 24-27 (issue #54)."""
+    w = {"AMS Lite Tray 2": 136.95, "AMS Lite Tray 3": 113.35}
+    assert logic.weights_by_slot(w) == {"17-2": 136.95, "17-3": 113.35}
+    assert logic.slot_from_weight_key("ams lite tray 1") == "17-1"
+    assert logic.slot_from_weight_key("AMS Lite Tray 4", rack=1) == "17-4"
+    assert logic.slot_from_weight_key("AMS Lite Tray 5") is None
+    assert logic.slot_from_unit(16, 0) == "17-1"
+    assert logic.slot_from_unit(16, 3, rack=1) == "17-4"  # not the rack AMS
+    assert logic.slot_from_unit(16, 4, rack=1) is None
+    assert [logic.slot_from_mapping(n) for n in range(24, 28)] == ["17-1", "17-2", "17-3", "17-4"]
+    assert logic.slot_from_mapping(24, rack=1) == "17-1"
+    assert logic.slot_from_mapping({"ams": 16, "tray": 2}) == "17-3"
+    # neighbours: AMS HT below, rack AMS above
+    assert logic.slot_from_mapping(23) == "ht8"
+    assert logic.slot_from_mapping(28, rack=1) == "1"
+    assert logic.split_print(250.3, logic.weights_by_slot(w), None, None, 1) == {"17-2": 136.95, "17-3": 113.35}
+    assert logic.split_print(20, {}, [{"ams": 16, "tray": 1}], None, 1) == {"17-2": 20.0}
+    assert logic.split_print(20, {}, [25], None, 1) == {"17-2": 20.0}
+    two = [{"ams": 16, "tray": 0}, {"ams": 16, "tray": 2}]
+    assert logic.split_print(20, {}, two, None, 1, segments={"17-1": 25, "17-3": 75}) == {"17-1": 5.0, "17-3": 15.0}
+    assert logic.trace_attrs("print_weight", w) == w
+
+
 def test_split_by_progress_per_active_slot() -> None:
     two = [{"ams": 0, "tray": 0}, {"ams": 0, "tray": 2}]
     assert logic.split_print(100, {}, two, ["1", "3"], 1, None, None, {"1": 40, "3": 60}) == {"1": 40.0, "3": 60.0}
