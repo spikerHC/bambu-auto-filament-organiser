@@ -43,9 +43,15 @@ CONTROL_ROLES: dict[str, tuple[str, tuple[str, ...]]] = {
     "set_bed": ("number", ("target_bed_temperature",)),
     "set_chamber": ("number", ("target_chamber_temperature",)),
 }
-# display roles that are image entities: the picture of the current print (optional)
+# optional pictures for the cards: role -> (domain, unique id key, also the translation key).
+# cover_image = the current print. printer_camera(_image) = the printer's own camera (an image entity when
+# the user switched it to one in ha-bambulab), found by itself; the card option camera_entity is separate.
 ROLE_COVER = "cover_image"
-IMAGE_ROLES = (ROLE_COVER,)
+PICTURE_ROLES: dict[str, tuple[str, str]] = {
+    ROLE_COVER: ("image", "cover_image"),
+    "printer_camera": ("camera", "camera"),
+    "printer_camera_image": ("image", "p1p_camera"),
+}
 REQUIRED_ROLES = (ROLE_STATUS, ROLE_WEIGHT)
 # tray roles are "tray:<slot>", e.g. "tray:1", "tray:2-3", "tray:ext"
 TRAY_PREFIX = "tray:"

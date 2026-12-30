@@ -4,7 +4,8 @@ ha-card{display:block;background:var(--card-background-color);border-radius:12px
 </style></head><body>
 <!-- Preview of the side panel with demo data: http://localhost:8766/tools/preview/panel.html?lang=sk (see index.html).
      ?tab=printer|stock|charts|shopping|all opens that tab (printer: add &card=printer&model=A1[&lan=1] for demo printer data),
-     ?look=classic|new sets the look (classic has the tabs all, charts, shopping), &keep=1 keeps the tab and look chosen before -->
+     ?look=classic|new sets the look (classic has the tabs all, charts, shopping), &keep=1 keeps the tab and look chosen before,
+     &status=idle|finish|pause|failed|… another print state, &cover=0 no print picture, &camera=0 a printer without a camera -->
 <script src="demo.js"></script>
 <script>const A={PLA:"A",PETG:"G",ABS:"B",ASA:"S",TPU:"T",PA:"N",PC:"C",PVA:"V",PCTG:"L",PPA:"Q",PPS:"F",PP:"Y",POM:"M",PEEK:"K",PEKK:"J",PEI:"I",HIPS:"H",BVOH:"O",PET:"E"};window.DATA.materials=Object.entries(window.MATS).flatMap(([g,l])=>l.map(n=>({name:n,prefix:A[n.split(/[ +-]/)[0]]||n.slice(0,1),group:g})));</script>
 <script type="module">
@@ -24,6 +25,13 @@ document.body.appendChild(el);
 el.narrow = innerWidth < 870;
 // every call is kept in window.calls; the controls of the printer card change the demo states
 window.calls = [];
+if (q.get("cover") === "0") { delete window.STATES["image.a1_cover_image"]; delete window.DATA.printer.entities.cover_image; }
+// the camera of the printer (role printer_camera), as discovery finds it
+if (q.get("camera") !== "0") {
+  window.STATES["camera.a1_camera"] = {state: "streaming", attributes: {entity_picture: "sample-camera.webp"}};
+  window.DATA.printer.entities.printer_camera = "camera.a1_camera";
+}
+if (q.get("status")) window.STATES["sensor.a1_print_status"] = {state: q.get("status")};
 // the live subscriptions (push → message); window.push() sends the demo data to all of them
 window.subs = new Map();
 window.push = () => { for (const push of window.subs.keys()) push(); };

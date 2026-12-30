@@ -12,7 +12,7 @@ from .const import (
     CONTROL_ROLES,
     DISPLAY_ROLES,
     EXT,
-    IMAGE_ROLES,
+    PICTURE_ROLES,
     PRINTER_ROLES,
     REQUIRED_ROLES,
     TRAY_PREFIX,
@@ -58,23 +58,25 @@ def discover(hass: HomeAssistant, bambu_entry_id: str, serial: str | None) -> di
     dev_reg = dr.async_get(hass)
     found: dict[str, str] = {}
     trays: list[tuple[str, int, str, str | None]] = []  # (ams serial, tray, entity_id, ams number)
-    images: dict[str, str] = {}  # image roles found by translation key only
+    pictures: dict[str, str] = {}  # picture roles found by translation key only
 
     keys = {"sensor": {role: role for role in PRINTER_ROLES + DISPLAY_ROLES}}
     for role, (domain, names) in CONTROL_ROLES.items():
         keys.setdefault(domain, {}).update(dict.fromkeys(names, role))
 
     for entry in er.async_entries_for_config_entry(ent_reg, bambu_entry_id):
-        if entry.domain not in (*keys, "image") or entry.disabled_by is not None:
+        if entry.domain not in (*keys, "image", "camera") or entry.disabled_by is not None:
             continue
         uid = entry.unique_id or ""
-        if entry.domain == "image":
-            # only the cover of the print, never the pick image or camera snapshots
-            for role in IMAGE_ROLES:
-                if (serial and uid == f"{serial}_{role}") or (not serial and uid.endswith(f"_{role}")):
+        if entry.domain in ("image", "camera"):
+            # only the cover of the print and the printer's camera, never the pick image or print snapshots
+            for role, (domain, key) in PICTURE_ROLES.items():
+                if entry.domain != domain:
+                    continue
+                if (serial and uid == f"{serial}_{key}") or (not serial and uid.endswith(f"_{key}")):
                     found.setdefault(role, entry.entity_id)
-                elif entry.translation_key == role:
-                    images.setdefault(role, entry.entity_id)
+                elif entry.translation_key == key:
+                    pictures.setdefault(role, entry.entity_id)
             continue
         if role := _role(uid, serial, keys[entry.domain]):
             found.setdefault(role, entry.entity_id)
@@ -92,7 +94,7 @@ def discover(hass: HomeAssistant, bambu_entry_id: str, serial: str | None) -> di
         if m:
             found[TRAY_PREFIX + EXT + m.group("n")] = entry.entity_id
 
-    for role, entity_id in images.items():
+    for role, entity_id in pictures.items():
         found.setdefault(role, entity_id)
 
     # AMS numbers come from the device name (…_AMS_1); a rack AMS (…_AMS_3H) gets the next free

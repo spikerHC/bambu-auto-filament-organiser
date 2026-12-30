@@ -79,7 +79,7 @@ card = COMP / "frontend" / "card.js"
 classic = COMP / "frontend" / "card-classic.js"
 node = shutil.which("node")
 if node:
-    views = [COMP / "frontend" / name for name in ("charts.js", "shopping.js")]  # tabs of the panel, own text tables
+    views = [COMP / "frontend" / name for name in ("charts.js", "shopping.js", "now.js")]  # views of the panel, own text tables
     for js in (card, classic, *views, COMP / "frontend" / "panel.js"):
         r = subprocess.run([node, "--check", str(js)], capture_output=True, text=True)
         if r.returncode:

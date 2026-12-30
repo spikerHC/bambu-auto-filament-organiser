@@ -69,6 +69,7 @@ window.DATA.templates = [
   D.prints.splice(2, 0, {id: "pc1", name: "Wall hook (stopped)", state: "cancelled", factor: 0.2, ended: now - 30 * 3600, total_g: 6.4, parts: [{code: "G-RED-SUN", grams: 6.4, spool_id: "d02", slot: "3", material: "PETG", brand: "Sunlu", color: "#C8202A", color_name: "Red"}], unassigned_g: 0,
     cost: {material: 0.1, energy: 0.02, kwh: 0.08, total: 0.12, energy_source: "estimate"}});
   D.prints.find(p => p.id === "p2").state = "failed";
+  for (const p of D.prints) p.started ||= p.ended - 600 - Math.round(p.total_g * 150);
   // days of the last 10 weeks (about 3 prints a day on most days)
   const pad = n => String(n).padStart(2, "0"), key = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
   const days = {}, months = {}, zero = () => ({grams: 0, prints: 0, cost: 0, material: 0, energy: 0, kwh: 0, ok: 0, failed: 0, cancelled: 0, waste_g: 0, waste_cost: 0});

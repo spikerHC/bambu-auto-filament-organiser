@@ -210,8 +210,9 @@ def _entities(hass: HomeAssistant, mgr: Any, names: Names) -> dict[str, Any]:
         out[role] = {"found": state is not None}
         if state is not None:
             out[role]["state"] = _plain(state.state)
-    cover = hass.states.get(ids[const.ROLE_COVER]) if ids.get(const.ROLE_COVER) else None
-    out[const.ROLE_COVER] = {"found": cover is not None, "usable": cover is not None and cover.state not in NO_STATE}
+    for role in const.PICTURE_ROLES:  # never attributes: they hold access tokens
+        state = hass.states.get(ids[role]) if ids.get(role) else None
+        out[role] = {"found": state is not None, "usable": state is not None and state.state not in NO_STATE}
     return out
 
 

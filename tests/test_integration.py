@@ -500,6 +500,50 @@ async def test_cover_image_optional_and_added_on_next_start(hass: HomeAssistant,
     assert entry.runtime_data.snapshot_for_panel()["printer"]["entities"]["cover_image"] == cover
 
 
+def add_camera(hass: HomeAssistant, bambu, unique_id: str, object_id: str, translation_key: str | None = None) -> str:
+    from homeassistant.helpers import entity_registry as er
+
+    return er.async_get(hass).async_get_or_create(
+        "camera", "bambu_lab", unique_id, config_entry=bambu, suggested_object_id=object_id, translation_key=translation_key
+    ).entity_id
+
+
+async def test_printer_camera_is_found(hass: HomeAssistant, bambu) -> None:
+    """The printer's camera is found by unique id, apart from the camera chosen in the options."""
+    camera = add_camera(hass, bambu, f"{SERIAL}_camera", "a1_moja_kamera", "camera")
+    image = add_image(hass, bambu, f"{SERIAL}_p1p_camera", "a1_snimka", "p1p_camera")
+    entry = await setup(hass, bambu)
+    shown = entry.runtime_data.snapshot_for_panel()["printer"]["entities"]
+    assert shown["printer_camera"] == camera == "camera.a1_moja_kamera"
+    assert shown["printer_camera_image"] == image
+    assert "camera" not in shown  # only the option puts a camera on the card
+    assert not {camera, image} & set(entry.runtime_data.entities.values())
+    hass.config_entries.async_update_entry(entry, options={**entry.options, "camera_entity": "camera.door"})
+    await hass.async_block_till_done()
+    assert entry.runtime_data.snapshot_for_panel()["printer"]["entities"]["camera"] == "camera.door"
+
+
+async def test_printer_camera_optional_and_added_on_next_start(hass: HomeAssistant, bambu) -> None:
+    from custom_components.bambu_filament_organiser.diagnostics import async_get_config_entry_diagnostics
+
+    entry = await setup(hass, bambu)
+    assert not {"printer_camera", "printer_camera_image"} & set(entry.runtime_data.snapshot_for_panel()["printer"]["entities"])
+    # unique ids of another form fall back to the translation key
+    camera = add_camera(hass, bambu, "something_else", "a1_cam", "camera")
+    image = add_image(hass, bambu, "another_one", "a1_cam_image", "p1p_camera")
+    secret = {"access_token": "SECRET1", "entity_picture": "/api/camera_proxy/camera.a1_cam?token=SECRET2"}
+    hass.states.async_set(camera, "idle", secret)
+    hass.states.async_set(image, "unavailable", secret)
+    await hass.config_entries.async_reload(entry.entry_id)
+    await hass.async_block_till_done()
+    shown = entry.runtime_data.snapshot_for_panel()["printer"]["entities"]
+    assert (shown["printer_camera"], shown["printer_camera_image"]) == (camera, image)
+    result = await async_get_config_entry_diagnostics(hass, entry)
+    text = str(result)
+    assert "SECRET" not in text and "token=" not in text
+    assert "{'found': True, 'usable': True}" in text and "{'found': True, 'usable': False}" in text
+
+
 async def test_filament_manager_brand_spelling(hass: HomeAssistant, bambu) -> None:
     """Issue #45: the vendor's "eSUN" is the known brand "eSun"."""
     from homeassistant.helpers import entity_registry as er

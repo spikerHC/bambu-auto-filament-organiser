@@ -192,7 +192,7 @@ def test_every_language_is_complete() -> None:
             assert f"\n  {key}: {{title:" in card, (name, key)
 
 
-@pytest.mark.parametrize("name", ["card.js", "card-classic.js", "charts.js", "shopping.js"])
+@pytest.mark.parametrize("name", ["card.js", "card-classic.js", "charts.js", "shopping.js", "now.js"])
 def test_card_texts_have_the_same_keys(name) -> None:
     """Every language of a card's text table has the keys of English (the table is read by node)."""
     import json

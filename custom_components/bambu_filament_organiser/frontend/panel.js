@@ -6,11 +6,11 @@ const card = import(url("./card.js"));
 
 const hexOf = c => Array.isArray(c) && c.length === 3 ? "#" + c.map(v => Math.max(0, Math.min(255, Math.round(+v || 0))).toString(16).padStart(2, "0")).join("") : "";
 const rgbOf = h => /^#[0-9a-f]{6}$/i.test(h || "") ? [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)) : undefined;
-const CARD = "bambu-filament-organiser-card", PRINTER = "bambu-filament-organiser-printer", PRINTS = "bambu-filament-organiser-prints";
+const CARD = "bambu-filament-organiser-card", PRINTER = "bambu-filament-organiser-printer", NOW = "bambu-filament-organiser-now";
 // tab id → its elements, the icon, the key of its label in the card's texts (or the fallback) and the module that must be there
 const TABS = {
   all: {els: [CARD], icon: "box", text: "overview"},
-  printer: {els: [PRINTER, PRINTS], icon: "printer", text: "printer"},
+  printer: {els: [PRINTER, NOW], icon: "printer", text: "printer"},
   stock: {els: ["bambu-filament-organiser-stock"], icon: "spool", text: "stockT"},
   charts: {els: ["bambu-filament-organiser-charts"], icon: "chart", text: "stats", mod: "charts"},
   shopping: {els: ["bambu-filament-organiser-shopping"], icon: "cart", other: "Shopping list", mod: "shopping"},
@@ -18,21 +18,6 @@ const TABS = {
 const LOOKS = {new: ["printer", "stock", "charts", "shopping"], classic: ["all", "charts", "shopping"]};
 // a palette, drawn like the icons of the card
 const PALETTE = `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 0 0 0 18c1.3 0 2-.8 2-1.8s-.8-1.3-.8-2.3c0-.9.7-1.5 1.6-1.5H17a4 4 0 0 0 4-4C21 6.8 17 3 12 3zM7.5 12h.01M9.5 8h.01M14 7.5h.01"/></svg>`;
-
-// the list of prints under the printer card: the history section of the big card on its own
-card.then(({FilamentOrganiserCard}) => {
-  if (customElements.get(PRINTS)) return;
-  customElements.define(PRINTS, class extends FilamentOrganiserCard {
-    setConfig(config) {
-      const {title, sections, ...rest} = config || {};
-      super.setConfig({...rest, sections: ["history"]});
-    }
-    _wantClassic() { return false; }
-    get _lookFixed() { return true; }
-    _pswHtml() { return ""; }   // the printer is picked in the card above
-    _fxListen() {}
-  });
-});
 
 class FilamentOrganiserPanel extends HTMLElement {
   constructor() {
@@ -112,11 +97,12 @@ class FilamentOrganiserPanel extends HTMLElement {
       this._card = m;
       this._paint();
       this._sync();
-      for (const [name, {els: [tag]}] of [["charts", TABS.charts], ["shopping", TABS.shopping]]) {
+      // now.js is the lower half of the printer tab, which shows the printer card without it
+      for (const [name, tag] of [["charts", TABS.charts.els[0]], ["shopping", TABS.shopping.els[0]], ["now", NOW]]) {
         import(url(`./${name}.js`)).then(mod => {
           if (!customElements.get(tag)) throw new Error(`${tag} is not defined`);
           this._mods[name] = mod;
-        }).catch(e => { this._mods[name] = false; console.warn(`Filament Organiser: the ${name} tab is left out`, e); }).then(() => this._sync());
+        }).catch(e => { this._mods[name] = false; console.warn(`Filament Organiser: ${name}.js is left out`, e); }).then(() => this._sync());
       }
     });
     const tabs = this.shadowRoot.querySelector(".tabs"), view = this.shadowRoot.querySelector(".wrap");
@@ -177,26 +163,29 @@ class FilamentOrganiserPanel extends HTMLElement {
   _onSnap(el, data) {
     this._snap = data;
     this._badge();
-    // another printer picked in the printer card: its prints follow
+    // another printer picked in the printer card: what is under it follows
     if (el.localName === PRINTER && data.entry_id !== this._entry) {
       this._entry = data.entry_id;
-      const prints = this._cards[PRINTS];
-      if (prints) { prints.setConfig(this._config()); this._give([prints]); }
+      const now = this._cards[NOW];
+      if (now) { now.setConfig(this._config()); this._give([now]); }
     }
   }
+  // the printer card leaves the last print to the element under it
+  _configFor(el) { const cfg = this._config(); return el.localName === PRINTER && this._mods.now ? {...cfg, last_print: false} : cfg; }
   _apply() {
-    const els = this._shown, cfg = this._config();
-    for (const el of els) el.setConfig(cfg);
+    const els = this._shown;
+    for (const el of els) el.setConfig(this._configFor(el));
     this._give(els);
   }
   // only the elements of the shown tab are in the page (memory on iPhones): taken out, they end their subscription
   _show() {
     const view = this.shadowRoot.querySelector(".wrap");
-    const els = TABS[this.tab].els.map(tag => this._cards[tag] ||= this._make(tag));
+    const els = TABS[this.tab].els.filter(tag => tag !== NOW || this._mods.now).map(tag => this._cards[tag] ||= this._make(tag));
     if (els.length === view.children.length && els.every((el, i) => view.children[i] === el)) return;
-    const cfg = this._config();
-    for (const el of els) el.setConfig(cfg);
-    view.replaceChildren(...els);
+    for (const el of els) el.setConfig(this._configFor(el));
+    // one that stays is not moved: it would drop its subscription and pictures
+    for (const el of [...view.children]) if (!els.includes(el)) el.remove();
+    els.forEach((el, i) => { if (view.children[i] !== el) view.insertBefore(el, view.children[i] || null); });
     this._give(els);
   }
   _select(id) {

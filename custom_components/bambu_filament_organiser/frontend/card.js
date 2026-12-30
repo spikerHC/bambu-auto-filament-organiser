@@ -1786,8 +1786,9 @@ class FilamentOrganiserCard extends HTMLElement {
       this._renderLive();
     } catch (e) { c.err = true; }
   }
-  _model(p) {
-    const img = this._cover(), label = fmt(this.t.modelPic, {p: Math.round(p)});
+  // cube: no picture of the running print, for a print the printer does not show
+  _model(p, cube = false) {
+    const img = cube ? null : this._cover(), label = fmt(this.t.modelPic, {p: Math.round(p)});
     const inner = img ? `<img class="ghost" src="${img.url}" alt=""><img class="done" src="${img.url}" alt="">` : CUBE("ghost") + CUBE("done");
     return `<div class="mdl" role="img" aria-label="${esc(label)}"><div class="glow m"></div><div class="obj" style="--ar:${img ? (img.w / img.h).toFixed(4) : (200 / 220).toFixed(4)};--y:${(100 - p).toFixed(1)}%">${inner}<i class="edge"></i></div></div>`;
   }
@@ -1848,7 +1849,7 @@ class FilamentOrganiserCard extends HTMLElement {
     // after a spool change in the slot only what was printed since then came from the spool in it
     const usedNow = sl => running ? needOf(sl) * Math.max(0, p - (num([...(d.job?.swaps || [])].reverse().find(x => x.slot === sl)?.progress) || 0)) / 100 : 0;
     const grams = (sl, sp) => Math.max(0, (num(sp?.remaining_g) || 0) - usedNow(sl));
-    return {status, running, p, weight, active, used, still, grams};
+    return {status, running, p, weight, active, used, need: needOf, still, grams};
   }
   // changes when the live grams of a slot change
   _liveKey() {
@@ -1892,14 +1893,18 @@ class FilamentOrganiserCard extends HTMLElement {
     const text = fmt(this.t.subSpool, {spool: [[sp.code, this.name(sp)].filter(Boolean).join(" "), g0(sp.remaining_g), place].filter(Boolean).join(" · ")});
     return `<button class="subsp" data-open="${esc(sp.id)}"><span class="dot" style="background:${hex(sp.color)}"></span><span>${esc(text)}</span></button>`;
   }
+  // the side panel's camera view takes another entity, period and size
+  _camRole() { return "camera"; }
+  get _camEvery() { return CAM_MS; }
+  get _camSize() { return [640, 360]; }
   // camera picture of the printer section (option camera_entity): a still, fetched from liveHtml while the card is
   // on screen, at most once in CAM_MS (no timers); the one <img> lives outside the html so redraws do not flicker
   _camera() {
-    const id = this._data?.printer?.entities?.camera, s = this.st("camera"), pic = s?.attributes?.entity_picture;
+    const role = this._camRole(), id = this._data?.printer?.entities?.[role], s = this.st(role), pic = s?.attributes?.entity_picture;
     if (this._cam && this._cam.id !== id) this._dropCam();
     if (!pic || ["unknown", "unavailable"].includes(s.state)) return null;
     const c = this._cam ||= {id, img: null, url: "", at: 0, busy: false, t: ""};
-    if (!c.busy && Date.now() - c.at >= CAM_MS && this._camSeen()) this._loadCam(c, pic);
+    if (!c.busy && Date.now() - c.at >= this._camEvery && this._camSeen()) this._loadCam(c, pic);
     return c.img ? c : null;
   }
   _camSeen() {
@@ -1911,7 +1916,7 @@ class FilamentOrganiserCard extends HTMLElement {
     c.busy = true; c.at = Date.now();
     let url = "";
     try {
-      const u = `${pic}${pic.includes("?") ? "&" : "?"}width=640&height=360&_=${c.at}`;
+      const u = `${pic}${pic.includes("?") ? "&" : "?"}width=${this._camSize[0]}&height=${this._camSize[1]}&_=${c.at}`;
       const r = await fetch(this._hass.hassUrl ? this._hass.hassUrl(u) : u, {cache: "no-store", signal: AbortSignal.timeout?.(30000)});
       if (!r.ok) throw new Error(r.status);
       url = URL.createObjectURL(await r.blob());
@@ -1923,7 +1928,7 @@ class FilamentOrganiserCard extends HTMLElement {
       c.img = img; c.url = url;
       c.t = new Date().toLocaleTimeString(this._hass?.language, {hour: "2-digit", minute: "2-digit"});
       this._renderLive();
-    } catch (e) { /* the old picture stays, its time shows its age */ }
+    } catch (e) { if (this._cam === c && !c.img) this._camFailed?.(c); }   // else the old picture stays, its time shows its age
     finally { if (url && c.url !== url) URL.revokeObjectURL(url); c.busy = false; }
   }
   _dropCam() { if (this._cam?.url) URL.revokeObjectURL(this._cam.url); this._cam = null; }
@@ -3957,7 +3962,8 @@ class FilamentOrganiserPrinter extends FilamentOrganiserCard {
   }
   // nothing is printing: ready (or the state), temperatures, the last print
   _rest(stText, status) {
-    const t = this.t, last = (this._data.prints || []).find(x => !x.reverted), quiet = status === "idle" || status === "finish";
+    // last_print: false = the side panel shows it under this card
+    const t = this.t, last = this._config.last_print === false ? null : (this._data.prints || []).find(x => !x.reverted), quiet = status === "idle" || status === "finish";
     const dual = this.st("left_nozzle_temp") && this.st("right_nozzle_temp");
     const temps = [...(dual ? [["left_nozzle_temp", t.nozzleL], ["right_nozzle_temp", t.nozzleR]] : [["nozzle_temp", t.nozzle]]), ["bed_temp", t.bed], ["chamber_temp", t.chamber]]
       .filter(([k]) => this._val(k) != null).map(([k, l]) => `${l} ${this._deg(this._val(k))}`).join(", ");

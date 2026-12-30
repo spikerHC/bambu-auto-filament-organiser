@@ -74,7 +74,7 @@ from .const import (
     DEFAULT_PRINTER_POWER,
     CONTROL_ROLES,
     DISPLAY_ROLES,
-    IMAGE_ROLES,
+    PICTURE_ROLES,
     DOMAIN,
     DONE_STATES,
     EXT,
@@ -825,7 +825,7 @@ class FilamentManager:
         self._unread: dict[str, Callable[[], None]] = {}  # slot -> cancel of the wait for an unread tray
         self._unsubs: list = []
         entities: dict[str, str] = dict(entry.data.get(CONF_ENTITIES, {}))
-        shown = DISPLAY_ROLES + IMAGE_ROLES + tuple(CONTROL_ROLES)  # for the cards, never watched
+        shown = (*DISPLAY_ROLES, *PICTURE_ROLES, *CONTROL_ROLES)  # for the cards, never watched
         self.display = {k: v for k, v in entities.items() if k in shown and v}
         self.entities = {
             k: v for k, v in entities.items() if not k.startswith(TRAY_PREFIX) and k not in shown and v
