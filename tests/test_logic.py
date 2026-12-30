@@ -1094,3 +1094,41 @@ def test_merge_shop_items() -> None:
     assert items == before
     out = logic.merge_shop_items([item("a", "x", 98), item("b", "x", 2), item("c", "x", 1)])
     assert [(i["id"], i["qty"]) for i in out] == [("a", 99), ("b", 2)]
+
+
+def test_filament_type() -> None:
+    for spool, name in [
+        ({"material": "PLA"}, "PLA"),
+        ({"material": "PLA", "product": " PLA Basic ", "finish": "matte"}, "PLA Basic"),
+        ({"material": "PLA", "finish": "matte"}, "PLA Matte"),
+        ({"material": "PLA matte", "finish": "matte"}, "PLA Matte"),
+        ({"material": "PLA  Silk", "finish": "matte"}, "PLA Silk"),
+        ({"material": "PETG", "finish": "dual"}, "PETG Dual Color"),
+        ({"material": "Wood", "finish": "wood"}, "Wood Wood"),  # the first word is the material
+        ({"material": "PLA", "finish": "glossy"}, "PLA"),
+        ({}, ""),
+    ]:
+        assert logic.filament_type(spool) == name, spool
+
+
+def test_rating_key() -> None:
+    key = logic.rating_key
+    spool = {"brand": "  Prusa |  Polymers ", "material": "PLA", "color_name": " Galaxy  Čierna", "color": "#000000"}
+    assert key(spool) == "PRUSA POLYMERS|PLA|GALAXY CIERNA"
+    assert key(spool) == key({**spool, "brand": "prusa polymers", "color_name": "galaxy cierna", "color": "#111111", "code": "X"})
+    assert key({"material": "PLA", "finish": "matte", "color": "#ff0000"}) == "|PLA MATTE|#FF0000"
+    assert key({"material": "PLA", "color": "#FF0000", "colors": "#00FF00,#0000FF"}) == "|PLA|#FF0000 #00FF00,#0000FF"
+    assert key({"material": "PLA", "color": "#FF0000"}) != key({"material": "PLA", "color": "#FF0001"})
+    assert key({}) == "||"
+
+
+def test_clean_rating() -> None:
+    full = {"stars": 1, "color": 2, "surface": 3, "bed": 4, "strings": 5, "again": False, "note": "a", "updated": "2026-02-03"}
+    assert logic.clean_rating(full) == full
+    assert logic.clean_rating({"stars": True, "color": 0, "surface": 6, "bed": "3", "strings": 2.5, "again": 1, "note": "  ", "updated": "2026-02-03"}) == {}
+    assert logic.clean_rating({"stars": 4.0, "note": " " + "x" * 499 + " yz", "updated": "yesterday", "extra": 1}) == {"stars": 4, "note": "x" * 499}
+    assert logic.clean_rating({"again": True, "updated": 5}) == {"again": True}
+    for bad in (None, [], "x", 3):
+        assert logic.clean_rating(bad) == {}
+        assert logic.clean_ratings(bad) == {}
+    assert logic.clean_ratings({"a": full, "b": {}, "c": 1, "": full, 2: full}) == {"a": full}

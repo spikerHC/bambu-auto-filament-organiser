@@ -850,6 +850,44 @@
         }
       }
     },
+    "rate_filament": {
+      "name": "Filamenti değerlendir",
+      "description": "Bir filament için kendi değerlendirmeniz. Marka, tür ve renge aittir; bu yüzden o filamentin tüm makaraları aynı değerlendirmeyi paylaşır.",
+      "fields": {
+        "spool": {
+          "name": "Makara",
+          "description": "Bu filamentin herhangi bir makarasının kimliği veya kodu."
+        },
+        "stars": {
+          "name": "Genel",
+          "description": "1–5 yıldız. 0 yıldızları kaldırır."
+        },
+        "color": {
+          "name": "Renk tutarlılığı",
+          "description": "1–5 yıldız. 0 yıldızları kaldırır."
+        },
+        "surface": {
+          "name": "Yüzey kalitesi",
+          "description": "1–5 yıldız. 0 yıldızları kaldırır."
+        },
+        "bed": {
+          "name": "Tablaya yapışma",
+          "description": "1–5 yıldız. 0 yıldızları kaldırır."
+        },
+        "strings": {
+          "name": "İplenme yok",
+          "description": "1–5 yıldız; 5 hiç iplenme olmadığı anlamına gelir. 0 yıldızları kaldırır."
+        },
+        "again": {
+          "name": "Tekrar satın al",
+          "description": "Açık: tekrar alırdınız. Kapalı: almazdınız."
+        },
+        "note": {
+          "name": "Not",
+          "description": "Kendi notunuz, en fazla 500 karakter."
+        }
+      }
+    },
     "backup": {
       "name": "Yedek",
       "description": "Tüm stoku yedek olarak döndürür (makaralar, markalar, malzemeler, şablonlar, yuvalar, baskılar, aylık istatistikler) veya dosya olarak kaydeder.",

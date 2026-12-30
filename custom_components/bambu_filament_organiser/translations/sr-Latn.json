@@ -850,6 +850,44 @@
         }
       }
     },
+    "rate_filament": {
+      "name": "Oceni filament",
+      "description": "Vaša lična ocena filamenta. Vezana je za marku, vrstu i boju, pa je dele svi njegovi kalemovi.",
+      "fields": {
+        "spool": {
+          "name": "Kalem",
+          "description": "Id ili kod bilo kog kalema tog filamenta."
+        },
+        "stars": {
+          "name": "Ukupna ocena",
+          "description": "1 do 5 zvezdica. 0 ih uklanja."
+        },
+        "color": {
+          "name": "Ujednačenost boje",
+          "description": "1 do 5 zvezdica. 0 ih uklanja."
+        },
+        "surface": {
+          "name": "Kvalitet površine",
+          "description": "1 do 5 zvezdica. 0 ih uklanja."
+        },
+        "bed": {
+          "name": "Prijanjanje za podlogu",
+          "description": "1 do 5 zvezdica. 0 ih uklanja."
+        },
+        "strings": {
+          "name": "Bez niti",
+          "description": "1 do 5 zvezdica, 5 znači da uopšte nema niti. 0 ih uklanja."
+        },
+        "again": {
+          "name": "Kupiti ponovo",
+          "description": "Uključeno: kupili biste ga ponovo. Isključeno: ne biste."
+        },
+        "note": {
+          "name": "Beleška",
+          "description": "Vaša beleška, do 500 znakova."
+        }
+      }
+    },
     "backup": {
       "name": "Rezervna kopija",
       "description": "Vraća celu zalihu kao rezervnu kopiju (kalemovi, marke, materijali, šabloni, slotovi, štampe, mesečna statistika) ili je čuva u datoteku.",

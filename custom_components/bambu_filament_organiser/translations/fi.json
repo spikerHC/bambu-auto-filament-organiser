@@ -850,6 +850,44 @@
         }
       }
     },
+    "rate_filament": {
+      "name": "Arvioi filamentti",
+      "description": "Oma arviosi filamentista. Se kuuluu merkille, tyypille ja värille, joten sama arvio näkyy kaikilla sen keloilla.",
+      "fields": {
+        "spool": {
+          "name": "Kela",
+          "description": "Minkä tahansa tämän filamentin kelan tunnus tai koodi."
+        },
+        "stars": {
+          "name": "Kokonaisarvio",
+          "description": "1–5 tähteä. 0 poistaa ne."
+        },
+        "color": {
+          "name": "Värin tasalaatuisuus",
+          "description": "1–5 tähteä. 0 poistaa ne."
+        },
+        "surface": {
+          "name": "Pinnan laatu",
+          "description": "1–5 tähteä. 0 poistaa ne."
+        },
+        "bed": {
+          "name": "Tarttuvuus alustaan",
+          "description": "1–5 tähteä. 0 poistaa ne."
+        },
+        "strings": {
+          "name": "Ei lankoja",
+          "description": "1–5 tähteä, 5 tarkoittaa, ettei lankoja synny lainkaan. 0 poistaa ne."
+        },
+        "again": {
+          "name": "Osta uudelleen",
+          "description": "Päällä: ostaisit sen uudelleen. Pois: et ostaisi."
+        },
+        "note": {
+          "name": "Muistiinpano",
+          "description": "Oma muistiinpanosi, enintään 500 merkkiä."
+        }
+      }
+    },
     "backup": {
       "name": "Varmuuskopio",
       "description": "Palauttaa koko varaston varmuuskopiona (kelat, merkit, materiaalit, mallipohjat, paikat, tulostukset, kuukausitilastot) tai tallentaa sen tiedostoksi.",

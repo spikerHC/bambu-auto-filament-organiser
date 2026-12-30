@@ -32,7 +32,7 @@ from .const import (
     STATIC_URL,
 )
 from .discovery import discover
-from .logic import SHOP_MAX_QTY
+from .logic import RATING_NOTE_MAX, RATING_PARTS, SHOP_MAX_QTY
 from .manager import FilamentManager, get_inventory
 
 _LOGGER = logging.getLogger(__name__)
@@ -370,6 +370,26 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
                 vol.Optional("hidden"): cv.boolean,
             }
         ),
+    )
+
+    async def rate_filament(call: ServiceCall) -> ServiceResponse:
+        fields = {k: v for k, v in call.data.items() if k != "spool"}
+        return {"rating": shop_inventory().rate_filament(call.data["spool"], fields)}
+
+    part = vol.Any(None, vol.All(vol.Coerce(int), vol.Range(min=0, max=5)))
+    reg(
+        DOMAIN,
+        "rate_filament",
+        rate_filament,
+        vol.Schema(
+            {
+                vol.Required("spool"): ident,
+                **{vol.Optional(k): part for k in RATING_PARTS},
+                vol.Optional("again"): vol.Any(None, cv.boolean),
+                vol.Optional("note"): vol.Any(None, vol.All(cv.string, vol.Length(max=RATING_NOTE_MAX))),
+            }
+        ),
+        supports_response=opt,
     )
 
     async def backup(call: ServiceCall) -> ServiceResponse:

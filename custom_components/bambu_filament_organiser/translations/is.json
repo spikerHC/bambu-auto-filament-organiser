@@ -850,6 +850,44 @@
         }
       }
     },
+    "rate_filament": {
+      "name": "Gefa filamenti einkunn",
+      "description": "Þín eigin einkunn fyrir filament. Hún tilheyrir merki, tegund og lit, svo öll kefli af því deila einkunninni.",
+      "fields": {
+        "spool": {
+          "name": "Kefli",
+          "description": "Auðkenni eða kóði einhvers keflis af filamentinu."
+        },
+        "stars": {
+          "name": "Heildareinkunn",
+          "description": "1 til 5 stjörnur. 0 fjarlægir þær."
+        },
+        "color": {
+          "name": "Stöðugleiki litar",
+          "description": "1 til 5 stjörnur. 0 fjarlægir þær."
+        },
+        "surface": {
+          "name": "Gæði yfirborðs",
+          "description": "1 til 5 stjörnur. 0 fjarlægir þær."
+        },
+        "bed": {
+          "name": "Viðloðun við prentflötinn",
+          "description": "1 til 5 stjörnur. 0 fjarlægir þær."
+        },
+        "strings": {
+          "name": "Engir þræðir",
+          "description": "1 til 5 stjörnur, 5 þýðir alls engir þræðir. 0 fjarlægir þær."
+        },
+        "again": {
+          "name": "Kaupa aftur",
+          "description": "Kveikt: þú myndir kaupa það aftur. Slökkt: ekki."
+        },
+        "note": {
+          "name": "Athugasemd",
+          "description": "Þín eigin athugasemd, allt að 500 stafir."
+        }
+      }
+    },
     "backup": {
       "name": "Öryggisafrit",
       "description": "Skilar öllum lagernum sem öryggisafriti (kefli, vörumerki, efni, sniðmát, raufar, prentanir, mánaðartölfræði) eða vistar það sem skrá.",

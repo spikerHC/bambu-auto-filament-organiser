@@ -268,6 +268,16 @@ window.demoControl = (domain, service, data) => {
   D.shop = {items: [{id: "s1", name: "Bambu Lab · PLA Basic · Black", qty: 2, like: "d19", ordered: null}, {id: "s2", name: "Nozzle 0.4 mm hardened", qty: 1, like: null, ordered: null}], qty: {}, hidden: []};
 })();
 
+// filament ratings (1.11.0): the same rating object on every spool of the filament (d00, d04 and d19 are one);
+// d07 is rated down and running low, so the shopping list shows it
+(() => {
+  const rate = (ids, rating) => { for (const s of window.DATA.spools) if (ids.includes(s.id)) s.rating = {...rating, updated: "2026-12-01"}; };
+  rate(["d00", "d04", "d19"], {stars: 4, color: 5, surface: 4, bed: 5, strings: 3, again: true, note: "Print at 215 °C, textured plate."});
+  rate(["d07"], {stars: 2, strings: 1, again: false});
+  rate(["d01", "d18"], {stars: 5, again: true});
+  rate(["d02"], {stars: 3, again: true});
+})();
+
 // the shopping list's services (and add_spool) on the demo data; true when handled, the answer in window.demoShop.response
 window.demoShop = (service, data) => {
   const D = window.DATA, date = () => { const x = new Date(); return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, "0")}-${String(x.getDate()).padStart(2, "0")}`; };
@@ -297,6 +307,16 @@ window.demoShop = (service, data) => {
   } else if (service === "mark_ordered") {
     D.ordered ||= {};
     if (data.ordered) D.ordered[data.key] = date(); else delete D.ordered[data.key];
+  } else if (service === "rate_filament") {
+    // as in the backend: only the given fields change, and every spool of the filament shares the rating
+    const spool = D.spools.find(s => s.id === data.spool || s.code === data.spool);
+    const r = {...spool.rating};
+    for (const [k, v] of Object.entries(data)) if (k !== "spool") { if (v === 0 || v === null || v === "") delete r[k]; else r[k] = v; }
+    delete r.updated;
+    const rating = Object.keys(r).length ? {...r, updated: date()} : null;
+    const key = s => JSON.stringify([s.brand || "", s.product || [s.material, s.finish].join(" "), s.color_name || s.color].map(v => String(v).toLowerCase()));
+    for (const s of D.spools) if (key(s) === key(spool)) s.rating = rating && {...rating};
+    window.demoShop.response = {rating};
   } else if (service === "add_spool") {
     const flat = v => String(v || "").normalize("NFD").replace(/\p{M}/gu, "").toUpperCase();
     const line = `${flat(data.material || "PLA")}|${flat(data.color_name).trim()}|${data.finish || ""}`;

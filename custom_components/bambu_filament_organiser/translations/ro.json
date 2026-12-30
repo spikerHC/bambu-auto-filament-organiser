@@ -850,6 +850,44 @@
         }
       }
     },
+    "rate_filament": {
+      "name": "Evaluează filamentul",
+      "description": "Evaluarea dumneavoastră pentru un filament. Ține de marcă, tip și culoare, așa că toate bobinele lui au aceeași evaluare.",
+      "fields": {
+        "spool": {
+          "name": "Bobină",
+          "description": "Id-ul sau codul oricărei bobine din acest filament."
+        },
+        "stars": {
+          "name": "General",
+          "description": "1–5 stele. 0 le șterge."
+        },
+        "color": {
+          "name": "Constanța culorii",
+          "description": "1–5 stele. 0 le șterge."
+        },
+        "surface": {
+          "name": "Calitatea suprafeței",
+          "description": "1–5 stele. 0 le șterge."
+        },
+        "bed": {
+          "name": "Aderența la pat",
+          "description": "1–5 stele. 0 le șterge."
+        },
+        "strings": {
+          "name": "Fără fire (stringing)",
+          "description": "1–5 stele, 5 înseamnă niciun fir. 0 le șterge."
+        },
+        "again": {
+          "name": "Cumpărare din nou",
+          "description": "Activat: l-ați mai cumpăra. Dezactivat: nu."
+        },
+        "note": {
+          "name": "Notă",
+          "description": "Nota dumneavoastră, cel mult 500 de caractere."
+        }
+      }
+    },
     "backup": {
       "name": "Copie de rezervă",
       "description": "Returnează tot stocul ca copie de rezervă (bobine, mărci, materiale, șabloane, sloturi, printări, statistici lunare) sau o salvează ca fișier.",

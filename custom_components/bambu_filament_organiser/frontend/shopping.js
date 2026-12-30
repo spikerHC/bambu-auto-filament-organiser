@@ -1,6 +1,6 @@
 // Shopping list: the side panel's tab with what to buy and what is on its way
 // same version query as this file, so an update never mixes old and new code
-const {FilamentOrganiserCard, STYLE, langKey, esc, num, g0, fmt, today, isActive, reel, icon} =
+const {rateText, rateChip, FilamentOrganiserCard, STYLE, langKey, esc, num, g0, fmt, today, isActive, reel, icon} =
   await import(new URL("./card.js" + new URL(import.meta.url).search, import.meta.url).href);
 
 const TAG = "bambu-filament-organiser-shopping";
@@ -248,8 +248,12 @@ class FilamentOrganiserShopping extends FilamentOrganiserCard {
     const tx = this.tx, name = this._title(e), k = esc(e.k);
     const sub = kind === "ordered" ? [fmt(tx.orderedOn, {d: this._day(e.date)})]
       : [e.spool?.brand, e.low ? fmt(tx.left, {g: g0(e.low.total_g)}) : ""];
+    // the own rating of the filament, so it is seen before buying it again
+    const rt = rateText(this._hass?.language), again = e.spool?.rating?.again;
+    const line = [...sub.filter(Boolean).map(esc), rateChip(e.spool, this._hass?.language),
+      again == null ? "" : again ? esc(rt.would) : `<span class="sh-not">${esc(rt.wouldNot)}</span>`].filter(Boolean).join(" · ");
     const who = `<span class="sh-pic">${e.spool ? reel(e.spool, 48, {face: true}) : `<span class="sh-ph">${icon("box")}</span>`}</span>
-      <span class="sh-name"><b>${esc(name)}</b>${sub.filter(Boolean).length ? `<span class="muted">${esc(sub.filter(Boolean).join(" · "))}</span>` : ""}</span>`;
+      <span class="sh-name"><b>${esc(name)}</b>${line ? `<span class="muted">${line}</span>` : ""}</span>`;
     const head = e.spool ? `<button class="sh-who" data-open="${esc(e.spool.id)}" data-k="open:${k}">${who}</button>` : `<div class="sh-who">${who}</div>`;
     const btn = (act, label, cls = "sh-tint") => `<button class="sh-b ${cls}" data-sh="${act}" data-e="${k}" data-k="${act}:${k}" aria-label="${esc(`${label}: ${name}`)}">${esc(label)}</button>`;
     const ico = (act, label, svgIcon) => `<button class="sh-ico" data-sh="${act}" data-e="${k}" data-k="${act}:${k}" title="${esc(label)}" aria-label="${esc(`${label}: ${name}`)}">${svgIcon}</button>`;
@@ -388,6 +392,7 @@ const OWN_STYLE = `
   .sh-ph{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--card-background-color);color:var(--secondary-text-color)}
   .sh-name{display:flex;flex-direction:column;gap:2px;min-width:0;overflow-wrap:anywhere;line-height:1.3}
   .sh-name b{font-size:15px;font-weight:500}
+  .sh-not{color:var(--error-color,#db4437)}
   .sh-price{grid-area:price;align-self:center;text-align:right;font-size:16px;font-variant-numeric:tabular-nums;white-space:nowrap}
   .sh-step{grid-area:step;justify-self:start;display:flex;align-items:center;border-radius:22px;background:var(--card-background-color)}
   .sh-step button{width:44px;height:44px;display:grid;place-items:center;padding:0;border:0;border-radius:50%;background:none;color:inherit;cursor:pointer}

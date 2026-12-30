@@ -166,6 +166,7 @@ def _empty_data() -> dict[str, Any]:
         "materials": {},
         "templates": {},
         "shop": logic.empty_shop(),  # shopping list: own items, and pieces/hidden of colours running low
+        "ratings": {},  # personal ratings of filaments, by logic.rating_key
         "codes_v": CODES_VERSION,
         "months": {},
         "days": {},
@@ -180,7 +181,7 @@ def _empty_data() -> dict[str, Any]:
 
 
 # kept once for all printers; everything else (slots, job, prints, months …) belongs to one printer
-SHARED_KEYS = ("spools", "tares", "low_notified", "brands", "materials", "templates", "codes_v", "fm_last", "fm_seen", "fm_offer", "ordered", "low_snooze", "projects", "active_project", "stock_notified", "weighed_v", "shop")
+SHARED_KEYS = ("spools", "tares", "low_notified", "brands", "materials", "templates", "codes_v", "fm_last", "fm_seen", "fm_offer", "ordered", "low_snooze", "projects", "active_project", "stock_notified", "weighed_v", "shop", "ratings")
 
 
 def _send_notice(hass: HomeAssistant, target: str, title: str, message: str, phone_data: dict | None = None) -> None:
@@ -290,6 +291,7 @@ class Inventory:
         data.setdefault("active_project", "")
         data.setdefault("stock_notified", "")
         data["shop"] = logic.clean_shop(data.get("shop"), data.get("spools") or {})
+        data["ratings"] = logic.clean_ratings(data.get("ratings"))
         if not data.get("weighed_v"):
             # baseline: spools count as weighed today, so nothing is flagged right after the update
             today = dt_util.now().date().isoformat()
@@ -689,6 +691,33 @@ class Inventory:
                 item["like"] = None
         shop["items"] = logic.merge_shop_items(shop["items"])  # they can be the same thing now
 
+
+    # ---- filament ratings
+
+    def rate_filament(self, ident: str, fields: dict[str, Any]) -> dict[str, Any] | None:
+        """Rate the filament of a spool: only the given fields change, 0, None or "" clears one."""
+        key = logic.rating_key(self.printers()[0]._require(ident))
+        ratings = self.data["ratings"]
+        rating = logic.clean_rating({**ratings.get(key, {}), **fields, "updated": dt_util.now().date().isoformat()})
+        if rating:
+            ratings[key] = rating
+        else:
+            ratings.pop(key, None)
+        self._shop_changed()
+        return dict(rating) or None
+
+    def follow_rating(self, before: dict[str, Any], spool: dict[str, Any], copy: bool = False) -> None:
+        """A spool was changed. Its rating moves with it when no other spool (archived ones too) is that
+        filament any more, so correcting a name keeps the rating; `copy` takes a copy along otherwise.
+        A rating already there is never replaced."""
+        old, new = logic.rating_key(before), logic.rating_key(spool)
+        ratings = self.data["ratings"]
+        if old == new or old not in ratings or new in ratings:
+            return
+        if not any(s["id"] != spool["id"] and logic.rating_key(s) == old for s in self.data["spools"].values()):
+            ratings[new] = ratings.pop(old)
+        elif copy:
+            ratings[new] = dict(ratings[old])
 
     # ---- backup and restore
 
@@ -2675,6 +2704,7 @@ class FilamentManager:
             else:
                 self._set_slot(slot, spool["id"])
                 self._confirm_unread(slot, spool["id"])
+        self.inv.follow_rating(before, spool)
         self._after_inventory_change()
         return spool
 
@@ -3210,7 +3240,9 @@ class FilamentManager:
         for row in plan["linked"]:
             spool = self.data["spools"].get(row.get("spool_id") or "")
             if spool is not None and row.get("product") and not spool.get("product"):
+                before = dict(spool)
                 spool["product"] = row["product"]
+                self.inv.follow_rating(before, spool, copy=True)
                 filled += 1
         if filled:
             self._after_inventory_change()
@@ -3465,6 +3497,8 @@ class FilamentManager:
         for sp in self.spools(include_archived=True):
             tare, src = logic.tare_for(sp, self.data["tares"])
             row = {**sp, "tare_eff": tare, "tare_src": src, "slot": self.slot_of(sp["id"]), "line": logic.line_key(sp)}
+            rating = self.data["ratings"].get(logic.rating_key(sp))
+            row["rating"] = dict(rating) if rating else None
             here = None if row["slot"] else self.inv.where(sp["id"])
             if here:
                 row["elsewhere"] = f"{here[0].printer_name} · {here[0].slot_label(here[1], self.language)}"

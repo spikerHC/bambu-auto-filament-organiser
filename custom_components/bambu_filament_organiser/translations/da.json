@@ -850,6 +850,44 @@
         }
       }
     },
+    "rate_filament": {
+      "name": "Bedøm filament",
+      "description": "Din egen bedømmelse af et filament. Den hører til mærke, type og farve, så alle spoler af det deler bedømmelsen.",
+      "fields": {
+        "spool": {
+          "name": "Spole",
+          "description": "Id eller kode for en hvilken som helst spole af filamentet."
+        },
+        "stars": {
+          "name": "Samlet",
+          "description": "1 til 5 stjerner. 0 fjerner dem."
+        },
+        "color": {
+          "name": "Ensartet farve",
+          "description": "1 til 5 stjerner. 0 fjerner dem."
+        },
+        "surface": {
+          "name": "Overfladekvalitet",
+          "description": "1 til 5 stjerner. 0 fjerner dem."
+        },
+        "bed": {
+          "name": "Vedhæftning til pladen",
+          "description": "1 til 5 stjerner. 0 fjerner dem."
+        },
+        "strings": {
+          "name": "Ingen tråde",
+          "description": "1 til 5 stjerner, 5 betyder slet ingen tråde. 0 fjerner dem."
+        },
+        "again": {
+          "name": "Køb igen",
+          "description": "Til: du ville købe det igen. Fra: det ville du ikke."
+        },
+        "note": {
+          "name": "Note",
+          "description": "Din egen note, højst 500 tegn."
+        }
+      }
+    },
     "backup": {
       "name": "Sikkerhedskopi",
       "description": "Returnerer hele lageret som sikkerhedskopi (spoler, mærker, materialer, skabeloner, pladser, print, månedsstatistik) eller gemmer den som fil.",

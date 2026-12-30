@@ -850,6 +850,44 @@
         }
       }
     },
+    "rate_filament": {
+      "name": "Novērtēt filamentu",
+      "description": "Jūsu pašu filamenta vērtējums. Tas pieder zīmolam, veidam un krāsai, tāpēc ir kopīgs visām šī filamenta spolēm.",
+      "fields": {
+        "spool": {
+          "name": "Spole",
+          "description": "Jebkuras šī filamenta spoles id vai kods."
+        },
+        "stars": {
+          "name": "Kopējais vērtējums",
+          "description": "No 1 līdz 5 zvaigznēm. 0 tās noņem."
+        },
+        "color": {
+          "name": "Krāsas vienmērīgums",
+          "description": "No 1 līdz 5 zvaigznēm. 0 tās noņem."
+        },
+        "surface": {
+          "name": "Virsmas kvalitāte",
+          "description": "No 1 līdz 5 zvaigznēm. 0 tās noņem."
+        },
+        "bed": {
+          "name": "Saķere ar pamatni",
+          "description": "No 1 līdz 5 zvaigznēm. 0 tās noņem."
+        },
+        "strings": {
+          "name": "Bez diedziņiem",
+          "description": "No 1 līdz 5 zvaigznēm, 5 nozīmē, ka diedziņu nav nemaz. 0 tās noņem."
+        },
+        "again": {
+          "name": "Pirkt vēlreiz",
+          "description": "Ieslēgts: pirktu vēlreiz. Izslēgts: nepirktu."
+        },
+        "note": {
+          "name": "Piezīme",
+          "description": "Jūsu piezīme, līdz 500 rakstzīmēm."
+        }
+      }
+    },
     "backup": {
       "name": "Rezerves kopija",
       "description": "Atgriež visu krājumu kā rezerves kopiju (spoles, zīmoli, materiāli, veidnes, sloti, drukas, mēneša statistika) vai saglabā to failā.",

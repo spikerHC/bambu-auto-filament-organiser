@@ -850,6 +850,44 @@
         }
       }
     },
+    "rate_filament": {
+      "name": "Hinda filamenti",
+      "description": "Sinu enda hinnang filamendile. See kuulub kaubamärgile, tüübile ja värvile, seega on kõigil selle poolidel sama hinnang.",
+      "fields": {
+        "spool": {
+          "name": "Pool",
+          "description": "Selle filamendi mis tahes pooli id või kood."
+        },
+        "stars": {
+          "name": "Üldhinnang",
+          "description": "1 kuni 5 tärni. 0 eemaldab need."
+        },
+        "color": {
+          "name": "Värvi ühtlus",
+          "description": "1 kuni 5 tärni. 0 eemaldab need."
+        },
+        "surface": {
+          "name": "Pinna kvaliteet",
+          "description": "1 kuni 5 tärni. 0 eemaldab need."
+        },
+        "bed": {
+          "name": "Nakkumine alusega",
+          "description": "1 kuni 5 tärni. 0 eemaldab need."
+        },
+        "strings": {
+          "name": "Ei tõmba niite",
+          "description": "1 kuni 5 tärni, 5 tähendab, et niite ei teki üldse. 0 eemaldab need."
+        },
+        "again": {
+          "name": "Ostan uuesti",
+          "description": "Sees: ostaksid uuesti. Väljas: ei ostaks."
+        },
+        "note": {
+          "name": "Märkus",
+          "description": "Sinu märkus, kuni 500 märki."
+        }
+      }
+    },
     "backup": {
       "name": "Varukoopia",
       "description": "Tagastab kogu laoseisu varukoopiana (poolid, kaubamärgid, materjalid, mallid, pesad, prindid, kuustatistika) või salvestab selle faili.",

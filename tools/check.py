@@ -86,27 +86,29 @@ if node:
             errors.append(f"{js.name}: {r.stderr.strip()[:300]}")
     script = r"""
 const s = require("fs").readFileSync(process.argv[1], "utf8");
-const a = s.indexOf("const L = {"), b = s.indexOf("\n};\n", a);
-const L = eval("(" + s.slice(a + 10, b + 2) + ")");
+const head = `const ${process.argv[2]} = {`, a = s.indexOf(head), b = s.indexOf("\n};\n", a);
+const L = eval("(" + s.slice(a + head.length - 1, b + 2) + ")");
 const flat = (o, p = "") => Object.entries(o).flatMap(([k, v]) => typeof v === "object" ? flat(v, p + k + ".") : [[p + k, v]]);
 console.log(JSON.stringify(Object.fromEntries(Object.entries(L).map(([l, t]) => [l, Object.fromEntries(flat(t))]))));
 """
-    for js in (card, classic, *views):
-        r = subprocess.run([node, "-e", script, str(js)], capture_output=True, text=True)
+    # (RATE_L: the texts of the filament ratings, in card.js only)
+    for js, var in ((card, "L"), (card, "RATE_L"), *((j, "L") for j in (classic, *views))):
+        name = js.name if var == "L" else f"{js.name} {var}"
+        r = subprocess.run([node, "-e", script, str(js), var], capture_output=True, text=True)
         if r.returncode:
-            errors.append(f"{js.name} text table: {r.stderr.strip()[:300]}")
+            errors.append(f"{name} text table: {r.stderr.strip()[:300]}")
             continue
         tables = json.loads(r.stdout)
         for lang, table in tables.items():
-            same(f"{js.name} {lang}", tables["en"], table)
+            same(f"{name} {lang}", tables["en"], table)
         # every language of the translation files has a card table (zh-Hans -> zh, nn -> nb)
         for lang in langs:
             key = {"zh-Hans": "zh", "nn": "nb"}.get(lang, lang)
             if key not in tables:
-                errors.append(f"{js.name}: no text table for {lang}")
+                errors.append(f"{name}: no text table for {lang}")
         for lang in tables:
             if lang not in {"zh", *langs}:
-                errors.append(f"{js.name}: {lang} has no translations/{lang}.json")
+                errors.append(f"{name}: {lang} has no translations/{lang}.json")
 else:
     print("node not found: the card files are not checked")
 

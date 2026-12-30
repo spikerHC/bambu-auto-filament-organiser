@@ -850,6 +850,44 @@
         }
       }
     },
+    "rate_filament": {
+      "name": "Oceń filament",
+      "description": "Twoja własna ocena filamentu. Jest przypisana do producenta, typu i koloru, więc mają ją wszystkie jego szpule.",
+      "fields": {
+        "spool": {
+          "name": "Szpula",
+          "description": "Id lub kod dowolnej szpuli tego filamentu."
+        },
+        "stars": {
+          "name": "Ocena ogólna",
+          "description": "Od 1 do 5 gwiazdek. 0 je usuwa."
+        },
+        "color": {
+          "name": "Powtarzalność koloru",
+          "description": "Od 1 do 5 gwiazdek. 0 je usuwa."
+        },
+        "surface": {
+          "name": "Jakość powierzchni",
+          "description": "Od 1 do 5 gwiazdek. 0 je usuwa."
+        },
+        "bed": {
+          "name": "Przyczepność do stołu",
+          "description": "Od 1 do 5 gwiazdek. 0 je usuwa."
+        },
+        "strings": {
+          "name": "Brak nitkowania",
+          "description": "Od 1 do 5 gwiazdek, 5 oznacza zupełny brak nitek. 0 je usuwa."
+        },
+        "again": {
+          "name": "Kupić ponownie",
+          "description": "Włączone: warto kupić ponownie. Wyłączone: nie warto."
+        },
+        "note": {
+          "name": "Notatka",
+          "description": "Własna notatka, do 500 znaków."
+        }
+      }
+    },
     "backup": {
       "name": "Kopia zapasowa",
       "description": "Zwraca cały magazyn jako kopię zapasową (szpule, producenci, materiały, szablony, sloty, wydruki, statystyki miesięczne) albo zapisuje ją jako plik.",

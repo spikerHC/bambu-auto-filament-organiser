@@ -850,6 +850,44 @@
         }
       }
     },
+    "rate_filament": {
+      "name": "Oceni filament",
+      "description": "Vaša ocena filamenta. Vezana je na znamko, vrsto in barvo, zato si jo delijo vse njegove tuljave.",
+      "fields": {
+        "spool": {
+          "name": "Tuljava",
+          "description": "Id ali koda katere koli tuljave tega filamenta."
+        },
+        "stars": {
+          "name": "Skupna ocena",
+          "description": "Od 1 do 5 zvezdic. 0 jih odstrani."
+        },
+        "color": {
+          "name": "Enakomernost barve",
+          "description": "Od 1 do 5 zvezdic. 0 jih odstrani."
+        },
+        "surface": {
+          "name": "Kakovost površine",
+          "description": "Od 1 do 5 zvezdic. 0 jih odstrani."
+        },
+        "bed": {
+          "name": "Oprijem na ploščo",
+          "description": "Od 1 do 5 zvezdic. 0 jih odstrani."
+        },
+        "strings": {
+          "name": "Brez nitk",
+          "description": "Od 1 do 5 zvezdic, 5 pomeni povsem brez nitk. 0 jih odstrani."
+        },
+        "again": {
+          "name": "Kupiti znova",
+          "description": "Vklopljeno: kupili bi ga znova. Izklopljeno: ne bi."
+        },
+        "note": {
+          "name": "Opomba",
+          "description": "Vaša opomba, največ 500 znakov."
+        }
+      }
+    },
     "backup": {
       "name": "Varnostna kopija",
       "description": "Vrne celotno zalogo kot varnostno kopijo (tuljave, znamke, materiali, predloge, reže, tiski, mesečna statistika) ali jo shrani v datoteko.",

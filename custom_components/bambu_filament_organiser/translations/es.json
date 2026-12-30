@@ -850,6 +850,44 @@
         }
       }
     },
+    "rate_filament": {
+      "name": "Valorar filamento",
+      "description": "Tu propia valoración de un filamento. Va ligada a la marca, el tipo y el color, así que todas sus bobinas la comparten.",
+      "fields": {
+        "spool": {
+          "name": "Bobina",
+          "description": "Id o código de cualquier bobina de ese filamento."
+        },
+        "stars": {
+          "name": "General",
+          "description": "De 1 a 5 estrellas. 0 las quita."
+        },
+        "color": {
+          "name": "Uniformidad del color",
+          "description": "De 1 a 5 estrellas. 0 las quita."
+        },
+        "surface": {
+          "name": "Calidad de la superficie",
+          "description": "De 1 a 5 estrellas. 0 las quita."
+        },
+        "bed": {
+          "name": "Adherencia a la cama",
+          "description": "De 1 a 5 estrellas. 0 las quita."
+        },
+        "strings": {
+          "name": "Sin hilos",
+          "description": "De 1 a 5 estrellas; 5 significa ningún hilo. 0 las quita."
+        },
+        "again": {
+          "name": "Volver a comprar",
+          "description": "Activado: volverías a comprarlo. Desactivado: no."
+        },
+        "note": {
+          "name": "Nota",
+          "description": "Tu propia nota, hasta 500 caracteres."
+        }
+      }
+    },
     "backup": {
       "name": "Copia de seguridad",
       "description": "Devuelve todo el inventario como copia de seguridad (bobinas, marcas, materiales, plantillas, ranuras, impresiones, estadísticas mensuales) o la guarda como archivo.",
