@@ -22,9 +22,6 @@ No helpers, no automations, no YAML: install it from HACS, pick your printer, ad
 - **A picture of the model** in the notifications, in the Home Assistant app and in Telegram.
 - **Print started** (off by default). Which print, the grams per spool and the estimated time.
 - **Your own texts.** Write your own title and text for six notifications. See [Notifications](#notifications).
-
-## New in 1.11.0
-
 - **Four tabs in the *Filament* panel.** *Printer*, *Stock*, *Charts* and *Shopping list*. See [The Filament panel](#the-filament-panel).
 - **See what is being printed.** Under the printer you switch between the model and the camera of the printer, and see how much every filament has used, still needs and leaves on the spool.
 - **A shopping list.** Colours that run low are on it by themselves, with a price estimate, and you add whatever else you need. Set how many pieces you want and mark what you ordered; when it arrives, the new spool goes into stock with everything filled in.
