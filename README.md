@@ -15,6 +15,14 @@ No helpers, no automations, no YAML: install it from HACS, pick your printer, ad
 
 ![A print runs to the end: the grams come off the spools in the AMS, the colours running low and the print history update](https://raw.githubusercontent.com/spikerHC/bambu-auto-filament-organiser/main/docs/images/live-print.gif)
 
+## New in 1.12.0
+
+- **Know about a planned pause ahead of time.** A pause you added in Bambu Studio or OrcaSlicer is announced 5 minutes before it comes (you can change the time). See [Planned pauses](#planned-pauses).
+- **Print paused, printer error or failed print.** A notification with the reason, when the printer gives one.
+- **A picture of the model** in the notifications, in the Home Assistant app and in Telegram.
+- **Print started** (off by default). Which print, the grams per spool and the estimated time.
+- **Your own texts.** Write your own title and text for six notifications. See [Notifications](#notifications).
+
 ## New in 1.11.0
 
 - **Four tabs in the *Filament* panel.** *Printer*, *Stock*, *Charts* and *Shopping list*. See [The Filament panel](#the-filament-panel).
