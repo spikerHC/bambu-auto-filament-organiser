@@ -104,6 +104,8 @@
               "low": "Filament running low",
               "not_enough": "Not enough filament for a print",
               "print_done": "Print finished",
+              "paused": "Print paused",
+              "error": "Printer error or failed print",
               "empty": "Spool is empty",
               "unassigned": "Filament use not assigned",
               "slot": "Spool in the AMS (unknown or assigned automatically)",
@@ -115,12 +117,33 @@
               "stock_check": "Time to weigh spools",
               "gcode": "Print without grams"
             }
+          },
+          "notify_texts": {
+            "name": "Your own notification texts",
+            "description": "Leave a field empty to keep the standard text. Values in curly brackets are replaced when the notification is sent. Buttons on the phone stay the same.",
+            "data": {
+              "print_done_title": "Print finished: title",
+              "print_done_text": "Print finished: text",
+              "low_title": "Filament running low: title",
+              "low_text": "Filament running low: text",
+              "paused_title": "Print paused: title",
+              "paused_text": "Print paused: text",
+              "error_title": "Printer error: title",
+              "error_text": "Printer error: text"
+            },
+            "data_description": {
+              "print_done_text": "Values you can use: {print_done_values}. A stopped print keeps the standard text.",
+              "low_text": "Values you can use: {low_values}",
+              "paused_text": "Values you can use: {paused_values}",
+              "error_text": "Values you can use: {error_values}"
+            }
           }
         }
       }
     },
     "error": {
-      "gcode_dir_invalid": "The folder does not exist or Home Assistant may not read it. Add it to allowlist_external_dirs."
+      "gcode_dir_invalid": "The folder does not exist or Home Assistant may not read it. Add it to allowlist_external_dirs.",
+      "text_value_unknown": "A notification text contains an unknown value: {bad}. Use only the values listed under the field."
     }
   },
   "selector": {
@@ -150,6 +173,8 @@
         "low": "Filament running low",
         "not_enough": "Not enough filament for a print",
         "print_done": "Print finished",
+        "paused": "Print paused",
+        "error": "Printer error or failed print",
         "empty": "Spool is empty",
         "unassigned": "Filament use not assigned",
         "slot": "Spool in the AMS (unknown or assigned automatically)",

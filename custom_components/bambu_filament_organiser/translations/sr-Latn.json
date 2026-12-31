@@ -104,6 +104,8 @@
               "low": "Filament je pri kraju",
               "not_enough": "Nedovoljno filamenta za štampu",
               "print_done": "Štampa završena",
+              "paused": "Štampa pauzirana",
+              "error": "Greška štampača ili neuspela štampa",
               "empty": "Kalem je prazan",
               "unassigned": "Potrošnja filamenta nije dodeljena",
               "slot": "Kalem u AMS-u (nepoznat ili automatski dodeljen)",
@@ -115,12 +117,33 @@
               "stock_check": "Vreme je za vaganje kalemova",
               "gcode": "Štampa bez grama"
             }
+          },
+          "notify_texts": {
+            "name": "Sopstveni tekstovi obaveštenja",
+            "description": "Ostavite polje prazno da zadržite standardni tekst. Vrednosti u vitičastim zagradama zamenjuju se pri slanju obaveštenja. Dugmad na telefonu ostaju ista.",
+            "data": {
+              "print_done_title": "Štampa završena: naslov",
+              "print_done_text": "Štampa završena: tekst",
+              "low_title": "Filament je pri kraju: naslov",
+              "low_text": "Filament je pri kraju: tekst",
+              "paused_title": "Štampa pauzirana: naslov",
+              "paused_text": "Štampa pauzirana: tekst",
+              "error_title": "Greška štampača: naslov",
+              "error_text": "Greška štampača: tekst"
+            },
+            "data_description": {
+              "print_done_text": "Vrednosti koje možete koristiti: {print_done_values}. Zaustavljena štampa zadržava standardni tekst.",
+              "low_text": "Vrednosti koje možete koristiti: {low_values}",
+              "paused_text": "Vrednosti koje možete koristiti: {paused_values}",
+              "error_text": "Vrednosti koje možete koristiti: {error_values}"
+            }
           }
         }
       }
     },
     "error": {
-      "gcode_dir_invalid": "Fascikla ne postoji ili je Home Assistant ne sme da čita. Dodajte je u allowlist_external_dirs."
+      "gcode_dir_invalid": "Fascikla ne postoji ili je Home Assistant ne sme da čita. Dodajte je u allowlist_external_dirs.",
+      "text_value_unknown": "Tekst obaveštenja sadrži nepoznatu vrednost: {bad}. Koristite samo vrednosti navedene ispod polja."
     }
   },
   "selector": {
@@ -150,6 +173,8 @@
         "low": "Filament je pri kraju",
         "not_enough": "Nedovoljno filamenta za štampu",
         "print_done": "Štampa završena",
+        "paused": "Štampa pauzirana",
+        "error": "Greška štampača ili neuspela štampa",
         "empty": "Kalem je prazan",
         "unassigned": "Potrošnja filamenta nije dodeljena",
         "slot": "Kalem u AMS-u (nepoznat ili automatski dodeljen)",

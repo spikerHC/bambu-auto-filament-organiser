@@ -104,6 +104,8 @@
               "low": "Filament raakt op",
               "not_enough": "Te weinig filament voor een print",
               "print_done": "Print klaar",
+              "paused": "Print gepauzeerd",
+              "error": "Printerfout of mislukte print",
               "empty": "Spoel is leeg",
               "unassigned": "Verbruik zonder slot",
               "slot": "Spoel in de AMS (onbekend of automatisch toegewezen)",
@@ -115,12 +117,33 @@
               "stock_check": "Tijd om spoelen te wegen",
               "gcode": "Print zonder grammen"
             }
+          },
+          "notify_texts": {
+            "name": "Eigen meldingsteksten",
+            "description": "Laat een veld leeg om de standaardtekst te houden. Waarden tussen accolades worden ingevuld wanneer de melding wordt verstuurd. De knoppen op de telefoon blijven hetzelfde.",
+            "data": {
+              "print_done_title": "Print klaar: titel",
+              "print_done_text": "Print klaar: tekst",
+              "low_title": "Filament raakt op: titel",
+              "low_text": "Filament raakt op: tekst",
+              "paused_title": "Print gepauzeerd: titel",
+              "paused_text": "Print gepauzeerd: tekst",
+              "error_title": "Printerfout: titel",
+              "error_text": "Printerfout: tekst"
+            },
+            "data_description": {
+              "print_done_text": "Waarden die je kunt gebruiken: {print_done_values}. Een gestopte print houdt de standaardtekst.",
+              "low_text": "Waarden die je kunt gebruiken: {low_values}",
+              "paused_text": "Waarden die je kunt gebruiken: {paused_values}",
+              "error_text": "Waarden die je kunt gebruiken: {error_values}"
+            }
           }
         }
       }
     },
     "error": {
-      "gcode_dir_invalid": "De map bestaat niet of Home Assistant mag hem niet lezen. Voeg hem toe aan allowlist_external_dirs."
+      "gcode_dir_invalid": "De map bestaat niet of Home Assistant mag hem niet lezen. Voeg hem toe aan allowlist_external_dirs.",
+      "text_value_unknown": "Een meldingstekst bevat een onbekende waarde: {bad}. Gebruik alleen de waarden die onder het veld staan."
     }
   },
   "selector": {
@@ -150,6 +173,8 @@
         "low": "Filament raakt op",
         "not_enough": "Te weinig filament voor een print",
         "print_done": "Print klaar",
+        "paused": "Print gepauzeerd",
+        "error": "Printerfout of mislukte print",
         "empty": "Spoel is leeg",
         "unassigned": "Verbruik zonder slot",
         "slot": "Spoel in de AMS (onbekend of automatisch toegewezen)",

@@ -104,6 +104,8 @@
               "low": "フィラメント残量わずか",
               "not_enough": "印刷にフィラメントが足りない",
               "print_done": "印刷完了",
+              "paused": "印刷一時停止",
+              "error": "プリンターエラーまたは印刷失敗",
               "empty": "スプールが空",
               "unassigned": "スロット未割り当ての使用量",
               "slot": "AMS のスプール（不明または自動割り当て）",
@@ -115,12 +117,33 @@
               "stock_check": "スプールを計量する時期",
               "gcode": "グラム数のない印刷"
             }
+          },
+          "notify_texts": {
+            "name": "独自の通知テキスト",
+            "description": "欄を空にすると標準のテキストが使われます。波かっこ内の値は通知の送信時に置き換えられます。スマートフォンのボタンは変わりません。",
+            "data": {
+              "print_done_title": "印刷完了：タイトル",
+              "print_done_text": "印刷完了：本文",
+              "low_title": "フィラメント残量わずか：タイトル",
+              "low_text": "フィラメント残量わずか：本文",
+              "paused_title": "印刷一時停止：タイトル",
+              "paused_text": "印刷一時停止：本文",
+              "error_title": "プリンターエラー：タイトル",
+              "error_text": "プリンターエラー：本文"
+            },
+            "data_description": {
+              "print_done_text": "使える値：{print_done_values}。停止した印刷には標準のテキストが使われます。",
+              "low_text": "使える値：{low_values}",
+              "paused_text": "使える値：{paused_values}",
+              "error_text": "使える値：{error_values}"
+            }
           }
         }
       }
     },
     "error": {
-      "gcode_dir_invalid": "フォルダが存在しないか、Home Assistant が読み取れません。allowlist_external_dirs に追加してください。"
+      "gcode_dir_invalid": "フォルダが存在しないか、Home Assistant が読み取れません。allowlist_external_dirs に追加してください。",
+      "text_value_unknown": "通知テキストに不明な値があります：{bad}。入力欄の下に示された値だけを使ってください。"
     }
   },
   "selector": {
@@ -150,6 +173,8 @@
         "low": "フィラメント残量わずか",
         "not_enough": "印刷にフィラメントが足りない",
         "print_done": "印刷完了",
+        "paused": "印刷一時停止",
+        "error": "プリンターエラーまたは印刷失敗",
         "empty": "スプールが空",
         "unassigned": "スロット未割り当ての使用量",
         "slot": "AMS のスプール（不明または自動割り当て）",

@@ -38,6 +38,10 @@ from .const import (
     CONF_3MF_DIR,
     CONF_NOTIFY_KINDS,
     CONF_NOTIFY_TARGETS,
+    CONF_NOTIFY_TEXTS,
+    CONF_NOTIFY_V,
+    NOTIFY_TEXT_VALUES,
+    NOTIFY_V,
     CONF_PERSISTENT,
     CONF_POWER_SENSOR,
     DEFAULT_NOTIFY_KINDS,
@@ -60,12 +64,15 @@ from .const import (
     ROLE_WEIGHT,
     TRAY_PREFIX,
 )
+from . import logic
 from .discovery import bambu_printers
 from .manager import get_inventory
 
 MANUAL = "manual"
 MANUAL_TRAYS = ["1", "2", "3", "4", "ext"]
 _SENSOR = selector.EntitySelector(selector.EntitySelectorConfig(domain="sensor"))
+_TEXT = selector.TextSelector()
+_LONG_TEXT = selector.TextSelector(selector.TextSelectorConfig(multiline=True))
 
 
 def _slot_sort(key: str) -> tuple:
@@ -216,6 +223,7 @@ def _default_options() -> dict[str, Any]:
         CONF_HUMIDITY_MAX: DEFAULT_HUMIDITY_MAX,
         CONF_NOTIFY_KINDS: list(DEFAULT_NOTIFY_KINDS),
         CONF_NOTIFY_BY_KIND: {},
+        CONF_NOTIFY_V: NOTIFY_V,
         CONF_3MF_DIR: "",
         CONF_SHELF_SHARED: DEFAULT_SHELF_SHARED,
     }
@@ -240,12 +248,22 @@ class FilamentOrganiserOptionsFlow(OptionsFlow):
 
     async def async_step_init(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         errors: dict[str, str] = {}
+        bad: list[str] = []
         if user_input is not None:
+            entered = user_input.get(CONF_NOTIFY_TEXTS) or {}
+            own_texts = {k: v for k, v in ((k, str(v or "").strip()) for k, v in entered.items()) if v}
+            user_input[CONF_NOTIFY_TEXTS] = own_texts
+            user_input[CONF_NOTIFY_V] = NOTIFY_V
+            for kind, allowed in NOTIFY_TEXT_VALUES.items():
+                for field in ("title", "text"):
+                    bad += [g for g in logic.unknown_values(own_texts.get(f"{kind}_{field}", ""), allowed) if g not in bad]
+            if bad:
+                errors["base"] = "text_value_unknown"
             folder = str(user_input.get(CONF_3MF_DIR) or "").strip()
             user_input[CONF_3MF_DIR] = folder
             if folder and not await self.hass.async_add_executor_job(self._folder_ok, folder):
                 errors[CONF_3MF_DIR] = "gcode_dir_invalid"
-            else:
+            if not errors:
                 return self.async_create_entry(data=user_input)
         opts = {**_default_options(), **self.config_entry.options, **(user_input or {})}
         currency = self.hass.config.currency or "EUR"
@@ -254,6 +272,9 @@ class FilamentOrganiserOptionsFlow(OptionsFlow):
         entities = self._notify_entities(services)
         current = list(opts[CONF_NOTIFY_TARGETS])
         by_kind = opts.get(CONF_NOTIFY_BY_KIND) or {}
+        texts = opts.get(CONF_NOTIFY_TEXTS) or {}
+        # from the stored options, not the merged ones: there the defaults would hide an old notify_v
+        kinds = opts[CONF_NOTIFY_KINDS] if user_input is not None else logic.notify_kinds(self.config_entry.options)
 
         def target_select(chosen: list[str]) -> selector.SelectSelector:
             # mobile app targets first, they are what people want; then other actions, then entities
@@ -275,7 +296,7 @@ class FilamentOrganiserOptionsFlow(OptionsFlow):
                 ),
                 vol.Optional(CONF_NOTIFY_TARGETS, default=current): target_select(current),
                 vol.Required(CONF_PERSISTENT, default=opts[CONF_PERSISTENT]): selector.BooleanSelector(),
-                vol.Optional(CONF_NOTIFY_KINDS, default=[k for k in opts[CONF_NOTIFY_KINDS] if k in NOTIFY_KINDS]): selector.SelectSelector(
+                vol.Optional(CONF_NOTIFY_KINDS, default=[k for k in kinds if k in NOTIFY_KINDS]): selector.SelectSelector(
                     selector.SelectSelectorConfig(
                         options=NOTIFY_KINDS, multiple=True, translation_key="notify_kind", mode=selector.SelectSelectorMode.LIST
                     )
@@ -283,6 +304,16 @@ class FilamentOrganiserOptionsFlow(OptionsFlow):
                 vol.Optional(CONF_NOTIFY_BY_KIND): section(
                     vol.Schema({vol.Optional(k, default=list(by_kind.get(k) or [])): target_select(list(by_kind.get(k) or [])) for k in NOTIFY_KINDS}),
                     {"collapsed": not any(by_kind.values())},
+                ),
+                vol.Optional(CONF_NOTIFY_TEXTS): section(
+                    vol.Schema(
+                        {
+                            vol.Optional(f"{kind}_{field}", description={"suggested_value": texts.get(f"{kind}_{field}") or ""}): selector_
+                            for kind in NOTIFY_TEXT_VALUES
+                            for field, selector_ in (("title", _TEXT), ("text", _LONG_TEXT))
+                        }
+                    ),
+                    {"collapsed": not any(texts.values())},
                 ),
                 vol.Required(CONF_AUTO_ASSIGN, default=opts[CONF_AUTO_ASSIGN]): selector.BooleanSelector(),
                 vol.Required(CONF_COUNT_FAILED, default=opts[CONF_COUNT_FAILED]): selector.BooleanSelector(),
@@ -324,4 +355,6 @@ class FilamentOrganiserOptionsFlow(OptionsFlow):
                 **shared,
             }
         )
-        return self.async_show_form(step_id="init", data_schema=schema, errors=errors)
+        placeholders = {f"{kind}_values": ", ".join(f"{{{v}}}" for v in values) for kind, values in NOTIFY_TEXT_VALUES.items()}
+        placeholders["bad"] = ", ".join(bad)
+        return self.async_show_form(step_id="init", data_schema=schema, errors=errors, description_placeholders=placeholders)

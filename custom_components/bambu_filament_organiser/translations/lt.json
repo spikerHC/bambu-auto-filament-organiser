@@ -104,6 +104,8 @@
               "low": "Gija baigiasi",
               "not_enough": "Nepakanka gijos spaudiniui",
               "print_done": "Spausdinimas baigtas",
+              "paused": "Spausdinimas pristabdytas",
+              "error": "Spausdintuvo klaida arba nepavykęs spausdinimas",
               "empty": "Ritė tuščia",
               "unassigned": "Nepriskirtas gijos sunaudojimas",
               "slot": "Ritė AMS (nežinoma arba priskirta automatiškai)",
@@ -115,12 +117,33 @@
               "stock_check": "Laikas pasverti rites",
               "gcode": "Spauda be gramų"
             }
+          },
+          "notify_texts": {
+            "name": "Savi pranešimų tekstai",
+            "description": "Palikite lauką tuščią, kad liktų standartinis tekstas. Reikšmės riestiniuose skliaustuose pakeičiamos siunčiant pranešimą. Mygtukai telefone lieka tie patys.",
+            "data": {
+              "print_done_title": "Spausdinimas baigtas: antraštė",
+              "print_done_text": "Spausdinimas baigtas: tekstas",
+              "low_title": "Gija baigiasi: antraštė",
+              "low_text": "Gija baigiasi: tekstas",
+              "paused_title": "Spausdinimas pristabdytas: antraštė",
+              "paused_text": "Spausdinimas pristabdytas: tekstas",
+              "error_title": "Spausdintuvo klaida: antraštė",
+              "error_text": "Spausdintuvo klaida: tekstas"
+            },
+            "data_description": {
+              "print_done_text": "Galimos naudoti reikšmės: {print_done_values}. Sustabdytam spausdinimui lieka standartinis tekstas.",
+              "low_text": "Galimos naudoti reikšmės: {low_values}",
+              "paused_text": "Galimos naudoti reikšmės: {paused_values}",
+              "error_text": "Galimos naudoti reikšmės: {error_values}"
+            }
           }
         }
       }
     },
     "error": {
-      "gcode_dir_invalid": "Aplanko nėra arba Home Assistant negali jo skaityti. Įtraukite jį į allowlist_external_dirs."
+      "gcode_dir_invalid": "Aplanko nėra arba Home Assistant negali jo skaityti. Įtraukite jį į allowlist_external_dirs.",
+      "text_value_unknown": "Pranešimo tekste yra nežinoma reikšmė: {bad}. Naudokite tik po lauku išvardytas reikšmes."
     }
   },
   "selector": {
@@ -150,6 +173,8 @@
         "low": "Gija baigiasi",
         "not_enough": "Nepakanka gijos spaudiniui",
         "print_done": "Spausdinimas baigtas",
+        "paused": "Spausdinimas pristabdytas",
+        "error": "Spausdintuvo klaida arba nepavykęs spausdinimas",
         "empty": "Ritė tuščia",
         "unassigned": "Nepriskirtas gijos sunaudojimas",
         "slot": "Ritė AMS (nežinoma arba priskirta automatiškai)",

@@ -85,7 +85,7 @@ async def test_diagnostics_hold_no_private_data(hass: HomeAssistant, bambu, tmp_
     result = await async_get_config_entry_diagnostics(hass, entry)
     dump = json.dumps(result, ensure_ascii=False, allow_nan=False).lower()
     assert not [s for s in _private(hass, tmp_path) if s.lower() in dump]
-    assert '"error"' not in dump
+    assert '{"error":' not in dump  # no section failed
 
     # one print name, one label: the running job, the history, the trace and the sliced file
     label = result["job"]["name"]
@@ -176,3 +176,12 @@ async def test_diagnostics_plates_and_ams_humidity_without_names(hass: HomeAssis
     assert result["ams_hum"] == {"1": {"set": True, "own_sensor": False, "max": 35.0}}
     text = json.dumps(result, ensure_ascii=False).lower()
     assert "janin" not in text and "podlozka" not in text
+
+
+async def test_diagnostics_name_own_texts_without_them(hass: HomeAssistant, bambu, tmp_path) -> None:
+    entry, _spool = await _private_setup(hass, bambu, tmp_path)
+    hass.config_entries.async_update_entry(entry, options={**entry.options, "notify_texts": {"low_text": "Secret words"}})
+    await hass.async_block_till_done()
+    result = await async_get_config_entry_diagnostics(hass, entry)
+    assert result["options"]["notify_texts"] == ["low_text"] and "Secret words" not in str(result)
+    assert result["entities"]["print_error"] == {"found": False}

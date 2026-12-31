@@ -104,6 +104,8 @@
               "low": "Filamentet tar slutt",
               "not_enough": "For lite filament til en utskrift",
               "print_done": "Utskrift ferdig",
+              "paused": "Utskrift satt på pause",
+              "error": "Printerfeil eller mislykket utskrift",
               "empty": "Spolen er tom",
               "unassigned": "Forbruk uten spor",
               "slot": "Spole i AMS (ukjent eller tildelt automatisk)",
@@ -115,12 +117,33 @@
               "stock_check": "På tide å veie spoler",
               "gcode": "Utskrift uten gram"
             }
+          },
+          "notify_texts": {
+            "name": "Egne varseltekster",
+            "description": "La et felt stå tomt for å beholde standardteksten. Verdier i klammeparenteser erstattes når varselet sendes. Knappene på telefonen er de samme.",
+            "data": {
+              "print_done_title": "Utskrift ferdig: tittel",
+              "print_done_text": "Utskrift ferdig: tekst",
+              "low_title": "Filamentet tar slutt: tittel",
+              "low_text": "Filamentet tar slutt: tekst",
+              "paused_title": "Utskrift satt på pause: tittel",
+              "paused_text": "Utskrift satt på pause: tekst",
+              "error_title": "Printerfeil: tittel",
+              "error_text": "Printerfeil: tekst"
+            },
+            "data_description": {
+              "print_done_text": "Verdier du kan bruke: {print_done_values}. En stoppet utskrift beholder standardteksten.",
+              "low_text": "Verdier du kan bruke: {low_values}",
+              "paused_text": "Verdier du kan bruke: {paused_values}",
+              "error_text": "Verdier du kan bruke: {error_values}"
+            }
           }
         }
       }
     },
     "error": {
-      "gcode_dir_invalid": "Mappen finnes ikke, eller Home Assistant har ikke lov til å lese den. Legg den til i allowlist_external_dirs."
+      "gcode_dir_invalid": "Mappen finnes ikke, eller Home Assistant har ikke lov til å lese den. Legg den til i allowlist_external_dirs.",
+      "text_value_unknown": "En varseltekst inneholder en ukjent verdi: {bad}. Bruk bare verdiene som står under feltet."
     }
   },
   "selector": {
@@ -150,6 +173,8 @@
         "low": "Filamentet tar slutt",
         "not_enough": "For lite filament til en utskrift",
         "print_done": "Utskrift ferdig",
+        "paused": "Utskrift satt på pause",
+        "error": "Printerfeil eller mislykket utskrift",
         "empty": "Spolen er tom",
         "unassigned": "Forbruk uten spor",
         "slot": "Spole i AMS (ukjent eller tildelt automatisk)",

@@ -104,6 +104,8 @@
               "low": "Filamento escaso",
               "not_enough": "No hay suficiente filamento para una impresión",
               "print_done": "Impresión terminada",
+              "paused": "Impresión en pausa",
+              "error": "Error de la impresora o impresión fallida",
               "empty": "Bobina vacía",
               "unassigned": "Consumo sin asignar",
               "slot": "Bobina en el AMS (desconocida o asignada automáticamente)",
@@ -115,12 +117,33 @@
               "stock_check": "Es hora de pesar las bobinas",
               "gcode": "Impresión sin gramos"
             }
+          },
+          "notify_texts": {
+            "name": "Tus propios textos de notificación",
+            "description": "Deja un campo vacío para mantener el texto estándar. Los valores entre llaves se sustituyen al enviar la notificación. Los botones del teléfono siguen siendo los mismos.",
+            "data": {
+              "print_done_title": "Impresión terminada: título",
+              "print_done_text": "Impresión terminada: texto",
+              "low_title": "Filamento escaso: título",
+              "low_text": "Filamento escaso: texto",
+              "paused_title": "Impresión en pausa: título",
+              "paused_text": "Impresión en pausa: texto",
+              "error_title": "Error de la impresora: título",
+              "error_text": "Error de la impresora: texto"
+            },
+            "data_description": {
+              "print_done_text": "Valores que puedes usar: {print_done_values}. Una impresión detenida mantiene el texto estándar.",
+              "low_text": "Valores que puedes usar: {low_values}",
+              "paused_text": "Valores que puedes usar: {paused_values}",
+              "error_text": "Valores que puedes usar: {error_values}"
+            }
           }
         }
       }
     },
     "error": {
-      "gcode_dir_invalid": "La carpeta no existe o Home Assistant no puede leerla. Añádala a allowlist_external_dirs."
+      "gcode_dir_invalid": "La carpeta no existe o Home Assistant no puede leerla. Añádala a allowlist_external_dirs.",
+      "text_value_unknown": "Un texto de notificación contiene un valor desconocido: {bad}. Usa solo los valores indicados debajo del campo."
     }
   },
   "selector": {
@@ -150,6 +173,8 @@
         "low": "Filamento escaso",
         "not_enough": "No hay suficiente filamento para una impresión",
         "print_done": "Impresión terminada",
+        "paused": "Impresión en pausa",
+        "error": "Error de la impresora o impresión fallida",
         "empty": "Bobina vacía",
         "unassigned": "Consumo sin asignar",
         "slot": "Bobina en el AMS (desconocida o asignada automáticamente)",

@@ -104,6 +104,8 @@
               "low": "Filamentul se termină",
               "not_enough": "Filament insuficient pentru o imprimare",
               "print_done": "Imprimare terminată",
+              "paused": "Imprimare în pauză",
+              "error": "Eroare a imprimantei sau imprimare eșuată",
               "empty": "Bobina este goală",
               "unassigned": "Consum nealocat",
               "slot": "Bobină în AMS (necunoscută sau alocată automat)",
@@ -115,12 +117,33 @@
               "stock_check": "Este timpul să cântărești bobinele",
               "gcode": "Imprimare fără grame"
             }
+          },
+          "notify_texts": {
+            "name": "Texte proprii pentru notificări",
+            "description": "Lăsați un câmp gol ca să păstrați textul standard. Valorile dintre acolade sunt înlocuite la trimiterea notificării. Butoanele de pe telefon rămân aceleași.",
+            "data": {
+              "print_done_title": "Imprimare terminată: titlu",
+              "print_done_text": "Imprimare terminată: text",
+              "low_title": "Filamentul se termină: titlu",
+              "low_text": "Filamentul se termină: text",
+              "paused_title": "Imprimare în pauză: titlu",
+              "paused_text": "Imprimare în pauză: text",
+              "error_title": "Eroare a imprimantei: titlu",
+              "error_text": "Eroare a imprimantei: text"
+            },
+            "data_description": {
+              "print_done_text": "Valori pe care le puteți folosi: {print_done_values}. O imprimare oprită păstrează textul standard.",
+              "low_text": "Valori pe care le puteți folosi: {low_values}",
+              "paused_text": "Valori pe care le puteți folosi: {paused_values}",
+              "error_text": "Valori pe care le puteți folosi: {error_values}"
+            }
           }
         }
       }
     },
     "error": {
-      "gcode_dir_invalid": "Dosarul nu există sau Home Assistant nu îl poate citi. Adăugați-l în allowlist_external_dirs."
+      "gcode_dir_invalid": "Dosarul nu există sau Home Assistant nu îl poate citi. Adăugați-l în allowlist_external_dirs.",
+      "text_value_unknown": "Textul unei notificări conține o valoare necunoscută: {bad}. Folosiți numai valorile enumerate sub câmp."
     }
   },
   "selector": {
@@ -150,6 +173,8 @@
         "low": "Filamentul se termină",
         "not_enough": "Filament insuficient pentru o imprimare",
         "print_done": "Imprimare terminată",
+        "paused": "Imprimare în pauză",
+        "error": "Eroare a imprimantei sau imprimare eșuată",
         "empty": "Bobina este goală",
         "unassigned": "Consum nealocat",
         "slot": "Bobină în AMS (necunoscută sau alocată automat)",

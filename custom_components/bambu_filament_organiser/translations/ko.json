@@ -104,6 +104,8 @@
               "low": "필라멘트 부족",
               "not_enough": "출력에 필라멘트 부족",
               "print_done": "출력 완료",
+              "paused": "출력 일시 중지",
+              "error": "프린터 오류 또는 출력 실패",
               "empty": "스풀이 비었음",
               "unassigned": "할당되지 않은 필라멘트 사용량",
               "slot": "AMS의 스풀 (알 수 없음 또는 자동 할당)",
@@ -115,12 +117,33 @@
               "stock_check": "스풀 무게를 잴 시간",
               "gcode": "그램 수 없는 출력"
             }
+          },
+          "notify_texts": {
+            "name": "나만의 알림 문구",
+            "description": "입력란을 비워 두면 기본 문구를 사용합니다. 중괄호 안의 값은 알림을 보낼 때 바뀝니다. 휴대전화의 버튼은 그대로입니다.",
+            "data": {
+              "print_done_title": "출력 완료: 제목",
+              "print_done_text": "출력 완료: 내용",
+              "low_title": "필라멘트 부족: 제목",
+              "low_text": "필라멘트 부족: 내용",
+              "paused_title": "출력 일시 중지: 제목",
+              "paused_text": "출력 일시 중지: 내용",
+              "error_title": "프린터 오류: 제목",
+              "error_text": "프린터 오류: 내용"
+            },
+            "data_description": {
+              "print_done_text": "사용할 수 있는 값: {print_done_values}. 중지된 출력에는 기본 문구가 사용됩니다.",
+              "low_text": "사용할 수 있는 값: {low_values}",
+              "paused_text": "사용할 수 있는 값: {paused_values}",
+              "error_text": "사용할 수 있는 값: {error_values}"
+            }
           }
         }
       }
     },
     "error": {
-      "gcode_dir_invalid": "폴더가 없거나 Home Assistant가 읽을 수 없습니다. allowlist_external_dirs에 추가하세요."
+      "gcode_dir_invalid": "폴더가 없거나 Home Assistant가 읽을 수 없습니다. allowlist_external_dirs에 추가하세요.",
+      "text_value_unknown": "알림 문구에 알 수 없는 값이 있습니다: {bad}. 입력란 아래에 나열된 값만 사용하세요."
     }
   },
   "selector": {
@@ -150,6 +173,8 @@
         "low": "필라멘트 부족",
         "not_enough": "출력에 필라멘트 부족",
         "print_done": "출력 완료",
+        "paused": "출력 일시 중지",
+        "error": "프린터 오류 또는 출력 실패",
         "empty": "스풀이 비었음",
         "unassigned": "할당되지 않은 필라멘트 사용량",
         "slot": "AMS의 스풀 (알 수 없음 또는 자동 할당)",

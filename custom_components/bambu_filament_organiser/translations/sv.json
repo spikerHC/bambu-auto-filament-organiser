@@ -104,6 +104,8 @@
               "low": "Filamentet tar slut",
               "not_enough": "För lite filament för en utskrift",
               "print_done": "Utskrift klar",
+              "paused": "Utskrift pausad",
+              "error": "Skrivarfel eller misslyckad utskrift",
               "empty": "Spolen är tom",
               "unassigned": "Förbrukning utan fack",
               "slot": "Spole i AMS (okänd eller tilldelad automatiskt)",
@@ -115,12 +117,33 @@
               "stock_check": "Dags att väga spolar",
               "gcode": "Utskrift utan gram"
             }
+          },
+          "notify_texts": {
+            "name": "Egna aviseringstexter",
+            "description": "Lämna ett fält tomt för att behålla standardtexten. Värden inom klammerparenteser ersätts när aviseringen skickas. Knapparna på telefonen är desamma.",
+            "data": {
+              "print_done_title": "Utskrift klar: rubrik",
+              "print_done_text": "Utskrift klar: text",
+              "low_title": "Filamentet tar slut: rubrik",
+              "low_text": "Filamentet tar slut: text",
+              "paused_title": "Utskrift pausad: rubrik",
+              "paused_text": "Utskrift pausad: text",
+              "error_title": "Skrivarfel: rubrik",
+              "error_text": "Skrivarfel: text"
+            },
+            "data_description": {
+              "print_done_text": "Värden du kan använda: {print_done_values}. En stoppad utskrift behåller standardtexten.",
+              "low_text": "Värden du kan använda: {low_values}",
+              "paused_text": "Värden du kan använda: {paused_values}",
+              "error_text": "Värden du kan använda: {error_values}"
+            }
           }
         }
       }
     },
     "error": {
-      "gcode_dir_invalid": "Mappen finns inte eller så får inte Home Assistant läsa den. Lägg till den i allowlist_external_dirs."
+      "gcode_dir_invalid": "Mappen finns inte eller så får inte Home Assistant läsa den. Lägg till den i allowlist_external_dirs.",
+      "text_value_unknown": "En aviseringstext innehåller ett okänt värde: {bad}. Använd bara värdena som anges under fältet."
     }
   },
   "selector": {
@@ -150,6 +173,8 @@
         "low": "Filamentet tar slut",
         "not_enough": "För lite filament för en utskrift",
         "print_done": "Utskrift klar",
+        "paused": "Utskrift pausad",
+        "error": "Skrivarfel eller misslyckad utskrift",
         "empty": "Spolen är tom",
         "unassigned": "Förbrukning utan fack",
         "slot": "Spole i AMS (okänd eller tilldelad automatiskt)",

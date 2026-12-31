@@ -104,6 +104,8 @@
               "low": "Filament ved at slippe op",
               "not_enough": "For lidt filament til et print",
               "print_done": "Print færdigt",
+              "paused": "Print sat på pause",
+              "error": "Printerfejl eller mislykket print",
               "empty": "Spolen er tom",
               "unassigned": "Forbrug uden plads",
               "slot": "Spole i AMS (ukendt eller tildelt automatisk)",
@@ -115,12 +117,33 @@
               "stock_check": "Tid til at veje spoler",
               "gcode": "Print uden gram"
             }
+          },
+          "notify_texts": {
+            "name": "Egne notifikationstekster",
+            "description": "Lad et felt være tomt for at beholde standardteksten. Værdier i krøllede parenteser erstattes, når notifikationen sendes. Knapperne på telefonen er de samme.",
+            "data": {
+              "print_done_title": "Print færdigt: titel",
+              "print_done_text": "Print færdigt: tekst",
+              "low_title": "Filament ved at slippe op: titel",
+              "low_text": "Filament ved at slippe op: tekst",
+              "paused_title": "Print sat på pause: titel",
+              "paused_text": "Print sat på pause: tekst",
+              "error_title": "Printerfejl: titel",
+              "error_text": "Printerfejl: tekst"
+            },
+            "data_description": {
+              "print_done_text": "Værdier, du kan bruge: {print_done_values}. Et stoppet print beholder standardteksten.",
+              "low_text": "Værdier, du kan bruge: {low_values}",
+              "paused_text": "Værdier, du kan bruge: {paused_values}",
+              "error_text": "Værdier, du kan bruge: {error_values}"
+            }
           }
         }
       }
     },
     "error": {
-      "gcode_dir_invalid": "Mappen findes ikke, eller Home Assistant må ikke læse den. Føj den til allowlist_external_dirs."
+      "gcode_dir_invalid": "Mappen findes ikke, eller Home Assistant må ikke læse den. Føj den til allowlist_external_dirs.",
+      "text_value_unknown": "En notifikationstekst indeholder en ukendt værdi: {bad}. Brug kun de værdier, der står under feltet."
     }
   },
   "selector": {
@@ -150,6 +173,8 @@
         "low": "Filament ved at slippe op",
         "not_enough": "For lidt filament til et print",
         "print_done": "Print færdigt",
+        "paused": "Print sat på pause",
+        "error": "Printerfejl eller mislykket print",
         "empty": "Spolen er tom",
         "unassigned": "Forbrug uden plads",
         "slot": "Spole i AMS (ukendt eller tildelt automatisk)",

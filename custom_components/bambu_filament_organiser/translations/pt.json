@@ -104,6 +104,8 @@
               "low": "Filamento a acabar",
               "not_enough": "Filamento insuficiente para uma impressão",
               "print_done": "Impressão concluída",
+              "paused": "Impressão em pausa",
+              "error": "Erro da impressora ou impressão falhada",
               "empty": "Bobina vazia",
               "unassigned": "Consumo não atribuído",
               "slot": "Bobina no AMS (desconhecida ou atribuída automaticamente)",
@@ -115,12 +117,33 @@
               "stock_check": "Hora de pesar as bobinas",
               "gcode": "Impressão sem gramas"
             }
+          },
+          "notify_texts": {
+            "name": "Os seus próprios textos de notificação",
+            "description": "Deixe um campo vazio para manter o texto padrão. Os valores entre chavetas são substituídos quando a notificação é enviada. Os botões no telemóvel mantêm-se iguais.",
+            "data": {
+              "print_done_title": "Impressão concluída: título",
+              "print_done_text": "Impressão concluída: texto",
+              "low_title": "Filamento a acabar: título",
+              "low_text": "Filamento a acabar: texto",
+              "paused_title": "Impressão em pausa: título",
+              "paused_text": "Impressão em pausa: texto",
+              "error_title": "Erro da impressora: título",
+              "error_text": "Erro da impressora: texto"
+            },
+            "data_description": {
+              "print_done_text": "Valores que pode utilizar: {print_done_values}. Uma impressão parada mantém o texto padrão.",
+              "low_text": "Valores que pode utilizar: {low_values}",
+              "paused_text": "Valores que pode utilizar: {paused_values}",
+              "error_text": "Valores que pode utilizar: {error_values}"
+            }
           }
         }
       }
     },
     "error": {
-      "gcode_dir_invalid": "A pasta não existe ou o Home Assistant não a pode ler. Adicione-a a allowlist_external_dirs."
+      "gcode_dir_invalid": "A pasta não existe ou o Home Assistant não a pode ler. Adicione-a a allowlist_external_dirs.",
+      "text_value_unknown": "Um texto de notificação contém um valor desconhecido: {bad}. Utilize apenas os valores indicados por baixo do campo."
     }
   },
   "selector": {
@@ -150,6 +173,8 @@
         "low": "Filamento a acabar",
         "not_enough": "Filamento insuficiente para uma impressão",
         "print_done": "Impressão concluída",
+        "paused": "Impressão em pausa",
+        "error": "Erro da impressora ou impressão falhada",
         "empty": "Bobina vazia",
         "unassigned": "Consumo não atribuído",
         "slot": "Bobina no AMS (desconhecida ou atribuída automaticamente)",

@@ -104,6 +104,8 @@
               "low": "Filamenta zmanjkuje",
               "not_enough": "Premalo filamenta za tisk",
               "print_done": "Tiskanje končano",
+              "paused": "Tiskanje začasno ustavljeno",
+              "error": "Napaka tiskalnika ali neuspelo tiskanje",
               "empty": "Tuljava je prazna",
               "unassigned": "Poraba filamenta ni dodeljena",
               "slot": "Tuljava v AMS (neznana ali samodejno dodeljena)",
@@ -115,12 +117,33 @@
               "stock_check": "Čas je za tehtanje tuljav",
               "gcode": "Tisk brez gramov"
             }
+          },
+          "notify_texts": {
+            "name": "Lastna besedila obvestil",
+            "description": "Pustite polje prazno, da ostane standardno besedilo. Vrednosti v zavitih oklepajih se zamenjajo ob pošiljanju obvestila. Gumbi na telefonu ostanejo enaki.",
+            "data": {
+              "print_done_title": "Tiskanje končano: naslov",
+              "print_done_text": "Tiskanje končano: besedilo",
+              "low_title": "Filamenta zmanjkuje: naslov",
+              "low_text": "Filamenta zmanjkuje: besedilo",
+              "paused_title": "Tiskanje začasno ustavljeno: naslov",
+              "paused_text": "Tiskanje začasno ustavljeno: besedilo",
+              "error_title": "Napaka tiskalnika: naslov",
+              "error_text": "Napaka tiskalnika: besedilo"
+            },
+            "data_description": {
+              "print_done_text": "Vrednosti, ki jih lahko uporabite: {print_done_values}. Ustavljeno tiskanje obdrži standardno besedilo.",
+              "low_text": "Vrednosti, ki jih lahko uporabite: {low_values}",
+              "paused_text": "Vrednosti, ki jih lahko uporabite: {paused_values}",
+              "error_text": "Vrednosti, ki jih lahko uporabite: {error_values}"
+            }
           }
         }
       }
     },
     "error": {
-      "gcode_dir_invalid": "Mapa ne obstaja ali je Home Assistant ne sme brati. Dodajte jo v allowlist_external_dirs."
+      "gcode_dir_invalid": "Mapa ne obstaja ali je Home Assistant ne sme brati. Dodajte jo v allowlist_external_dirs.",
+      "text_value_unknown": "Besedilo obvestila vsebuje neznano vrednost: {bad}. Uporabite samo vrednosti, navedene pod poljem."
     }
   },
   "selector": {
@@ -150,6 +173,8 @@
         "low": "Filamenta zmanjkuje",
         "not_enough": "Premalo filamenta za tisk",
         "print_done": "Tiskanje končano",
+        "paused": "Tiskanje začasno ustavljeno",
+        "error": "Napaka tiskalnika ali neuspelo tiskanje",
         "empty": "Tuljava je prazna",
         "unassigned": "Poraba filamenta ni dodeljena",
         "slot": "Tuljava v AMS (neznana ali samodejno dodeljena)",

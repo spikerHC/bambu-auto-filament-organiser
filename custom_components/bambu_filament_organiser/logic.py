@@ -11,7 +11,7 @@ import zipfile
 from typing import Any, Iterable
 from xml.etree import ElementTree
 
-from .const import BRANDS, COLOR_MATCH, DEFAULT_TARES, EXT, FINISHES, GENERIC_TARE, MATERIALS, UNASSIGNED
+from .const import BRANDS, COLOR_MATCH, DEFAULT_NOTIFY_KINDS, DEFAULT_TARES, EXT, FINISHES, GENERIC_TARE, MATERIALS, NEW_KINDS, NOTIFY_V, UNASSIGNED
 
 # ---------------------------------------------------------------- notification texts
 
@@ -745,7 +745,34 @@ def notice_kind(notice_id: str) -> str | None:
     head = nid.split("_", 1)[0]
     if nid == "stock_check":
         return "stock_check"
-    return head if head in ("low", "empty", "slot", "maint", "gcode", "humidity") else None
+    return head if head in ("low", "empty", "slot", "maint", "gcode", "humidity", "paused", "error") else None
+
+
+def notify_kinds(options: Any) -> list[str]:
+    """Notification types that are on. Options saved before a type existed never had the choice, so it is on for them."""
+    stored = options.get("notify_kinds")
+    if stored is None:
+        return list(DEFAULT_NOTIFY_KINDS)
+    kinds = list(stored or [])
+    if (options.get("notify_v") or 0) < NOTIFY_V:
+        kinds += [k for k in NEW_KINDS if k not in kinds]
+    return kinds
+
+
+def fill_text(template: str, values: dict[str, Any]) -> str:
+    """A user's notification text with `{word}` replaced by known values. Never str.format: the text is the user's,
+    and a value (a print name) with braces must stay as it is."""
+    def one(m: re.Match) -> str:
+        key = m.group(1).lower()
+        return str(values[key]) if key in values else m.group(0)
+
+    return re.sub(r"\{(\w+)\}", one, template)
+
+
+def unknown_values(template: str, allowed: Iterable[str]) -> list[str]:
+    """The `{...}` groups of a user's text that would not be replaced."""
+    known = {f"{{{a}}}" for a in allowed}
+    return [g for g in re.findall(r"\{[^{}]*\}", template) if g.lower() not in known]
 
 
 def duration_text(seconds: Any) -> str:

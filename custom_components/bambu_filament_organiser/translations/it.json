@@ -104,6 +104,8 @@
               "low": "Filamento in esaurimento",
               "not_enough": "Filamento insufficiente per una stampa",
               "print_done": "Stampa terminata",
+              "paused": "Stampa in pausa",
+              "error": "Errore della stampante o stampa fallita",
               "empty": "Bobina vuota",
               "unassigned": "Consumo non assegnato",
               "slot": "Bobina nell'AMS (sconosciuta o assegnata automaticamente)",
@@ -115,12 +117,33 @@
               "stock_check": "È ora di pesare le bobine",
               "gcode": "Stampa senza grammi"
             }
+          },
+          "notify_texts": {
+            "name": "Testi di notifica personalizzati",
+            "description": "Lascia vuoto un campo per mantenere il testo standard. I valori tra parentesi graffe vengono sostituiti all'invio della notifica. I pulsanti sul telefono restano gli stessi.",
+            "data": {
+              "print_done_title": "Stampa terminata: titolo",
+              "print_done_text": "Stampa terminata: testo",
+              "low_title": "Filamento in esaurimento: titolo",
+              "low_text": "Filamento in esaurimento: testo",
+              "paused_title": "Stampa in pausa: titolo",
+              "paused_text": "Stampa in pausa: testo",
+              "error_title": "Errore della stampante: titolo",
+              "error_text": "Errore della stampante: testo"
+            },
+            "data_description": {
+              "print_done_text": "Valori utilizzabili: {print_done_values}. Una stampa interrotta mantiene il testo standard.",
+              "low_text": "Valori utilizzabili: {low_values}",
+              "paused_text": "Valori utilizzabili: {paused_values}",
+              "error_text": "Valori utilizzabili: {error_values}"
+            }
           }
         }
       }
     },
     "error": {
-      "gcode_dir_invalid": "La cartella non esiste o Home Assistant non può leggerla. Aggiungila a allowlist_external_dirs."
+      "gcode_dir_invalid": "La cartella non esiste o Home Assistant non può leggerla. Aggiungila a allowlist_external_dirs.",
+      "text_value_unknown": "Il testo di una notifica contiene un valore sconosciuto: {bad}. Usa solo i valori elencati sotto il campo."
     }
   },
   "selector": {
@@ -150,6 +173,8 @@
         "low": "Filamento in esaurimento",
         "not_enough": "Filamento insufficiente per una stampa",
         "print_done": "Stampa terminata",
+        "paused": "Stampa in pausa",
+        "error": "Errore della stampante o stampa fallita",
         "empty": "Bobina vuota",
         "unassigned": "Consumo non assegnato",
         "slot": "Bobina nell'AMS (sconosciuta o assegnata automaticamente)",

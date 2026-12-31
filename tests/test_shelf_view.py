@@ -169,7 +169,7 @@ async def test_options_flow_and_diagnostics(hass: HomeAssistant, bambu) -> None:
     entry = await setup(hass, bambu)
     await _spools(hass)
     result = await hass.config_entries.options.async_init(entry.entry_id)
-    base = {key: value for key, value in entry.options.items() if key not in ("gcode_dir", "shared_shelf")}
+    base = {key: value for key, value in entry.options.items() if key not in ("gcode_dir", "shared_shelf", "notify_v")}  # notify_v is not a form field
     await hass.config_entries.options.async_configure(result["flow_id"], {**base, **ON})
     await hass.async_block_till_done()
     assert entry.options["shared_shelf"] is True and hass.states.get(GROUP)

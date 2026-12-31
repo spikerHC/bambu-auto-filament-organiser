@@ -104,6 +104,8 @@
               "low": "Filament wird knapp",
               "not_enough": "Nicht genug Filament für einen Druck",
               "print_done": "Druck fertig",
+              "paused": "Druck pausiert",
+              "error": "Druckerfehler oder fehlgeschlagener Druck",
               "empty": "Spule ist leer",
               "unassigned": "Verbrauch ohne Slot",
               "slot": "Spule im AMS (unbekannt oder automatisch zugeordnet)",
@@ -115,12 +117,33 @@
               "stock_check": "Zeit, Spulen zu wiegen",
               "gcode": "Druck ohne Gramm"
             }
+          },
+          "notify_texts": {
+            "name": "Eigene Benachrichtigungstexte",
+            "description": "Lassen Sie ein Feld leer, um den Standardtext zu behalten. Werte in geschweiften Klammern werden beim Senden der Benachrichtigung ersetzt. Die Schaltflächen auf dem Telefon bleiben gleich.",
+            "data": {
+              "print_done_title": "Druck fertig: Titel",
+              "print_done_text": "Druck fertig: Text",
+              "low_title": "Filament wird knapp: Titel",
+              "low_text": "Filament wird knapp: Text",
+              "paused_title": "Druck pausiert: Titel",
+              "paused_text": "Druck pausiert: Text",
+              "error_title": "Druckerfehler: Titel",
+              "error_text": "Druckerfehler: Text"
+            },
+            "data_description": {
+              "print_done_text": "Verfügbare Werte: {print_done_values}. Ein abgebrochener Druck behält den Standardtext.",
+              "low_text": "Verfügbare Werte: {low_values}",
+              "paused_text": "Verfügbare Werte: {paused_values}",
+              "error_text": "Verfügbare Werte: {error_values}"
+            }
           }
         }
       }
     },
     "error": {
-      "gcode_dir_invalid": "Der Ordner existiert nicht oder Home Assistant darf ihn nicht lesen. Tragen Sie ihn in allowlist_external_dirs ein."
+      "gcode_dir_invalid": "Der Ordner existiert nicht oder Home Assistant darf ihn nicht lesen. Tragen Sie ihn in allowlist_external_dirs ein.",
+      "text_value_unknown": "Ein Benachrichtigungstext enthält einen unbekannten Wert: {bad}. Verwenden Sie nur die unter dem Feld aufgeführten Werte."
     }
   },
   "selector": {
@@ -150,6 +173,8 @@
         "low": "Filament wird knapp",
         "not_enough": "Nicht genug Filament für einen Druck",
         "print_done": "Druck fertig",
+        "paused": "Druck pausiert",
+        "error": "Druckerfehler oder fehlgeschlagener Druck",
         "empty": "Spule ist leer",
         "unassigned": "Verbrauch ohne Slot",
         "slot": "Spule im AMS (unbekannt oder automatisch zugeordnet)",

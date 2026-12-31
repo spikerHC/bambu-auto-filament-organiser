@@ -96,8 +96,24 @@ CONF_POWER_SENSOR = "power_sensor"  # W of the printer plug, added up to kWh whe
 # notification types: each can be turned off and sent to its own notify services (else CONF_NOTIFY_TARGETS)
 CONF_NOTIFY_KINDS = "notify_kinds"
 CONF_NOTIFY_BY_KIND = "notify_by_kind"  # options section {kind: [notify services]}
-NOTIFY_KINDS = ["low", "not_enough", "print_done", "empty", "unassigned", "slot", "dry", "humidity", "fm_new", "maint", "stock_check", "month_summary", "gcode"]
+NOTIFY_KINDS = ["low", "not_enough", "print_done", "paused", "error", "empty", "unassigned", "slot", "dry", "humidity", "fm_new", "maint", "stock_check", "month_summary", "gcode"]
 DEFAULT_NOTIFY_KINDS = [k for k in NOTIFY_KINDS if k not in ("print_done", "month_summary")]
+# types added later: options saved before (notify_v below NOTIFY_V) never had the choice, so they get them
+NEW_KINDS = ("paused", "error")
+CONF_NOTIFY_V = "notify_v"
+NOTIFY_V = 2
+# own notification texts {"<kind>_title"/"<kind>_text": template} and the values each type can use
+CONF_NOTIFY_TEXTS = "notify_texts"
+NOTIFY_TEXT_VALUES = {
+    "print_done": ("job", "printer", "grams", "time", "cost", "spools"),
+    "low": ("name", "code", "grams", "limit"),
+    "paused": ("job", "printer", "reason", "progress"),
+    "error": ("job", "printer", "error", "code", "progress"),
+}
+# watched only for the pause and error notices: role -> (domain, unique id key); optional
+ALERT_ROLES: dict[str, tuple[str, str]] = {"stage": ("sensor", "stage"), "print_error": ("binary_sensor", "print_error")}
+CANCEL_CODES = ("0300_400C", "0500_400E")  # the user stopped the print: no error to report
+ALERT_WAIT = 10  # seconds: short pauses stay quiet and the error can arrive after the status
 
 # printer states (lower case, from the Bambu Lab integration)
 RUNNING_STATES = ("running", "pause", "prepare", "slicing", "init")

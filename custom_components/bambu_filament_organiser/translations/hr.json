@@ -104,6 +104,8 @@
               "low": "Filament ponestaje",
               "not_enough": "Nedovoljno filamenta za ispis",
               "print_done": "Ispis završen",
+              "paused": "Ispis pauziran",
+              "error": "Greška pisača ili neuspio ispis",
               "empty": "Kolut je prazan",
               "unassigned": "Potrošnja filamenta nije dodijeljena",
               "slot": "Kolut u AMS-u (nepoznat ili automatski dodijeljen)",
@@ -115,12 +117,33 @@
               "stock_check": "Vrijeme je za vaganje kolutova",
               "gcode": "Ispis bez grama"
             }
+          },
+          "notify_texts": {
+            "name": "Vlastiti tekstovi obavijesti",
+            "description": "Ostavite polje prazno da zadržite standardni tekst. Vrijednosti u vitičastim zagradama zamjenjuju se pri slanju obavijesti. Gumbi na telefonu ostaju isti.",
+            "data": {
+              "print_done_title": "Ispis završen: naslov",
+              "print_done_text": "Ispis završen: tekst",
+              "low_title": "Filament ponestaje: naslov",
+              "low_text": "Filament ponestaje: tekst",
+              "paused_title": "Ispis pauziran: naslov",
+              "paused_text": "Ispis pauziran: tekst",
+              "error_title": "Greška pisača: naslov",
+              "error_text": "Greška pisača: tekst"
+            },
+            "data_description": {
+              "print_done_text": "Vrijednosti koje možete upotrijebiti: {print_done_values}. Zaustavljeni ispis zadržava standardni tekst.",
+              "low_text": "Vrijednosti koje možete upotrijebiti: {low_values}",
+              "paused_text": "Vrijednosti koje možete upotrijebiti: {paused_values}",
+              "error_text": "Vrijednosti koje možete upotrijebiti: {error_values}"
+            }
           }
         }
       }
     },
     "error": {
-      "gcode_dir_invalid": "Mapa ne postoji ili je Home Assistant ne smije čitati. Dodajte je u allowlist_external_dirs."
+      "gcode_dir_invalid": "Mapa ne postoji ili je Home Assistant ne smije čitati. Dodajte je u allowlist_external_dirs.",
+      "text_value_unknown": "Tekst obavijesti sadrži nepoznatu vrijednost: {bad}. Upotrijebite samo vrijednosti navedene ispod polja."
     }
   },
   "selector": {
@@ -150,6 +173,8 @@
         "low": "Filament ponestaje",
         "not_enough": "Nedovoljno filamenta za ispis",
         "print_done": "Ispis završen",
+        "paused": "Ispis pauziran",
+        "error": "Greška pisača ili neuspio ispis",
         "empty": "Kolut je prazan",
         "unassigned": "Potrošnja filamenta nije dodijeljena",
         "slot": "Kolut u AMS-u (nepoznat ili automatski dodijeljen)",

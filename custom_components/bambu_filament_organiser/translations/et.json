@@ -104,6 +104,8 @@
               "low": "Filament saab otsa",
               "not_enough": "Prindiks pole piisavalt filamenti",
               "print_done": "Print valmis",
+              "paused": "Print peatatud",
+              "error": "Printeri viga või nurjunud print",
               "empty": "Pool on tühi",
               "unassigned": "Määramata filamendikulu",
               "slot": "Pool AMS-is (tundmatu või automaatselt määratud)",
@@ -115,12 +117,33 @@
               "stock_check": "Aeg poole kaaluda",
               "gcode": "Print ilma grammideta"
             }
+          },
+          "notify_texts": {
+            "name": "Oma teavituste tekstid",
+            "description": "Jätke väli tühjaks, et säiliks standardtekst. Looksulgudes olevad väärtused asendatakse teavituse saatmisel. Telefoni nupud jäävad samaks.",
+            "data": {
+              "print_done_title": "Print valmis: pealkiri",
+              "print_done_text": "Print valmis: tekst",
+              "low_title": "Filament saab otsa: pealkiri",
+              "low_text": "Filament saab otsa: tekst",
+              "paused_title": "Print peatatud: pealkiri",
+              "paused_text": "Print peatatud: tekst",
+              "error_title": "Printeri viga: pealkiri",
+              "error_text": "Printeri viga: tekst"
+            },
+            "data_description": {
+              "print_done_text": "Väärtused, mida saate kasutada: {print_done_values}. Peatatud prindi puhul jääb standardtekst.",
+              "low_text": "Väärtused, mida saate kasutada: {low_values}",
+              "paused_text": "Väärtused, mida saate kasutada: {paused_values}",
+              "error_text": "Väärtused, mida saate kasutada: {error_values}"
+            }
           }
         }
       }
     },
     "error": {
-      "gcode_dir_invalid": "Kausta pole olemas või Home Assistant ei tohi seda lugeda. Lisa see allowlist_external_dirs alla."
+      "gcode_dir_invalid": "Kausta pole olemas või Home Assistant ei tohi seda lugeda. Lisa see allowlist_external_dirs alla.",
+      "text_value_unknown": "Teavituse tekstis on tundmatu väärtus: {bad}. Kasutage ainult välja all loetletud väärtusi."
     }
   },
   "selector": {
@@ -150,6 +173,8 @@
         "low": "Filament saab otsa",
         "not_enough": "Prindiks pole piisavalt filamenti",
         "print_done": "Print valmis",
+        "paused": "Print peatatud",
+        "error": "Printeri viga või nurjunud print",
         "empty": "Pool on tühi",
         "unassigned": "Määramata filamendikulu",
         "slot": "Pool AMS-is (tundmatu või automaatselt määratud)",

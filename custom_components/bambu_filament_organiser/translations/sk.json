@@ -104,6 +104,8 @@
               "low": "Filament dochádza",
               "not_enough": "Na tlač nebude dosť filamentu",
               "print_done": "Tlač skončila",
+              "paused": "Tlač pozastavená",
+              "error": "Chyba tlačiarne alebo zlyhaná tlač",
               "empty": "Cievka je prázdna",
               "unassigned": "Spotreba bez slotu",
               "slot": "Cievka v AMS (neznáma alebo priradená automaticky)",
@@ -115,12 +117,33 @@
               "stock_check": "Čas odvážiť cievky",
               "gcode": "Tlač bez gramov"
             }
+          },
+          "notify_texts": {
+            "name": "Vlastné texty notifikácií",
+            "description": "Prázdne pole ponechá štandardný text. Hodnoty v zložených zátvorkách sa nahradia pri odoslaní notifikácie. Tlačidlá v telefóne ostávajú rovnaké.",
+            "data": {
+              "print_done_title": "Tlač skončila: nadpis",
+              "print_done_text": "Tlač skončila: text",
+              "low_title": "Filament dochádza: nadpis",
+              "low_text": "Filament dochádza: text",
+              "paused_title": "Tlač pozastavená: nadpis",
+              "paused_text": "Tlač pozastavená: text",
+              "error_title": "Chyba tlačiarne: nadpis",
+              "error_text": "Chyba tlačiarne: text"
+            },
+            "data_description": {
+              "print_done_text": "Hodnoty, ktoré môžete použiť: {print_done_values}. Zastavená tlač si ponechá štandardný text.",
+              "low_text": "Hodnoty, ktoré môžete použiť: {low_values}",
+              "paused_text": "Hodnoty, ktoré môžete použiť: {paused_values}",
+              "error_text": "Hodnoty, ktoré môžete použiť: {error_values}"
+            }
           }
         }
       }
     },
     "error": {
-      "gcode_dir_invalid": "Priečinok neexistuje alebo ho Home Assistant nemôže čítať. Pridajte ho do allowlist_external_dirs."
+      "gcode_dir_invalid": "Priečinok neexistuje alebo ho Home Assistant nemôže čítať. Pridajte ho do allowlist_external_dirs.",
+      "text_value_unknown": "Text notifikácie obsahuje neznámu hodnotu: {bad}. Použite len hodnoty uvedené pod poľom."
     }
   },
   "selector": {
@@ -150,6 +173,8 @@
         "low": "Filament dochádza",
         "not_enough": "Na tlač nebude dosť filamentu",
         "print_done": "Tlač skončila",
+        "paused": "Tlač pozastavená",
+        "error": "Chyba tlačiarne alebo zlyhaná tlač",
         "empty": "Cievka je prázdna",
         "unassigned": "Spotreba bez slotu",
         "slot": "Cievka v AMS (neznáma alebo priradená automaticky)",

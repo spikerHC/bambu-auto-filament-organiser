@@ -104,6 +104,8 @@
               "low": "Filament að klárast",
               "not_enough": "Ekki nóg filament fyrir prentun",
               "print_done": "Prentun lokið",
+              "paused": "Prentun í biðstöðu",
+              "error": "Villa í prentara eða prentun sem mistókst",
               "empty": "Kefli er tómt",
               "unassigned": "Notkun án raufar",
               "slot": "Kefli í AMS (óþekkt eða úthlutað sjálfkrafa)",
@@ -115,12 +117,33 @@
               "stock_check": "Kominn tími til að vigta kefli",
               "gcode": "Prentun án gramma"
             }
+          },
+          "notify_texts": {
+            "name": "Þínir eigin tilkynningartextar",
+            "description": "Skildu reit eftir auðan til að halda staðlaða textanum. Gildum í slaufusvigum er skipt út þegar tilkynningin er send. Hnapparnir í símanum haldast óbreyttir.",
+            "data": {
+              "print_done_title": "Prentun lokið: titill",
+              "print_done_text": "Prentun lokið: texti",
+              "low_title": "Filament að klárast: titill",
+              "low_text": "Filament að klárast: texti",
+              "paused_title": "Prentun í biðstöðu: titill",
+              "paused_text": "Prentun í biðstöðu: texti",
+              "error_title": "Villa í prentara: titill",
+              "error_text": "Villa í prentara: texti"
+            },
+            "data_description": {
+              "print_done_text": "Gildi sem þú getur notað: {print_done_values}. Stöðvuð prentun heldur staðlaða textanum.",
+              "low_text": "Gildi sem þú getur notað: {low_values}",
+              "paused_text": "Gildi sem þú getur notað: {paused_values}",
+              "error_text": "Gildi sem þú getur notað: {error_values}"
+            }
           }
         }
       }
     },
     "error": {
-      "gcode_dir_invalid": "Mappan er ekki til eða Home Assistant má ekki lesa hana. Bættu henni við allowlist_external_dirs."
+      "gcode_dir_invalid": "Mappan er ekki til eða Home Assistant má ekki lesa hana. Bættu henni við allowlist_external_dirs.",
+      "text_value_unknown": "Tilkynningartexti inniheldur óþekkt gildi: {bad}. Notaðu aðeins gildin sem talin eru upp undir reitnum."
     }
   },
   "selector": {
@@ -150,6 +173,8 @@
         "low": "Filament að klárast",
         "not_enough": "Ekki nóg filament fyrir prentun",
         "print_done": "Prentun lokið",
+        "paused": "Prentun í biðstöðu",
+        "error": "Villa í prentara eða prentun sem mistókst",
         "empty": "Kefli er tómt",
         "unassigned": "Notkun án raufar",
         "slot": "Kefli í AMS (óþekkt eða úthlutað sjálfkrafa)",

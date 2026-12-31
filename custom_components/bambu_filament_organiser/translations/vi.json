@@ -104,6 +104,8 @@
               "low": "Sợi nhựa sắp hết",
               "not_enough": "Không đủ sợi nhựa cho lần in",
               "print_done": "In xong",
+              "paused": "Lần in đang tạm dừng",
+              "error": "Lỗi máy in hoặc lần in thất bại",
               "empty": "Cuộn đã hết",
               "unassigned": "Lượng sợi dùng chưa được gán",
               "slot": "Cuộn trong AMS (không xác định hoặc được gán tự động)",
@@ -115,12 +117,33 @@
               "stock_check": "Đến lúc cân các cuộn",
               "gcode": "Bản in không có số gam"
             }
+          },
+          "notify_texts": {
+            "name": "Nội dung thông báo của riêng bạn",
+            "description": "Để trống ô để giữ nội dung mặc định. Các giá trị trong dấu ngoặc nhọn được thay thế khi gửi thông báo. Các nút trên điện thoại vẫn giữ nguyên.",
+            "data": {
+              "print_done_title": "In xong: tiêu đề",
+              "print_done_text": "In xong: nội dung",
+              "low_title": "Sợi nhựa sắp hết: tiêu đề",
+              "low_text": "Sợi nhựa sắp hết: nội dung",
+              "paused_title": "Lần in đang tạm dừng: tiêu đề",
+              "paused_text": "Lần in đang tạm dừng: nội dung",
+              "error_title": "Lỗi máy in: tiêu đề",
+              "error_text": "Lỗi máy in: nội dung"
+            },
+            "data_description": {
+              "print_done_text": "Các giá trị có thể dùng: {print_done_values}. Lần in đã dừng vẫn giữ nội dung mặc định.",
+              "low_text": "Các giá trị có thể dùng: {low_values}",
+              "paused_text": "Các giá trị có thể dùng: {paused_values}",
+              "error_text": "Các giá trị có thể dùng: {error_values}"
+            }
           }
         }
       }
     },
     "error": {
-      "gcode_dir_invalid": "Thư mục không tồn tại hoặc Home Assistant không được phép đọc. Hãy thêm nó vào allowlist_external_dirs."
+      "gcode_dir_invalid": "Thư mục không tồn tại hoặc Home Assistant không được phép đọc. Hãy thêm nó vào allowlist_external_dirs.",
+      "text_value_unknown": "Một nội dung thông báo có giá trị không xác định: {bad}. Chỉ dùng các giá trị được liệt kê bên dưới ô nhập."
     }
   },
   "selector": {
@@ -150,6 +173,8 @@
         "low": "Sợi nhựa sắp hết",
         "not_enough": "Không đủ sợi nhựa cho lần in",
         "print_done": "In xong",
+        "paused": "Lần in đang tạm dừng",
+        "error": "Lỗi máy in hoặc lần in thất bại",
         "empty": "Cuộn đã hết",
         "unassigned": "Lượng sợi dùng chưa được gán",
         "slot": "Cuộn trong AMS (không xác định hoặc được gán tự động)",

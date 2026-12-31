@@ -104,6 +104,8 @@
               "low": "Filamentti vähissä",
               "not_enough": "Filamentti ei riitä tulosteeseen",
               "print_done": "Tulostus valmis",
+              "paused": "Tulostus tauolla",
+              "error": "Tulostimen virhe tai epäonnistunut tulostus",
               "empty": "Kela on tyhjä",
               "unassigned": "Kulutus ilman paikkaa",
               "slot": "Kela AMS:ssä (tuntematon tai määritetty automaattisesti)",
@@ -115,12 +117,33 @@
               "stock_check": "Aika punnita kelat",
               "gcode": "Tulostus ilman grammoja"
             }
+          },
+          "notify_texts": {
+            "name": "Omat ilmoitustekstit",
+            "description": "Jätä kenttä tyhjäksi, niin vakioteksti säilyy. Aaltosulkeissa olevat arvot korvataan, kun ilmoitus lähetetään. Puhelimen painikkeet pysyvät samoina.",
+            "data": {
+              "print_done_title": "Tulostus valmis: otsikko",
+              "print_done_text": "Tulostus valmis: teksti",
+              "low_title": "Filamentti vähissä: otsikko",
+              "low_text": "Filamentti vähissä: teksti",
+              "paused_title": "Tulostus tauolla: otsikko",
+              "paused_text": "Tulostus tauolla: teksti",
+              "error_title": "Tulostimen virhe: otsikko",
+              "error_text": "Tulostimen virhe: teksti"
+            },
+            "data_description": {
+              "print_done_text": "Käytettävissä olevat arvot: {print_done_values}. Pysäytetty tulostus käyttää vakiotekstiä.",
+              "low_text": "Käytettävissä olevat arvot: {low_values}",
+              "paused_text": "Käytettävissä olevat arvot: {paused_values}",
+              "error_text": "Käytettävissä olevat arvot: {error_values}"
+            }
           }
         }
       }
     },
     "error": {
-      "gcode_dir_invalid": "Kansiota ei ole tai Home Assistant ei saa lukea sitä. Lisää se kohtaan allowlist_external_dirs."
+      "gcode_dir_invalid": "Kansiota ei ole tai Home Assistant ei saa lukea sitä. Lisää se kohtaan allowlist_external_dirs.",
+      "text_value_unknown": "Ilmoitustekstissä on tuntematon arvo: {bad}. Käytä vain kentän alla lueteltuja arvoja."
     }
   },
   "selector": {
@@ -150,6 +173,8 @@
         "low": "Filamentti vähissä",
         "not_enough": "Filamentti ei riitä tulosteeseen",
         "print_done": "Tulostus valmis",
+        "paused": "Tulostus tauolla",
+        "error": "Tulostimen virhe tai epäonnistunut tulostus",
         "empty": "Kela on tyhjä",
         "unassigned": "Kulutus ilman paikkaa",
         "slot": "Kela AMS:ssä (tuntematon tai määritetty automaattisesti)",

@@ -104,6 +104,8 @@
               "low": "Fogy a filament",
               "not_enough": "Nincs elég filament a nyomtatáshoz",
               "print_done": "Nyomtatás kész",
+              "paused": "Nyomtatás szüneteltetve",
+              "error": "Nyomtatóhiba vagy sikertelen nyomtatás",
               "empty": "Az orsó üres",
               "unassigned": "Hozzá nem rendelt filamentfogyasztás",
               "slot": "Orsó az AMS-ben (ismeretlen vagy automatikusan hozzárendelt)",
@@ -115,12 +117,33 @@
               "stock_check": "Ideje megmérni az orsókat",
               "gcode": "Nyomtatás gramm nélkül"
             }
+          },
+          "notify_texts": {
+            "name": "Saját értesítési szövegek",
+            "description": "Hagyja üresen a mezőt, ha az alapértelmezett szöveg maradjon. A kapcsos zárójelben lévő értékeket az értesítés küldésekor cseréli le a rendszer. A telefonon lévő gombok nem változnak.",
+            "data": {
+              "print_done_title": "Nyomtatás kész: cím",
+              "print_done_text": "Nyomtatás kész: szöveg",
+              "low_title": "Fogy a filament: cím",
+              "low_text": "Fogy a filament: szöveg",
+              "paused_title": "Nyomtatás szüneteltetve: cím",
+              "paused_text": "Nyomtatás szüneteltetve: szöveg",
+              "error_title": "Nyomtatóhiba: cím",
+              "error_text": "Nyomtatóhiba: szöveg"
+            },
+            "data_description": {
+              "print_done_text": "Használható értékek: {print_done_values}. A leállított nyomtatásnál az alapértelmezett szöveg marad.",
+              "low_text": "Használható értékek: {low_values}",
+              "paused_text": "Használható értékek: {paused_values}",
+              "error_text": "Használható értékek: {error_values}"
+            }
           }
         }
       }
     },
     "error": {
-      "gcode_dir_invalid": "A mappa nem létezik, vagy a Home Assistant nem olvashatja. Adja hozzá az allowlist_external_dirs listához."
+      "gcode_dir_invalid": "A mappa nem létezik, vagy a Home Assistant nem olvashatja. Adja hozzá az allowlist_external_dirs listához.",
+      "text_value_unknown": "Az egyik értesítési szöveg ismeretlen értéket tartalmaz: {bad}. Csak a mező alatt felsorolt értékeket használja."
     }
   },
   "selector": {
@@ -150,6 +173,8 @@
         "low": "Fogy a filament",
         "not_enough": "Nincs elég filament a nyomtatáshoz",
         "print_done": "Nyomtatás kész",
+        "paused": "Nyomtatás szüneteltetve",
+        "error": "Nyomtatóhiba vagy sikertelen nyomtatás",
         "empty": "Az orsó üres",
         "unassigned": "Hozzá nem rendelt filamentfogyasztás",
         "slot": "Orsó az AMS-ben (ismeretlen vagy automatikusan hozzárendelt)",

@@ -104,6 +104,8 @@
               "low": "耗材即将用完",
               "not_enough": "打印所需耗材不足",
               "print_done": "打印完成",
+              "paused": "打印已暂停",
+              "error": "打印机错误或打印失败",
               "empty": "料盘已空",
               "unassigned": "未分配的耗材用量",
               "slot": "AMS 中的料盘（未知或自动分配）",
@@ -115,12 +117,33 @@
               "stock_check": "该称重料盘了",
               "gcode": "打印无克数"
             }
+          },
+          "notify_texts": {
+            "name": "自定义通知文本",
+            "description": "字段留空则保留标准文本。花括号中的值会在发送通知时替换。手机上的按钮保持不变。",
+            "data": {
+              "print_done_title": "打印完成：标题",
+              "print_done_text": "打印完成：内容",
+              "low_title": "耗材即将用完：标题",
+              "low_text": "耗材即将用完：内容",
+              "paused_title": "打印已暂停：标题",
+              "paused_text": "打印已暂停：内容",
+              "error_title": "打印机错误：标题",
+              "error_text": "打印机错误：内容"
+            },
+            "data_description": {
+              "print_done_text": "可使用的值：{print_done_values}。已停止的打印仍使用标准文本。",
+              "low_text": "可使用的值：{low_values}",
+              "paused_text": "可使用的值：{paused_values}",
+              "error_text": "可使用的值：{error_values}"
+            }
           }
         }
       }
     },
     "error": {
-      "gcode_dir_invalid": "该文件夹不存在，或 Home Assistant 无权读取。请将其添加到 allowlist_external_dirs。"
+      "gcode_dir_invalid": "该文件夹不存在，或 Home Assistant 无权读取。请将其添加到 allowlist_external_dirs。",
+      "text_value_unknown": "某条通知文本包含未知的值：{bad}。请只使用字段下方列出的值。"
     }
   },
   "selector": {
@@ -150,6 +173,8 @@
         "low": "耗材即将用完",
         "not_enough": "打印所需耗材不足",
         "print_done": "打印完成",
+        "paused": "打印已暂停",
+        "error": "打印机错误或打印失败",
         "empty": "料盘已空",
         "unassigned": "未分配的耗材用量",
         "slot": "AMS 中的料盘（未知或自动分配）",

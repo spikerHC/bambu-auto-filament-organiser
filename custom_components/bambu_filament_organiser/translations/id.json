@@ -104,6 +104,8 @@
               "low": "Filamen hampir habis",
               "not_enough": "Filamen tidak cukup untuk cetakan",
               "print_done": "Cetak selesai",
+              "paused": "Cetak dijeda",
+              "error": "Kesalahan printer atau cetak gagal",
               "empty": "Spool kosong",
               "unassigned": "Pemakaian filamen belum ditetapkan",
               "slot": "Spool di AMS (tidak dikenal atau ditetapkan otomatis)",
@@ -115,12 +117,33 @@
               "stock_check": "Saatnya menimbang spool",
               "gcode": "Cetakan tanpa gram"
             }
+          },
+          "notify_texts": {
+            "name": "Teks notifikasi Anda sendiri",
+            "description": "Biarkan kolom kosong untuk memakai teks standar. Nilai dalam kurung kurawal diganti saat notifikasi dikirim. Tombol di ponsel tetap sama.",
+            "data": {
+              "print_done_title": "Cetak selesai: judul",
+              "print_done_text": "Cetak selesai: teks",
+              "low_title": "Filamen hampir habis: judul",
+              "low_text": "Filamen hampir habis: teks",
+              "paused_title": "Cetak dijeda: judul",
+              "paused_text": "Cetak dijeda: teks",
+              "error_title": "Kesalahan printer: judul",
+              "error_text": "Kesalahan printer: teks"
+            },
+            "data_description": {
+              "print_done_text": "Nilai yang dapat digunakan: {print_done_values}. Cetakan yang dihentikan tetap memakai teks standar.",
+              "low_text": "Nilai yang dapat digunakan: {low_values}",
+              "paused_text": "Nilai yang dapat digunakan: {paused_values}",
+              "error_text": "Nilai yang dapat digunakan: {error_values}"
+            }
           }
         }
       }
     },
     "error": {
-      "gcode_dir_invalid": "Folder tidak ada atau Home Assistant tidak boleh membacanya. Tambahkan ke allowlist_external_dirs."
+      "gcode_dir_invalid": "Folder tidak ada atau Home Assistant tidak boleh membacanya. Tambahkan ke allowlist_external_dirs.",
+      "text_value_unknown": "Teks notifikasi berisi nilai yang tidak dikenal: {bad}. Gunakan hanya nilai yang tercantum di bawah kolom."
     }
   },
   "selector": {
@@ -150,6 +173,8 @@
         "low": "Filamen hampir habis",
         "not_enough": "Filamen tidak cukup untuk cetakan",
         "print_done": "Cetak selesai",
+        "paused": "Cetak dijeda",
+        "error": "Kesalahan printer atau cetak gagal",
         "empty": "Spool kosong",
         "unassigned": "Pemakaian filamen belum ditetapkan",
         "slot": "Spool di AMS (tidak dikenal atau ditetapkan otomatis)",

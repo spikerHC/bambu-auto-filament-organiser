@@ -104,6 +104,8 @@
               "low": "Filament się kończy",
               "not_enough": "Za mało filamentu na wydruk",
               "print_done": "Wydruk zakończony",
+              "paused": "Wydruk wstrzymany",
+              "error": "Błąd drukarki lub nieudany wydruk",
               "empty": "Szpula jest pusta",
               "unassigned": "Zużycie bez slotu",
               "slot": "Szpula w AMS (nieznana lub przypisana automatycznie)",
@@ -115,12 +117,33 @@
               "stock_check": "Czas zważyć szpule",
               "gcode": "Wydruk bez gramów"
             }
+          },
+          "notify_texts": {
+            "name": "Własne teksty powiadomień",
+            "description": "Zostaw pole puste, aby zachować standardowy tekst. Wartości w nawiasach klamrowych są podstawiane przy wysyłaniu powiadomienia. Przyciski w telefonie pozostają bez zmian.",
+            "data": {
+              "print_done_title": "Wydruk zakończony: tytuł",
+              "print_done_text": "Wydruk zakończony: treść",
+              "low_title": "Filament się kończy: tytuł",
+              "low_text": "Filament się kończy: treść",
+              "paused_title": "Wydruk wstrzymany: tytuł",
+              "paused_text": "Wydruk wstrzymany: treść",
+              "error_title": "Błąd drukarki: tytuł",
+              "error_text": "Błąd drukarki: treść"
+            },
+            "data_description": {
+              "print_done_text": "Dostępne wartości: {print_done_values}. Przerwany wydruk zachowuje standardowy tekst.",
+              "low_text": "Dostępne wartości: {low_values}",
+              "paused_text": "Dostępne wartości: {paused_values}",
+              "error_text": "Dostępne wartości: {error_values}"
+            }
           }
         }
       }
     },
     "error": {
-      "gcode_dir_invalid": "Folder nie istnieje albo Home Assistant nie może go odczytać. Dodaj go do allowlist_external_dirs."
+      "gcode_dir_invalid": "Folder nie istnieje albo Home Assistant nie może go odczytać. Dodaj go do allowlist_external_dirs.",
+      "text_value_unknown": "Tekst powiadomienia zawiera nieznaną wartość: {bad}. Używaj tylko wartości podanych pod polem."
     }
   },
   "selector": {
@@ -150,6 +173,8 @@
         "low": "Filament się kończy",
         "not_enough": "Za mało filamentu na wydruk",
         "print_done": "Wydruk zakończony",
+        "paused": "Wydruk wstrzymany",
+        "error": "Błąd drukarki lub nieudany wydruk",
         "empty": "Szpula jest pusta",
         "unassigned": "Zużycie bez slotu",
         "slot": "Szpula w AMS (nieznana lub przypisana automatycznie)",

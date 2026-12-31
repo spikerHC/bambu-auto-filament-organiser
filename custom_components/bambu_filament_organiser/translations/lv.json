@@ -104,6 +104,8 @@
               "low": "Filaments beidzas",
               "not_enough": "Drukai nepietiek filamenta",
               "print_done": "Druka pabeigta",
+              "paused": "Druka pauzēta",
+              "error": "Printera kļūda vai neizdevusies druka",
               "empty": "Spole ir tukša",
               "unassigned": "Nepiešķirts filamenta patēriņš",
               "slot": "Spole AMS (nezināma vai piešķirta automātiski)",
@@ -115,12 +117,33 @@
               "stock_check": "Laiks nosvērt spoles",
               "gcode": "Druka bez gramiem"
             }
+          },
+          "notify_texts": {
+            "name": "Savi paziņojumu teksti",
+            "description": "Atstājiet lauku tukšu, lai saglabātu standarta tekstu. Vērtības figūriekavās tiek aizstātas, nosūtot paziņojumu. Pogas tālrunī paliek tās pašas.",
+            "data": {
+              "print_done_title": "Druka pabeigta: virsraksts",
+              "print_done_text": "Druka pabeigta: teksts",
+              "low_title": "Filaments beidzas: virsraksts",
+              "low_text": "Filaments beidzas: teksts",
+              "paused_title": "Druka pauzēta: virsraksts",
+              "paused_text": "Druka pauzēta: teksts",
+              "error_title": "Printera kļūda: virsraksts",
+              "error_text": "Printera kļūda: teksts"
+            },
+            "data_description": {
+              "print_done_text": "Izmantojamās vērtības: {print_done_values}. Apturētai drukai paliek standarta teksts.",
+              "low_text": "Izmantojamās vērtības: {low_values}",
+              "paused_text": "Izmantojamās vērtības: {paused_values}",
+              "error_text": "Izmantojamās vērtības: {error_values}"
+            }
           }
         }
       }
     },
     "error": {
-      "gcode_dir_invalid": "Mape neeksistē vai Home Assistant nedrīkst to lasīt. Pievienojiet to allowlist_external_dirs."
+      "gcode_dir_invalid": "Mape neeksistē vai Home Assistant nedrīkst to lasīt. Pievienojiet to allowlist_external_dirs.",
+      "text_value_unknown": "Paziņojuma tekstā ir nezināma vērtība: {bad}. Izmantojiet tikai zem lauka uzskaitītās vērtības."
     }
   },
   "selector": {
@@ -150,6 +173,8 @@
         "low": "Filaments beidzas",
         "not_enough": "Drukai nepietiek filamenta",
         "print_done": "Druka pabeigta",
+        "paused": "Druka pauzēta",
+        "error": "Printera kļūda vai neizdevusies druka",
         "empty": "Spole ir tukša",
         "unassigned": "Nepiešķirts filamenta patēriņš",
         "slot": "Spole AMS (nezināma vai piešķirta automātiski)",

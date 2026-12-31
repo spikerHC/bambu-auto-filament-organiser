@@ -104,6 +104,8 @@
               "low": "S'acaba el filament",
               "not_enough": "No hi ha prou filament per a la impressió",
               "print_done": "Impressió acabada",
+              "paused": "Impressió en pausa",
+              "error": "Error de la impressora o impressió fallida",
               "empty": "La bobina és buida",
               "unassigned": "Consum de filament sense assignar",
               "slot": "Bobina a l'AMS (desconeguda o assignada automàticament)",
@@ -115,12 +117,33 @@
               "stock_check": "És hora de pesar les bobines",
               "gcode": "Impressió sense grams"
             }
+          },
+          "notify_texts": {
+            "name": "Els teus textos de notificació",
+            "description": "Deixa un camp buit per mantenir el text estàndard. Els valors entre claus se substitueixen quan s'envia la notificació. Els botons del telèfon continuen sent els mateixos.",
+            "data": {
+              "print_done_title": "Impressió acabada: títol",
+              "print_done_text": "Impressió acabada: text",
+              "low_title": "S'acaba el filament: títol",
+              "low_text": "S'acaba el filament: text",
+              "paused_title": "Impressió en pausa: títol",
+              "paused_text": "Impressió en pausa: text",
+              "error_title": "Error de la impressora: títol",
+              "error_text": "Error de la impressora: text"
+            },
+            "data_description": {
+              "print_done_text": "Valors que pots fer servir: {print_done_values}. Una impressió aturada manté el text estàndard.",
+              "low_text": "Valors que pots fer servir: {low_values}",
+              "paused_text": "Valors que pots fer servir: {paused_values}",
+              "error_text": "Valors que pots fer servir: {error_values}"
+            }
           }
         }
       }
     },
     "error": {
-      "gcode_dir_invalid": "La carpeta no existeix o Home Assistant no la pot llegir. Afegiu-la a allowlist_external_dirs."
+      "gcode_dir_invalid": "La carpeta no existeix o Home Assistant no la pot llegir. Afegiu-la a allowlist_external_dirs.",
+      "text_value_unknown": "Un text de notificació conté un valor desconegut: {bad}. Fes servir només els valors indicats sota el camp."
     }
   },
   "selector": {
@@ -150,6 +173,8 @@
         "low": "S'acaba el filament",
         "not_enough": "No hi ha prou filament per a la impressió",
         "print_done": "Impressió acabada",
+        "paused": "Impressió en pausa",
+        "error": "Error de la impressora o impressió fallida",
         "empty": "La bobina és buida",
         "unassigned": "Consum de filament sense assignar",
         "slot": "Bobina a l'AMS (desconeguda o assignada automàticament)",

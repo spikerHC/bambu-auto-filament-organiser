@@ -29,7 +29,7 @@ MAX_SPOOLS = 200
 PLAIN_OPTIONS = (
     const.CONF_LOW_THRESHOLD, const.CONF_PERSISTENT, const.CONF_AUTO_ASSIGN, const.CONF_COUNT_FAILED,
     const.CONF_CHECK_PRINT, const.CONF_ENERGY_PRICE, const.CONF_PRINTER_POWER, const.CONF_FM_DAILY,
-    const.CONF_DRY_DAYS, const.CONF_HUMIDITY_MAX, const.CONF_STOCK_DAYS, const.CONF_SHELF_SHARED,
+    const.CONF_DRY_DAYS, const.CONF_HUMIDITY_MAX, const.CONF_STOCK_DAYS, const.CONF_SHELF_SHARED, const.CONF_NOTIFY_V,
 )
 ENTITY_OPTIONS = (const.CONF_ENERGY_SENSOR, const.CONF_ENERGY_PRICE_ENTITY, const.CONF_POWER_SENSOR, const.CONF_HUMIDITY_SENSOR, const.CONF_CAMERA)
 ROLES = const.PRINTER_ROLES + const.DISPLAY_ROLES
@@ -176,8 +176,11 @@ def _options(hass: HomeAssistant, mgr: Any, folder: dict[str, Any]) -> dict[str,
     out[const.CONF_NOTIFY_TARGETS] = len(options.get(const.CONF_NOTIFY_TARGETS) or [])
     by_kind = options.get(const.CONF_NOTIFY_BY_KIND) or {}
     out[const.CONF_NOTIFY_BY_KIND] = {k: len(by_kind[k]) for k in const.NOTIFY_KINDS if by_kind.get(k)}
-    kinds = options.get(const.CONF_NOTIFY_KINDS, const.DEFAULT_NOTIFY_KINDS) or []
+    kinds = logic.notify_kinds(options)
     out[const.CONF_NOTIFY_KINDS] = [k for k in const.NOTIFY_KINDS if k in kinds]
+    texts = options.get(const.CONF_NOTIFY_TEXTS) or {}
+    # which own texts are set, never what they say
+    out[const.CONF_NOTIFY_TEXTS] = [f"{k}_{f}" for k in const.NOTIFY_TEXT_VALUES for f in ("title", "text") if texts.get(f"{k}_{f}")]
     out[const.CONF_3MF_DIR] = folder
     return out
 
@@ -192,7 +195,7 @@ async def _gcode_folder(hass: HomeAssistant, mgr: Any, names: Names) -> dict[str
 
 
 def _entities(hass: HomeAssistant, mgr: Any, names: Names) -> dict[str, Any]:
-    ids = {**mgr.display, **mgr.entities}
+    ids = {**mgr.display, **mgr.entities, **mgr.alerts}
     out: dict[str, Any] = {}
     for role in ROLES:
         state = hass.states.get(ids[role]) if ids.get(role) else None
@@ -205,7 +208,7 @@ def _entities(hass: HomeAssistant, mgr: Any, names: Names) -> dict[str, Any]:
                     "attributes": logic.trace_attrs(role, state.attributes),
                 }
             )
-    for role in const.CONTROL_ROLES:
+    for role in (*const.CONTROL_ROLES, *const.ALERT_ROLES):  # never attributes: print_error holds the error text
         state = hass.states.get(ids[role]) if ids.get(role) else None
         out[role] = {"found": state is not None}
         if state is not None:

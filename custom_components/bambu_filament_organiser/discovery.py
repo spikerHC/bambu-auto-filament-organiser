@@ -8,6 +8,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers import device_registry as dr, entity_registry as er
 
 from .const import (
+    ALERT_ROLES,
     BAMBU_DOMAIN,
     CONTROL_ROLES,
     DISPLAY_ROLES,
@@ -63,6 +64,8 @@ def discover(hass: HomeAssistant, bambu_entry_id: str, serial: str | None) -> di
     keys = {"sensor": {role: role for role in PRINTER_ROLES + DISPLAY_ROLES}}
     for role, (domain, names) in CONTROL_ROLES.items():
         keys.setdefault(domain, {}).update(dict.fromkeys(names, role))
+    for role, (domain, key) in ALERT_ROLES.items():
+        keys.setdefault(domain, {})[key] = role
 
     for entry in er.async_entries_for_config_entry(ent_reg, bambu_entry_id):
         if entry.domain not in (*keys, "image", "camera") or entry.disabled_by is not None:

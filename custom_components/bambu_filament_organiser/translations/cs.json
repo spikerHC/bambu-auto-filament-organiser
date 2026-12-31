@@ -104,6 +104,8 @@
               "low": "Filament dochází",
               "not_enough": "Na tisk nebude dost filamentu",
               "print_done": "Tisk dokončen",
+              "paused": "Tisk pozastaven",
+              "error": "Chyba tiskárny nebo selhaný tisk",
               "empty": "Cívka je prázdná",
               "unassigned": "Spotřeba bez slotu",
               "slot": "Cívka v AMS (neznámá nebo přiřazená automaticky)",
@@ -115,12 +117,33 @@
               "stock_check": "Čas zvážit cívky",
               "gcode": "Tisk bez gramů"
             }
+          },
+          "notify_texts": {
+            "name": "Vlastní texty notifikací",
+            "description": "Prázdné pole ponechá standardní text. Hodnoty ve složených závorkách se nahradí při odeslání notifikace. Tlačítka v telefonu zůstávají stejná.",
+            "data": {
+              "print_done_title": "Tisk dokončen: nadpis",
+              "print_done_text": "Tisk dokončen: text",
+              "low_title": "Filament dochází: nadpis",
+              "low_text": "Filament dochází: text",
+              "paused_title": "Tisk pozastaven: nadpis",
+              "paused_text": "Tisk pozastaven: text",
+              "error_title": "Chyba tiskárny: nadpis",
+              "error_text": "Chyba tiskárny: text"
+            },
+            "data_description": {
+              "print_done_text": "Hodnoty, které můžete použít: {print_done_values}. Zastavený tisk si ponechá standardní text.",
+              "low_text": "Hodnoty, které můžete použít: {low_values}",
+              "paused_text": "Hodnoty, které můžete použít: {paused_values}",
+              "error_text": "Hodnoty, které můžete použít: {error_values}"
+            }
           }
         }
       }
     },
     "error": {
-      "gcode_dir_invalid": "Složka neexistuje nebo ji Home Assistant nesmí číst. Přidejte ji do allowlist_external_dirs."
+      "gcode_dir_invalid": "Složka neexistuje nebo ji Home Assistant nesmí číst. Přidejte ji do allowlist_external_dirs.",
+      "text_value_unknown": "Text notifikace obsahuje neznámou hodnotu: {bad}. Použijte jen hodnoty uvedené pod polem."
     }
   },
   "selector": {
@@ -150,6 +173,8 @@
         "low": "Filament dochází",
         "not_enough": "Na tisk nebude dost filamentu",
         "print_done": "Tisk dokončen",
+        "paused": "Tisk pozastaven",
+        "error": "Chyba tiskárny nebo selhaný tisk",
         "empty": "Cívka je prázdná",
         "unassigned": "Spotřeba bez slotu",
         "slot": "Cívka v AMS (neznámá nebo přiřazená automaticky)",

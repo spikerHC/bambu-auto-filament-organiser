@@ -3084,3 +3084,221 @@ async def test_humidity_warnings_of_two_printers_stay_apart(hass: HomeAssistant,
     persistent_notification.async_create(hass, "old", notification_id=f"{D}_humidity_1")
     await svc(hass, "set_ams_humidity", {"ams": "1", "printer": first.runtime_data.printer_name})
     assert set(_hum_notes(hass)) == {f"humidity_{second.entry_id}_1"}
+
+
+# ---------------------------------------------------------------- paused print, printer error, own texts
+
+
+def add_alert_entities(hass: HomeAssistant, bambu) -> tuple[str, str]:
+    """The stage and print error entities of ha-bambulab."""
+    ent = er.async_get(hass)
+    stage = ent.async_get_or_create("sensor", "bambu_lab", f"{SERIAL}_stage", config_entry=bambu, suggested_object_id="a1_stage", translation_key="stage")
+    error = ent.async_get_or_create("binary_sensor", "bambu_lab", f"{SERIAL}_print_error", config_entry=bambu, suggested_object_id="a1_print_error")
+    hass.states.async_set(stage.entity_id, "printing")
+    hass.states.async_set(error.entity_id, "off")
+    return stage.entity_id, error.entity_id
+
+
+async def _alert_setup(hass: HomeAssistant, bambu, options=None):
+    sent: list[tuple[str, dict]] = []
+
+    async def fake(call):
+        sent.append((call.service, dict(call.data)))
+
+    hass.services.async_register("notify", "mobile_app_phone", fake)
+    hass.services.async_register("notify", "telegram", fake)
+    stage, error = add_alert_entities(hass, bambu)
+    entry = await setup(hass, bambu, {"notify_targets": ["mobile_app_phone"], **(options or {})})
+    assert entry.runtime_data.alerts == {"stage": stage, "print_error": error}
+    assert not {stage, error} & set(entry.runtime_data.entities.values())
+    return entry, sent, stage, error
+
+
+async def _wait(hass: HomeAssistant, seconds: float = 11) -> None:
+    async_fire_time_changed(hass, dt_util.utcnow() + timedelta(seconds=seconds))
+    await hass.async_block_till_done()
+
+
+async def _state(hass: HomeAssistant, entity_id: str, value: str, attrs=None) -> None:
+    hass.states.async_set(entity_id, value, attrs or {})
+    await hass.async_block_till_done()
+
+
+def _titles(sent, service="mobile_app_phone"):
+    return [d["title"] for s, d in sent if s == service and "title" in d]
+
+
+ERROR = {"code": "0700_8001", "error": "Filament ran out"}
+
+
+async def test_paused_print_is_told_once(hass: HomeAssistant, bambu, monkeypatch) -> None:
+    monkeypatch.setattr(
+        "custom_components.bambu_filament_organiser.manager.async_translate_state", lambda *a: "Paused: filament runout"
+    )
+    entry, sent, stage, _error = await _alert_setup(hass, bambu)
+    nid = f"{D}_paused_{entry.entry_id}"
+    await _print(hass)
+    await _state(hass, P + "stav_tlace", "pause")
+    await _state(hass, stage, "paused_filament_runout")
+    assert not sent
+    await _wait(hass)
+    assert _titles(sent) == ["Print paused"]
+    data = sent[0][1]
+    assert data["message"] == '"Benchy" on A1 is paused at 50 %.\nReason: Filament runout'
+    assert data["data"]["tag"] == nid and data["data"]["actions"][0]["action"] == "URI"
+    assert nid in notes(hass)
+    # not repeated, also after a restart
+    await hass.config_entries.async_reload(entry.entry_id)
+    await hass.async_block_till_done()
+    await _wait(hass)
+    assert _titles(sent) == ["Print paused"]
+    await _state(hass, P + "stav_tlace", "running")
+    assert nid not in notes(hass) and sent[-1][1]["message"] == "clear_notification"
+    # a short pause stays quiet
+    sent.clear()
+    await _state(hass, P + "stav_tlace", "pause")
+    await _state(hass, P + "stav_tlace", "running")
+    await _wait(hass)
+    assert not sent
+
+
+async def test_error_replaces_the_pause(hass: HomeAssistant, bambu) -> None:
+    entry, sent, _stage, error = await _alert_setup(hass, bambu)
+    await _print(hass)
+    await _state(hass, P + "stav_tlace", "pause")
+    await _state(hass, error, "on", ERROR)
+    await _wait(hass)
+    assert _titles(sent) == ["Printer error"] and sent[0][1]["message"] == '"Benchy" on A1 at 50 %: Filament ran out'
+    # still in error while running: the notice stays; gone with the error
+    await _state(hass, P + "stav_tlace", "running")
+    assert f"{D}_error_{entry.entry_id}" in notes(hass)
+    await _state(hass, error, "off")
+    assert f"{D}_error_{entry.entry_id}" not in notes(hass) and "alert" not in entry.runtime_data.data["job"]
+
+
+async def test_error_type_off_becomes_the_pause_reason(hass: HomeAssistant, bambu) -> None:
+    _entry, sent, _stage, error = await _alert_setup(hass, bambu, {"notify_kinds": ["paused"]})
+    await _print(hass)
+    await _state(hass, P + "stav_tlace", "pause")
+    await _state(hass, error, "on", ERROR)
+    await _wait(hass)
+    assert _titles(sent) == ["Print paused"] and sent[0][1]["message"].endswith("\nReason: Filament ran out")
+
+
+async def test_stopped_print_reports_no_error(hass: HomeAssistant, bambu) -> None:
+    _entry, sent, _stage, error = await _alert_setup(hass, bambu)
+    await _print(hass)
+    await _state(hass, error, "on", {"code": "0300_400C", "error": "Cancelled"})
+    await _wait(hass)
+    await _state(hass, error, "off")
+    await _state(hass, P + "stav_tlace", "failed")
+    await _wait(hass, 30)
+    assert _titles(sent) == ["Filament use not assigned"]  # no spool in the slot; nothing about an error
+
+
+@pytest.mark.parametrize("late_error", [False, True])
+async def test_failed_print_is_told_once_per_phone(hass: HomeAssistant, bambu, late_error) -> None:
+    entry, sent, _stage, error = await _alert_setup(
+        hass,
+        bambu,
+        {"notify_kinds": ["print_done", "error"], "notify_by_kind": {"print_done": ["mobile_app_phone", "telegram"]}},
+    )
+    await _print(hass)
+    await _state(hass, P + "stav_tlace", "failed")
+    assert not sent  # "print finished" waits for the printer's error
+    if late_error:
+        await _state(hass, error, "on", ERROR)
+    # a new print that starts meanwhile is not read
+    await _state(hass, P + "stav_tlace", "prepare")
+    await _state(hass, P + "nazov_ulohy", "Other")
+    await _wait(hass)
+    assert _titles(sent) == (["Printer error"] if late_error else ["Print failed"])
+    assert "Benchy" in sent[0][1]["message"] and len(_titles(sent, "telegram")) == 1
+    listed = notes(hass)
+    assert f"{D}_error_{entry.entry_id}" in listed and f"{D}_print_done" not in listed
+
+
+async def test_failed_after_a_pause_is_told_too(hass: HomeAssistant, bambu) -> None:
+    entry, sent, _stage, _error = await _alert_setup(hass, bambu, {"notify_kinds": ["paused", "error"]})
+    await _print(hass)
+    await _state(hass, P + "stav_tlace", "pause")
+    await _wait(hass)
+    await _state(hass, P + "stav_tlace", "failed")
+    await _wait(hass, 30)
+    assert _titles(sent) == ["Print paused", "Print failed"]
+    assert f"{D}_paused_{entry.entry_id}" not in notes(hass) and f"{D}_error_{entry.entry_id}" in notes(hass)
+
+
+async def test_failed_print_with_error_type_off(hass: HomeAssistant, bambu) -> None:
+    _entry, sent, _stage, _error = await _alert_setup(hass, bambu, {"notify_kinds": ["print_done"]})
+    await _print(hass)
+    await _state(hass, P + "stav_tlace", "failed")
+    assert len(sent) == 1 and f"{D}_print_done" in notes(hass)
+
+
+async def test_old_options_get_the_new_types(hass: HomeAssistant, bambu) -> None:
+    entry = await setup(hass, bambu)
+    options = {k: v for k, v in entry.options.items() if k != "notify_v"}
+    hass.config_entries.async_update_entry(entry, options={**options, "notify_kinds": ["low"]})
+    await hass.async_block_till_done()
+    assert entry.runtime_data.notify_on("paused_x") and entry.runtime_data.notify_on("error_x")
+    result = await hass.config_entries.options.async_init(entry.entry_id)
+    key = next(k for k in result["data_schema"].schema if k == "notify_kinds")
+    assert key.default() == ["low", "paused", "error"]
+    # saved now, a type the user removed stays off
+    result = await hass.config_entries.options.async_configure(result["flow_id"], {"notify_kinds": ["low"]})
+    await hass.async_block_till_done()
+    assert entry.options["notify_v"] == 2 and not entry.runtime_data.notify_on("paused_x")
+
+
+async def test_own_texts_in_options(hass: HomeAssistant, bambu, tmp_path) -> None:
+    entry = await setup(hass, bambu)
+    result = await hass.config_entries.options.async_init(entry.entry_id)
+    assert result["description_placeholders"]["low_values"] == "{name}, {code}, {grams}, {limit}"
+    typed = {"print_done_title": " Done {job} ", "low_text": "{nope} {{ name }}", "error_text": ""}
+    result = await hass.config_entries.options.async_configure(result["flow_id"], {"notify_texts": typed})
+    assert result["type"] is FlowResultType.FORM and result["errors"] == {"base": "text_value_unknown"}
+    assert result["description_placeholders"]["bad"] == "{nope}, { name }"
+
+    def shown(form):
+        section = next(v for k, v in form["data_schema"].schema.items() if k == "notify_texts")
+        return {str(k): k.description["suggested_value"] for k in section.schema.schema if k.description["suggested_value"]}
+
+    assert shown(result) == {"print_done_title": "Done {job}", "low_text": "{nope} {{ name }}"}
+    # the other error of the form keeps them too
+    result = await hass.config_entries.options.async_configure(
+        result["flow_id"], {"gcode_dir": str(tmp_path / "none"), "notify_texts": {"low_text": "{name}"}}
+    )
+    assert result["errors"] == {"gcode_dir": "gcode_dir_invalid"} and shown(result) == {"low_text": "{name}"}
+    result = await hass.config_entries.options.async_configure(result["flow_id"], {"gcode_dir": "", "notify_texts": {"low_text": "{name}"}})
+    assert result["type"] is FlowResultType.CREATE_ENTRY and result["data"]["notify_texts"] == {"low_text": "{name}"}
+    await hass.async_block_till_done()
+    # cleared fields are gone
+    result = await hass.config_entries.options.async_init(entry.entry_id)
+    result = await hass.config_entries.options.async_configure(result["flow_id"], {})
+    assert result["data"]["notify_texts"] == {}
+
+
+async def test_own_texts_are_sent(hass: HomeAssistant, bambu) -> None:
+    hass.config.currency = "EUR"
+    texts = {
+        "print_done_title": "Done {printer}",
+        "print_done_text": "{job}|{grams}|{cost}|{spools}|{unknown}",
+        "low_title": "Low {code}",
+        "low_text": "{name} {grams}/{limit}",
+    }
+    _entry, sent, _stage, _error = await _alert_setup(hass, bambu, {"notify_kinds": ["print_done", "low"], "notify_texts": texts})
+    await svc(hass, "add_spool", {"brand": "Sunlu", "material": "PLA", "color_name": "Black", "color": "#000000", "remaining_g": 210, "price": 20, "slot": "1"})
+    sent.clear()
+    await _print(hass, grams=50.0, name="x {grams}")
+    await _finish(hass)
+    done = next(d for _s, d in sent if d["title"] == "Done A1")
+    assert done["message"].startswith("x {grams}|50|") and done["message"].endswith("|{unknown}")
+    assert "EUR" in done["message"] and "160 g" in done["message"]
+    low = next(d for _s, d in sent if d["title"].startswith("Low "))
+    assert low["message"] == "Black PLA 160/200"
+    # a stopped print keeps the standard text
+    sent.clear()
+    await _print(hass, grams=10.0)
+    await _state(hass, P + "stav_tlace", "failed")
+    assert [d["title"] for _s, d in sent] == ["Print stopped"]

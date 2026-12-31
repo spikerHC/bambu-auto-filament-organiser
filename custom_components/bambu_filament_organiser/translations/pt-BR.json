@@ -104,6 +104,8 @@
               "low": "Filamento acabando",
               "not_enough": "Filamento insuficiente para uma impressão",
               "print_done": "Impressão concluída",
+              "paused": "Impressão pausada",
+              "error": "Erro da impressora ou impressão com falha",
               "empty": "Carretel vazio",
               "unassigned": "Consumo não atribuído",
               "slot": "Carretel no AMS (desconhecido ou atribuído automaticamente)",
@@ -115,12 +117,33 @@
               "stock_check": "Hora de pesar os carretéis",
               "gcode": "Impressão sem gramas"
             }
+          },
+          "notify_texts": {
+            "name": "Seus próprios textos de notificação",
+            "description": "Deixe um campo vazio para manter o texto padrão. Os valores entre chaves são substituídos quando a notificação é enviada. Os botões no celular continuam os mesmos.",
+            "data": {
+              "print_done_title": "Impressão concluída: título",
+              "print_done_text": "Impressão concluída: texto",
+              "low_title": "Filamento acabando: título",
+              "low_text": "Filamento acabando: texto",
+              "paused_title": "Impressão pausada: título",
+              "paused_text": "Impressão pausada: texto",
+              "error_title": "Erro da impressora: título",
+              "error_text": "Erro da impressora: texto"
+            },
+            "data_description": {
+              "print_done_text": "Valores que você pode usar: {print_done_values}. Uma impressão interrompida mantém o texto padrão.",
+              "low_text": "Valores que você pode usar: {low_values}",
+              "paused_text": "Valores que você pode usar: {paused_values}",
+              "error_text": "Valores que você pode usar: {error_values}"
+            }
           }
         }
       }
     },
     "error": {
-      "gcode_dir_invalid": "A pasta não existe ou o Home Assistant não pode lê-la. Adicione-a a allowlist_external_dirs."
+      "gcode_dir_invalid": "A pasta não existe ou o Home Assistant não pode lê-la. Adicione-a a allowlist_external_dirs.",
+      "text_value_unknown": "Um texto de notificação contém um valor desconhecido: {bad}. Use apenas os valores listados abaixo do campo."
     }
   },
   "selector": {
@@ -150,6 +173,8 @@
         "low": "Filamento acabando",
         "not_enough": "Filamento insuficiente para uma impressão",
         "print_done": "Impressão concluída",
+        "paused": "Impressão pausada",
+        "error": "Erro da impressora ou impressão com falha",
         "empty": "Carretel vazio",
         "unassigned": "Consumo não atribuído",
         "slot": "Carretel no AMS (desconhecido ou atribuído automaticamente)",
