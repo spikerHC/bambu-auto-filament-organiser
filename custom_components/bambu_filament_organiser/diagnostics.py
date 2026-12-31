@@ -29,7 +29,7 @@ MAX_SPOOLS = 200
 PLAIN_OPTIONS = (
     const.CONF_LOW_THRESHOLD, const.CONF_PERSISTENT, const.CONF_AUTO_ASSIGN, const.CONF_COUNT_FAILED,
     const.CONF_CHECK_PRINT, const.CONF_ENERGY_PRICE, const.CONF_PRINTER_POWER, const.CONF_FM_DAILY,
-    const.CONF_DRY_DAYS, const.CONF_HUMIDITY_MAX, const.CONF_STOCK_DAYS, const.CONF_SHELF_SHARED, const.CONF_NOTIFY_V,
+    const.CONF_DRY_DAYS, const.CONF_HUMIDITY_MAX, const.CONF_STOCK_DAYS, const.CONF_SHELF_SHARED, const.CONF_NOTIFY_V, const.CONF_PAUSE_SOON,
 )
 ENTITY_OPTIONS = (const.CONF_ENERGY_SENSOR, const.CONF_ENERGY_PRICE_ENTITY, const.CONF_POWER_SENSOR, const.CONF_HUMIDITY_SENSOR, const.CONF_CAMERA)
 ROLES = const.PRINTER_ROLES + const.DISPLAY_ROLES
@@ -372,6 +372,20 @@ def _ams_hum(mgr: Any) -> dict[str, dict[str, Any]]:
     }
 
 
+def _pause_plan(mgr: Any) -> dict[str, Any] | None:
+    """The planned pauses of the running print as counts, never the file they came from."""
+    plan = mgr._plan
+    if plan is None:
+        return None
+    soon = (mgr.data["job"] or {}).get("soon") or {}
+    return {
+        **{k: plan[k] for k in ("found", "src", "sure", "tries")},
+        "stops": len(plan["stops"]),
+        "told": len(soon.get("told") or []),
+        "plate": plan.get("plate"),
+    }
+
+
 def _trace(mgr: Any, names: Names) -> list[dict[str, Any]]:
     out = []
     for item in list(mgr.trace):
@@ -477,6 +491,7 @@ async def async_get_config_entry_diagnostics(hass: HomeAssistant, entry: ConfigE
         "spools": _safe(_spools, mgr),
         "counts": _safe(_counts, mgr),
         "ams_hum": _safe(_ams_hum, mgr),
+        "pause_plan": _safe(_pause_plan, mgr),
         "trace": _safe(_trace, mgr, names),
     }
     try:

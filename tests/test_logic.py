@@ -1224,7 +1224,7 @@ def test_color_group_matches_the_card():
 
 def test_notify_kinds_of_old_options() -> None:
     assert "paused" in logic.notify_kinds({}) and "print_done" not in logic.notify_kinds({})
-    assert logic.notify_kinds({"notify_kinds": ["low"]}) == ["low", "paused", "error"]
+    assert logic.notify_kinds({"notify_kinds": ["low"]}) == ["low", "pause_soon", "paused", "error"]
     assert logic.notify_kinds({"notify_kinds": ["low"], "notify_v": 2}) == ["low"]
     assert logic.notice_kind("paused_abc") == "paused" and logic.notice_kind("error_abc") == "error"
 

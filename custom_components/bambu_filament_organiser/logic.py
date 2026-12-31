@@ -11,7 +11,7 @@ import zipfile
 from typing import Any, Iterable
 from xml.etree import ElementTree
 
-from .const import BRANDS, COLOR_MATCH, DEFAULT_NOTIFY_KINDS, DEFAULT_TARES, EXT, FINISHES, GENERIC_TARE, MATERIALS, NEW_KINDS, NOTIFY_V, UNASSIGNED
+from .const import BRANDS, COLOR_MATCH, DEFAULT_NOTIFY_KINDS, DEFAULT_TARES, EXT, FINISHES, GENERIC_TARE, MATERIALS, NEW_KINDS, NOTIFY_V, PLAN_GRACE, UNASSIGNED
 
 # ---------------------------------------------------------------- notification texts
 
@@ -744,6 +744,8 @@ def notice_kind(notice_id: str) -> str | None:
         return nid
     if nid.startswith("print_started_"):
         return "print_started"
+    if nid.startswith("pause_soon_"):
+        return "pause_soon"
     head = nid.split("_", 1)[0]
     if nid == "stock_check":
         return "stock_check"
@@ -2152,3 +2154,137 @@ def custom_title(title: str, stored: str, name: str) -> str:
     if not title or (title.startswith(f"{name} (") and title.endswith(")")):
         return ""
     return "" if looks_like_serial(title) else title
+
+
+# ---------------------------------------------------------------- pauses planned in the G-code
+
+# progress and remaining minutes, layer changes, and whatever stops the printer. One pass over whole blocks of text:
+# the files reach hundreds of MB and this runs on a Raspberry Pi. Only at the start of a line, so the settings
+# comment "; machine_pause_gcode = M400 U1" is no pause.
+_STOP_RE = re.compile(rb"\n(?:M73 (?:P(\d+) R(\d+)|L(\d+))|(; ?PAUSE_PRINTING\b|M400 U1\b|M60[01]\b))")
+_PLATE_GCODE_RE = re.compile(r"Metadata/plate_(\d+)\.gcode")
+PLAN_CHUNK = 256 * 1024  # each chunk holds the GIL only for a moment
+PLAN_MAX = 1024**3  # bytes unpacked
+PLAN_LINE_MAX = 1024 * 1024  # no G-code line is this long: not a text file
+
+
+def scan_gcode(chunks: Iterable[bytes]) -> dict[str, Any]:
+    """{"stops": [[R, layer], ...], "marks": {percent: [max R, min R]}} of the G-code of one plate.
+
+    R is the slicer's remaining minutes (M73) valid at the pause, layer 0 = unknown."""
+    stops: list[list[int]] = []
+    marks: dict[int, list[int]] = {}
+    seen: set[int] = set()
+    left: int | None = None
+    layer = 0
+
+    def scan(buf: bytes, end: int) -> None:
+        nonlocal left, layer
+        for m in _STOP_RE.finditer(buf, 0, end):
+            percent, remaining, number, stop = m.groups()
+            if percent is not None:
+                p, left = int(percent), int(remaining)
+                mark = marks.setdefault(p, [left, left])
+                mark[0], mark[1] = max(mark[0], left), min(mark[1], left)
+            elif number is not None:
+                layer = int(number)
+            elif left is not None and left not in seen:  # the comment and its command are one stop
+                seen.add(left)
+                stops.append([left, layer])
+
+    buf = b"\n"
+    for chunk in chunks:
+        buf += chunk
+        cut = buf.rfind(b"\n")
+        if cut > 0:  # whole lines only; the rest begins with its newline and goes into the next round
+            scan(buf, cut)
+            buf = buf[cut:]
+        elif len(buf) > PLAN_LINE_MAX:
+            buf = b""
+    scan(buf, len(buf))
+    return {"stops": stops, "marks": marks}
+
+
+def read_plan(path: Any, names: Iterable[Any]) -> dict[str, Any] | None:
+    """scan_gcode of the plate printed, from a .gcode or a sliced .3mf, plus "plate" and "sure" (of the plate).
+
+    None without G-code or M73 marks, when too big or on any problem."""
+    try:
+        chunked = lambda f: iter(lambda: f.read(PLAN_CHUNK), b"")  # noqa: E731
+        names = list(names)
+        sure = True
+        if str(path).lower().endswith(".gcode"):
+            plate = next((n for n in map(plate_from_name, [*names, path]) if n), 1)
+            with open(path, "rb") as f:
+                if f.seek(0, 2) > PLAN_MAX:
+                    return None
+                f.seek(0)
+                plan = scan_gcode(chunked(f))
+        else:
+            with zipfile.ZipFile(path) as zf:
+                plates = {int(m.group(1)): i for i in zf.infolist() if (m := _PLATE_GCODE_RE.fullmatch(i.filename))}
+                if not plates:
+                    return None
+                if len(plates) == 1:
+                    plate = next(iter(plates))
+                else:
+                    plate = next((n for n in map(plate_from_name, names) if n in plates), None)
+                    if plate is None:
+                        plate, sure = 1 if 1 in plates else min(plates), False
+                if plates[plate].file_size > PLAN_MAX:
+                    return None
+                with zf.open(plates[plate]) as f:
+                    plan = scan_gcode(chunked(f))
+        return {**plan, "plate": plate, "sure": sure} if plan["marks"] else None
+    except Exception:  # noqa: BLE001 - a damaged or half written file must never get in the way of a print
+        return None
+
+
+def plan_files(
+    files: list[tuple[str, str, float]], task_name: Any, gcode_name: Any, started: float, now: float
+) -> list[tuple[str, bool]]:
+    """Which files of ha-bambulab's cache, as (path, name, mtime), may be this print's: (path, sure), best first.
+
+    A file touched since the print started counts; one of the same name from before only after PLAN_GRACE,
+    because a newer one may still be downloading."""
+    names = [task_name, None if _generic_gcode_name(gcode_name) else gcode_name]
+    keys = {k for n in names if n and (k := _file_key(n, False))}
+    newest = sorted(files, key=lambda f: -f[2])
+    matches = [(path, mtime) for path, name, mtime in newest if _file_key(re.sub(r"^\d+-", "", name), False) in keys]
+    matched = {path for path, _ in matches}
+    fresh = started - 60
+    out = [(path, True) for path, mtime in matches if mtime >= fresh]
+    out += [(path, False) for path, _name, mtime in newest if mtime >= fresh and path not in matched][:1]
+    if now - started >= PLAN_GRACE:
+        out += [(path, True) for path, mtime in matches if mtime < fresh]
+    return out
+
+
+def plan_scale(marks: dict[int, list[int]], percent: float, left: float, strict: bool = False) -> float | None:
+    """How the printer's remaining minutes relate to the slicer's at the same percent; None = not this file.
+
+    1.0 unless the print speed was changed on the printer and the firmware rescaled its time.
+    `strict`, for a file that may be another print's: only times that agree count, never a rescaled one."""
+    if not marks:
+        return None
+    below = [p for p in marks if p <= percent]
+    high, low = marks[max(below) if below else min(marks)]
+    if low - 2 <= left <= high + 2:
+        return 1.0
+    if high < 10 and not strict:  # too little left to compare ratios
+        return 1.0 if max(low - left, left - high) <= 10 else None
+    ratio = left / max(low if left < low else high, 1)
+    if 0.9 <= ratio <= 1.1:
+        return 1.0
+    if strict:
+        return None
+    return ratio if 0.4 <= ratio <= 2.5 else None
+
+
+def next_stop(stops: list[list[int]], left: float, scale: float) -> tuple[int, int, int] | None:
+    """(R, layer, minutes to go) of the nearest pause that is still at least a whole minute away."""
+    ahead = [(wait, r, layer) for r, layer in stops if (wait := round(left - r * scale)) >= 1]
+    if not ahead:
+        return None
+    wait, r, layer = min(ahead)
+    return r, layer, wait

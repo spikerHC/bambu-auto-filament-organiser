@@ -22,6 +22,8 @@ from .const import (
     CONF_ENERGY_PRICE_ENTITY,
     CONF_FM_DAILY,
     CONF_DRY_DAYS,
+    CONF_PAUSE_SOON,
+    DEFAULT_PAUSE_SOON,
     CONF_STOCK_DAYS,
     CONF_HUMIDITY_SENSOR,
     CONF_HUMIDITY_MAX,
@@ -222,6 +224,7 @@ def _default_options() -> dict[str, Any]:
         CONF_STOCK_DAYS: DEFAULT_STOCK_DAYS,
         CONF_HUMIDITY_MAX: DEFAULT_HUMIDITY_MAX,
         CONF_NOTIFY_KINDS: list(DEFAULT_NOTIFY_KINDS),
+        CONF_PAUSE_SOON: DEFAULT_PAUSE_SOON,
         CONF_NOTIFY_BY_KIND: {},
         CONF_NOTIFY_V: NOTIFY_V,
         CONF_3MF_DIR: "",
@@ -300,6 +303,9 @@ class FilamentOrganiserOptionsFlow(OptionsFlow):
                     selector.SelectSelectorConfig(
                         options=NOTIFY_KINDS, multiple=True, translation_key="notify_kind", mode=selector.SelectSelectorMode.LIST
                     )
+                ),
+                vol.Required(CONF_PAUSE_SOON, default=opts[CONF_PAUSE_SOON]): selector.NumberSelector(
+                    selector.NumberSelectorConfig(min=1, max=60, step=1, mode=selector.NumberSelectorMode.BOX)
                 ),
                 vol.Optional(CONF_NOTIFY_BY_KIND): section(
                     vol.Schema({vol.Optional(k, default=list(by_kind.get(k) or [])): target_select(list(by_kind.get(k) or [])) for k in NOTIFY_KINDS}),

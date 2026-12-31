@@ -41,6 +41,10 @@ from .const import (
     START_LATE,
     START_WAIT,
     CONF_NOTIFY_TEXTS,
+    CONF_PAUSE_SOON,
+    DEFAULT_PAUSE_SOON,
+    PLAN_GIVE_UP,
+    PLAN_GRACE,
     BRANDS,
     NAME,
     PANEL_URL,
@@ -967,6 +971,8 @@ class FilamentManager:
         self._lock = asyncio.Lock()
         self._pic_lock = asyncio.Lock()  # one file operation on the print pictures at a time, in order
         self._pic_busy = False  # the running print's picture is being fetched
+        self._plan: dict[str, Any] | None = None  # planned pauses of the running print, from its G-code (memory only)
+        self._plan_busy = False  # its file is being looked for
         self._chip_sent: dict[str, Any] | None = None  # state of the printer chip when the cards were last told
         self.trace: deque[dict[str, Any]] = deque(maxlen=TRACE_LEN)  # last printer events, memory only (diagnostics)
 
@@ -1064,6 +1070,8 @@ class FilamentManager:
         # until that is known; the next tick of the same print catches the energy up (1.6.6)
         if job is None or job.get("gap"):
             return
+        self._want_plan()
+        self._check_soon()
         if self._printing():
             job["seen"] = time.time()
         self._energy_tick()
@@ -1354,6 +1362,8 @@ class FilamentManager:
             logic.backfill_outcomes(self.data["months"], self.data["days"], self.data["prints"], self.data["spools"], self._month, self._day)
             self.data["stats_v"] = 2
             self._save_own()
+        if remaining := self.display.get("remaining_time"):  # when a planned pause is near
+            self._unsubs.append(async_track_state_change_event(self.hass, [remaining], self._on_remaining))
         if print_error := self.alerts.get("print_error"):
             self._unsubs.append(async_track_state_change_event(self.hass, [print_error], self._on_print_error))
         await self._sync_pictures()
@@ -1739,6 +1749,7 @@ class FilamentManager:
             "e_kwh": 0.0,
             "e_cost": 0.0,
         }
+        self._plan = None
         self.trace.append({"time": time.time(), "role": "job", "state": "start"})
         self._picture_task(self._clear_job_picture())
         self._snapshot()
@@ -1836,7 +1847,8 @@ class FilamentManager:
             if isinstance(mapping, list) and mapping and mapping != job["mapping"]:
                 job["mapping"], changed, data_changed = list(mapping), True, True
         if printing and "progress" not in stale:
-            if not job.get("went"):
+            went = job.get("went")
+            if not went:
                 changed = True  # stored, so a restart does not announce the print again
                 try:
                     if job["progress"] <= START_LATE and self.notify_on("print_started"):
@@ -1844,6 +1856,8 @@ class FilamentManager:
                 except Exception:  # noqa: BLE001 - a notice must never break the job
                     _LOGGER.exception("Could not prepare the notice of the started print")
             job["went"] = True  # really printing: from now on the grams the sensor shows are this print's
+            if not went:
+                self._want_plan()
         gcode = self._gcode_name()
         if gcode and gcode != job.get("gcode") and (gcode != stale.get("gcode") or "progress" not in stale):
             job["gcode"], changed = gcode, True
@@ -2727,6 +2741,7 @@ class FilamentManager:
 
     def _end_alerts(self, job: dict, final_state: str) -> None:
         self._cancel_alert_wait()
+        self._drop_soon(job)
         alert = str(job.get("alert") or "")
         if alert == "pause":
             self._dismiss(f"paused_{self.entry.entry_id}")
@@ -2771,7 +2786,180 @@ class FilamentManager:
             job["alert"] = "pause"
         else:
             return
+        if paused:  # the pause is told: the advance notice has done its job (an error alone leaves it)
+            self._drop_soon(job)
         self._save_own()
+
+    # ------------------------------------------------------------ planned pause
+
+    def _want_plan(self) -> None:
+        """Look for the G-code of the running print until it is found, to know the pauses planned in it."""
+        try:
+            if not self.notify_on("pause_soon"):
+                return
+            job = self.data["job"]
+            if job is None or job.get("gap") or not job.get("went"):
+                return
+            now = time.time()
+            key = job.get("id") or job.get("started")
+            plan = self._plan
+            if plan is None or plan["job"] != key:
+                plan = self._plan = {
+                    "job": key, "tries": 0, "at": 0.0, "since": now, "found": False,
+                    "src": "", "sure": False, "file": None, "stops": [], "marks": {}, "bad": {},
+                }
+            # an unsure file is used meanwhile, but this print's own may still arrive
+            if (plan["found"] and plan["sure"]) or self._plan_busy or now - plan["since"] >= PLAN_GIVE_UP or now - plan["at"] < 55:
+                return
+            plan["at"] = now
+            plan["tries"] += 1
+            self._plan_busy = True
+            # a background task: it must not delay a start, a stop or an unload
+            self.entry.async_create_background_task(self.hass, self._load_plan(plan, dict(job)), f"{DOMAIN}_plan")
+        except Exception:  # noqa: BLE001 - a notice must never break the job
+            _LOGGER.exception("Could not look for the planned pauses")
+
+    async def _load_plan(self, plan: dict, job: dict) -> None:
+        try:
+            serial = ""
+            bambu_id = self.entry.data.get(CONF_BAMBU_ENTRY)
+            bambu = self.hass.config_entries.async_get_entry(bambu_id) if bambu_id else None
+            if bambu is not None:
+                serial = str(bambu.data.get("serial") or "")
+            roots = [self.hass.data.get("bambu_lab_file_cache_root"), self.hass.config.path("www", "media", "ha-bambulab")]
+            if local := self.hass.config.media_dirs.get("local"):
+                roots.append(os.path.join(local, "ha-bambulab"))
+            roots.append(self.hass.config.path("media", "ha-bambulab"))
+            found = await self.hass.async_add_executor_job(self._find_plan, plan["bad"], plan["file"], job, roots, serial, self.gcode_dir)
+            if found and self._plan is plan:
+                plan.update(found, found=True)
+                self._check_soon()
+        except Exception:  # noqa: BLE001
+            _LOGGER.exception("Could not read the planned pauses")
+        finally:
+            self._plan_busy = False
+
+    def _find_plan(
+        self, bad: dict[str, float], used: tuple[str, float] | None, job: dict, roots: list, serial: str, folder: str
+    ) -> dict[str, Any] | None:
+        """The first readable file of this print: ha-bambulab's cache, then the own folder (executor).
+
+        `bad` keeps the files that could not be read, by mtime, so they are not read again until they change.
+        `used` is the (path, mtime) of the file in use: when it comes up again there is nothing better (None)."""
+        task, gcode = job.get("name") or "", job.get("gcode") or ""
+        started, now = float(job.get("started") or 0), time.time()
+
+        def read(path: str, mtime: float) -> dict[str, Any] | None:
+            if bad.get(path) == mtime:
+                return None
+            plan = logic.read_plan(path, (gcode, task, os.path.basename(path)))
+            if plan is None:
+                bad[path] = mtime
+            return plan
+
+        cache: dict[str, tuple[str, str, float]] = {}
+        if re.fullmatch(r"[A-Za-z0-9_-]+", serial):  # a plain name, never a path
+            for root in roots:
+                if not root:
+                    continue
+                for top, _dirs, names in os.walk(os.path.join(str(root), serial, "prints")):
+                    for name in names:
+                        if not name.lower().endswith(".3mf"):
+                            continue
+                        path = os.path.join(top, name)
+                        try:
+                            cache[os.path.realpath(path)] = (path, name, os.stat(path).st_mtime)
+                        except (OSError, ValueError):
+                            continue
+        mtimes = {path: mtime for path, _name, mtime in cache.values()}
+        for path, sure in logic.plan_files(list(cache.values()), task, gcode, started, now):
+            if (path, mtimes[path]) == used:
+                return None
+            if plan := read(path, mtimes[path]):
+                return {**plan, "sure": sure and plan["sure"], "src": "cache", "file": (path, mtimes[path])}
+        # with a working cache, give the download of this print's file time before taking one of the folder
+        if not folder or (cache and now - started < PLAN_GRACE):
+            return None
+        files = dict(self._scan_3mf(folder))
+        left = list(files)
+        for exact in (True, False):
+            for _ in range(5):
+                name = logic.match_3mf(left, task, gcode, exact_only=exact)
+                if not name:
+                    break
+                left.remove(name)
+                path = os.path.join(folder, name)
+                if (path, files[name]) == used:
+                    return None
+                if plan := read(path, files[name]):
+                    # changed after the start: sliced again meanwhile
+                    sure = exact and files[name] <= started + 60 and plan["sure"]
+                    return {**plan, "sure": sure, "src": "folder", "file": (path, files[name])}
+        return None
+
+    @callback
+    def _on_remaining(self, _event: Event) -> None:
+        self._check_soon()
+
+    def _check_soon(self) -> None:
+        """Announce a planned pause some minutes ahead, and take the notice back once the pause is past."""
+        try:
+            if not self.notify_on("pause_soon"):
+                return
+            job, plan = self.data["job"], self._plan
+            if job is None or job.get("gap") or not job.get("went") or plan is None or plan["job"] != (job.get("id") or job.get("started")):
+                return
+            status = self._state(ROLE_STATUS)
+            if not plan["stops"] or not _usable(status) or status.state.lower() != "running":
+                return
+            left = round((self._remaining_hours() or 0) * 60)
+            shown = self._state(ROLE_PROGRESS)
+            progress = logic.num(shown.state) if _usable(shown) else None
+            if left <= 0 or progress is None:
+                return
+            scale = logic.plan_scale(plan["marks"], progress, left, strict=not plan["sure"])
+            if scale is None:
+                return
+            soon = job.get("soon") or {"told": [], "open": None}
+            if soon["open"] is not None and left < soon["open"] * scale and self._drop_soon(job):
+                self._save_own()
+            ahead = logic.next_stop(plan["stops"], left, scale)
+            minutes = int(self.options.get(CONF_PAUSE_SOON) or DEFAULT_PAUSE_SOON)
+            if ahead is None or ahead[2] > minutes or ahead[0] in soon["told"]:
+                return
+            remaining, layer, wait = ahead
+            lang = self.language
+            values = {
+                "job": job.get("name") or "?",
+                "printer": self.printer_name,
+                "time": str(wait),
+                "layer": str(layer) if layer else "",
+                "progress": f"{progress:.0f}",
+            }
+            body = text(lang, "soon_body", **values)
+            if layer:
+                body += "\n" + text(lang, "soon_layer", layer=values["layer"])
+            self._notify(
+                f"pause_soon_{self.entry.entry_id}",
+                *self._custom("pause_soon", values, text(lang, "soon_title"), body),
+                tag=True,
+                actions=[self._open_action()],
+            )
+            soon["told"].append(remaining)  # in the job, so a restart does not tell it again
+            soon["open"] = remaining
+            job["soon"] = soon
+            self._save_own()
+        except Exception:  # noqa: BLE001 - a notice must never break the job
+            _LOGGER.exception("Could not check the planned pauses")
+
+    def _drop_soon(self, job: dict) -> bool:
+        """Take back the advance notice of a pause, if one is out."""
+        soon = job.get("soon")
+        if not soon or soon.get("open") is None:
+            return False
+        self._dismiss(f"pause_soon_{self.entry.entry_id}")
+        soon["open"] = None
+        return True
 
     def _wait_failed(self, job: dict, record: dict | None) -> None:
         """Keep what the notice of a failed print needs; `record` holds back its "print finished"."""

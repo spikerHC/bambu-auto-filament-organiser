@@ -3244,7 +3244,7 @@ async def test_old_options_get_the_new_types(hass: HomeAssistant, bambu) -> None
     assert entry.runtime_data.notify_on("paused_x") and entry.runtime_data.notify_on("error_x")
     result = await hass.config_entries.options.async_init(entry.entry_id)
     key = next(k for k in result["data_schema"].schema if k == "notify_kinds")
-    assert key.default() == ["low", "paused", "error"]
+    assert key.default() == ["low", "pause_soon", "paused", "error"]
     # saved now, a type the user removed stays off
     result = await hass.config_entries.options.async_configure(result["flow_id"], {"notify_kinds": ["low"]})
     await hass.async_block_till_done()
