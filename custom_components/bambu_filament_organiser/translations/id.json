@@ -76,9 +76,9 @@
         },
         "data_description": {
           "low_threshold": "Total gram satu warna (semua spool dengan bahan, warna, dan permukaan yang sama) saat Anda mendapat peringatan.",
-          "notify_targets": "Tujuan notifikasi: aplikasi Home Assistant di ponsel Anda, mis. mobile_app_iphone, atau entitas notifikasi seperti obrolan Telegram. Entitas notifikasi menerima teks biasa tanpa tombol.",
+          "notify_targets": "Tujuan notifikasi: aplikasi Home Assistant di ponsel Anda, mis. mobile_app_iphone, atau entitas notifikasi seperti obrolan Telegram. Entitas notifikasi tidak menerima tombol. Aplikasi dan obrolan Telegram juga menerima gambar model saat cetakan dimulai atau selesai.",
           "persistent_notification": "Tampilkan peringatan di daftar notifikasi Home Assistant.",
-          "notify_kinds": "Pilih notifikasi yang Anda inginkan. Cetak selesai nonaktif sampai Anda menyalakannya.",
+          "notify_kinds": "Pilih notifikasi yang Anda inginkan. Cetak dimulai dan Cetak selesai nonaktif sampai Anda menyalakannya.",
           "auto_assign": "Saat AMS melaporkan filamen yang jelas cocok dengan satu spool di stok, spool itu otomatis dimasukkan ke slot.",
           "count_failed": "Kurangkan bagian filamen yang tercetak sebelum cetakan berhenti, berdasarkan progres. Gramnya perkiraan; timbang spool untuk nilai pasti.",
           "check_before_print": "Saat cetakan dimulai dan sebuah spool memiliki filamen lebih sedikit dari yang dibutuhkan, Anda langsung mendapat notifikasi.",
@@ -103,6 +103,7 @@
             "data": {
               "low": "Filamen hampir habis",
               "not_enough": "Filamen tidak cukup untuk cetakan",
+              "print_started": "Cetak dimulai",
               "print_done": "Cetak selesai",
               "paused": "Cetak dijeda",
               "error": "Kesalahan printer atau cetak gagal",
@@ -122,6 +123,8 @@
             "name": "Teks notifikasi Anda sendiri",
             "description": "Biarkan kolom kosong untuk memakai teks standar. Nilai dalam kurung kurawal diganti saat notifikasi dikirim. Tombol di ponsel tetap sama.",
             "data": {
+              "print_started_title": "Cetak dimulai: judul",
+              "print_started_text": "Cetak dimulai: teks",
               "print_done_title": "Cetak selesai: judul",
               "print_done_text": "Cetak selesai: teks",
               "low_title": "Filamen hampir habis: judul",
@@ -132,6 +135,7 @@
               "error_text": "Kesalahan printer: teks"
             },
             "data_description": {
+              "print_started_text": "Nilai yang dapat digunakan: {print_started_values}",
               "print_done_text": "Nilai yang dapat digunakan: {print_done_values}. Cetakan yang dihentikan tetap memakai teks standar.",
               "low_text": "Nilai yang dapat digunakan: {low_values}",
               "paused_text": "Nilai yang dapat digunakan: {paused_values}",
@@ -172,6 +176,7 @@
       "options": {
         "low": "Filamen hampir habis",
         "not_enough": "Filamen tidak cukup untuk cetakan",
+        "print_started": "Cetak dimulai",
         "print_done": "Cetak selesai",
         "paused": "Cetak dijeda",
         "error": "Kesalahan printer atau cetak gagal",

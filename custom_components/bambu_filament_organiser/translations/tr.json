@@ -76,9 +76,9 @@
         },
         "data_description": {
           "low_threshold": "Bir rengin (aynı malzeme, renk ve yüzeydeki tüm makaralar) uyarı aldığınız toplam gram miktarı.",
-          "notify_targets": "Bildirimlerin gideceği yer: telefonunuzdaki Home Assistant uygulaması, ör. mobile_app_iphone, veya Telegram sohbeti gibi bir bildirim varlığı. Bildirim varlıkları düğmesiz düz metin alır.",
+          "notify_targets": "Bildirimlerin gideceği yer: telefonunuzdaki Home Assistant uygulaması, ör. mobile_app_iphone, veya Telegram sohbeti gibi bir bildirim varlığı. Bildirim varlıkları düğme almaz. Uygulama ve Telegram sohbeti, bir baskı başladığında veya bittiğinde modelin resmini de alır.",
           "persistent_notification": "Uyarıları Home Assistant bildirim listesinde göster.",
-          "notify_kinds": "İstediğiniz bildirimleri seçin. Baskı bitti siz açana kadar kapalıdır.",
+          "notify_kinds": "İstediğiniz bildirimleri seçin. Baskı başladı ve Baskı bitti siz açana kadar kapalıdır.",
           "auto_assign": "AMS, stoktaki bir makarayla açıkça eşleşen bir filament bildirdiğinde o makarayı kendiliğinden yuvaya koy.",
           "count_failed": "Baskı durmadan önce basılan filament kısmını baskı ilerlemesine göre düş. Gramlar tahminidir; kesin değer için makarayı tartın.",
           "check_before_print": "Bir baskı başladığında bir makarada baskının gerektirdiğinden az filament varsa hemen bildirim alırsınız.",
@@ -103,6 +103,7 @@
             "data": {
               "low": "Filament azalıyor",
               "not_enough": "Baskı için yeterli filament yok",
+              "print_started": "Baskı başladı",
               "print_done": "Baskı bitti",
               "paused": "Baskı duraklatıldı",
               "error": "Yazıcı hatası veya başarısız baskı",
@@ -122,6 +123,8 @@
             "name": "Kendi bildirim metinleriniz",
             "description": "Standart metni korumak için alanı boş bırakın. Süslü parantez içindeki değerler bildirim gönderilirken değiştirilir. Telefondaki düğmeler aynı kalır.",
             "data": {
+              "print_started_title": "Baskı başladı: başlık",
+              "print_started_text": "Baskı başladı: metin",
               "print_done_title": "Baskı bitti: başlık",
               "print_done_text": "Baskı bitti: metin",
               "low_title": "Filament azalıyor: başlık",
@@ -132,6 +135,7 @@
               "error_text": "Yazıcı hatası: metin"
             },
             "data_description": {
+              "print_started_text": "Kullanabileceğiniz değerler: {print_started_values}",
               "print_done_text": "Kullanabileceğiniz değerler: {print_done_values}. Durdurulan bir baskıda standart metin kullanılır.",
               "low_text": "Kullanabileceğiniz değerler: {low_values}",
               "paused_text": "Kullanabileceğiniz değerler: {paused_values}",
@@ -172,6 +176,7 @@
       "options": {
         "low": "Filament azalıyor",
         "not_enough": "Baskı için yeterli filament yok",
+        "print_started": "Baskı başladı",
         "print_done": "Baskı bitti",
         "paused": "Baskı duraklatıldı",
         "error": "Yazıcı hatası veya başarısız baskı",

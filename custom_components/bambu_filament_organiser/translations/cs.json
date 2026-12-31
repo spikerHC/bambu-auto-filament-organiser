@@ -76,9 +76,9 @@
         },
         "data_description": {
           "low_threshold": "Součet gramů jedné barvy (všechny cívky stejného materiálu, barvy a povrchu), při kterém přijde upozornění.",
-          "notify_targets": "Kam chodí upozornění: do aplikace Home Assistant v telefonu, např. mobile_app_iphone, nebo do notify entity, třeba chatu v Telegramu. Notify entity dostávají prostý text bez tlačítek.",
+          "notify_targets": "Kam chodí upozornění: do aplikace Home Assistant v telefonu, např. mobile_app_iphone, nebo do notify entity, třeba chatu v Telegramu. Notify entity nedostávají tlačítka. Aplikace a chat v Telegramu dostanou i obrázek modelu, když tisk začne nebo skončí.",
           "persistent_notification": "Zobrazit upozornění v seznamu oznámení Home Assistant.",
-          "notify_kinds": "Vyberte notifikace, které chcete dostávat. Dokončený tisk je vypnutý, dokud ho nezapnete.",
+          "notify_kinds": "Vyberte notifikace, které chcete dostávat. Tisk zahájen a Tisk dokončen jsou vypnuté, dokud je nezapnete.",
           "auto_assign": "Když AMS hlásí filament, který jasně odpovídá jedné cívce ze skladu, vloží ji do slotu sám.",
           "count_failed": "Odečte tu část filamentu, která se vytiskla před zastavením, podle průběhu tisku. Gramy jsou odhad; přesnou hodnotu zjistíte zvážením cívky.",
           "check_before_print": "Když začne tisk a na cívce je méně filamentu, než tisk potřebuje, hned přijde upozornění.",
@@ -103,6 +103,7 @@
             "data": {
               "low": "Filament dochází",
               "not_enough": "Na tisk nebude dost filamentu",
+              "print_started": "Tisk zahájen",
               "print_done": "Tisk dokončen",
               "paused": "Tisk pozastaven",
               "error": "Chyba tiskárny nebo selhaný tisk",
@@ -122,6 +123,8 @@
             "name": "Vlastní texty notifikací",
             "description": "Prázdné pole ponechá standardní text. Hodnoty ve složených závorkách se nahradí při odeslání notifikace. Tlačítka v telefonu zůstávají stejná.",
             "data": {
+              "print_started_title": "Tisk zahájen: nadpis",
+              "print_started_text": "Tisk zahájen: text",
               "print_done_title": "Tisk dokončen: nadpis",
               "print_done_text": "Tisk dokončen: text",
               "low_title": "Filament dochází: nadpis",
@@ -132,6 +135,7 @@
               "error_text": "Chyba tiskárny: text"
             },
             "data_description": {
+              "print_started_text": "Hodnoty, které můžete použít: {print_started_values}",
               "print_done_text": "Hodnoty, které můžete použít: {print_done_values}. Zastavený tisk si ponechá standardní text.",
               "low_text": "Hodnoty, které můžete použít: {low_values}",
               "paused_text": "Hodnoty, které můžete použít: {paused_values}",
@@ -172,6 +176,7 @@
       "options": {
         "low": "Filament dochází",
         "not_enough": "Na tisk nebude dost filamentu",
+        "print_started": "Tisk zahájen",
         "print_done": "Tisk dokončen",
         "paused": "Tisk pozastaven",
         "error": "Chyba tiskárny nebo selhaný tisk",

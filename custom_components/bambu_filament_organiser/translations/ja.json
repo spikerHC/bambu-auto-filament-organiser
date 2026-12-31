@@ -76,9 +76,9 @@
         },
         "data_description": {
           "low_threshold": "1 色（素材・色・仕上げが同じすべてのスプール）の合計グラム数がこの値になると警告します。",
-          "notify_targets": "通知の送り先：スマホの Home Assistant アプリ（例：mobile_app_iphone）、または Telegram のチャットなどの notify エンティティ。notify エンティティにはボタンのないプレーンテキストが届きます。",
+          "notify_targets": "通知の送り先：スマホの Home Assistant アプリ（例：mobile_app_iphone）、または Telegram のチャットなどの notify エンティティ。notify エンティティにはボタンが付きません。印刷の開始時と完了時には、アプリと Telegram のチャットにモデルの画像も届きます。",
           "persistent_notification": "Home Assistant の通知一覧に警告を表示します。",
-          "notify_kinds": "受け取りたい通知を選んでください。「印刷完了」はオンにするまでオフです。",
+          "notify_kinds": "受け取りたい通知を選んでください。「印刷開始」と「印刷完了」はオンにするまでオフです。",
           "auto_assign": "AMS が報告したフィラメントが在庫のスプール 1 つと明確に一致する場合、そのスプールを自動でスロットに割り当てます。",
           "count_failed": "停止までに印刷された分のフィラメントを印刷の進捗に応じて差し引きます。グラムは推定値です。正確な値はスプールを計量してください。",
           "check_before_print": "印刷開始時に、スプールのフィラメントが印刷に必要な量より少ない場合、すぐに通知します。",
@@ -103,6 +103,7 @@
             "data": {
               "low": "フィラメント残量わずか",
               "not_enough": "印刷にフィラメントが足りない",
+              "print_started": "印刷開始",
               "print_done": "印刷完了",
               "paused": "印刷一時停止",
               "error": "プリンターエラーまたは印刷失敗",
@@ -122,6 +123,8 @@
             "name": "独自の通知テキスト",
             "description": "欄を空にすると標準のテキストが使われます。波かっこ内の値は通知の送信時に置き換えられます。スマートフォンのボタンは変わりません。",
             "data": {
+              "print_started_title": "印刷開始：タイトル",
+              "print_started_text": "印刷開始：本文",
               "print_done_title": "印刷完了：タイトル",
               "print_done_text": "印刷完了：本文",
               "low_title": "フィラメント残量わずか：タイトル",
@@ -132,6 +135,7 @@
               "error_text": "プリンターエラー：本文"
             },
             "data_description": {
+              "print_started_text": "使える値：{print_started_values}",
               "print_done_text": "使える値：{print_done_values}。停止した印刷には標準のテキストが使われます。",
               "low_text": "使える値：{low_values}",
               "paused_text": "使える値：{paused_values}",
@@ -172,6 +176,7 @@
       "options": {
         "low": "フィラメント残量わずか",
         "not_enough": "印刷にフィラメントが足りない",
+        "print_started": "印刷開始",
         "print_done": "印刷完了",
         "paused": "印刷一時停止",
         "error": "プリンターエラーまたは印刷失敗",

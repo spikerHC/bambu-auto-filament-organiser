@@ -76,9 +76,9 @@
         },
         "data_description": {
           "low_threshold": "Gesamtgramm einer Farbe (alle Spulen mit gleichem Material, Farbe und Oberfläche), ab der gewarnt wird.",
-          "notify_targets": "Wohin die Benachrichtigungen gehen: an die Home-Assistant-App auf dem Handy, z. B. mobile_app_iphone, oder an eine Notify-Entität wie einen Telegram-Chat. Notify-Entitäten erhalten reinen Text ohne Schaltflächen.",
+          "notify_targets": "Wohin die Benachrichtigungen gehen: an die Home-Assistant-App auf dem Handy, z. B. mobile_app_iphone, oder an eine Notify-Entität wie einen Telegram-Chat. Notify-Entitäten erhalten keine Schaltflächen. Die App und ein Telegram-Chat erhalten beim Start und Ende eines Drucks auch das Bild des Modells.",
           "persistent_notification": "Warnungen in der Benachrichtigungsliste von Home Assistant anzeigen.",
-          "notify_kinds": "Wählen Sie die Benachrichtigungen, die Sie möchten. Druck fertig ist aus, bis Sie es einschalten.",
+          "notify_kinds": "Wählen Sie die Benachrichtigungen, die Sie möchten. Druck gestartet und Druck fertig sind aus, bis Sie sie einschalten.",
           "auto_assign": "Wenn das AMS ein Filament meldet, das eindeutig zu einer Spule im Lager passt, wird diese Spule selbst in den Slot gesetzt.",
           "count_failed": "Zieht den Teil des Filaments ab, der vor dem Abbruch gedruckt wurde, nach dem Druckfortschritt. Die Gramm sind eine Schätzung; für einen genauen Wert die Spule wiegen.",
           "check_before_print": "Startet ein Druck und hat eine Spule weniger Filament, als der Druck braucht, kommt sofort eine Benachrichtigung.",
@@ -103,6 +103,7 @@
             "data": {
               "low": "Filament wird knapp",
               "not_enough": "Nicht genug Filament für einen Druck",
+              "print_started": "Druck gestartet",
               "print_done": "Druck fertig",
               "paused": "Druck pausiert",
               "error": "Druckerfehler oder fehlgeschlagener Druck",
@@ -122,6 +123,8 @@
             "name": "Eigene Benachrichtigungstexte",
             "description": "Lassen Sie ein Feld leer, um den Standardtext zu behalten. Werte in geschweiften Klammern werden beim Senden der Benachrichtigung ersetzt. Die Schaltflächen auf dem Telefon bleiben gleich.",
             "data": {
+              "print_started_title": "Druck gestartet: Titel",
+              "print_started_text": "Druck gestartet: Text",
               "print_done_title": "Druck fertig: Titel",
               "print_done_text": "Druck fertig: Text",
               "low_title": "Filament wird knapp: Titel",
@@ -132,6 +135,7 @@
               "error_text": "Druckerfehler: Text"
             },
             "data_description": {
+              "print_started_text": "Verfügbare Werte: {print_started_values}",
               "print_done_text": "Verfügbare Werte: {print_done_values}. Ein abgebrochener Druck behält den Standardtext.",
               "low_text": "Verfügbare Werte: {low_values}",
               "paused_text": "Verfügbare Werte: {paused_values}",
@@ -172,6 +176,7 @@
       "options": {
         "low": "Filament wird knapp",
         "not_enough": "Nicht genug Filament für einen Druck",
+        "print_started": "Druck gestartet",
         "print_done": "Druck fertig",
         "paused": "Druck pausiert",
         "error": "Druckerfehler oder fehlgeschlagener Druck",

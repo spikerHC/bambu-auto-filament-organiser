@@ -76,9 +76,9 @@
         },
         "data_description": {
           "low_threshold": "某一顏色（相同材料、顏色與表面的所有料盤）的總克數低於此值時發出提醒。",
-          "notify_targets": "通知的傳送目標：手機上的 Home Assistant App（例如 mobile_app_iphone），或通知實體（如 Telegram 聊天）。通知實體只會收到不含按鈕的純文字。",
+          "notify_targets": "通知的傳送目標：手機上的 Home Assistant App（例如 mobile_app_iphone），或通知實體（如 Telegram 聊天）。通知實體不會收到按鈕。列印開始或完成時，App 和 Telegram 聊天還會收到模型圖片。",
           "persistent_notification": "在 Home Assistant 通知清單中顯示警告。",
-          "notify_kinds": "選擇需要的通知。「列印完成」預設關閉，需手動開啟。",
+          "notify_kinds": "選擇需要的通知。「列印開始」和「列印完成」預設關閉，需手動開啟。",
           "auto_assign": "當 AMS 回報的線材明確符合庫存中的某一個料盤時，自動將該料盤放入槽位。",
           "count_failed": "依列印進度扣除列印停止前已列印的線材。克數為估計值，若需準確值請秤重料盤。",
           "check_before_print": "列印開始時，若料盤上的線材少於列印所需，會立即收到通知。",
@@ -103,6 +103,7 @@
             "data": {
               "low": "線材即將用完",
               "not_enough": "線材不足以完成列印",
+              "print_started": "列印開始",
               "print_done": "列印完成",
               "paused": "列印已暫停",
               "error": "印表機錯誤或列印失敗",
@@ -122,6 +123,8 @@
             "name": "自訂通知文字",
             "description": "欄位留空則保留標準文字。大括號中的值會在傳送通知時替換。手機上的按鈕維持不變。",
             "data": {
+              "print_started_title": "列印開始：標題",
+              "print_started_text": "列印開始：內容",
               "print_done_title": "列印完成：標題",
               "print_done_text": "列印完成：內容",
               "low_title": "線材即將用完：標題",
@@ -132,6 +135,7 @@
               "error_text": "印表機錯誤：內容"
             },
             "data_description": {
+              "print_started_text": "可使用的值：{print_started_values}",
               "print_done_text": "可使用的值：{print_done_values}。已停止的列印仍使用標準文字。",
               "low_text": "可使用的值：{low_values}",
               "paused_text": "可使用的值：{paused_values}",
@@ -172,6 +176,7 @@
       "options": {
         "low": "線材即將用完",
         "not_enough": "線材不足以完成列印",
+        "print_started": "列印開始",
         "print_done": "列印完成",
         "paused": "列印已暫停",
         "error": "印表機錯誤或列印失敗",

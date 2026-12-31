@@ -117,6 +117,7 @@ Copy `custom_components/bambu_filament_organiser` from the [latest release](http
 - **Shopping list** in the *Filament* panel: colours running low by themselves, your own items, what is ordered, and an estimate of the price. See [The Filament panel](#the-filament-panel).
 - **Filament ratings.** Your own stars and notes per filament, on the shelf and on the shopping list. See [Filament ratings](#filament-ratings).
 - **Notifications your way.** In the options, choose which notifications you get (running low, not enough filament for a print, spool empty, spool in the AMS, drying, humidity, new spools in the Filament Manager …) and, under *Notification targets per type*, send any type to its own notify actions or notify entities (another phone, a Telegram bot chat …); a type left empty goes to the mobile notifications. The optional *Print finished* notification (off by default) tells you the grams, the time, how much each spool used and has left, and the cost. The not enough filament warning also shows the expected cost of the print.
+- **Print started** (optional). A notification when a print starts, with the grams per spool and the estimated time. *Print started* and *Print finished* carry a picture of the model in the Home Assistant app and in Telegram.
 - **Print paused or printer error.** A phone notification when a print stays paused (with the reason), when the printer reports an error or when a print fails. And you can write your own titles and texts for some notifications. See [Notifications](#notifications).
 - **Export and import.** Save the whole inventory as a CSV file, or fill it from a CSV file (Excel, LibreOffice, Google Sheets). Spools whose code is already in stock are updated.
 
@@ -396,24 +397,28 @@ If you correct the brand, type or colour name of the only spool of a filament, i
 
 ## Notifications
 
-Notifications go to the Home Assistant notification list (*Notifications in Home Assistant*) and to the targets under *Mobile notifications*. A target is a notify action (`notify.mobile_app_…` and others) or a notify entity (a Telegram bot chat, or another integration that creates one). Entities get plain text, without buttons. In the options you choose:
+Notifications go to the Home Assistant notification list (*Notifications in Home Assistant*) and to the targets under *Mobile notifications*. A target is a notify action (`notify.mobile_app_…` and others) or a notify entity (a Telegram bot chat, or another integration that creates one). Entities get no buttons. In the options you choose:
 
-- **Notifications to send**: each type on or off. Running low, Not enough filament for a print, Spool is empty, Filament use not assigned, Spool in the AMS (unknown or assigned automatically), Print paused, Printer error or failed print, Time to dry filament, Humidity is high, New spools in the Filament Manager, Maintenance is due, Stock check, and **Print finished** and **Monthly summary**, which are off until you turn them on.
+- **Notifications to send**: each type on or off. Running low, Not enough filament for a print, Spool is empty, Filament use not assigned, Spool in the AMS (unknown or assigned automatically), Print paused, Printer error or failed print, Time to dry filament, Humidity is high, New spools in the Filament Manager, Maintenance is due, Stock check, and **Print started**, **Print finished** and **Monthly summary**, which are off until you turn them on.
 - **Notification targets per type** (a folded section): pick notify actions or entities for a type to send it somewhere else, for example low stock to the whole family or *Print finished* to a Telegram chat. A type left empty uses *Mobile notifications*.
 
 What they tell you:
 
 - **Not enough filament**: the print, every short slot with its spool, the grams on the spool, the grams the print needs and how much is missing, and the expected cost of the print. When another spool of the same material and colour has enough, the warning names it and says where it is; the card shows it under the short slot, and a click opens that spool. The warning is taken back when it no longer holds.
+- **Print started** (off by default): which print, on which printer, the grams per spool and the estimated time. It comes once the print really runs, up to a minute later.
 - **Print finished** (or *Print stopped*): the print, its grams and time, how much each spool used and has left, and the cost (filament and energy).
 - **Running low**: the colour, its code, the grams left in stock and your limit.
 - **Print paused**: the print, the printer, how far it got and, when the printer says it, why it paused. It comes when the pause lasts 10 seconds or more, once, and is taken back when the print goes on.
 - **Printer error or failed print**: the error the printer reports during a print, or that the print failed. A print you stop yourself is no error. When a print fails and *Print finished* is on too, a phone that got the error notification does not get a second one. Both need the print status of ha-bambulab; the reason and the error text also need its *Stage* and *Print error* entities (not disabled).
 - **Monthly summary** (on the 1st at 9:00): last month's prints, grams, costs (filament and energy), success rate, failed and cancelled prints and the waste.
 
-**Your own texts** (a folded section in the options): your own title and text for *Print finished*, *Running low*, *Print paused* and *Printer error*. A field left empty keeps the standard text. Values in curly brackets are replaced when the notification is sent:
+**Picture of the model.** *Print started* and *Print finished* (also *Print stopped*) come with a picture of the model in the Home Assistant app and in a Telegram chat (a notify entity of the Telegram bot integration). Other targets get text. The phone has to reach Home Assistant to load the picture (for example through Nabu Casa or a VPN), otherwise only the text comes. For Telegram a temporary copy of the picture is written to the media folder and deleted after sending.
+
+**Your own texts** (a folded section in the options): your own title and text for *Print started*, *Print finished*, *Running low*, *Print paused* and *Printer error*. A field left empty keeps the standard text. Values in curly brackets are replaced when the notification is sent:
 
 | Notification | Values |
 |---|---|
+| Print started | `{job}` `{printer}` `{grams}` `{time}` `{spools}` |
 | Print finished | `{job}` `{printer}` `{grams}` `{time}` `{cost}` `{spools}` |
 | Running low | `{name}` `{code}` `{grams}` `{limit}` |
 | Print paused | `{job}` `{printer}` `{reason}` `{progress}` |

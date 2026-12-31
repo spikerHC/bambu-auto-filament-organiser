@@ -517,7 +517,8 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
 
 
 class PictureView(HomeAssistantView):
-    """The stored picture of a print; the card fetches it with the user's token."""
+    """The stored picture of a print; the card fetches it with the user's token. With `.jpg` as a JPEG, which is what
+    notifications link to (the running print has its id already)."""
 
     url = f"/api/{DOMAIN}/picture/{{entry_id}}/{{print_id}}"
     name = f"api:{DOMAIN}:picture"
@@ -525,13 +526,25 @@ class PictureView(HomeAssistantView):
 
     async def get(self, request: web.Request, entry_id: str, print_id: str) -> web.Response:
         hass = request.app[KEY_HASS]
+        as_jpeg = print_id.endswith(".jpg")
+        print_id = print_id.removesuffix(".jpg")
         target = pictures.path(hass, entry_id, print_id)  # None for anything but plain ids
-        if target is None or print_id == pictures.JOB or entry_id not in get_inventory(hass).managers:
+        mgr = get_inventory(hass).managers.get(entry_id)
+        if target is None or print_id == pictures.JOB or mgr is None:
             return web.Response(status=404)
-        data = await hass.async_add_executor_job(pictures.read, target)
+        job = mgr.data["job"]
+        running = job is not None and job.get("id") == print_id
+        data = None
+        if running and job.get("pic"):
+            data = await hass.async_add_executor_job(pictures.read, pictures.path(hass, entry_id, pictures.JOB))
+        if data is None:  # also a print that just ended: job.webp has its final name by now
+            data = await hass.async_add_executor_job(pictures.read, target)
+        if data is not None and as_jpeg:
+            data = await hass.async_add_executor_job(pictures.jpeg, data)
         if data is None:
             return web.Response(status=404)
-        return web.Response(body=data, content_type="image/webp", headers={"Cache-Control": "private, max-age=31536000"})
+        cache = "private, max-age=86400" if as_jpeg else "no-cache" if running else "private, max-age=31536000"
+        return web.Response(body=data, content_type="image/jpeg" if as_jpeg else "image/webp", headers={"Cache-Control": cache})
 
 
 @websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/prints", vol.Optional("printer"): cv.string})

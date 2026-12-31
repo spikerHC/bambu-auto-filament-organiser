@@ -76,9 +76,9 @@
         },
         "data_description": {
           "low_threshold": "Bendras vienos spalvos gramų kiekis (visos tos pačios medžiagos, spalvos ir paviršiaus ritės), kuriam esant gaunate įspėjimą.",
-          "notify_targets": "Kur siunčiami pranešimai: į Home Assistant programėlę jūsų telefone, pvz., mobile_app_iphone, arba į pranešimų objektą, pavyzdžiui, „Telegram“ pokalbį. Pranešimų objektai gauna paprastą tekstą be mygtukų.",
+          "notify_targets": "Kur siunčiami pranešimai: į Home Assistant programėlę jūsų telefone, pvz., mobile_app_iphone, arba į pranešimų objektą, pavyzdžiui, „Telegram“ pokalbį. Pranešimų objektai negauna mygtukų. Programėlė ir „Telegram“ pokalbis taip pat gauna modelio paveikslėlį, kai spausdinimas prasideda ar baigiasi.",
           "persistent_notification": "Rodyti įspėjimus Home Assistant pranešimų sąraše.",
-          "notify_kinds": "Pasirinkite norimus pranešimus. „Spausdinimas baigtas“ išjungtas, kol jo neįjungsite.",
+          "notify_kinds": "Pasirinkite norimus pranešimus. „Spausdinimas pradėtas“ ir „Spausdinimas baigtas“ išjungti, kol jų neįjungsite.",
           "auto_assign": "Kai AMS praneša apie giją, kuri aiškiai atitinka vieną atsargose esančią ritę, ta ritė pati įdedama į lizdą.",
           "count_failed": "Atimti gijos dalį, atspausdintą prieš sustojant spausdinimui, pagal eigą. Gramai yra įvertis; tiksliai vertei pasverkite ritę.",
           "check_before_print": "Kai prasideda spausdinimas, o ritėje yra mažiau gijos, nei reikia, iškart gaunate pranešimą.",
@@ -103,6 +103,7 @@
             "data": {
               "low": "Gija baigiasi",
               "not_enough": "Nepakanka gijos spaudiniui",
+              "print_started": "Spausdinimas pradėtas",
               "print_done": "Spausdinimas baigtas",
               "paused": "Spausdinimas pristabdytas",
               "error": "Spausdintuvo klaida arba nepavykęs spausdinimas",
@@ -122,6 +123,8 @@
             "name": "Savi pranešimų tekstai",
             "description": "Palikite lauką tuščią, kad liktų standartinis tekstas. Reikšmės riestiniuose skliaustuose pakeičiamos siunčiant pranešimą. Mygtukai telefone lieka tie patys.",
             "data": {
+              "print_started_title": "Spausdinimas pradėtas: antraštė",
+              "print_started_text": "Spausdinimas pradėtas: tekstas",
               "print_done_title": "Spausdinimas baigtas: antraštė",
               "print_done_text": "Spausdinimas baigtas: tekstas",
               "low_title": "Gija baigiasi: antraštė",
@@ -132,6 +135,7 @@
               "error_text": "Spausdintuvo klaida: tekstas"
             },
             "data_description": {
+              "print_started_text": "Galimos naudoti reikšmės: {print_started_values}",
               "print_done_text": "Galimos naudoti reikšmės: {print_done_values}. Sustabdytam spausdinimui lieka standartinis tekstas.",
               "low_text": "Galimos naudoti reikšmės: {low_values}",
               "paused_text": "Galimos naudoti reikšmės: {paused_values}",
@@ -172,6 +176,7 @@
       "options": {
         "low": "Gija baigiasi",
         "not_enough": "Nepakanka gijos spaudiniui",
+        "print_started": "Spausdinimas pradėtas",
         "print_done": "Spausdinimas baigtas",
         "paused": "Spausdinimas pristabdytas",
         "error": "Spausdintuvo klaida arba nepavykęs spausdinimas",

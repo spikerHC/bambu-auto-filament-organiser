@@ -76,9 +76,9 @@
         },
         "data_description": {
           "low_threshold": "同一颜色（材料、颜色和表面相同的所有料盘）的总克数降到此值时发出提醒。",
-          "notify_targets": "通知的发送目标：手机上的 Home Assistant 应用（例如 mobile_app_iphone），或 notify 实体（如 Telegram 聊天）。notify 实体只收到不带按钮的纯文本。",
+          "notify_targets": "通知的发送目标：手机上的 Home Assistant 应用（例如 mobile_app_iphone），或 notify 实体（如 Telegram 聊天）。notify 实体收不到按钮。打印开始或完成时，应用和 Telegram 聊天还会收到模型图片。",
           "persistent_notification": "在 Home Assistant 通知列表中显示提醒。",
-          "notify_kinds": "选择你需要的通知。“打印完成”默认关闭，需要手动开启。",
+          "notify_kinds": "选择你需要的通知。“打印开始”和“打印完成”默认关闭，需要手动开启。",
           "auto_assign": "当 AMS 报告的耗材与库存中的某个料盘明确匹配时，自动将该料盘放入槽位。",
           "count_failed": "按打印进度扣除停止前已打印的耗材。克数为估算值；如需准确数值，请称量料盘。",
           "check_before_print": "打印开始时，如果某个料盘的耗材少于打印所需，会立即收到通知。",
@@ -103,6 +103,7 @@
             "data": {
               "low": "耗材即将用完",
               "not_enough": "打印所需耗材不足",
+              "print_started": "打印开始",
               "print_done": "打印完成",
               "paused": "打印已暂停",
               "error": "打印机错误或打印失败",
@@ -122,6 +123,8 @@
             "name": "自定义通知文本",
             "description": "字段留空则保留标准文本。花括号中的值会在发送通知时替换。手机上的按钮保持不变。",
             "data": {
+              "print_started_title": "打印开始：标题",
+              "print_started_text": "打印开始：内容",
               "print_done_title": "打印完成：标题",
               "print_done_text": "打印完成：内容",
               "low_title": "耗材即将用完：标题",
@@ -132,6 +135,7 @@
               "error_text": "打印机错误：内容"
             },
             "data_description": {
+              "print_started_text": "可使用的值：{print_started_values}",
               "print_done_text": "可使用的值：{print_done_values}。已停止的打印仍使用标准文本。",
               "low_text": "可使用的值：{low_values}",
               "paused_text": "可使用的值：{paused_values}",
@@ -172,6 +176,7 @@
       "options": {
         "low": "耗材即将用完",
         "not_enough": "打印所需耗材不足",
+        "print_started": "打印开始",
         "print_done": "打印完成",
         "paused": "打印已暂停",
         "error": "打印机错误或打印失败",

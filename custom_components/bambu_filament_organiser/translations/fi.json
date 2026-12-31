@@ -76,9 +76,9 @@
         },
         "data_description": {
           "low_threshold": "Yhden värin grammat yhteensä (kaikki kelat, joilla on sama materiaali, väri ja pinta), joiden kohdalla saat varoituksen.",
-          "notify_targets": "Minne ilmoitukset lähetetään: puhelimesi Home Assistant -sovellukseen, esim. mobile_app_iphone, tai notify-entiteettiin, kuten Telegram-keskusteluun. Notify-entiteetit saavat pelkkää tekstiä ilman painikkeita.",
+          "notify_targets": "Minne ilmoitukset lähetetään: puhelimesi Home Assistant -sovellukseen, esim. mobile_app_iphone, tai notify-entiteettiin, kuten Telegram-keskusteluun. Notify-entiteetit eivät saa painikkeita. Sovellus ja Telegram-keskustelu saavat myös mallin kuvan, kun tulostus alkaa tai valmistuu.",
           "persistent_notification": "Näytä varoitukset Home Assistantin ilmoitusluettelossa.",
-          "notify_kinds": "Valitse haluamasi ilmoitukset. Tulostus valmis on pois päältä, kunnes otat sen käyttöön.",
+          "notify_kinds": "Valitse haluamasi ilmoitukset. Tulostus alkoi ja Tulostus valmis ovat pois päältä, kunnes otat ne käyttöön.",
           "auto_assign": "Kun AMS ilmoittaa filamentin, joka vastaa selvästi yhtä varaston kelaa, se kela asetetaan paikkaan itsestään.",
           "count_failed": "Vähentää sen osan filamentista, joka tulostettiin ennen tulostuksen pysähtymistä, tulostuksen edistymisen mukaan. Grammat ovat arvio; punnitse kela tarkkaa arvoa varten.",
           "check_before_print": "Kun tulostus alkaa ja kelalla on vähemmän filamenttia kuin tulostus tarvitsee, saat heti ilmoituksen.",
@@ -103,6 +103,7 @@
             "data": {
               "low": "Filamentti vähissä",
               "not_enough": "Filamentti ei riitä tulosteeseen",
+              "print_started": "Tulostus alkoi",
               "print_done": "Tulostus valmis",
               "paused": "Tulostus tauolla",
               "error": "Tulostimen virhe tai epäonnistunut tulostus",
@@ -122,6 +123,8 @@
             "name": "Omat ilmoitustekstit",
             "description": "Jätä kenttä tyhjäksi, niin vakioteksti säilyy. Aaltosulkeissa olevat arvot korvataan, kun ilmoitus lähetetään. Puhelimen painikkeet pysyvät samoina.",
             "data": {
+              "print_started_title": "Tulostus alkoi: otsikko",
+              "print_started_text": "Tulostus alkoi: teksti",
               "print_done_title": "Tulostus valmis: otsikko",
               "print_done_text": "Tulostus valmis: teksti",
               "low_title": "Filamentti vähissä: otsikko",
@@ -132,6 +135,7 @@
               "error_text": "Tulostimen virhe: teksti"
             },
             "data_description": {
+              "print_started_text": "Käytettävissä olevat arvot: {print_started_values}",
               "print_done_text": "Käytettävissä olevat arvot: {print_done_values}. Pysäytetty tulostus käyttää vakiotekstiä.",
               "low_text": "Käytettävissä olevat arvot: {low_values}",
               "paused_text": "Käytettävissä olevat arvot: {paused_values}",
@@ -172,6 +176,7 @@
       "options": {
         "low": "Filamentti vähissä",
         "not_enough": "Filamentti ei riitä tulosteeseen",
+        "print_started": "Tulostus alkoi",
         "print_done": "Tulostus valmis",
         "paused": "Tulostus tauolla",
         "error": "Tulostimen virhe tai epäonnistunut tulostus",

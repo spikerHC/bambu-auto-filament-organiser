@@ -76,9 +76,9 @@
         },
         "data_description": {
           "low_threshold": "Súčet gramov jednej farby (všetky cievky rovnakého materiálu, farby a povrchu), pri ktorom príde upozornenie.",
-          "notify_targets": "Kam chodia upozornenia: do aplikácie Home Assistant v telefóne, napr. mobile_app_iphone, alebo do notify entity, napríklad chatu v Telegrame. Notify entity dostávajú obyčajný text bez tlačidiel.",
+          "notify_targets": "Kam chodia upozornenia: do aplikácie Home Assistant v telefóne, napr. mobile_app_iphone, alebo do notify entity, napríklad chatu v Telegrame. Notify entity nedostávajú tlačidlá. Aplikácia a chat v Telegrame dostanú aj obrázok modelu, keď sa tlač začne alebo skončí.",
           "persistent_notification": "Zobraziť upozornenia v zozname oznámení Home Assistant.",
-          "notify_kinds": "Vyberte notifikácie, ktoré chcete dostávať. Skončená tlač je vypnutá, kým ju nezapnete.",
+          "notify_kinds": "Vyberte notifikácie, ktoré chcete dostávať. Tlač začala a Tlač skončila sú vypnuté, kým ich nezapnete.",
           "auto_assign": "Keď AMS hlási filament, ktorý jasne zodpovedá jednej cievke zo skladu, vloží ju do slotu sám.",
           "count_failed": "Odpočíta tú časť filamentu, ktorá sa vytlačila pred zastavením, podľa priebehu tlače. Gramy sú odhad; presnú hodnotu zistíte odvážením cievky.",
           "check_before_print": "Keď sa začne tlač a na cievke je menej filamentu, než tlač potrebuje, hneď príde upozornenie.",
@@ -103,6 +103,7 @@
             "data": {
               "low": "Filament dochádza",
               "not_enough": "Na tlač nebude dosť filamentu",
+              "print_started": "Tlač začala",
               "print_done": "Tlač skončila",
               "paused": "Tlač pozastavená",
               "error": "Chyba tlačiarne alebo zlyhaná tlač",
@@ -122,6 +123,8 @@
             "name": "Vlastné texty notifikácií",
             "description": "Prázdne pole ponechá štandardný text. Hodnoty v zložených zátvorkách sa nahradia pri odoslaní notifikácie. Tlačidlá v telefóne ostávajú rovnaké.",
             "data": {
+              "print_started_title": "Tlač začala: nadpis",
+              "print_started_text": "Tlač začala: text",
               "print_done_title": "Tlač skončila: nadpis",
               "print_done_text": "Tlač skončila: text",
               "low_title": "Filament dochádza: nadpis",
@@ -132,6 +135,7 @@
               "error_text": "Chyba tlačiarne: text"
             },
             "data_description": {
+              "print_started_text": "Hodnoty, ktoré môžete použiť: {print_started_values}",
               "print_done_text": "Hodnoty, ktoré môžete použiť: {print_done_values}. Zastavená tlač si ponechá štandardný text.",
               "low_text": "Hodnoty, ktoré môžete použiť: {low_values}",
               "paused_text": "Hodnoty, ktoré môžete použiť: {paused_values}",
@@ -172,6 +176,7 @@
       "options": {
         "low": "Filament dochádza",
         "not_enough": "Na tlač nebude dosť filamentu",
+        "print_started": "Tlač začala",
         "print_done": "Tlač skončila",
         "paused": "Tlač pozastavená",
         "error": "Chyba tlačiarne alebo zlyhaná tlač",

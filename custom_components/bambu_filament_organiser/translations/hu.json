@@ -76,9 +76,9 @@
         },
         "data_description": {
           "low_threshold": "Egy szín összes grammja (azonos anyagú, színű és felületű orsók együtt), amelynél figyelmeztetést kap.",
-          "notify_targets": "Hová mennek az értesítések: a telefonján lévő Home Assistant alkalmazásba, pl. mobile_app_iphone, vagy egy értesítési entitásba, például egy Telegram-csevegésbe. Az értesítési entitások egyszerű szöveget kapnak gombok nélkül.",
+          "notify_targets": "Hová mennek az értesítések: a telefonján lévő Home Assistant alkalmazásba, pl. mobile_app_iphone, vagy egy értesítési entitásba, például egy Telegram-csevegésbe. Az értesítési entitások nem kapnak gombokat. Az alkalmazás és a Telegram-csevegés a modell képét is megkapja, amikor egy nyomtatás elindul vagy elkészül.",
           "persistent_notification": "Figyelmeztetések megjelenítése a Home Assistant értesítési listájában.",
-          "notify_kinds": "Válassza ki a kívánt értesítéseket. A Nyomtatás kész ki van kapcsolva, amíg be nem kapcsolja.",
+          "notify_kinds": "Válassza ki a kívánt értesítéseket. A Nyomtatás elindult és a Nyomtatás kész ki van kapcsolva, amíg be nem kapcsolja őket.",
           "auto_assign": "Ha az AMS olyan filamentet jelez, amely egyértelműen egy raktári orsónak felel meg, az az orsó magától a helyre kerül.",
           "count_failed": "A nyomtatás leállása előtt kinyomtatott filamentrész levonása a haladás alapján. A grammok becslések; pontos értékért mérje le az orsót.",
           "check_before_print": "Ha nyomtatás indul, és egy orsón kevesebb filament van, mint amennyi kell, azonnal értesítést kap.",
@@ -103,6 +103,7 @@
             "data": {
               "low": "Fogy a filament",
               "not_enough": "Nincs elég filament a nyomtatáshoz",
+              "print_started": "Nyomtatás elindult",
               "print_done": "Nyomtatás kész",
               "paused": "Nyomtatás szüneteltetve",
               "error": "Nyomtatóhiba vagy sikertelen nyomtatás",
@@ -122,6 +123,8 @@
             "name": "Saját értesítési szövegek",
             "description": "Hagyja üresen a mezőt, ha az alapértelmezett szöveg maradjon. A kapcsos zárójelben lévő értékeket az értesítés küldésekor cseréli le a rendszer. A telefonon lévő gombok nem változnak.",
             "data": {
+              "print_started_title": "Nyomtatás elindult: cím",
+              "print_started_text": "Nyomtatás elindult: szöveg",
               "print_done_title": "Nyomtatás kész: cím",
               "print_done_text": "Nyomtatás kész: szöveg",
               "low_title": "Fogy a filament: cím",
@@ -132,6 +135,7 @@
               "error_text": "Nyomtatóhiba: szöveg"
             },
             "data_description": {
+              "print_started_text": "Használható értékek: {print_started_values}",
               "print_done_text": "Használható értékek: {print_done_values}. A leállított nyomtatásnál az alapértelmezett szöveg marad.",
               "low_text": "Használható értékek: {low_values}",
               "paused_text": "Használható értékek: {paused_values}",
@@ -172,6 +176,7 @@
       "options": {
         "low": "Fogy a filament",
         "not_enough": "Nincs elég filament a nyomtatáshoz",
+        "print_started": "Nyomtatás elindult",
         "print_done": "Nyomtatás kész",
         "paused": "Nyomtatás szüneteltetve",
         "error": "Nyomtatóhiba vagy sikertelen nyomtatás",

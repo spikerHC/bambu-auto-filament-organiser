@@ -742,6 +742,8 @@ def notice_kind(notice_id: str) -> str | None:
     nid = str(notice_id or "")
     if nid in NOTIFY_KINDS:
         return nid
+    if nid.startswith("print_started_"):
+        return "print_started"
     head = nid.split("_", 1)[0]
     if nid == "stock_check":
         return "stock_check"

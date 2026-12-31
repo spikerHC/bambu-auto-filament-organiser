@@ -76,9 +76,9 @@
         },
         "data_description": {
           "low_threshold": "Grammi totali di un colore (tutte le bobine con lo stesso materiale, colore e finitura) sotto cui ricevi un avviso.",
-          "notify_targets": "Dove arrivano le notifiche: all'app Home Assistant sul tuo telefono, ad es. mobile_app_iphone, o a un'entità notify, come una chat di Telegram. Le entità notify ricevono testo semplice senza pulsanti.",
+          "notify_targets": "Dove arrivano le notifiche: all'app Home Assistant sul tuo telefono, ad es. mobile_app_iphone, o a un'entità notify, come una chat di Telegram. Le entità notify non ricevono pulsanti. L'app e una chat di Telegram ricevono anche l'immagine del modello quando una stampa inizia o termina.",
           "persistent_notification": "Mostra gli avvisi nell'elenco delle notifiche di Home Assistant.",
-          "notify_kinds": "Scegli le notifiche che vuoi ricevere. Stampa terminata è disattivata finché non la attivi.",
+          "notify_kinds": "Scegli le notifiche che vuoi ricevere. Stampa avviata e Stampa terminata sono disattivate finché non le attivi.",
           "auto_assign": "Quando l'AMS segnala un filamento che corrisponde chiaramente a una bobina in magazzino, mette da solo quella bobina nello slot.",
           "count_failed": "Sottrae la parte di filamento stampata prima dell'interruzione, in base all'avanzamento della stampa. I grammi sono una stima; pesa la bobina per un valore esatto.",
           "check_before_print": "Quando inizia una stampa e una bobina ha meno filamento di quanto serve, ricevi subito una notifica.",
@@ -103,6 +103,7 @@
             "data": {
               "low": "Filamento in esaurimento",
               "not_enough": "Filamento insufficiente per una stampa",
+              "print_started": "Stampa avviata",
               "print_done": "Stampa terminata",
               "paused": "Stampa in pausa",
               "error": "Errore della stampante o stampa fallita",
@@ -122,6 +123,8 @@
             "name": "Testi di notifica personalizzati",
             "description": "Lascia vuoto un campo per mantenere il testo standard. I valori tra parentesi graffe vengono sostituiti all'invio della notifica. I pulsanti sul telefono restano gli stessi.",
             "data": {
+              "print_started_title": "Stampa avviata: titolo",
+              "print_started_text": "Stampa avviata: testo",
               "print_done_title": "Stampa terminata: titolo",
               "print_done_text": "Stampa terminata: testo",
               "low_title": "Filamento in esaurimento: titolo",
@@ -132,6 +135,7 @@
               "error_text": "Errore della stampante: testo"
             },
             "data_description": {
+              "print_started_text": "Valori utilizzabili: {print_started_values}",
               "print_done_text": "Valori utilizzabili: {print_done_values}. Una stampa interrotta mantiene il testo standard.",
               "low_text": "Valori utilizzabili: {low_values}",
               "paused_text": "Valori utilizzabili: {paused_values}",
@@ -172,6 +176,7 @@
       "options": {
         "low": "Filamento in esaurimento",
         "not_enough": "Filamento insufficiente per una stampa",
+        "print_started": "Stampa avviata",
         "print_done": "Stampa terminata",
         "paused": "Stampa in pausa",
         "error": "Errore della stampante o stampa fallita",

@@ -76,9 +76,9 @@
         },
         "data_description": {
           "low_threshold": "Gramele totale ale unei culori (toate bobinele cu același material, culoare și finisaj) la care primiți o avertizare.",
-          "notify_targets": "Unde ajung notificările: în aplicația Home Assistant de pe telefon, de ex. mobile_app_iphone, sau la o entitate notify, cum ar fi un chat Telegram. Entitățile notify primesc text simplu, fără butoane.",
+          "notify_targets": "Unde ajung notificările: în aplicația Home Assistant de pe telefon, de ex. mobile_app_iphone, sau la o entitate notify, cum ar fi un chat Telegram. Entitățile notify nu primesc butoane. Aplicația și un chat Telegram primesc și imaginea modelului când o imprimare începe sau se termină.",
           "persistent_notification": "Afișează avertizările în lista de notificări din Home Assistant.",
-          "notify_kinds": "Alegeți notificările dorite. Imprimare terminată este oprită până o porniți.",
+          "notify_kinds": "Alegeți notificările dorite. Imprimare începută și Imprimare terminată sunt oprite până le porniți.",
           "auto_assign": "Când AMS raportează un filament care se potrivește clar cu o bobină din stoc, pune singur acea bobină în slot.",
           "count_failed": "Scade partea de filament imprimată înainte de oprirea imprimării, după progresul imprimării. Gramele sunt o estimare; cântăriți bobina pentru o valoare exactă.",
           "check_before_print": "Când începe o imprimare și o bobină are mai puțin filament decât are nevoie imprimarea, primiți imediat o notificare.",
@@ -103,6 +103,7 @@
             "data": {
               "low": "Filamentul se termină",
               "not_enough": "Filament insuficient pentru o imprimare",
+              "print_started": "Imprimare începută",
               "print_done": "Imprimare terminată",
               "paused": "Imprimare în pauză",
               "error": "Eroare a imprimantei sau imprimare eșuată",
@@ -122,6 +123,8 @@
             "name": "Texte proprii pentru notificări",
             "description": "Lăsați un câmp gol ca să păstrați textul standard. Valorile dintre acolade sunt înlocuite la trimiterea notificării. Butoanele de pe telefon rămân aceleași.",
             "data": {
+              "print_started_title": "Imprimare începută: titlu",
+              "print_started_text": "Imprimare începută: text",
               "print_done_title": "Imprimare terminată: titlu",
               "print_done_text": "Imprimare terminată: text",
               "low_title": "Filamentul se termină: titlu",
@@ -132,6 +135,7 @@
               "error_text": "Eroare a imprimantei: text"
             },
             "data_description": {
+              "print_started_text": "Valori pe care le puteți folosi: {print_started_values}",
               "print_done_text": "Valori pe care le puteți folosi: {print_done_values}. O imprimare oprită păstrează textul standard.",
               "low_text": "Valori pe care le puteți folosi: {low_values}",
               "paused_text": "Valori pe care le puteți folosi: {paused_values}",
@@ -172,6 +176,7 @@
       "options": {
         "low": "Filamentul se termină",
         "not_enough": "Filament insuficient pentru o imprimare",
+        "print_started": "Imprimare începută",
         "print_done": "Imprimare terminată",
         "paused": "Imprimare în pauză",
         "error": "Eroare a imprimantei sau imprimare eșuată",

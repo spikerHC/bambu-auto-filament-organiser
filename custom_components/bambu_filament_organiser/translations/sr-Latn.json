@@ -76,9 +76,9 @@
         },
         "data_description": {
           "low_threshold": "Ukupni grami jedne boje (svi kalemovi istog materijala, boje i površine) pri kojima dobijate upozorenje.",
-          "notify_targets": "Kuda idu obaveštenja: u aplikaciju Home Assistant na vašem telefonu, npr. mobile_app_iphone, ili na entitet za obaveštenja, na primer Telegram čet. Entiteti za obaveštenja dobijaju običan tekst bez dugmadi.",
+          "notify_targets": "Kuda idu obaveštenja: u aplikaciju Home Assistant na vašem telefonu, npr. mobile_app_iphone, ili na entitet za obaveštenja, na primer Telegram čet. Entiteti za obaveštenja ne dobijaju dugmad. Aplikacija i Telegram čet dobijaju i sliku modela kada štampa počne ili se završi.",
           "persistent_notification": "Prikaži upozorenja na listi obaveštenja Home Assistant-a.",
-          "notify_kinds": "Izaberite obaveštenja koja želite. Štampa završena je isključena dok je ne uključite.",
+          "notify_kinds": "Izaberite obaveštenja koja želite. Štampa započeta i Štampa završena su isključene dok ih ne uključite.",
           "auto_assign": "Kada AMS prijavi filament koji jasno odgovara jednom kalemu na zalihi, taj kalem se sam stavlja u slot.",
           "count_failed": "Oduzmi deo filamenta odštampan pre zaustavljanja štampe, prema napretku štampe. Grami su procena; za tačnu vrednost izmerite kalem.",
           "check_before_print": "Kada štampa počne, a kalem ima manje filamenta nego što štampi treba, odmah dobijate obaveštenje.",
@@ -103,6 +103,7 @@
             "data": {
               "low": "Filament je pri kraju",
               "not_enough": "Nedovoljno filamenta za štampu",
+              "print_started": "Štampa započeta",
               "print_done": "Štampa završena",
               "paused": "Štampa pauzirana",
               "error": "Greška štampača ili neuspela štampa",
@@ -122,6 +123,8 @@
             "name": "Sopstveni tekstovi obaveštenja",
             "description": "Ostavite polje prazno da zadržite standardni tekst. Vrednosti u vitičastim zagradama zamenjuju se pri slanju obaveštenja. Dugmad na telefonu ostaju ista.",
             "data": {
+              "print_started_title": "Štampa započeta: naslov",
+              "print_started_text": "Štampa započeta: tekst",
               "print_done_title": "Štampa završena: naslov",
               "print_done_text": "Štampa završena: tekst",
               "low_title": "Filament je pri kraju: naslov",
@@ -132,6 +135,7 @@
               "error_text": "Greška štampača: tekst"
             },
             "data_description": {
+              "print_started_text": "Vrednosti koje možete koristiti: {print_started_values}",
               "print_done_text": "Vrednosti koje možete koristiti: {print_done_values}. Zaustavljena štampa zadržava standardni tekst.",
               "low_text": "Vrednosti koje možete koristiti: {low_values}",
               "paused_text": "Vrednosti koje možete koristiti: {paused_values}",
@@ -172,6 +176,7 @@
       "options": {
         "low": "Filament je pri kraju",
         "not_enough": "Nedovoljno filamenta za štampu",
+        "print_started": "Štampa započeta",
         "print_done": "Štampa završena",
         "paused": "Štampa pauzirana",
         "error": "Greška štampača ili neuspela štampa",

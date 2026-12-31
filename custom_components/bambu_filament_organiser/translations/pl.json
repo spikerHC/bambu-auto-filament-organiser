@@ -76,9 +76,9 @@
         },
         "data_description": {
           "low_threshold": "Suma gramów jednego koloru (wszystkie szpule z tym samym materiałem, kolorem i wykończeniem), przy której pojawi się ostrzeżenie.",
-          "notify_targets": "Dokąd trafiają powiadomienia: do aplikacji Home Assistant w telefonie, np. mobile_app_iphone, lub do encji notify, na przykład czatu w Telegramie. Encje notify dostają zwykły tekst bez przycisków.",
+          "notify_targets": "Dokąd trafiają powiadomienia: do aplikacji Home Assistant w telefonie, np. mobile_app_iphone, lub do encji notify, na przykład czatu w Telegramie. Encje notify nie dostają przycisków. Aplikacja i czat w Telegramie dostają też obraz modelu, gdy wydruk się zaczyna lub kończy.",
           "persistent_notification": "Pokazuj ostrzeżenia na liście powiadomień Home Assistant.",
-          "notify_kinds": "Wybierz powiadomienia, które chcesz dostawać. Wydruk zakończony jest wyłączony, dopóki go nie włączysz.",
+          "notify_kinds": "Wybierz powiadomienia, które chcesz dostawać. Wydruk rozpoczęty i Wydruk zakończony są wyłączone, dopóki ich nie włączysz.",
           "auto_assign": "Gdy AMS zgłasza filament, który wyraźnie pasuje do jednej szpuli z magazynu, sam wstawi ją do slotu.",
           "count_failed": "Odejmuje tę część filamentu, która została wydrukowana przed zatrzymaniem, według postępu wydruku. Gramy są szacunkiem; dokładną wartość da zważenie szpuli.",
           "check_before_print": "Gdy wydruk się zaczyna, a na szpuli jest mniej filamentu, niż potrzeba, od razu przychodzi powiadomienie.",
@@ -103,6 +103,7 @@
             "data": {
               "low": "Filament się kończy",
               "not_enough": "Za mało filamentu na wydruk",
+              "print_started": "Wydruk rozpoczęty",
               "print_done": "Wydruk zakończony",
               "paused": "Wydruk wstrzymany",
               "error": "Błąd drukarki lub nieudany wydruk",
@@ -122,6 +123,8 @@
             "name": "Własne teksty powiadomień",
             "description": "Zostaw pole puste, aby zachować standardowy tekst. Wartości w nawiasach klamrowych są podstawiane przy wysyłaniu powiadomienia. Przyciski w telefonie pozostają bez zmian.",
             "data": {
+              "print_started_title": "Wydruk rozpoczęty: tytuł",
+              "print_started_text": "Wydruk rozpoczęty: treść",
               "print_done_title": "Wydruk zakończony: tytuł",
               "print_done_text": "Wydruk zakończony: treść",
               "low_title": "Filament się kończy: tytuł",
@@ -132,6 +135,7 @@
               "error_text": "Błąd drukarki: treść"
             },
             "data_description": {
+              "print_started_text": "Dostępne wartości: {print_started_values}",
               "print_done_text": "Dostępne wartości: {print_done_values}. Przerwany wydruk zachowuje standardowy tekst.",
               "low_text": "Dostępne wartości: {low_values}",
               "paused_text": "Dostępne wartości: {paused_values}",
@@ -172,6 +176,7 @@
       "options": {
         "low": "Filament się kończy",
         "not_enough": "Za mało filamentu na wydruk",
+        "print_started": "Wydruk rozpoczęty",
         "print_done": "Wydruk zakończony",
         "paused": "Wydruk wstrzymany",
         "error": "Błąd drukarki lub nieudany wydruk",

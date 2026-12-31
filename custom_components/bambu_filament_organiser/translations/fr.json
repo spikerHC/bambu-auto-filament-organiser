@@ -76,9 +76,9 @@
         },
         "data_description": {
           "low_threshold": "Total en grammes d'une couleur (toutes les bobines de même matériau, couleur et finition) à partir duquel vous êtes averti.",
-          "notify_targets": "Où vont les notifications : à l'application Home Assistant sur le téléphone, p. ex. mobile_app_iphone, ou à une entité notify, par exemple une discussion Telegram. Les entités notify reçoivent du texte brut sans boutons.",
+          "notify_targets": "Où vont les notifications : à l'application Home Assistant sur le téléphone, p. ex. mobile_app_iphone, ou à une entité notify, par exemple une discussion Telegram. Les entités notify ne reçoivent pas de boutons. L'application et une discussion Telegram reçoivent aussi l'image du modèle au début et à la fin d'une impression.",
           "persistent_notification": "Afficher les avertissements dans la liste des notifications de Home Assistant.",
-          "notify_kinds": "Choisissez les notifications souhaitées. Impression terminée est désactivée tant que vous ne l'activez pas.",
+          "notify_kinds": "Choisissez les notifications souhaitées. Impression commencée et Impression terminée sont désactivées tant que vous ne les activez pas.",
           "auto_assign": "Quand l'AMS signale un filament qui correspond clairement à une bobine du stock, elle est placée seule dans l'emplacement.",
           "count_failed": "Déduit la part de filament imprimée avant l'arrêt, selon la progression. Les grammes sont une estimation ; pesez la bobine pour une valeur exacte.",
           "check_before_print": "Quand une impression démarre et qu'une bobine a moins de filament que nécessaire, vous êtes prévenu tout de suite.",
@@ -103,6 +103,7 @@
             "data": {
               "low": "Filament bientôt épuisé",
               "not_enough": "Pas assez de filament pour une impression",
+              "print_started": "Impression commencée",
               "print_done": "Impression terminée",
               "paused": "Impression en pause",
               "error": "Erreur de l'imprimante ou impression échouée",
@@ -122,6 +123,8 @@
             "name": "Vos propres textes de notification",
             "description": "Laissez un champ vide pour garder le texte standard. Les valeurs entre accolades sont remplacées lors de l'envoi de la notification. Les boutons sur le téléphone restent les mêmes.",
             "data": {
+              "print_started_title": "Impression commencée : titre",
+              "print_started_text": "Impression commencée : texte",
               "print_done_title": "Impression terminée : titre",
               "print_done_text": "Impression terminée : texte",
               "low_title": "Filament bientôt épuisé : titre",
@@ -132,6 +135,7 @@
               "error_text": "Erreur de l'imprimante : texte"
             },
             "data_description": {
+              "print_started_text": "Valeurs utilisables : {print_started_values}",
               "print_done_text": "Valeurs utilisables : {print_done_values}. Une impression arrêtée garde le texte standard.",
               "low_text": "Valeurs utilisables : {low_values}",
               "paused_text": "Valeurs utilisables : {paused_values}",
@@ -172,6 +176,7 @@
       "options": {
         "low": "Filament bientôt épuisé",
         "not_enough": "Pas assez de filament pour une impression",
+        "print_started": "Impression commencée",
         "print_done": "Impression terminée",
         "paused": "Impression en pause",
         "error": "Erreur de l'imprimante ou impression échouée",

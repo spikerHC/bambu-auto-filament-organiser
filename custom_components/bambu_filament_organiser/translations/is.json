@@ -76,9 +76,9 @@
         },
         "data_description": {
           "low_threshold": "Heildargrömm eins litar (öll kefli með sama efni, lit og áferð) þegar þú færð viðvörun.",
-          "notify_targets": "Hvert tilkynningar fara: í Home Assistant-forritið í símanum þínum, t.d. mobile_app_iphone, eða í notify-einingu, til dæmis Telegram-spjall. Notify-einingar fá hreinan texta án hnappa.",
+          "notify_targets": "Hvert tilkynningar fara: í Home Assistant-forritið í símanum þínum, t.d. mobile_app_iphone, eða í notify-einingu, til dæmis Telegram-spjall. Notify-einingar fá enga hnappa. Forritið og Telegram-spjall fá líka mynd af líkaninu þegar prentun hefst eða lýkur.",
           "persistent_notification": "Sýna viðvaranir á tilkynningalista Home Assistant.",
-          "notify_kinds": "Veldu tilkynningarnar sem þú vilt fá. Prentun lokið er slökkt þar til þú kveikir á henni.",
+          "notify_kinds": "Veldu tilkynningarnar sem þú vilt fá. Prentun hafin og Prentun lokið eru slökktar þar til þú kveikir á þeim.",
           "auto_assign": "Þegar AMS tilkynnir filament sem passar greinilega við eitt kefli á lager er það kefli sett sjálfkrafa í hólfið.",
           "count_failed": "Dregur frá þann hluta filamentsins sem var prentaður áður en prentunin stöðvaðist, eftir framvindu prentunar. Grömmin eru áætlun; vigtaðu keflið til að fá nákvæmt gildi.",
           "check_before_print": "Þegar prentun hefst og kefli hefur minna filament en prentunin þarf færðu strax tilkynningu.",
@@ -103,6 +103,7 @@
             "data": {
               "low": "Filament að klárast",
               "not_enough": "Ekki nóg filament fyrir prentun",
+              "print_started": "Prentun hafin",
               "print_done": "Prentun lokið",
               "paused": "Prentun í biðstöðu",
               "error": "Villa í prentara eða prentun sem mistókst",
@@ -122,6 +123,8 @@
             "name": "Þínir eigin tilkynningartextar",
             "description": "Skildu reit eftir auðan til að halda staðlaða textanum. Gildum í slaufusvigum er skipt út þegar tilkynningin er send. Hnapparnir í símanum haldast óbreyttir.",
             "data": {
+              "print_started_title": "Prentun hafin: titill",
+              "print_started_text": "Prentun hafin: texti",
               "print_done_title": "Prentun lokið: titill",
               "print_done_text": "Prentun lokið: texti",
               "low_title": "Filament að klárast: titill",
@@ -132,6 +135,7 @@
               "error_text": "Villa í prentara: texti"
             },
             "data_description": {
+              "print_started_text": "Gildi sem þú getur notað: {print_started_values}",
               "print_done_text": "Gildi sem þú getur notað: {print_done_values}. Stöðvuð prentun heldur staðlaða textanum.",
               "low_text": "Gildi sem þú getur notað: {low_values}",
               "paused_text": "Gildi sem þú getur notað: {paused_values}",
@@ -172,6 +176,7 @@
       "options": {
         "low": "Filament að klárast",
         "not_enough": "Ekki nóg filament fyrir prentun",
+        "print_started": "Prentun hafin",
         "print_done": "Prentun lokið",
         "paused": "Prentun í biðstöðu",
         "error": "Villa í prentara eða prentun sem mistókst",

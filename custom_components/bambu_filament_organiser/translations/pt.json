@@ -76,9 +76,9 @@
         },
         "data_description": {
           "low_threshold": "Total de gramas de uma cor (todas as bobinas do mesmo material, cor e acabamento) a partir do qual recebe um aviso.",
-          "notify_targets": "Para onde vão as notificações: a aplicação Home Assistant no seu telemóvel, p. ex. mobile_app_iphone, ou uma entidade notify, como uma conversa do Telegram. As entidades notify recebem texto simples, sem botões.",
+          "notify_targets": "Para onde vão as notificações: a aplicação Home Assistant no seu telemóvel, p. ex. mobile_app_iphone, ou uma entidade notify, como uma conversa do Telegram. As entidades notify não recebem botões. A aplicação e uma conversa do Telegram recebem também a imagem do modelo quando uma impressão começa ou termina.",
           "persistent_notification": "Mostra os avisos na lista de notificações do Home Assistant.",
-          "notify_kinds": "Escolha as notificações que quer receber. Impressão concluída está desligada até a ligar.",
+          "notify_kinds": "Escolha as notificações que quer receber. Impressão iniciada e Impressão concluída estão desligadas até as ligar.",
           "auto_assign": "Quando o AMS indica um filamento que corresponde claramente a uma bobina em stock, coloca essa bobina na ranhura sozinho.",
           "count_failed": "Desconta a parte do filamento impressa antes de a impressão parar, pelo progresso da impressão. Os gramas são uma estimativa; pese a bobina para obter um valor exato.",
           "check_before_print": "Quando uma impressão começa e uma bobina tem menos filamento do que a impressão precisa, recebe de imediato uma notificação.",
@@ -103,6 +103,7 @@
             "data": {
               "low": "Filamento a acabar",
               "not_enough": "Filamento insuficiente para uma impressão",
+              "print_started": "Impressão iniciada",
               "print_done": "Impressão concluída",
               "paused": "Impressão em pausa",
               "error": "Erro da impressora ou impressão falhada",
@@ -122,6 +123,8 @@
             "name": "Os seus próprios textos de notificação",
             "description": "Deixe um campo vazio para manter o texto padrão. Os valores entre chavetas são substituídos quando a notificação é enviada. Os botões no telemóvel mantêm-se iguais.",
             "data": {
+              "print_started_title": "Impressão iniciada: título",
+              "print_started_text": "Impressão iniciada: texto",
               "print_done_title": "Impressão concluída: título",
               "print_done_text": "Impressão concluída: texto",
               "low_title": "Filamento a acabar: título",
@@ -132,6 +135,7 @@
               "error_text": "Erro da impressora: texto"
             },
             "data_description": {
+              "print_started_text": "Valores que pode utilizar: {print_started_values}",
               "print_done_text": "Valores que pode utilizar: {print_done_values}. Uma impressão parada mantém o texto padrão.",
               "low_text": "Valores que pode utilizar: {low_values}",
               "paused_text": "Valores que pode utilizar: {paused_values}",
@@ -172,6 +176,7 @@
       "options": {
         "low": "Filamento a acabar",
         "not_enough": "Filamento insuficiente para uma impressão",
+        "print_started": "Impressão iniciada",
         "print_done": "Impressão concluída",
         "paused": "Impressão em pausa",
         "error": "Erro da impressora ou impressão falhada",

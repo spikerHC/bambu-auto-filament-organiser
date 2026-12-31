@@ -76,9 +76,9 @@
         },
         "data_description": {
           "low_threshold": "Ukupni grami jedne boje (svi koluti istog materijala, boje i površine) pri kojima dobivate upozorenje.",
-          "notify_targets": "Kamo idu obavijesti: u aplikaciju Home Assistant na vašem telefonu, npr. mobile_app_iphone, ili na entitet za obavijesti, primjerice Telegram chat. Entiteti za obavijesti primaju običan tekst bez gumba.",
+          "notify_targets": "Kamo idu obavijesti: u aplikaciju Home Assistant na vašem telefonu, npr. mobile_app_iphone, ili na entitet za obavijesti, primjerice Telegram chat. Entiteti za obavijesti ne dobivaju gumbe. Aplikacija i Telegram chat dobivaju i sliku modela kad ispis započne ili završi.",
           "persistent_notification": "Prikaži upozorenja na popisu obavijesti Home Assistanta.",
-          "notify_kinds": "Odaberite obavijesti koje želite. Ispis završen je isključen dok ga ne uključite.",
+          "notify_kinds": "Odaberite obavijesti koje želite. Ispis započeo i Ispis završen isključeni su dok ih ne uključite.",
           "auto_assign": "Kad AMS prijavi filament koji jasno odgovara jednom kolutu na zalihi, taj se kolut sam stavlja u utor.",
           "count_failed": "Oduzmi dio filamenta ispisan prije zaustavljanja ispisa, prema napretku ispisa. Grami su procjena; za točnu vrijednost izvažite kolut.",
           "check_before_print": "Kad ispis započne, a kolut ima manje filamenta nego što ispis treba, odmah dobivate obavijest.",
@@ -103,6 +103,7 @@
             "data": {
               "low": "Filament ponestaje",
               "not_enough": "Nedovoljno filamenta za ispis",
+              "print_started": "Ispis započeo",
               "print_done": "Ispis završen",
               "paused": "Ispis pauziran",
               "error": "Greška pisača ili neuspio ispis",
@@ -122,6 +123,8 @@
             "name": "Vlastiti tekstovi obavijesti",
             "description": "Ostavite polje prazno da zadržite standardni tekst. Vrijednosti u vitičastim zagradama zamjenjuju se pri slanju obavijesti. Gumbi na telefonu ostaju isti.",
             "data": {
+              "print_started_title": "Ispis započeo: naslov",
+              "print_started_text": "Ispis započeo: tekst",
               "print_done_title": "Ispis završen: naslov",
               "print_done_text": "Ispis završen: tekst",
               "low_title": "Filament ponestaje: naslov",
@@ -132,6 +135,7 @@
               "error_text": "Greška pisača: tekst"
             },
             "data_description": {
+              "print_started_text": "Vrijednosti koje možete upotrijebiti: {print_started_values}",
               "print_done_text": "Vrijednosti koje možete upotrijebiti: {print_done_values}. Zaustavljeni ispis zadržava standardni tekst.",
               "low_text": "Vrijednosti koje možete upotrijebiti: {low_values}",
               "paused_text": "Vrijednosti koje možete upotrijebiti: {paused_values}",
@@ -172,6 +176,7 @@
       "options": {
         "low": "Filament ponestaje",
         "not_enough": "Nedovoljno filamenta za ispis",
+        "print_started": "Ispis započeo",
         "print_done": "Ispis završen",
         "paused": "Ispis pauziran",
         "error": "Greška pisača ili neuspio ispis",

@@ -76,9 +76,9 @@
         },
         "data_description": {
           "low_threshold": "Skupni grami ene barve (vse tuljave istega materiala, barve in površine), pri katerih prejmete opozorilo.",
-          "notify_targets": "Kam gredo obvestila: v aplikacijo Home Assistant na vašem telefonu, npr. mobile_app_iphone, ali na entiteto za obveščanje, na primer klepet v Telegramu. Entitete za obveščanje prejmejo navadno besedilo brez gumbov.",
+          "notify_targets": "Kam gredo obvestila: v aplikacijo Home Assistant na vašem telefonu, npr. mobile_app_iphone, ali na entiteto za obveščanje, na primer klepet v Telegramu. Entitete za obveščanje ne prejmejo gumbov. Aplikacija in klepet v Telegramu prejmeta tudi sliko modela, ko se tiskanje začne ali konča.",
           "persistent_notification": "Prikaži opozorila na seznamu obvestil Home Assistanta.",
-          "notify_kinds": "Izberite želena obvestila. Tiskanje končano je izklopljeno, dokler ga ne vklopite.",
+          "notify_kinds": "Izberite želena obvestila. Tiskanje se je začelo in Tiskanje končano sta izklopljeni, dokler ju ne vklopite.",
           "auto_assign": "Ko AMS sporoči filament, ki se jasno ujema z eno tuljavo na zalogi, se ta tuljava sama postavi v režo.",
           "count_failed": "Odštej del filamenta, natisnjen pred ustavitvijo tiskanja, glede na napredek. Grami so ocena; za natančno vrednost stehtajte tuljavo.",
           "check_before_print": "Ko se tiskanje začne in ima tuljava manj filamenta, kot ga tisk potrebuje, takoj prejmete obvestilo.",
@@ -103,6 +103,7 @@
             "data": {
               "low": "Filamenta zmanjkuje",
               "not_enough": "Premalo filamenta za tisk",
+              "print_started": "Tiskanje se je začelo",
               "print_done": "Tiskanje končano",
               "paused": "Tiskanje začasno ustavljeno",
               "error": "Napaka tiskalnika ali neuspelo tiskanje",
@@ -122,6 +123,8 @@
             "name": "Lastna besedila obvestil",
             "description": "Pustite polje prazno, da ostane standardno besedilo. Vrednosti v zavitih oklepajih se zamenjajo ob pošiljanju obvestila. Gumbi na telefonu ostanejo enaki.",
             "data": {
+              "print_started_title": "Tiskanje se je začelo: naslov",
+              "print_started_text": "Tiskanje se je začelo: besedilo",
               "print_done_title": "Tiskanje končano: naslov",
               "print_done_text": "Tiskanje končano: besedilo",
               "low_title": "Filamenta zmanjkuje: naslov",
@@ -132,6 +135,7 @@
               "error_text": "Napaka tiskalnika: besedilo"
             },
             "data_description": {
+              "print_started_text": "Vrednosti, ki jih lahko uporabite: {print_started_values}",
               "print_done_text": "Vrednosti, ki jih lahko uporabite: {print_done_values}. Ustavljeno tiskanje obdrži standardno besedilo.",
               "low_text": "Vrednosti, ki jih lahko uporabite: {low_values}",
               "paused_text": "Vrednosti, ki jih lahko uporabite: {paused_values}",
@@ -172,6 +176,7 @@
       "options": {
         "low": "Filamenta zmanjkuje",
         "not_enough": "Premalo filamenta za tisk",
+        "print_started": "Tiskanje se je začelo",
         "print_done": "Tiskanje končano",
         "paused": "Tiskanje začasno ustavljeno",
         "error": "Napaka tiskalnika ali neuspelo tiskanje",

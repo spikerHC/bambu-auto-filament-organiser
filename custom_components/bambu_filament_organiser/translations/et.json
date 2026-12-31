@@ -76,9 +76,9 @@
         },
         "data_description": {
           "low_threshold": "Ühe värvi grammid kokku (kõik sama materjali, värvi ja pinnaga poolid), mille juures saate hoiatuse.",
-          "notify_targets": "Kuhu teavitused saadetakse: teie telefoni Home Assistanti rakendusse, nt mobile_app_iphone, või teavitusolemile, näiteks Telegrami vestlusse. Teavitusolemid saavad lihtteksti ilma nuppudeta.",
+          "notify_targets": "Kuhu teavitused saadetakse: teie telefoni Home Assistanti rakendusse, nt mobile_app_iphone, või teavitusolemile, näiteks Telegrami vestlusse. Teavitusolemid ei saa nuppe. Rakendus ja Telegrami vestlus saavad printimise alguses ja lõpus ka mudeli pildi.",
           "persistent_notification": "Näita hoiatusi Home Assistanti teavituste loendis.",
-          "notify_kinds": "Valige soovitud teavitused. „Print valmis“ on välja lülitatud, kuni selle sisse lülitate.",
+          "notify_kinds": "Valige soovitud teavitused. „Print algas“ ja „Print valmis“ on välja lülitatud, kuni need sisse lülitate.",
           "auto_assign": "Kui AMS teatab filamendist, mis sobib selgelt ühe laos oleva pooliga, pannakse see pool ise pessa.",
           "count_failed": "Lahuta enne prindi peatumist prinditud filamendi osa edenemise järgi. Grammid on hinnang; täpse väärtuse saamiseks kaaluge pool.",
           "check_before_print": "Kui print algab ja poolil on vähem filamenti, kui print vajab, saate kohe teavituse.",
@@ -103,6 +103,7 @@
             "data": {
               "low": "Filament saab otsa",
               "not_enough": "Prindiks pole piisavalt filamenti",
+              "print_started": "Print algas",
               "print_done": "Print valmis",
               "paused": "Print peatatud",
               "error": "Printeri viga või nurjunud print",
@@ -122,6 +123,8 @@
             "name": "Oma teavituste tekstid",
             "description": "Jätke väli tühjaks, et säiliks standardtekst. Looksulgudes olevad väärtused asendatakse teavituse saatmisel. Telefoni nupud jäävad samaks.",
             "data": {
+              "print_started_title": "Print algas: pealkiri",
+              "print_started_text": "Print algas: tekst",
               "print_done_title": "Print valmis: pealkiri",
               "print_done_text": "Print valmis: tekst",
               "low_title": "Filament saab otsa: pealkiri",
@@ -132,6 +135,7 @@
               "error_text": "Printeri viga: tekst"
             },
             "data_description": {
+              "print_started_text": "Väärtused, mida saate kasutada: {print_started_values}",
               "print_done_text": "Väärtused, mida saate kasutada: {print_done_values}. Peatatud prindi puhul jääb standardtekst.",
               "low_text": "Väärtused, mida saate kasutada: {low_values}",
               "paused_text": "Väärtused, mida saate kasutada: {paused_values}",
@@ -172,6 +176,7 @@
       "options": {
         "low": "Filament saab otsa",
         "not_enough": "Prindiks pole piisavalt filamenti",
+        "print_started": "Print algas",
         "print_done": "Print valmis",
         "paused": "Print peatatud",
         "error": "Printeri viga või nurjunud print",
