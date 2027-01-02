@@ -57,6 +57,7 @@
           "notify_targets": "Thông báo di động",
           "persistent_notification": "Thông báo trong Home Assistant",
           "notify_kinds": "Thông báo cần gửi",
+          "pause_soon_min": "Báo trước điểm tạm dừng đã đặt (phút)",
           "auto_assign": "Tự động gán cuộn",
           "count_failed": "Tính cả lần in thất bại và bị hủy",
           "check_before_print": "Kiểm tra sợi nhựa trước khi in",
@@ -71,13 +72,15 @@
           "humidity_max": "Độ ẩm tối đa (%)",
           "stock_check_days": "Nhắc kiểm kho sau (ngày)",
           "camera_entity": "Camera trong máy in (tùy chọn)",
-          "gcode_dir": "Thư mục chứa tệp đã cắt lớp (.gcode.3mf hoặc .gcode, tùy chọn)"
+          "gcode_dir": "Thư mục chứa tệp đã cắt lớp (.gcode.3mf hoặc .gcode, tùy chọn)",
+          "shared_shelf": "Dùng chung bộ lọc kệ giữa các thiết bị"
         },
         "data_description": {
           "low_threshold": "Tổng số gam của một màu (mọi cuộn cùng vật liệu, màu và bề mặt) mà khi đạt tới bạn sẽ nhận cảnh báo.",
-          "notify_targets": "Nơi nhận thông báo: ứng dụng Home Assistant trên điện thoại, ví dụ mobile_app_iphone, hoặc một thực thể thông báo như cuộc trò chuyện Telegram. Thực thể thông báo nhận văn bản thuần, không có nút.",
+          "notify_targets": "Nơi nhận thông báo: ứng dụng Home Assistant trên điện thoại, ví dụ mobile_app_iphone, hoặc một thực thể thông báo như cuộc trò chuyện Telegram. Thực thể thông báo không có nút. Ứng dụng và cuộc trò chuyện Telegram còn nhận được hình mô hình khi bắt đầu hoặc in xong.",
           "persistent_notification": "Hiển thị cảnh báo trong danh sách thông báo của Home Assistant.",
-          "notify_kinds": "Chọn các thông báo bạn muốn. In xong sẽ tắt cho đến khi bạn bật.",
+          "notify_kinds": "Chọn các thông báo bạn muốn. Bắt đầu in và In xong sẽ tắt cho đến khi bạn bật.",
+          "pause_soon_min": "Thông báo đến trước điểm tạm dừng đã đặt trong phần mềm cắt lớp (Bambu Studio hoặc OrcaSlicer) bao nhiêu phút. Điểm tạm dừng được đọc từ tệp đã cắt lớp mà tích hợp Bambu Lab tải về từ máy in (cần khai báo địa chỉ IP và mã truy cập của máy in trong tích hợp đó, và có thẻ SD hoặc ổ USB trong máy in) hoặc từ thư mục chứa tệp đã cắt lớp bên dưới. Với ha-bambulab 3.0.3 trở lên, hãy bật thêm cảm biến “Gcode filename” của máy in trong tích hợp Bambu Lab. Thời gian chỉ là ước tính.",
           "auto_assign": "Khi AMS báo một sợi nhựa khớp rõ ràng với một cuộn trong kho, cuộn đó sẽ tự được đặt vào khe.",
           "count_failed": "Trừ phần sợi nhựa đã in trước khi lần in dừng, theo tiến độ. Số gam là ước tính; hãy cân cuộn để có giá trị chính xác.",
           "check_before_print": "Khi lần in bắt đầu mà một cuộn có ít sợi nhựa hơn mức cần, bạn sẽ nhận thông báo ngay.",
@@ -92,7 +95,8 @@
           "humidity_max": "Trên độ ẩm này bạn sẽ nhận thông báo.",
           "stock_check_days": "Mỗi tuần nhắc một lần cân những cuộn chưa được cân trong chừng đó ngày. 0 là tắt.",
           "camera_entity": "Một ảnh nhỏ từ camera này trên thẻ trong khi máy in đang in, được làm mới khoảng mỗi phút một lần. Chạm vào ảnh để xem trực tiếp. Để trống để tắt.",
-          "gcode_dir": "Khi lệnh in được bắt đầu từ máy in và Home Assistant không nhận được số gam, số gam sẽ được đọc từ tệp .gcode.3mf hoặc .gcode đã cắt lớp trong thư mục này. Tên có thể bị rút gọn; nếu không có tên nào khớp, tệp gần đây duy nhất (trong 24 giờ qua) có thời gian in phù hợp sẽ được dùng tự động. Trong Bambu Studio, hãy xuất tệp vào đó (\"Export plate sliced file\" hoặc \"Export G-code\"). Thư mục phải nằm trong allowlist_external_dirs. Để trống để tắt."
+          "gcode_dir": "Khi lệnh in được bắt đầu từ máy in và Home Assistant không nhận được số gam, số gam sẽ được đọc từ tệp .gcode.3mf hoặc .gcode đã cắt lớp trong thư mục này. Tên có thể bị rút gọn; nếu không có tên nào khớp, tệp gần đây duy nhất (trong 24 giờ qua) có thời gian in phù hợp sẽ được dùng tự động. Trong Bambu Studio, hãy xuất tệp vào đó (\"Export plate sliced file\" hoặc \"Export G-code\"). Thư mục phải nằm trong allowlist_external_dirs. Để trống để tắt.",
+          "shared_shelf": "Khi đó bộ lọc và cách nhóm của kệ cuộn giống nhau trên mọi màn hình, và bốn thực thể select cho phép thay đổi chúng bằng tự động hóa, bảng điều khiển và giọng nói. Bộ lọc đặt trên điện thoại cũng thay đổi máy tính bảng trên tường. Tắt: mỗi thiết bị giữ riêng."
         },
         "sections": {
           "notify_by_kind": {
@@ -101,7 +105,11 @@
             "data": {
               "low": "Sợi nhựa sắp hết",
               "not_enough": "Không đủ sợi nhựa cho lần in",
+              "print_started": "Bắt đầu in",
               "print_done": "In xong",
+              "pause_soon": "Sắp đến điểm tạm dừng đã đặt",
+              "paused": "Lần in đang tạm dừng",
+              "error": "Lỗi máy in hoặc lần in thất bại",
               "empty": "Cuộn đã hết",
               "unassigned": "Lượng sợi dùng chưa được gán",
               "slot": "Cuộn trong AMS (không xác định hoặc được gán tự động)",
@@ -113,12 +121,39 @@
               "stock_check": "Đến lúc cân các cuộn",
               "gcode": "Bản in không có số gam"
             }
+          },
+          "notify_texts": {
+            "name": "Nội dung thông báo của riêng bạn",
+            "description": "Để trống ô để giữ nội dung mặc định. Các giá trị trong dấu ngoặc nhọn được thay thế khi gửi thông báo. Các nút trên điện thoại vẫn giữ nguyên.",
+            "data": {
+              "print_started_title": "Bắt đầu in: tiêu đề",
+              "print_started_text": "Bắt đầu in: nội dung",
+              "print_done_title": "In xong: tiêu đề",
+              "print_done_text": "In xong: nội dung",
+              "low_title": "Sợi nhựa sắp hết: tiêu đề",
+              "low_text": "Sợi nhựa sắp hết: nội dung",
+              "pause_soon_title": "Sắp đến điểm tạm dừng đã đặt: tiêu đề",
+              "pause_soon_text": "Sắp đến điểm tạm dừng đã đặt: nội dung",
+              "paused_title": "Lần in đang tạm dừng: tiêu đề",
+              "paused_text": "Lần in đang tạm dừng: nội dung",
+              "error_title": "Lỗi máy in: tiêu đề",
+              "error_text": "Lỗi máy in: nội dung"
+            },
+            "data_description": {
+              "print_started_text": "Các giá trị có thể dùng: {print_started_values}",
+              "print_done_text": "Các giá trị có thể dùng: {print_done_values}. Lần in đã dừng vẫn giữ nội dung mặc định.",
+              "low_text": "Các giá trị có thể dùng: {low_values}",
+              "pause_soon_text": "Các giá trị có thể dùng: {pause_soon_values}",
+              "paused_text": "Các giá trị có thể dùng: {paused_values}",
+              "error_text": "Các giá trị có thể dùng: {error_values}"
+            }
           }
         }
       }
     },
     "error": {
-      "gcode_dir_invalid": "Thư mục không tồn tại hoặc Home Assistant không được phép đọc. Hãy thêm nó vào allowlist_external_dirs."
+      "gcode_dir_invalid": "Thư mục không tồn tại hoặc Home Assistant không được phép đọc. Hãy thêm nó vào allowlist_external_dirs.",
+      "text_value_unknown": "Một nội dung thông báo có giá trị không xác định: {bad}. Chỉ dùng các giá trị được liệt kê bên dưới ô nhập."
     }
   },
   "selector": {
@@ -147,7 +182,11 @@
       "options": {
         "low": "Sợi nhựa sắp hết",
         "not_enough": "Không đủ sợi nhựa cho lần in",
+        "print_started": "Bắt đầu in",
         "print_done": "In xong",
+        "pause_soon": "Sắp đến điểm tạm dừng đã đặt",
+        "paused": "Lần in đang tạm dừng",
+        "error": "Lỗi máy in hoặc lần in thất bại",
         "empty": "Cuộn đã hết",
         "unassigned": "Lượng sợi dùng chưa được gán",
         "slot": "Cuộn trong AMS (không xác định hoặc được gán tự động)",
@@ -222,6 +261,47 @@
       },
       "spool_ext": {
         "name": "Cuộn trên giá ngoài{n}"
+      },
+      "shelf_material": {
+        "name": "Bộ lọc kệ: vật liệu",
+        "state": {
+          "all": "Tất cả"
+        }
+      },
+      "shelf_brand": {
+        "name": "Bộ lọc kệ: thương hiệu",
+        "state": {
+          "all": "Tất cả"
+        }
+      },
+      "shelf_color": {
+        "name": "Bộ lọc kệ: màu",
+        "state": {
+          "all": "Tất cả",
+          "white": "Trắng",
+          "grey": "Xám",
+          "black": "Đen",
+          "beige": "Be",
+          "brown": "Nâu",
+          "red": "Đỏ",
+          "orange": "Cam",
+          "yellow": "Vàng",
+          "green": "Xanh lá",
+          "turquoise": "Ngọc lam",
+          "blue": "Xanh dương",
+          "purple": "Tím",
+          "pink": "Hồng"
+        }
+      },
+      "shelf_group": {
+        "name": "Cách nhóm kệ",
+        "state": {
+          "mat": "Vật liệu",
+          "brand": "Thương hiệu",
+          "type": "Thương hiệu + loại",
+          "color": "Màu",
+          "rating": "Đánh giá"
+        }
       }
     },
     "binary_sensor": {
@@ -300,6 +380,18 @@
     "task_name": {
       "message": "Tác vụ bảo trì tùy chỉnh cần có tên."
     },
+    "plate_not_found": {
+      "message": "Không tìm thấy bàn in."
+    },
+    "plate_name": {
+      "message": "Bàn in cần có tên."
+    },
+    "ams_not_found": {
+      "message": "Không tìm thấy AMS."
+    },
+    "bad_sensor": {
+      "message": "Hãy chọn một thực thể cảm biến."
+    },
     "project_not_found": {
       "message": "Không tìm thấy dự án."
     },
@@ -311,6 +403,18 @@
     },
     "gcode_file_invalid": {
       "message": "Tệp không phải là .gcode.3mf hoặc .gcode đã cắt lớp trong thư mục đã cấu hình, hoặc không chứa số gam filament."
+    },
+    "shop_item_name": {
+      "message": "Mục trong danh sách mua sắm cần có tên dài từ 1 đến 120 ký tự."
+    },
+    "shop_item_not_found": {
+      "message": "Không tìm thấy mục trong danh sách mua sắm."
+    },
+    "shop_full": {
+      "message": "Danh sách mua sắm chứa tối đa {max} mục."
+    },
+    "shop_line_not_low": {
+      "message": "Chỉ có thể ẩn màu sắp hết."
     }
   },
   "services": {
@@ -784,6 +888,98 @@
         }
       }
     },
+    "save_shopping_item": {
+      "name": "Lưu mục trong danh sách mua sắm",
+      "description": "Thêm một mục vào danh sách mua sắm hoặc thay đổi một mục.",
+      "fields": {
+        "id": {
+          "name": "Mục",
+          "description": "ID của mục hiện có cần thay đổi. Để trống để thêm mục mới."
+        },
+        "name": {
+          "name": "Tên",
+          "description": "Thứ cần mua. Bắt buộc với mục mới."
+        },
+        "qty": {
+          "name": "Số lượng",
+          "description": "Số cái cần mua."
+        },
+        "like": {
+          "name": "Giống cuộn",
+          "description": "ID hoặc mã của một cuộn trong kho cần mua lại. Để trống sẽ bỏ liên kết."
+        },
+        "ordered": {
+          "name": "Đã đặt hàng",
+          "description": "Bật: đánh dấu mục là đã đặt hàng hôm nay. Tắt sẽ bỏ dấu."
+        }
+      }
+    },
+    "remove_shopping_item": {
+      "name": "Xóa mục khỏi danh sách mua sắm",
+      "description": "Xóa một mục khỏi danh sách mua sắm.",
+      "fields": {
+        "id": {
+          "name": "Mục",
+          "description": "ID của mục."
+        }
+      }
+    },
+    "set_shopping_line": {
+      "name": "Thiết lập màu trong danh sách mua sắm",
+      "description": "Đặt số cái cần mua của một màu sắp hết, hoặc ẩn màu đó khỏi danh sách mua sắm. Cả hai sẽ được xóa khi màu đó lại đủ.",
+      "fields": {
+        "key": {
+          "name": "Màu",
+          "description": "Khóa của nhóm màu trong danh sách sắp hết (vật liệu|màu|bề mặt)."
+        },
+        "qty": {
+          "name": "Số lượng",
+          "description": "Số cái cần mua."
+        },
+        "hidden": {
+          "name": "Ẩn",
+          "description": "Bật sẽ ẩn màu khỏi danh sách, tắt sẽ đưa lại vào."
+        }
+      }
+    },
+    "rate_filament": {
+      "name": "Đánh giá sợi nhựa",
+      "description": "Đánh giá của riêng bạn về một loại sợi nhựa. Đánh giá gắn với thương hiệu, loại và màu, nên mọi cuộn của nó đều dùng chung.",
+      "fields": {
+        "spool": {
+          "name": "Cuộn",
+          "description": "Id hoặc mã của một cuộn bất kỳ thuộc sợi nhựa này."
+        },
+        "stars": {
+          "name": "Đánh giá chung",
+          "description": "1 đến 5 sao. 0 sẽ xóa."
+        },
+        "color": {
+          "name": "Độ ổn định màu",
+          "description": "1 đến 5 sao. 0 sẽ xóa."
+        },
+        "surface": {
+          "name": "Chất lượng bề mặt",
+          "description": "1 đến 5 sao. 0 sẽ xóa."
+        },
+        "bed": {
+          "name": "Độ bám bàn in",
+          "description": "1 đến 5 sao. 0 sẽ xóa."
+        },
+        "strings": {
+          "name": "Không kéo tơ",
+          "description": "1 đến 5 sao, 5 nghĩa là hoàn toàn không kéo tơ. 0 sẽ xóa."
+        },
+        "again": {
+          "name": "Mua lại",
+          "description": "Bật: bạn sẽ mua lại. Tắt: sẽ không."
+        },
+        "note": {
+          "name": "Ghi chú",
+          "description": "Ghi chú của riêng bạn, tối đa 500 ký tự."
+        }
+      }
+    },
     "backup": {
       "name": "Sao lưu",
       "description": "Trả về toàn bộ kho dưới dạng bản sao lưu (cuộn, thương hiệu, vật liệu, mẫu, khe, lần in, thống kê tháng) hoặc lưu thành tệp.",
@@ -822,7 +1018,7 @@
         },
         "name": {
           "name": "Tên",
-          "description": "Tên của tác vụ tùy chỉnh."
+          "description": "Tên của tác vụ tùy chỉnh hoặc của bàn in."
         },
         "every_h": {
           "name": "Mỗi (giờ)",
@@ -855,6 +1051,42 @@
         "task": {
           "name": "Tác vụ",
           "description": "ID của tác vụ."
+        }
+      }
+    },
+    "set_plate": {
+      "name": "Đặt bàn in",
+      "description": "Chọn bàn in đang lắp trong máy in. Giờ in chỉ được cộng cho bàn in này.",
+      "fields": {
+        "printer": {
+          "name": "Máy in",
+          "description": "Tên máy in hoặc ID mục. Để trống để chọn máy in đầu tiên."
+        },
+        "plate": {
+          "name": "Bàn in",
+          "description": "ID của bàn in, giống ID tác vụ bảo trì của nó."
+        }
+      }
+    },
+    "set_ams_humidity": {
+      "name": "Đặt độ ẩm AMS",
+      "description": "Đặt cảm biến độ ẩm và giới hạn của một AMS. Để trống cả hai để quay về cài đặt chung.",
+      "fields": {
+        "printer": {
+          "name": "Máy in",
+          "description": "Tên máy in hoặc ID mục. Để trống để chọn máy in đầu tiên."
+        },
+        "ams": {
+          "name": "AMS",
+          "description": "Số của AMS, ví dụ 1, 2 hoặc ht1."
+        },
+        "sensor": {
+          "name": "Cảm biến",
+          "description": "Cảm biến độ ẩm của AMS này. Để trống để dùng cảm biến của chính AMS."
+        },
+        "max": {
+          "name": "Độ ẩm tối đa (%)",
+          "description": "Trên độ ẩm này bạn sẽ nhận thông báo."
         }
       }
     },

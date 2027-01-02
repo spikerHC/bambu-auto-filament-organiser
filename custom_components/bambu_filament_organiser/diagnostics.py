@@ -29,7 +29,7 @@ MAX_SPOOLS = 200
 PLAIN_OPTIONS = (
     const.CONF_LOW_THRESHOLD, const.CONF_PERSISTENT, const.CONF_AUTO_ASSIGN, const.CONF_COUNT_FAILED,
     const.CONF_CHECK_PRINT, const.CONF_ENERGY_PRICE, const.CONF_PRINTER_POWER, const.CONF_FM_DAILY,
-    const.CONF_DRY_DAYS, const.CONF_HUMIDITY_MAX, const.CONF_STOCK_DAYS,
+    const.CONF_DRY_DAYS, const.CONF_HUMIDITY_MAX, const.CONF_STOCK_DAYS, const.CONF_SHELF_SHARED, const.CONF_NOTIFY_V, const.CONF_PAUSE_SOON,
 )
 ENTITY_OPTIONS = (const.CONF_ENERGY_SENSOR, const.CONF_ENERGY_PRICE_ENTITY, const.CONF_POWER_SENSOR, const.CONF_HUMIDITY_SENSOR, const.CONF_CAMERA)
 ROLES = const.PRINTER_ROLES + const.DISPLAY_ROLES
@@ -157,6 +157,8 @@ def _printer(hass: HomeAssistant, mgr: Any) -> dict[str, Any]:
         "rack": mgr.rack,
         "multi_ams": mgr.multi_ams,
         "slots": _slots(mgr.slots),
+        "card_model": mgr.model,
+        "units": [{"type": u["type"], "slots": _slots(u["slots"]), "humidity": bool(u["humidity"])} for u in mgr.units],
         "printers": len(mgr.inv.printers()),
     }
 
@@ -174,8 +176,11 @@ def _options(hass: HomeAssistant, mgr: Any, folder: dict[str, Any]) -> dict[str,
     out[const.CONF_NOTIFY_TARGETS] = len(options.get(const.CONF_NOTIFY_TARGETS) or [])
     by_kind = options.get(const.CONF_NOTIFY_BY_KIND) or {}
     out[const.CONF_NOTIFY_BY_KIND] = {k: len(by_kind[k]) for k in const.NOTIFY_KINDS if by_kind.get(k)}
-    kinds = options.get(const.CONF_NOTIFY_KINDS, const.DEFAULT_NOTIFY_KINDS) or []
+    kinds = logic.notify_kinds(options)
     out[const.CONF_NOTIFY_KINDS] = [k for k in const.NOTIFY_KINDS if k in kinds]
+    texts = options.get(const.CONF_NOTIFY_TEXTS) or {}
+    # which own texts are set, never what they say
+    out[const.CONF_NOTIFY_TEXTS] = [f"{k}_{f}" for k in const.NOTIFY_TEXT_VALUES for f in ("title", "text") if texts.get(f"{k}_{f}")]
     out[const.CONF_3MF_DIR] = folder
     return out
 
@@ -190,7 +195,7 @@ async def _gcode_folder(hass: HomeAssistant, mgr: Any, names: Names) -> dict[str
 
 
 def _entities(hass: HomeAssistant, mgr: Any, names: Names) -> dict[str, Any]:
-    ids = {**mgr.display, **mgr.entities}
+    ids = {**mgr.display, **mgr.entities, **mgr.alerts}
     out: dict[str, Any] = {}
     for role in ROLES:
         state = hass.states.get(ids[role]) if ids.get(role) else None
@@ -203,8 +208,14 @@ def _entities(hass: HomeAssistant, mgr: Any, names: Names) -> dict[str, Any]:
                     "attributes": logic.trace_attrs(role, state.attributes),
                 }
             )
-    cover = hass.states.get(ids[const.ROLE_COVER]) if ids.get(const.ROLE_COVER) else None
-    out[const.ROLE_COVER] = {"found": cover is not None, "usable": cover is not None and cover.state not in NO_STATE}
+    for role in (*const.CONTROL_ROLES, *const.ALERT_ROLES):  # never attributes: print_error holds the error text
+        state = hass.states.get(ids[role]) if ids.get(role) else None
+        out[role] = {"found": state is not None}
+        if state is not None:
+            out[role]["state"] = _plain(state.state)
+    for role in const.PICTURE_ROLES:  # never attributes: they hold access tokens
+        state = hass.states.get(ids[role]) if ids.get(role) else None
+        out[role] = {"found": state is not None, "usable": state is not None and state.state not in NO_STATE}
     return out
 
 
@@ -326,6 +337,12 @@ def _spools(mgr: Any) -> list[dict[str, Any]]:
     return out
 
 
+def _shopping(shop: dict) -> dict[str, int]:
+    """Counts only: the names of the items are the user's own text."""
+    items = shop.get("items") or []
+    return {"items": len(items), "ordered": sum(1 for i in items if i.get("ordered")), "hidden": len(shop.get("hidden") or [])}
+
+
 def _counts(mgr: Any) -> dict[str, Any]:
     data = mgr.data
     notices: dict[str, int] = {}
@@ -339,8 +356,33 @@ def _counts(mgr: Any) -> dict[str, Any]:
         "own_materials": len(data.get("materials") or {}),
         "templates": len(data.get("templates") or {}),
         "projects": len(data.get("projects") or {}),
+        "shopping": _shopping(data.get("shop") or {}),
+        "ratings": len(data.get("ratings") or {}),  # never the notes
         "maintenance": len(data.get("maint") or {}),
+        "plates": sum(1 for t in (data.get("maint") or {}).values() if t.get("kind") == "plate"),
         "notices": notices,
+    }
+
+
+def _ams_hum(mgr: Any) -> dict[str, dict[str, Any]]:
+    """Humidity settings per AMS unit, never the entity ids. own_sensor: the sensor of the AMS itself is used."""
+    return {
+        unit: {"set": row["set"], "own_sensor": bool(row["own"]) and not row["chosen"], "max": row["max"]}
+        for unit, row in mgr.ams_humidity().items()
+    }
+
+
+def _pause_plan(mgr: Any) -> dict[str, Any] | None:
+    """The planned pauses of the running print as counts, never the file they came from."""
+    plan = mgr._plan
+    if plan is None:
+        return None
+    soon = (mgr.data["job"] or {}).get("soon") or {}
+    return {
+        **{k: plan[k] for k in ("found", "src", "sure", "tries")},
+        "stops": len(plan["stops"]),
+        "told": len(soon.get("told") or []),
+        "plate": plan.get("plate"),
     }
 
 
@@ -448,6 +490,8 @@ async def async_get_config_entry_diagnostics(hass: HomeAssistant, entry: ConfigE
         "prints": _safe(lambda: [_print(r, names) for r in mgr.data["prints"][:MAX_PRINTS]]),
         "spools": _safe(_spools, mgr),
         "counts": _safe(_counts, mgr),
+        "ams_hum": _safe(_ams_hum, mgr),
+        "pause_plan": _safe(_pause_plan, mgr),
         "trace": _safe(_trace, mgr, names),
     }
     try:

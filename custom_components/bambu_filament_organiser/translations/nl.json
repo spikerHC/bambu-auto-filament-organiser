@@ -57,6 +57,7 @@
           "notify_targets": "Meldingen op de telefoon",
           "persistent_notification": "Meldingen in Home Assistant",
           "notify_kinds": "Te versturen meldingen",
+          "pause_soon_min": "Geplande pauze vooraf melden (minuten)",
           "auto_assign": "Spoelen automatisch toewijzen",
           "count_failed": "Mislukte en geannuleerde prints meetellen",
           "check_before_print": "Filament controleren vóór een print",
@@ -71,13 +72,15 @@
           "humidity_max": "Hoogste luchtvochtigheid (%)",
           "stock_check_days": "Herinnering voorraadcontrole na (dagen)",
           "camera_entity": "Camera in de printer (optioneel)",
-          "gcode_dir": "Map met geslicete bestanden (.gcode.3mf of .gcode, optioneel)"
+          "gcode_dir": "Map met geslicete bestanden (.gcode.3mf of .gcode, optioneel)",
+          "shared_shelf": "Plankfilters delen tussen apparaten"
         },
         "data_description": {
           "low_threshold": "Totaal aantal grammen van één kleur (alle spoelen met hetzelfde materiaal, dezelfde kleur en afwerking) waarbij je een waarschuwing krijgt.",
-          "notify_targets": "Waar meldingen heen gaan: de Home Assistant-app op je telefoon, bijv. mobile_app_iphone, of een notify-entiteit, zoals een Telegram-chat. Notify-entiteiten krijgen platte tekst zonder knoppen.",
+          "notify_targets": "Waar meldingen heen gaan: de Home Assistant-app op je telefoon, bijv. mobile_app_iphone, of een notify-entiteit, zoals een Telegram-chat. Notify-entiteiten krijgen geen knoppen. De app en een Telegram-chat krijgen ook de afbeelding van het model wanneer een print start of klaar is.",
           "persistent_notification": "Waarschuwingen tonen in de meldingenlijst van Home Assistant.",
-          "notify_kinds": "Kies de meldingen die je wilt. Print klaar staat uit tot je het aanzet.",
+          "notify_kinds": "Kies de meldingen die je wilt. Print gestart en Print klaar staan uit tot je ze aanzet.",
+          "pause_soon_min": "Hoeveel minuten vóór een in de slicer (Bambu Studio of OrcaSlicer) geplande pauze de melding komt. De pauze wordt gelezen uit het geslicete bestand dat de Bambu Lab-integratie van de printer downloadt (daarvoor zijn daar het IP-adres en de toegangscode van de printer nodig, en een SD-kaart of USB-stick in de printer) of uit de map met geslicete bestanden hieronder. Schakel bij ha-bambulab 3.0.3 of nieuwer ook de sensor “Gcode-bestandsnaam” van de printer in de Bambu Lab-integratie in. De tijd is bij benadering.",
           "auto_assign": "Als de AMS een filament meldt dat duidelijk bij één spoel uit de voorraad past, wordt die spoel vanzelf in het slot gezet.",
           "count_failed": "Trekt het deel van het filament af dat geprint is voordat de print stopte, op basis van de printvoortgang. De grammen zijn een schatting; weeg de spoel voor een exacte waarde.",
           "check_before_print": "Als een print start en een spoel minder filament heeft dan de print nodig heeft, krijg je meteen een melding.",
@@ -92,7 +95,8 @@
           "humidity_max": "Boven deze luchtvochtigheid krijg je een melding.",
           "stock_check_days": "Herinnert je een keer per week aan het wegen van spoelen die al zo veel dagen niet zijn gewogen. 0 zet het uit.",
           "camera_entity": "Een klein beeld van deze camera op de kaart terwijl de printer print, ongeveer eens per minuut vernieuwd. Tik erop voor het livebeeld. Laat leeg om dit uit te schakelen.",
-          "gcode_dir": "Als een print vanaf de printer wordt gestart en Home Assistant geen grammen krijgt, worden de grammen gelezen uit het geslicete .gcode.3mf- of .gcode-bestand in deze map. De naam mag ingekort zijn; komt geen enkele naam overeen, dan wordt automatisch het enige recente bestand (van de laatste 24 uur) met een passende printtijd gebruikt. Exporteer het in Bambu Studio naar deze map (\"Export plate sliced file\" of \"Export G-code\"). De map moet in allowlist_external_dirs staan. Laat leeg om dit uit te schakelen."
+          "gcode_dir": "Als een print vanaf de printer wordt gestart en Home Assistant geen grammen krijgt, worden de grammen gelezen uit het geslicete .gcode.3mf- of .gcode-bestand in deze map. De naam mag ingekort zijn; komt geen enkele naam overeen, dan wordt automatisch het enige recente bestand (van de laatste 24 uur) met een passende printtijd gebruikt. Exporteer het in Bambu Studio naar deze map (\"Export plate sliced file\" of \"Export G-code\"). De map moet in allowlist_external_dirs staan. Laat leeg om dit uit te schakelen.",
+          "shared_shelf": "De filters en de groepering van de spoelenplank zijn dan op elk scherm gelijk, en met vier select-entiteiten kunnen automatiseringen, dashboards en spraak ze wijzigen. Een filter op de telefoon verandert ook de tablet aan de muur. Uit: elk apparaat houdt zijn eigen filters."
         },
         "sections": {
           "notify_by_kind": {
@@ -101,7 +105,11 @@
             "data": {
               "low": "Filament raakt op",
               "not_enough": "Te weinig filament voor een print",
+              "print_started": "Print gestart",
               "print_done": "Print klaar",
+              "pause_soon": "Geplande pauze komt eraan",
+              "paused": "Print gepauzeerd",
+              "error": "Printerfout of mislukte print",
               "empty": "Spoel is leeg",
               "unassigned": "Verbruik zonder slot",
               "slot": "Spoel in de AMS (onbekend of automatisch toegewezen)",
@@ -113,12 +121,39 @@
               "stock_check": "Tijd om spoelen te wegen",
               "gcode": "Print zonder grammen"
             }
+          },
+          "notify_texts": {
+            "name": "Eigen meldingsteksten",
+            "description": "Laat een veld leeg om de standaardtekst te houden. Waarden tussen accolades worden ingevuld wanneer de melding wordt verstuurd. De knoppen op de telefoon blijven hetzelfde.",
+            "data": {
+              "print_started_title": "Print gestart: titel",
+              "print_started_text": "Print gestart: tekst",
+              "print_done_title": "Print klaar: titel",
+              "print_done_text": "Print klaar: tekst",
+              "low_title": "Filament raakt op: titel",
+              "low_text": "Filament raakt op: tekst",
+              "pause_soon_title": "Geplande pauze komt eraan: titel",
+              "pause_soon_text": "Geplande pauze komt eraan: tekst",
+              "paused_title": "Print gepauzeerd: titel",
+              "paused_text": "Print gepauzeerd: tekst",
+              "error_title": "Printerfout: titel",
+              "error_text": "Printerfout: tekst"
+            },
+            "data_description": {
+              "print_started_text": "Waarden die je kunt gebruiken: {print_started_values}",
+              "print_done_text": "Waarden die je kunt gebruiken: {print_done_values}. Een gestopte print houdt de standaardtekst.",
+              "low_text": "Waarden die je kunt gebruiken: {low_values}",
+              "pause_soon_text": "Waarden die je kunt gebruiken: {pause_soon_values}",
+              "paused_text": "Waarden die je kunt gebruiken: {paused_values}",
+              "error_text": "Waarden die je kunt gebruiken: {error_values}"
+            }
           }
         }
       }
     },
     "error": {
-      "gcode_dir_invalid": "De map bestaat niet of Home Assistant mag hem niet lezen. Voeg hem toe aan allowlist_external_dirs."
+      "gcode_dir_invalid": "De map bestaat niet of Home Assistant mag hem niet lezen. Voeg hem toe aan allowlist_external_dirs.",
+      "text_value_unknown": "Een meldingstekst bevat een onbekende waarde: {bad}. Gebruik alleen de waarden die onder het veld staan."
     }
   },
   "selector": {
@@ -147,7 +182,11 @@
       "options": {
         "low": "Filament raakt op",
         "not_enough": "Te weinig filament voor een print",
+        "print_started": "Print gestart",
         "print_done": "Print klaar",
+        "pause_soon": "Geplande pauze komt eraan",
+        "paused": "Print gepauzeerd",
+        "error": "Printerfout of mislukte print",
         "empty": "Spoel is leeg",
         "unassigned": "Verbruik zonder slot",
         "slot": "Spoel in de AMS (onbekend of automatisch toegewezen)",
@@ -222,6 +261,47 @@
       },
       "spool_ext": {
         "name": "Spoel op externe houder{n}"
+      },
+      "shelf_material": {
+        "name": "Plankfilter: materiaal",
+        "state": {
+          "all": "Alle"
+        }
+      },
+      "shelf_brand": {
+        "name": "Plankfilter: merk",
+        "state": {
+          "all": "Alle"
+        }
+      },
+      "shelf_color": {
+        "name": "Plankfilter: kleur",
+        "state": {
+          "all": "Alle",
+          "white": "Wit",
+          "grey": "Grijs",
+          "black": "Zwart",
+          "beige": "Beige",
+          "brown": "Bruin",
+          "red": "Rood",
+          "orange": "Oranje",
+          "yellow": "Geel",
+          "green": "Groen",
+          "turquoise": "Turquoise",
+          "blue": "Blauw",
+          "purple": "Paars",
+          "pink": "Roze"
+        }
+      },
+      "shelf_group": {
+        "name": "Plankgroepering",
+        "state": {
+          "mat": "Materiaal",
+          "brand": "Merk",
+          "type": "Merk + type",
+          "color": "Kleur",
+          "rating": "Beoordeling"
+        }
       }
     },
     "binary_sensor": {
@@ -300,6 +380,18 @@
     "task_name": {
       "message": "Een eigen onderhoudstaak heeft een naam nodig."
     },
+    "plate_not_found": {
+      "message": "De bouwplaat is niet gevonden."
+    },
+    "plate_name": {
+      "message": "Een bouwplaat heeft een naam nodig."
+    },
+    "ams_not_found": {
+      "message": "De AMS is niet gevonden."
+    },
+    "bad_sensor": {
+      "message": "Kies een sensorentiteit."
+    },
     "project_not_found": {
       "message": "Het project is niet gevonden."
     },
@@ -311,6 +403,18 @@
     },
     "gcode_file_invalid": {
       "message": "Het bestand is geen geslicet .gcode.3mf of .gcode in de ingestelde map, of bevat geen grammen filament."
+    },
+    "shop_item_name": {
+      "message": "Een item op de inkooplijst heeft een naam van 1 tot 120 tekens nodig."
+    },
+    "shop_item_not_found": {
+      "message": "Het item op de inkooplijst is niet gevonden."
+    },
+    "shop_full": {
+      "message": "Op de inkooplijst passen maximaal {max} items."
+    },
+    "shop_line_not_low": {
+      "message": "Alleen een kleur die bijna op is, kan worden verborgen."
     }
   },
   "services": {
@@ -784,6 +888,98 @@
         }
       }
     },
+    "save_shopping_item": {
+      "name": "Item op inkooplijst opslaan",
+      "description": "Voegt een item toe aan de inkooplijst of wijzigt er een.",
+      "fields": {
+        "id": {
+          "name": "Item",
+          "description": "Id van een bestaand item om te wijzigen. Laat leeg om een nieuw item toe te voegen."
+        },
+        "name": {
+          "name": "Naam",
+          "description": "Wat je wilt kopen. Nodig voor een nieuw item."
+        },
+        "qty": {
+          "name": "Aantal",
+          "description": "Hoeveel stuks je wilt kopen."
+        },
+        "like": {
+          "name": "Zelfde als spoel",
+          "description": "Id of code van een spoel in de voorraad om opnieuw te kopen. Leeg verwijdert de koppeling."
+        },
+        "ordered": {
+          "name": "Besteld",
+          "description": "Aan: markeert het item als vandaag besteld. Uit verwijdert de markering."
+        }
+      }
+    },
+    "remove_shopping_item": {
+      "name": "Item van inkooplijst verwijderen",
+      "description": "Verwijdert een item van de inkooplijst.",
+      "fields": {
+        "id": {
+          "name": "Item",
+          "description": "Id van het item."
+        }
+      }
+    },
+    "set_shopping_line": {
+      "name": "Kleur op inkooplijst instellen",
+      "description": "Stelt in hoeveel stuks van een bijna lege kleur je wilt kopen, of verbergt die op de inkooplijst. Beide worden vergeten zodra er weer genoeg van de kleur is.",
+      "fields": {
+        "key": {
+          "name": "Kleur",
+          "description": "Sleutel van de kleurgroep uit de lijst Bijna op (materiaal|kleur|afwerking)."
+        },
+        "qty": {
+          "name": "Aantal",
+          "description": "Hoeveel stuks je wilt kopen."
+        },
+        "hidden": {
+          "name": "Verborgen",
+          "description": "Aan verbergt de kleur op de lijst, uit zet die terug."
+        }
+      }
+    },
+    "rate_filament": {
+      "name": "Filament beoordelen",
+      "description": "Je eigen beoordeling van een filament. Ze hoort bij merk, type en kleur, dus alle spoelen ervan delen de beoordeling.",
+      "fields": {
+        "spool": {
+          "name": "Spoel",
+          "description": "Id of code van een willekeurige spoel van dit filament."
+        },
+        "stars": {
+          "name": "Algemeen",
+          "description": "1 tot 5 sterren. 0 verwijdert ze."
+        },
+        "color": {
+          "name": "Kleurconsistentie",
+          "description": "1 tot 5 sterren. 0 verwijdert ze."
+        },
+        "surface": {
+          "name": "Oppervlaktekwaliteit",
+          "description": "1 tot 5 sterren. 0 verwijdert ze."
+        },
+        "bed": {
+          "name": "Hechting op het bed",
+          "description": "1 tot 5 sterren. 0 verwijdert ze."
+        },
+        "strings": {
+          "name": "Geen stringing",
+          "description": "1 tot 5 sterren, 5 betekent helemaal geen draadjes. 0 verwijdert ze."
+        },
+        "again": {
+          "name": "Opnieuw kopen",
+          "description": "Aan: je zou het opnieuw kopen. Uit: niet."
+        },
+        "note": {
+          "name": "Notitie",
+          "description": "Je eigen notitie, tot 500 tekens."
+        }
+      }
+    },
     "backup": {
       "name": "Back-up",
       "description": "Geeft de hele voorraad terug als back-up (spoelen, merken, materialen, sjablonen, slots, prints, maandstatistieken) of slaat die op als bestand.",
@@ -822,7 +1018,7 @@
         },
         "name": {
           "name": "Naam",
-          "description": "Naam van een eigen taak."
+          "description": "Naam van een eigen taak of van een bouwplaat."
         },
         "every_h": {
           "name": "Elke (uren)",
@@ -855,6 +1051,42 @@
         "task": {
           "name": "Taak",
           "description": "Id van de taak."
+        }
+      }
+    },
+    "set_plate": {
+      "name": "Bouwplaat instellen",
+      "description": "Kiest de bouwplaat die nu in de printer zit. De printuren worden alleen bij deze plaat opgeteld.",
+      "fields": {
+        "printer": {
+          "name": "Printer",
+          "description": "Printernaam of entry-id. Laat leeg voor de eerste printer."
+        },
+        "plate": {
+          "name": "Plaat",
+          "description": "Id van de plaat, hetzelfde als dat van haar onderhoudstaak."
+        }
+      }
+    },
+    "set_ams_humidity": {
+      "name": "AMS-luchtvochtigheid instellen",
+      "description": "Stelt de vochtigheidssensor en de grenswaarde van één AMS in. Laat beide leeg om terug te gaan naar de gemeenschappelijke instellingen.",
+      "fields": {
+        "printer": {
+          "name": "Printer",
+          "description": "Printernaam of entry-id. Laat leeg voor de eerste printer."
+        },
+        "ams": {
+          "name": "AMS",
+          "description": "Nummer van de AMS, bijvoorbeeld 1, 2 of ht1."
+        },
+        "sensor": {
+          "name": "Sensor",
+          "description": "Vochtigheidssensor van deze AMS. Laat leeg voor de sensor van de AMS zelf."
+        },
+        "max": {
+          "name": "Hoogste luchtvochtigheid (%)",
+          "description": "Boven deze luchtvochtigheid krijg je een melding."
         }
       }
     },

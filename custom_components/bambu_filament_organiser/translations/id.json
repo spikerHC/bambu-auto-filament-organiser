@@ -57,6 +57,7 @@
           "notify_targets": "Notifikasi seluler",
           "persistent_notification": "Notifikasi di Home Assistant",
           "notify_kinds": "Notifikasi yang dikirim",
+          "pause_soon_min": "Beri tahu sebelum jeda terjadwal (menit)",
           "auto_assign": "Tetapkan spool secara otomatis",
           "count_failed": "Hitung cetakan gagal dan dibatalkan",
           "check_before_print": "Periksa filamen sebelum mencetak",
@@ -71,13 +72,15 @@
           "humidity_max": "Kelembapan tertinggi (%)",
           "stock_check_days": "Pengingat cek stok setelah (hari)",
           "camera_entity": "Kamera di dalam printer (opsional)",
-          "gcode_dir": "Folder berisi file hasil slicing (.gcode.3mf atau .gcode, opsional)"
+          "gcode_dir": "Folder berisi file hasil slicing (.gcode.3mf atau .gcode, opsional)",
+          "shared_shelf": "Bagikan filter rak antar perangkat"
         },
         "data_description": {
           "low_threshold": "Total gram satu warna (semua spool dengan bahan, warna, dan permukaan yang sama) saat Anda mendapat peringatan.",
-          "notify_targets": "Tujuan notifikasi: aplikasi Home Assistant di ponsel Anda, mis. mobile_app_iphone, atau entitas notifikasi seperti obrolan Telegram. Entitas notifikasi menerima teks biasa tanpa tombol.",
+          "notify_targets": "Tujuan notifikasi: aplikasi Home Assistant di ponsel Anda, mis. mobile_app_iphone, atau entitas notifikasi seperti obrolan Telegram. Entitas notifikasi tidak menerima tombol. Aplikasi dan obrolan Telegram juga menerima gambar model saat cetakan dimulai atau selesai.",
           "persistent_notification": "Tampilkan peringatan di daftar notifikasi Home Assistant.",
-          "notify_kinds": "Pilih notifikasi yang Anda inginkan. Cetak selesai nonaktif sampai Anda menyalakannya.",
+          "notify_kinds": "Pilih notifikasi yang Anda inginkan. Cetak dimulai dan Cetak selesai nonaktif sampai Anda menyalakannya.",
+          "pause_soon_min": "Berapa menit sebelum jeda yang dijadwalkan di slicer (Bambu Studio atau OrcaSlicer) notifikasi dikirim. Jeda dibaca dari file hasil slicing yang diunduh integrasi Bambu Lab dari printer (memerlukan alamat IP dan kode akses printer di integrasi tersebut, serta kartu SD atau flash drive USB di printer) atau dari folder berisi file hasil slicing di bawah. Dengan ha-bambulab 3.0.3 atau lebih baru, aktifkan juga sensor “Gcode filename” milik printer di integrasi Bambu Lab. Waktunya perkiraan.",
           "auto_assign": "Saat AMS melaporkan filamen yang jelas cocok dengan satu spool di stok, spool itu otomatis dimasukkan ke slot.",
           "count_failed": "Kurangkan bagian filamen yang tercetak sebelum cetakan berhenti, berdasarkan progres. Gramnya perkiraan; timbang spool untuk nilai pasti.",
           "check_before_print": "Saat cetakan dimulai dan sebuah spool memiliki filamen lebih sedikit dari yang dibutuhkan, Anda langsung mendapat notifikasi.",
@@ -92,7 +95,8 @@
           "humidity_max": "Di atas kelembapan ini Anda mendapat notifikasi.",
           "stock_check_days": "Mengingatkan seminggu sekali untuk menimbang spool yang belum ditimbang selama sekian hari. 0 untuk mematikan.",
           "camera_entity": "Gambar kecil dari kamera ini di kartu selama printer mencetak, diperbarui kira-kira sekali per menit. Ketuk untuk tampilan langsung. Kosongkan untuk menonaktifkan.",
-          "gcode_dir": "Saat cetak dimulai dari printer dan Home Assistant tidak menerima gram, gram dibaca dari file .gcode.3mf atau .gcode hasil slicing di folder ini. Nama boleh disingkat; jika tidak ada nama yang cocok, satu-satunya file terbaru (24 jam terakhir) dengan waktu cetak yang sesuai dipakai secara otomatis. Di Bambu Studio, ekspor ke sana (\"Export plate sliced file\" atau \"Export G-code\"). Folder harus terdaftar di allowlist_external_dirs. Kosongkan untuk menonaktifkan."
+          "gcode_dir": "Saat cetak dimulai dari printer dan Home Assistant tidak menerima gram, gram dibaca dari file .gcode.3mf atau .gcode hasil slicing di folder ini. Nama boleh disingkat; jika tidak ada nama yang cocok, satu-satunya file terbaru (24 jam terakhir) dengan waktu cetak yang sesuai dipakai secara otomatis. Di Bambu Studio, ekspor ke sana (\"Export plate sliced file\" atau \"Export G-code\"). Folder harus terdaftar di allowlist_external_dirs. Kosongkan untuk menonaktifkan.",
+          "shared_shelf": "Filter dan pengelompokan rak spool menjadi sama di setiap layar, dan empat entitas select memungkinkan otomatisasi, dasbor, serta suara mengubahnya. Filter yang dipasang di ponsel juga mengubah tablet di dinding. Mati: setiap perangkat menyimpan pilihannya sendiri."
         },
         "sections": {
           "notify_by_kind": {
@@ -101,7 +105,11 @@
             "data": {
               "low": "Filamen hampir habis",
               "not_enough": "Filamen tidak cukup untuk cetakan",
+              "print_started": "Cetak dimulai",
               "print_done": "Cetak selesai",
+              "pause_soon": "Jeda terjadwal segera tiba",
+              "paused": "Cetak dijeda",
+              "error": "Kesalahan printer atau cetak gagal",
               "empty": "Spool kosong",
               "unassigned": "Pemakaian filamen belum ditetapkan",
               "slot": "Spool di AMS (tidak dikenal atau ditetapkan otomatis)",
@@ -113,12 +121,39 @@
               "stock_check": "Saatnya menimbang spool",
               "gcode": "Cetakan tanpa gram"
             }
+          },
+          "notify_texts": {
+            "name": "Teks notifikasi Anda sendiri",
+            "description": "Biarkan kolom kosong untuk memakai teks standar. Nilai dalam kurung kurawal diganti saat notifikasi dikirim. Tombol di ponsel tetap sama.",
+            "data": {
+              "print_started_title": "Cetak dimulai: judul",
+              "print_started_text": "Cetak dimulai: teks",
+              "print_done_title": "Cetak selesai: judul",
+              "print_done_text": "Cetak selesai: teks",
+              "low_title": "Filamen hampir habis: judul",
+              "low_text": "Filamen hampir habis: teks",
+              "pause_soon_title": "Jeda terjadwal segera tiba: judul",
+              "pause_soon_text": "Jeda terjadwal segera tiba: teks",
+              "paused_title": "Cetak dijeda: judul",
+              "paused_text": "Cetak dijeda: teks",
+              "error_title": "Kesalahan printer: judul",
+              "error_text": "Kesalahan printer: teks"
+            },
+            "data_description": {
+              "print_started_text": "Nilai yang dapat digunakan: {print_started_values}",
+              "print_done_text": "Nilai yang dapat digunakan: {print_done_values}. Cetakan yang dihentikan tetap memakai teks standar.",
+              "low_text": "Nilai yang dapat digunakan: {low_values}",
+              "pause_soon_text": "Nilai yang dapat digunakan: {pause_soon_values}",
+              "paused_text": "Nilai yang dapat digunakan: {paused_values}",
+              "error_text": "Nilai yang dapat digunakan: {error_values}"
+            }
           }
         }
       }
     },
     "error": {
-      "gcode_dir_invalid": "Folder tidak ada atau Home Assistant tidak boleh membacanya. Tambahkan ke allowlist_external_dirs."
+      "gcode_dir_invalid": "Folder tidak ada atau Home Assistant tidak boleh membacanya. Tambahkan ke allowlist_external_dirs.",
+      "text_value_unknown": "Teks notifikasi berisi nilai yang tidak dikenal: {bad}. Gunakan hanya nilai yang tercantum di bawah kolom."
     }
   },
   "selector": {
@@ -147,7 +182,11 @@
       "options": {
         "low": "Filamen hampir habis",
         "not_enough": "Filamen tidak cukup untuk cetakan",
+        "print_started": "Cetak dimulai",
         "print_done": "Cetak selesai",
+        "pause_soon": "Jeda terjadwal segera tiba",
+        "paused": "Cetak dijeda",
+        "error": "Kesalahan printer atau cetak gagal",
         "empty": "Spool kosong",
         "unassigned": "Pemakaian filamen belum ditetapkan",
         "slot": "Spool di AMS (tidak dikenal atau ditetapkan otomatis)",
@@ -222,6 +261,47 @@
       },
       "spool_ext": {
         "name": "Spool di dudukan eksternal{n}"
+      },
+      "shelf_material": {
+        "name": "Filter rak: bahan",
+        "state": {
+          "all": "Semua"
+        }
+      },
+      "shelf_brand": {
+        "name": "Filter rak: merek",
+        "state": {
+          "all": "Semua"
+        }
+      },
+      "shelf_color": {
+        "name": "Filter rak: warna",
+        "state": {
+          "all": "Semua",
+          "white": "Putih",
+          "grey": "Abu-abu",
+          "black": "Hitam",
+          "beige": "Krem",
+          "brown": "Cokelat",
+          "red": "Merah",
+          "orange": "Oranye",
+          "yellow": "Kuning",
+          "green": "Hijau",
+          "turquoise": "Toska",
+          "blue": "Biru",
+          "purple": "Ungu",
+          "pink": "Merah muda"
+        }
+      },
+      "shelf_group": {
+        "name": "Pengelompokan rak",
+        "state": {
+          "mat": "Bahan",
+          "brand": "Merek",
+          "type": "Merek + jenis",
+          "color": "Warna",
+          "rating": "Penilaian"
+        }
       }
     },
     "binary_sensor": {
@@ -300,6 +380,18 @@
     "task_name": {
       "message": "Tugas perawatan kustom membutuhkan nama."
     },
+    "plate_not_found": {
+      "message": "Plat cetak tidak ditemukan."
+    },
+    "plate_name": {
+      "message": "Plat cetak membutuhkan nama."
+    },
+    "ams_not_found": {
+      "message": "AMS tidak ditemukan."
+    },
+    "bad_sensor": {
+      "message": "Pilih entitas sensor."
+    },
     "project_not_found": {
       "message": "Proyek tidak ditemukan."
     },
@@ -311,6 +403,18 @@
     },
     "gcode_file_invalid": {
       "message": "File bukan .gcode.3mf atau .gcode hasil slicing di folder yang diatur, atau tidak berisi gram filamen."
+    },
+    "shop_item_name": {
+      "message": "Item daftar belanja memerlukan nama sepanjang 1 hingga 120 karakter."
+    },
+    "shop_item_not_found": {
+      "message": "Item daftar belanja tidak ditemukan."
+    },
+    "shop_full": {
+      "message": "Daftar belanja memuat paling banyak {max} item."
+    },
+    "shop_line_not_low": {
+      "message": "Hanya warna yang hampir habis yang dapat disembunyikan."
     }
   },
   "services": {
@@ -784,6 +888,98 @@
         }
       }
     },
+    "save_shopping_item": {
+      "name": "Simpan item daftar belanja",
+      "description": "Menambahkan item ke daftar belanja atau mengubahnya.",
+      "fields": {
+        "id": {
+          "name": "Item",
+          "description": "ID item yang sudah ada untuk diubah. Biarkan kosong untuk menambahkan item baru."
+        },
+        "name": {
+          "name": "Nama",
+          "description": "Apa yang perlu dibeli. Wajib untuk item baru."
+        },
+        "qty": {
+          "name": "Jumlah",
+          "description": "Berapa buah yang akan dibeli."
+        },
+        "like": {
+          "name": "Sama seperti spool",
+          "description": "ID atau kode spool di stok yang akan dibeli lagi. Kosong menghapus tautan."
+        },
+        "ordered": {
+          "name": "Sudah dipesan",
+          "description": "Aktif: menandai item sebagai dipesan hari ini. Nonaktif menghapus tanda."
+        }
+      }
+    },
+    "remove_shopping_item": {
+      "name": "Hapus item daftar belanja",
+      "description": "Menghapus item dari daftar belanja.",
+      "fields": {
+        "id": {
+          "name": "Item",
+          "description": "ID item."
+        }
+      }
+    },
+    "set_shopping_line": {
+      "name": "Atur warna daftar belanja",
+      "description": "Mengatur berapa buah yang akan dibeli untuk warna yang hampir habis, atau menyembunyikannya dari daftar belanja. Keduanya dilupakan setelah warnanya cukup lagi.",
+      "fields": {
+        "key": {
+          "name": "Warna",
+          "description": "Kunci grup warna dari daftar hampir habis (bahan|warna|permukaan)."
+        },
+        "qty": {
+          "name": "Jumlah",
+          "description": "Berapa buah yang akan dibeli."
+        },
+        "hidden": {
+          "name": "Disembunyikan",
+          "description": "Aktif menyembunyikan warna dari daftar, nonaktif mengembalikannya."
+        }
+      }
+    },
+    "rate_filament": {
+      "name": "Nilai filamen",
+      "description": "Penilaian Anda sendiri untuk suatu filamen. Penilaian melekat pada merek, jenis, dan warna, sehingga semua spool-nya memakai penilaian yang sama.",
+      "fields": {
+        "spool": {
+          "name": "Spool",
+          "description": "Id atau kode spool mana pun dari filamen tersebut."
+        },
+        "stars": {
+          "name": "Keseluruhan",
+          "description": "1 sampai 5 bintang. 0 menghapusnya."
+        },
+        "color": {
+          "name": "Konsistensi warna",
+          "description": "1 sampai 5 bintang. 0 menghapusnya."
+        },
+        "surface": {
+          "name": "Kualitas permukaan",
+          "description": "1 sampai 5 bintang. 0 menghapusnya."
+        },
+        "bed": {
+          "name": "Daya rekat ke bed",
+          "description": "1 sampai 5 bintang. 0 menghapusnya."
+        },
+        "strings": {
+          "name": "Tanpa stringing",
+          "description": "1 sampai 5 bintang, 5 berarti tidak ada serabut sama sekali. 0 menghapusnya."
+        },
+        "again": {
+          "name": "Beli lagi",
+          "description": "Aktif: Anda akan membelinya lagi. Nonaktif: tidak."
+        },
+        "note": {
+          "name": "Catatan",
+          "description": "Catatan Anda sendiri, maksimal 500 karakter."
+        }
+      }
+    },
     "backup": {
       "name": "Cadangan",
       "description": "Mengembalikan seluruh stok sebagai cadangan (spool, merek, bahan, templat, slot, cetakan, statistik bulanan), atau menyimpannya sebagai file.",
@@ -822,7 +1018,7 @@
         },
         "name": {
           "name": "Nama",
-          "description": "Nama tugas kustom."
+          "description": "Nama tugas kustom atau plat cetak."
         },
         "every_h": {
           "name": "Setiap (jam)",
@@ -855,6 +1051,42 @@
         "task": {
           "name": "Tugas",
           "description": "ID tugas."
+        }
+      }
+    },
+    "set_plate": {
+      "name": "Atur plat cetak",
+      "description": "Memilih plat cetak yang sekarang ada di printer. Jam cetak hanya ditambahkan ke plat ini.",
+      "fields": {
+        "printer": {
+          "name": "Printer",
+          "description": "Nama printer atau ID entri. Kosongkan untuk printer pertama."
+        },
+        "plate": {
+          "name": "Plat",
+          "description": "ID plat, sama dengan tugas perawatannya."
+        }
+      }
+    },
+    "set_ams_humidity": {
+      "name": "Atur kelembapan AMS",
+      "description": "Mengatur sensor kelembapan dan batas satu AMS. Kosongkan keduanya untuk kembali ke pengaturan umum.",
+      "fields": {
+        "printer": {
+          "name": "Printer",
+          "description": "Nama printer atau ID entri. Kosongkan untuk printer pertama."
+        },
+        "ams": {
+          "name": "AMS",
+          "description": "Nomor AMS, misalnya 1, 2, atau ht1."
+        },
+        "sensor": {
+          "name": "Sensor",
+          "description": "Sensor kelembapan AMS ini. Kosongkan untuk memakai sensor AMS itu sendiri."
+        },
+        "max": {
+          "name": "Kelembapan tertinggi (%)",
+          "description": "Di atas kelembapan ini Anda mendapat notifikasi."
         }
       }
     },

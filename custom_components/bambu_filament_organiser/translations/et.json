@@ -57,6 +57,7 @@
           "notify_targets": "Mobiiliteavitused",
           "persistent_notification": "Teavitused Home Assistantis",
           "notify_kinds": "Saadetavad teavitused",
+          "pause_soon_min": "Teata plaanitud pausist ette (minutites)",
           "auto_assign": "Määra poolid automaatselt",
           "count_failed": "Arvesta nurjunud ja tühistatud prindid",
           "check_before_print": "Kontrolli filamenti enne printimist",
@@ -71,13 +72,15 @@
           "humidity_max": "Suurim niiskus (%)",
           "stock_check_days": "Laoseisu kontrolli meeldetuletus pärast (päeva)",
           "camera_entity": "Kaamera printeris (valikuline)",
-          "gcode_dir": "Lõigatud failide kaust (.gcode.3mf või .gcode, valikuline)"
+          "gcode_dir": "Lõigatud failide kaust (.gcode.3mf või .gcode, valikuline)",
+          "shared_shelf": "Jaga riiuli filtreid seadmete vahel"
         },
         "data_description": {
           "low_threshold": "Ühe värvi grammid kokku (kõik sama materjali, värvi ja pinnaga poolid), mille juures saate hoiatuse.",
-          "notify_targets": "Kuhu teavitused saadetakse: teie telefoni Home Assistanti rakendusse, nt mobile_app_iphone, või teavitusolemile, näiteks Telegrami vestlusse. Teavitusolemid saavad lihtteksti ilma nuppudeta.",
+          "notify_targets": "Kuhu teavitused saadetakse: teie telefoni Home Assistanti rakendusse, nt mobile_app_iphone, või teavitusolemile, näiteks Telegrami vestlusse. Teavitusolemid ei saa nuppe. Rakendus ja Telegrami vestlus saavad printimise alguses ja lõpus ka mudeli pildi.",
           "persistent_notification": "Näita hoiatusi Home Assistanti teavituste loendis.",
-          "notify_kinds": "Valige soovitud teavitused. „Print valmis“ on välja lülitatud, kuni selle sisse lülitate.",
+          "notify_kinds": "Valige soovitud teavitused. „Print algas“ ja „Print valmis“ on välja lülitatud, kuni need sisse lülitate.",
+          "pause_soon_min": "Mitu minutit enne viilutajas (Bambu Studio või OrcaSlicer) plaanitud pausi teavitus saabub. Paus loetakse lõigatud failist, mille Bambu Labi integratsioon printerist alla laadib (selleks on seal vaja printeri IP-aadressi ja pääsukoodi ning printeris SD-kaarti või USB-mälupulka), või allpool olevast lõigatud failide kaustast. ha-bambulab 3.0.3 või uuema puhul lülita Bambu Labi integratsioonis sisse ka printeri andur „Gcode filename“. Aeg on ligikaudne.",
           "auto_assign": "Kui AMS teatab filamendist, mis sobib selgelt ühe laos oleva pooliga, pannakse see pool ise pessa.",
           "count_failed": "Lahuta enne prindi peatumist prinditud filamendi osa edenemise järgi. Grammid on hinnang; täpse väärtuse saamiseks kaaluge pool.",
           "check_before_print": "Kui print algab ja poolil on vähem filamenti, kui print vajab, saate kohe teavituse.",
@@ -92,7 +95,8 @@
           "humidity_max": "Sellest niiskusest kõrgemal saate teavituse.",
           "stock_check_days": "Tuletab kord nädalas meelde kaaluda poole, mida pole nii mitu päeva kaalutud. 0 lülitab välja.",
           "camera_entity": "Väike pilt sellest kaamerast kaardil, kuni printer prindib, uuendatakse umbes kord minutis. Otsepildi nägemiseks puuduta seda. Jäta tühjaks, et välja lülitada.",
-          "gcode_dir": "Kui printimine käivitatakse printerist ja Home Assistant ei saa grammid kätte, loetakse grammid selle kausta lõigatud .gcode.3mf või .gcode failist. Nimi võib olla lühendatud; kui ükski nimi ei sobi, kasutatakse automaatselt ainsat hiljutist faili (viimase 24 tunni jooksul) sobiva printimisajaga. Ekspordi see Bambu Studios sinna („Export plate sliced file” või „Export G-code”). Kaust peab olema loetletud allowlist_external_dirs all. Jäta tühjaks, et välja lülitada."
+          "gcode_dir": "Kui printimine käivitatakse printerist ja Home Assistant ei saa grammid kätte, loetakse grammid selle kausta lõigatud .gcode.3mf või .gcode failist. Nimi võib olla lühendatud; kui ükski nimi ei sobi, kasutatakse automaatselt ainsat hiljutist faili (viimase 24 tunni jooksul) sobiva printimisajaga. Ekspordi see Bambu Studios sinna („Export plate sliced file” või „Export G-code”). Kaust peab olema loetletud allowlist_external_dirs all. Jäta tühjaks, et välja lülitada.",
+          "shared_shelf": "Poolide riiuli filtrid ja rühmitamine on siis igal ekraanil samad ning neli select-olemit võimaldavad neid muuta automatiseeringutest, töölaudadelt ja häälega. Telefonis seatud filter muudab ka seinal olevat tahvelarvutit. Väljas: igal seadmel on oma."
         },
         "sections": {
           "notify_by_kind": {
@@ -101,7 +105,11 @@
             "data": {
               "low": "Filament saab otsa",
               "not_enough": "Prindiks pole piisavalt filamenti",
+              "print_started": "Print algas",
               "print_done": "Print valmis",
+              "pause_soon": "Plaanitud paus läheneb",
+              "paused": "Print peatatud",
+              "error": "Printeri viga või nurjunud print",
               "empty": "Pool on tühi",
               "unassigned": "Määramata filamendikulu",
               "slot": "Pool AMS-is (tundmatu või automaatselt määratud)",
@@ -113,12 +121,39 @@
               "stock_check": "Aeg poole kaaluda",
               "gcode": "Print ilma grammideta"
             }
+          },
+          "notify_texts": {
+            "name": "Oma teavituste tekstid",
+            "description": "Jätke väli tühjaks, et säiliks standardtekst. Looksulgudes olevad väärtused asendatakse teavituse saatmisel. Telefoni nupud jäävad samaks.",
+            "data": {
+              "print_started_title": "Print algas: pealkiri",
+              "print_started_text": "Print algas: tekst",
+              "print_done_title": "Print valmis: pealkiri",
+              "print_done_text": "Print valmis: tekst",
+              "low_title": "Filament saab otsa: pealkiri",
+              "low_text": "Filament saab otsa: tekst",
+              "pause_soon_title": "Plaanitud paus läheneb: pealkiri",
+              "pause_soon_text": "Plaanitud paus läheneb: tekst",
+              "paused_title": "Print peatatud: pealkiri",
+              "paused_text": "Print peatatud: tekst",
+              "error_title": "Printeri viga: pealkiri",
+              "error_text": "Printeri viga: tekst"
+            },
+            "data_description": {
+              "print_started_text": "Väärtused, mida saate kasutada: {print_started_values}",
+              "print_done_text": "Väärtused, mida saate kasutada: {print_done_values}. Peatatud prindi puhul jääb standardtekst.",
+              "low_text": "Väärtused, mida saate kasutada: {low_values}",
+              "pause_soon_text": "Väärtused, mida saate kasutada: {pause_soon_values}",
+              "paused_text": "Väärtused, mida saate kasutada: {paused_values}",
+              "error_text": "Väärtused, mida saate kasutada: {error_values}"
+            }
           }
         }
       }
     },
     "error": {
-      "gcode_dir_invalid": "Kausta pole olemas või Home Assistant ei tohi seda lugeda. Lisa see allowlist_external_dirs alla."
+      "gcode_dir_invalid": "Kausta pole olemas või Home Assistant ei tohi seda lugeda. Lisa see allowlist_external_dirs alla.",
+      "text_value_unknown": "Teavituse tekstis on tundmatu väärtus: {bad}. Kasutage ainult välja all loetletud väärtusi."
     }
   },
   "selector": {
@@ -147,7 +182,11 @@
       "options": {
         "low": "Filament saab otsa",
         "not_enough": "Prindiks pole piisavalt filamenti",
+        "print_started": "Print algas",
         "print_done": "Print valmis",
+        "pause_soon": "Plaanitud paus läheneb",
+        "paused": "Print peatatud",
+        "error": "Printeri viga või nurjunud print",
         "empty": "Pool on tühi",
         "unassigned": "Määramata filamendikulu",
         "slot": "Pool AMS-is (tundmatu või automaatselt määratud)",
@@ -222,6 +261,47 @@
       },
       "spool_ext": {
         "name": "Pool välisel hoidjal{n}"
+      },
+      "shelf_material": {
+        "name": "Riiuli filter: materjal",
+        "state": {
+          "all": "Kõik"
+        }
+      },
+      "shelf_brand": {
+        "name": "Riiuli filter: kaubamärk",
+        "state": {
+          "all": "Kõik"
+        }
+      },
+      "shelf_color": {
+        "name": "Riiuli filter: värv",
+        "state": {
+          "all": "Kõik",
+          "white": "Valge",
+          "grey": "Hall",
+          "black": "Must",
+          "beige": "Beež",
+          "brown": "Pruun",
+          "red": "Punane",
+          "orange": "Oranž",
+          "yellow": "Kollane",
+          "green": "Roheline",
+          "turquoise": "Türkiis",
+          "blue": "Sinine",
+          "purple": "Lilla",
+          "pink": "Roosa"
+        }
+      },
+      "shelf_group": {
+        "name": "Riiuli rühmitamine",
+        "state": {
+          "mat": "Materjal",
+          "brand": "Kaubamärk",
+          "type": "Kaubamärk + tüüp",
+          "color": "Värv",
+          "rating": "Hinnang"
+        }
       }
     },
     "binary_sensor": {
@@ -300,6 +380,18 @@
     "task_name": {
       "message": "Oma hooldusülesandel peab olema nimi."
     },
+    "plate_not_found": {
+      "message": "Printimisplatvormi ei leitud."
+    },
+    "plate_name": {
+      "message": "Printimisplatvormil peab olema nimi."
+    },
+    "ams_not_found": {
+      "message": "AMS-i ei leitud."
+    },
+    "bad_sensor": {
+      "message": "Valige anduri olem."
+    },
     "project_not_found": {
       "message": "Projekti ei leitud."
     },
@@ -311,6 +403,18 @@
     },
     "gcode_file_invalid": {
       "message": "Fail ei ole seadistatud kaustas olev lõigatud .gcode.3mf või .gcode või selles pole filamendi grammide andmeid."
+    },
+    "shop_item_name": {
+      "message": "Ostunimekirja kirje nimi peab olema 1 kuni 120 märki pikk."
+    },
+    "shop_item_not_found": {
+      "message": "Ostunimekirja kirjet ei leitud."
+    },
+    "shop_full": {
+      "message": "Ostunimekirja mahub kuni {max} kirjet."
+    },
+    "shop_line_not_low": {
+      "message": "Peita saab ainult otsa saavat värvi."
     }
   },
   "services": {
@@ -784,6 +888,98 @@
         }
       }
     },
+    "save_shopping_item": {
+      "name": "Salvesta ostunimekirja kirje",
+      "description": "Lisab ostunimekirja kirje või muudab seda.",
+      "fields": {
+        "id": {
+          "name": "Kirje",
+          "description": "Muudetava olemasoleva kirje id. Uue lisamiseks jätke tühjaks."
+        },
+        "name": {
+          "name": "Nimi",
+          "description": "Mida osta. Uue kirje puhul kohustuslik."
+        },
+        "qty": {
+          "name": "Kogus",
+          "description": "Mitu tükki osta."
+        },
+        "like": {
+          "name": "Sama mis pool",
+          "description": "Laos oleva pooli id või kood, mida uuesti osta. Tühi eemaldab seose."
+        },
+        "ordered": {
+          "name": "Tellitud",
+          "description": "Sees: märgib kirje täna tellituks. Väljas eemaldab märke."
+        }
+      }
+    },
+    "remove_shopping_item": {
+      "name": "Eemalda ostunimekirja kirje",
+      "description": "Eemaldab kirje ostunimekirjast.",
+      "fields": {
+        "id": {
+          "name": "Kirje",
+          "description": "Kirje id."
+        }
+      }
+    },
+    "set_shopping_line": {
+      "name": "Määra ostunimekirja värv",
+      "description": "Määrab, mitu tükki otsa saavat värvi osta, või peidab selle ostunimekirjast. Mõlemad unustatakse, kui värvi on taas piisavalt.",
+      "fields": {
+        "key": {
+          "name": "Värv",
+          "description": "Värvigrupi võti otsa saavate loendist (materjal|värv|pind)."
+        },
+        "qty": {
+          "name": "Kogus",
+          "description": "Mitu tükki osta."
+        },
+        "hidden": {
+          "name": "Peidetud",
+          "description": "Sees peidab värvi nimekirjast, väljas paneb selle tagasi."
+        }
+      }
+    },
+    "rate_filament": {
+      "name": "Hinda filamenti",
+      "description": "Sinu enda hinnang filamendile. See kuulub kaubamärgile, tüübile ja värvile, seega on kõigil selle poolidel sama hinnang.",
+      "fields": {
+        "spool": {
+          "name": "Pool",
+          "description": "Selle filamendi mis tahes pooli id või kood."
+        },
+        "stars": {
+          "name": "Üldhinnang",
+          "description": "1 kuni 5 tärni. 0 eemaldab need."
+        },
+        "color": {
+          "name": "Värvi ühtlus",
+          "description": "1 kuni 5 tärni. 0 eemaldab need."
+        },
+        "surface": {
+          "name": "Pinna kvaliteet",
+          "description": "1 kuni 5 tärni. 0 eemaldab need."
+        },
+        "bed": {
+          "name": "Nakkumine alusega",
+          "description": "1 kuni 5 tärni. 0 eemaldab need."
+        },
+        "strings": {
+          "name": "Ei tõmba niite",
+          "description": "1 kuni 5 tärni, 5 tähendab, et niite ei teki üldse. 0 eemaldab need."
+        },
+        "again": {
+          "name": "Ostan uuesti",
+          "description": "Sees: ostaksid uuesti. Väljas: ei ostaks."
+        },
+        "note": {
+          "name": "Märkus",
+          "description": "Sinu märkus, kuni 500 märki."
+        }
+      }
+    },
     "backup": {
       "name": "Varukoopia",
       "description": "Tagastab kogu laoseisu varukoopiana (poolid, kaubamärgid, materjalid, mallid, pesad, prindid, kuustatistika) või salvestab selle faili.",
@@ -822,7 +1018,7 @@
         },
         "name": {
           "name": "Nimi",
-          "description": "Oma ülesande nimi."
+          "description": "Oma ülesande või printimisplatvormi nimi."
         },
         "every_h": {
           "name": "Iga (tundi)",
@@ -855,6 +1051,42 @@
         "task": {
           "name": "Ülesanne",
           "description": "Ülesande ID."
+        }
+      }
+    },
+    "set_plate": {
+      "name": "Määra printimisplatvorm",
+      "description": "Valib platvormi, mis on praegu printeris. Printimistunnid lisatakse ainult sellele platvormile.",
+      "fields": {
+        "printer": {
+          "name": "Printer",
+          "description": "Printeri nimi või kirje ID. Esimese printeri jaoks jätke tühjaks."
+        },
+        "plate": {
+          "name": "Platvorm",
+          "description": "Platvormi ID, sama mis selle hooldusülesandel."
+        }
+      }
+    },
+    "set_ams_humidity": {
+      "name": "Määra AMS-i niiskus",
+      "description": "Määrab ühe AMS-i niiskusanduri ja piiri. Ühiste seadete juurde naasmiseks jätke mõlemad tühjaks.",
+      "fields": {
+        "printer": {
+          "name": "Printer",
+          "description": "Printeri nimi või kirje ID. Esimese printeri jaoks jätke tühjaks."
+        },
+        "ams": {
+          "name": "AMS",
+          "description": "AMS-i number, näiteks 1, 2 või ht1."
+        },
+        "sensor": {
+          "name": "Andur",
+          "description": "Selle AMS-i niiskusandur. AMS-i enda anduri kasutamiseks jätke tühjaks."
+        },
+        "max": {
+          "name": "Suurim niiskus (%)",
+          "description": "Sellest niiskusest kõrgemal saate teavituse."
         }
       }
     },

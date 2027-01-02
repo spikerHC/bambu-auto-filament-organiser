@@ -340,6 +340,30 @@ remove_maintenance:
       example: plate
       selector:
         text:
+set_plate:
+  fields:
+    printer: *printer
+    plate:
+      required: true
+      example: plate
+      selector:
+        text:
+set_ams_humidity:
+  fields:
+    printer: *printer
+    ams:
+      required: true
+      example: "1"
+      selector:
+        text:
+    sensor:
+      example: sensor.ams_humidity
+      selector:
+        entity:
+          domain: sensor
+    max:
+      selector:
+        number: {min: 0, max: 100, step: 1, unit_of_measurement: "%", mode: box}
 save_project:
   fields:
     project:
@@ -405,6 +429,75 @@ mark_ordered:
       default: true
       selector:
         boolean:
+
+save_shopping_item:
+  fields:
+    id:
+      selector:
+        text:
+    name:
+      example: Nozzle 0.4 mm
+      selector:
+        text:
+    qty:
+      default: 1
+      selector:
+        number: {min: 1, max: 99, step: 1, mode: box}
+    like:
+      selector:
+        text:
+    ordered:
+      selector:
+        boolean:
+
+remove_shopping_item:
+  fields:
+    id:
+      required: true
+      selector:
+        text:
+
+set_shopping_line:
+  fields:
+    key:
+      required: true
+      selector:
+        text:
+    qty:
+      selector:
+        number: {min: 1, max: 99, step: 1, mode: box}
+    hidden:
+      selector:
+        boolean:
+
+rate_filament:
+  fields:
+    spool:
+      required: true
+      selector:
+        text:
+    stars:
+      selector:
+        number: {min: 0, max: 5, step: 1, mode: slider}
+    color:
+      selector:
+        number: {min: 0, max: 5, step: 1, mode: slider}
+    surface:
+      selector:
+        number: {min: 0, max: 5, step: 1, mode: slider}
+    bed:
+      selector:
+        number: {min: 0, max: 5, step: 1, mode: slider}
+    strings:
+      selector:
+        number: {min: 0, max: 5, step: 1, mode: slider}
+    again:
+      selector:
+        boolean:
+    note:
+      selector:
+        text:
+          multiline: true
 
 backup:
   fields:

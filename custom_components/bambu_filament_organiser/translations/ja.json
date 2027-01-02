@@ -57,6 +57,7 @@
           "notify_targets": "スマホへの通知",
           "persistent_notification": "Home Assistant 内の通知",
           "notify_kinds": "送信する通知",
+          "pause_soon_min": "予定の一時停止を事前に通知（分）",
           "auto_assign": "スプールを自動で割り当てる",
           "count_failed": "失敗・キャンセルした印刷も集計",
           "check_before_print": "印刷前にフィラメントを確認",
@@ -71,13 +72,15 @@
           "humidity_max": "最大湿度（%）",
           "stock_check_days": "在庫チェックのリマインダー（日数）",
           "camera_entity": "プリンター内のカメラ（任意）",
-          "gcode_dir": "スライス済みファイルのフォルダ（.gcode.3mf または .gcode、任意）"
+          "gcode_dir": "スライス済みファイルのフォルダ（.gcode.3mf または .gcode、任意）",
+          "shared_shelf": "棚のフィルターをデバイス間で共有"
         },
         "data_description": {
           "low_threshold": "1 色（素材・色・仕上げが同じすべてのスプール）の合計グラム数がこの値になると警告します。",
-          "notify_targets": "通知の送り先：スマホの Home Assistant アプリ（例：mobile_app_iphone）、または Telegram のチャットなどの notify エンティティ。notify エンティティにはボタンのないプレーンテキストが届きます。",
+          "notify_targets": "通知の送り先：スマホの Home Assistant アプリ（例：mobile_app_iphone）、または Telegram のチャットなどの notify エンティティ。notify エンティティにはボタンが付きません。印刷の開始時と完了時には、アプリと Telegram のチャットにモデルの画像も届きます。",
           "persistent_notification": "Home Assistant の通知一覧に警告を表示します。",
-          "notify_kinds": "受け取りたい通知を選んでください。「印刷完了」はオンにするまでオフです。",
+          "notify_kinds": "受け取りたい通知を選んでください。「印刷開始」と「印刷完了」はオンにするまでオフです。",
+          "pause_soon_min": "スライサー（Bambu Studio または OrcaSlicer）で設定した一時停止の何分前に通知するかを指定します。一時停止の位置は、Bambu Lab 統合がプリンターからダウンロードするスライス済みファイル（統合にプリンターの IP アドレスとアクセスコードの設定、プリンターに SD カードまたは USB メモリが必要）、または下のスライス済みファイルのフォルダから読み取ります。ha-bambulab 3.0.3 以降では、Bambu Lab 統合でプリンターのセンサー「Gcode filename」も有効にしてください。時間は目安です。",
           "auto_assign": "AMS が報告したフィラメントが在庫のスプール 1 つと明確に一致する場合、そのスプールを自動でスロットに割り当てます。",
           "count_failed": "停止までに印刷された分のフィラメントを印刷の進捗に応じて差し引きます。グラムは推定値です。正確な値はスプールを計量してください。",
           "check_before_print": "印刷開始時に、スプールのフィラメントが印刷に必要な量より少ない場合、すぐに通知します。",
@@ -92,7 +95,8 @@
           "humidity_max": "この湿度を超えると通知します。",
           "stock_check_days": "この日数以上計量していないスプールについて、週に 1 回通知します。0 でオフ。",
           "camera_entity": "プリンターが印刷している間、このカメラの小さな画像をカードに表示し、約 1 分ごとに更新します。画像をタップするとライブ映像が表示されます。空欄にすると無効になります。",
-          "gcode_dir": "プリンター本体から印刷を開始し、Home Assistant がグラム数を取得できない場合、このフォルダにあるスライス済みの .gcode.3mf または .gcode ファイルからグラム数を読み取ります。ファイル名は短縮されていても構いません。名前が一致しない場合は、印刷時間が合う最近（24 時間以内）のファイルが 1 つだけあれば、それが自動的に使われます。Bambu Studio でそのフォルダにエクスポートしてください（「Export plate sliced file」 または 「Export G-code」）。フォルダは allowlist_external_dirs に登録されている必要があります。空欄にすると無効になります。"
+          "gcode_dir": "プリンター本体から印刷を開始し、Home Assistant がグラム数を取得できない場合、このフォルダにあるスライス済みの .gcode.3mf または .gcode ファイルからグラム数を読み取ります。ファイル名は短縮されていても構いません。名前が一致しない場合は、印刷時間が合う最近（24 時間以内）のファイルが 1 つだけあれば、それが自動的に使われます。Bambu Studio でそのフォルダにエクスポートしてください（「Export plate sliced file」 または 「Export G-code」）。フォルダは allowlist_external_dirs に登録されている必要があります。空欄にすると無効になります。",
+          "shared_shelf": "スプール棚のフィルターとグループ化がすべての画面で同じになり、4 つの select エンティティを使ってオートメーション、ダッシュボード、音声から変更できます。スマートフォンで設定したフィルターは壁のタブレットにも反映されます。オフ：デバイスごとに別々の設定になります。"
         },
         "sections": {
           "notify_by_kind": {
@@ -101,7 +105,11 @@
             "data": {
               "low": "フィラメント残量わずか",
               "not_enough": "印刷にフィラメントが足りない",
+              "print_started": "印刷開始",
               "print_done": "印刷完了",
+              "pause_soon": "予定の一時停止が近づいています",
+              "paused": "印刷一時停止",
+              "error": "プリンターエラーまたは印刷失敗",
               "empty": "スプールが空",
               "unassigned": "スロット未割り当ての使用量",
               "slot": "AMS のスプール（不明または自動割り当て）",
@@ -113,12 +121,39 @@
               "stock_check": "スプールを計量する時期",
               "gcode": "グラム数のない印刷"
             }
+          },
+          "notify_texts": {
+            "name": "独自の通知テキスト",
+            "description": "欄を空にすると標準のテキストが使われます。波かっこ内の値は通知の送信時に置き換えられます。スマートフォンのボタンは変わりません。",
+            "data": {
+              "print_started_title": "印刷開始：タイトル",
+              "print_started_text": "印刷開始：本文",
+              "print_done_title": "印刷完了：タイトル",
+              "print_done_text": "印刷完了：本文",
+              "low_title": "フィラメント残量わずか：タイトル",
+              "low_text": "フィラメント残量わずか：本文",
+              "pause_soon_title": "予定の一時停止が近づいています：タイトル",
+              "pause_soon_text": "予定の一時停止が近づいています：本文",
+              "paused_title": "印刷一時停止：タイトル",
+              "paused_text": "印刷一時停止：本文",
+              "error_title": "プリンターエラー：タイトル",
+              "error_text": "プリンターエラー：本文"
+            },
+            "data_description": {
+              "print_started_text": "使える値：{print_started_values}",
+              "print_done_text": "使える値：{print_done_values}。停止した印刷には標準のテキストが使われます。",
+              "low_text": "使える値：{low_values}",
+              "pause_soon_text": "使える値：{pause_soon_values}",
+              "paused_text": "使える値：{paused_values}",
+              "error_text": "使える値：{error_values}"
+            }
           }
         }
       }
     },
     "error": {
-      "gcode_dir_invalid": "フォルダが存在しないか、Home Assistant が読み取れません。allowlist_external_dirs に追加してください。"
+      "gcode_dir_invalid": "フォルダが存在しないか、Home Assistant が読み取れません。allowlist_external_dirs に追加してください。",
+      "text_value_unknown": "通知テキストに不明な値があります：{bad}。入力欄の下に示された値だけを使ってください。"
     }
   },
   "selector": {
@@ -147,7 +182,11 @@
       "options": {
         "low": "フィラメント残量わずか",
         "not_enough": "印刷にフィラメントが足りない",
+        "print_started": "印刷開始",
         "print_done": "印刷完了",
+        "pause_soon": "予定の一時停止が近づいています",
+        "paused": "印刷一時停止",
+        "error": "プリンターエラーまたは印刷失敗",
         "empty": "スプールが空",
         "unassigned": "スロット未割り当ての使用量",
         "slot": "AMS のスプール（不明または自動割り当て）",
@@ -222,6 +261,47 @@
       },
       "spool_ext": {
         "name": "外部ホルダーのスプール{n}"
+      },
+      "shelf_material": {
+        "name": "棚のフィルター：素材",
+        "state": {
+          "all": "すべて"
+        }
+      },
+      "shelf_brand": {
+        "name": "棚のフィルター：ブランド",
+        "state": {
+          "all": "すべて"
+        }
+      },
+      "shelf_color": {
+        "name": "棚のフィルター：色",
+        "state": {
+          "all": "すべて",
+          "white": "白",
+          "grey": "グレー",
+          "black": "黒",
+          "beige": "ベージュ",
+          "brown": "茶色",
+          "red": "赤",
+          "orange": "オレンジ",
+          "yellow": "黄",
+          "green": "緑",
+          "turquoise": "ターコイズ",
+          "blue": "青",
+          "purple": "紫",
+          "pink": "ピンク"
+        }
+      },
+      "shelf_group": {
+        "name": "棚のグループ化",
+        "state": {
+          "mat": "素材",
+          "brand": "ブランド",
+          "type": "ブランド + 種類",
+          "color": "色",
+          "rating": "評価"
+        }
       }
     },
     "binary_sensor": {
@@ -300,6 +380,18 @@
     "task_name": {
       "message": "カスタムのメンテナンスタスクには名前が必要です。"
     },
+    "plate_not_found": {
+      "message": "ビルドプレートが見つかりません。"
+    },
+    "plate_name": {
+      "message": "ビルドプレートには名前が必要です。"
+    },
+    "ams_not_found": {
+      "message": "AMS が見つかりません。"
+    },
+    "bad_sensor": {
+      "message": "センサーのエンティティを選んでください。"
+    },
     "project_not_found": {
       "message": "プロジェクトが見つかりません。"
     },
@@ -311,6 +403,18 @@
     },
     "gcode_file_invalid": {
       "message": "ファイルは設定したフォルダ内のスライス済み .gcode.3mf または .gcode ではないか、フィラメントのグラム数が含まれていません。"
+    },
+    "shop_item_name": {
+      "message": "買い物リストの項目には 1～120 文字の名前が必要です。"
+    },
+    "shop_item_not_found": {
+      "message": "買い物リストの項目が見つかりません。"
+    },
+    "shop_full": {
+      "message": "買い物リストに入る項目は最大 {max} 件です。"
+    },
+    "shop_line_not_low": {
+      "message": "非表示にできるのは残りわずかの色だけです。"
     }
   },
   "services": {
@@ -784,6 +888,98 @@
         }
       }
     },
+    "save_shopping_item": {
+      "name": "買い物リストの項目を保存",
+      "description": "買い物リストに項目を追加するか、項目を変更します。",
+      "fields": {
+        "id": {
+          "name": "項目",
+          "description": "変更する既存の項目の ID。空にすると新しい項目を追加します。"
+        },
+        "name": {
+          "name": "名前",
+          "description": "買うもの。新しい項目では必須です。"
+        },
+        "qty": {
+          "name": "個数",
+          "description": "買う個数。"
+        },
+        "like": {
+          "name": "同じスプール",
+          "description": "もう一度買う在庫スプールの ID またはコード。空にするとリンクを外します。"
+        },
+        "ordered": {
+          "name": "注文済み",
+          "description": "オン：項目を今日注文済みにします。オフにすると印を外します。"
+        }
+      }
+    },
+    "remove_shopping_item": {
+      "name": "買い物リストの項目を削除",
+      "description": "買い物リストから項目を削除します。",
+      "fields": {
+        "id": {
+          "name": "項目",
+          "description": "項目の ID。"
+        }
+      }
+    },
+    "set_shopping_line": {
+      "name": "買い物リストの色を設定",
+      "description": "残りわずかの色を何個買うかを設定するか、買い物リストで非表示にします。その色が十分になると、どちらの設定も消えます。",
+      "fields": {
+        "key": {
+          "name": "色",
+          "description": "「残りわずか」リストの色グループのキー（材料|色|仕上げ）。"
+        },
+        "qty": {
+          "name": "個数",
+          "description": "買う個数。"
+        },
+        "hidden": {
+          "name": "非表示",
+          "description": "オンで色をリストから非表示にし、オフで戻します。"
+        }
+      }
+    },
+    "rate_filament": {
+      "name": "フィラメントを評価",
+      "description": "フィラメントの自分用の評価です。ブランド・種類・色ごとの評価なので、同じフィラメントのすべてのスプールで共有されます。",
+      "fields": {
+        "spool": {
+          "name": "スプール",
+          "description": "そのフィラメントのいずれかのスプールの id またはコード。"
+        },
+        "stars": {
+          "name": "総合",
+          "description": "星1～5。0で消去します。"
+        },
+        "color": {
+          "name": "色の安定性",
+          "description": "星1～5。0で消去します。"
+        },
+        "surface": {
+          "name": "表面の品質",
+          "description": "星1～5。0で消去します。"
+        },
+        "bed": {
+          "name": "ベッドへの定着",
+          "description": "星1～5。0で消去します。"
+        },
+        "strings": {
+          "name": "糸引きの少なさ",
+          "description": "星1～5。5は糸引きがまったくないことを表します。0で消去します。"
+        },
+        "again": {
+          "name": "また買う",
+          "description": "オン：また買いたい。オフ：もう買わない。"
+        },
+        "note": {
+          "name": "メモ",
+          "description": "自分用のメモ（500文字まで）。"
+        }
+      }
+    },
     "backup": {
       "name": "バックアップ",
       "description": "在庫全体（スプール、メーカー、材料、テンプレート、スロット、印刷履歴、月別統計）をバックアップとして返すか、ファイルに保存します。",
@@ -822,7 +1018,7 @@
         },
         "name": {
           "name": "名前",
-          "description": "カスタムタスクの名前。"
+          "description": "カスタムタスクまたはビルドプレートの名前。"
         },
         "every_h": {
           "name": "間隔（時間）",
@@ -855,6 +1051,42 @@
         "task": {
           "name": "タスク",
           "description": "タスクの ID。"
+        }
+      }
+    },
+    "set_plate": {
+      "name": "ビルドプレートを設定",
+      "description": "現在プリンターに装着しているビルドプレートを選びます。印刷時間はこのプレートにのみ加算されます。",
+      "fields": {
+        "printer": {
+          "name": "プリンター",
+          "description": "プリンター名またはエントリー ID。空欄の場合は最初のプリンター。"
+        },
+        "plate": {
+          "name": "プレート",
+          "description": "プレートの ID。そのメンテナンスタスクと同じです。"
+        }
+      }
+    },
+    "set_ams_humidity": {
+      "name": "AMS の湿度を設定",
+      "description": "1 台の AMS の湿度センサーと上限を設定します。両方を空欄にすると共通の設定に戻ります。",
+      "fields": {
+        "printer": {
+          "name": "プリンター",
+          "description": "プリンター名またはエントリー ID。空欄の場合は最初のプリンター。"
+        },
+        "ams": {
+          "name": "AMS",
+          "description": "AMS の番号。例：1、2、ht1。"
+        },
+        "sensor": {
+          "name": "センサー",
+          "description": "この AMS の湿度センサー。空欄の場合は AMS 本体のセンサーを使います。"
+        },
+        "max": {
+          "name": "最大湿度（%）",
+          "description": "この湿度を超えると通知します。"
         }
       }
     },

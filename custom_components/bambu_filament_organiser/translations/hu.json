@@ -57,6 +57,7 @@
           "notify_targets": "Mobil értesítések",
           "persistent_notification": "Értesítések a Home Assistantben",
           "notify_kinds": "Küldendő értesítések",
+          "pause_soon_min": "Tervezett szünet előzetes jelzése (perc)",
           "auto_assign": "Orsók automatikus hozzárendelése",
           "count_failed": "Sikertelen és megszakított nyomtatások számolása",
           "check_before_print": "Filament ellenőrzése nyomtatás előtt",
@@ -71,13 +72,15 @@
           "humidity_max": "Legmagasabb páratartalom (%)",
           "stock_check_days": "Készletellenőrzési emlékeztető (nap)",
           "camera_entity": "Kamera a nyomtatóban (nem kötelező)",
-          "gcode_dir": "Mappa a szeletelt fájlokkal (.gcode.3mf vagy .gcode, nem kötelező)"
+          "gcode_dir": "Mappa a szeletelt fájlokkal (.gcode.3mf vagy .gcode, nem kötelező)",
+          "shared_shelf": "A polc szűrőinek megosztása az eszközök között"
         },
         "data_description": {
           "low_threshold": "Egy szín összes grammja (azonos anyagú, színű és felületű orsók együtt), amelynél figyelmeztetést kap.",
-          "notify_targets": "Hová mennek az értesítések: a telefonján lévő Home Assistant alkalmazásba, pl. mobile_app_iphone, vagy egy értesítési entitásba, például egy Telegram-csevegésbe. Az értesítési entitások egyszerű szöveget kapnak gombok nélkül.",
+          "notify_targets": "Hová mennek az értesítések: a telefonján lévő Home Assistant alkalmazásba, pl. mobile_app_iphone, vagy egy értesítési entitásba, például egy Telegram-csevegésbe. Az értesítési entitások nem kapnak gombokat. Az alkalmazás és a Telegram-csevegés a modell képét is megkapja, amikor egy nyomtatás elindul vagy elkészül.",
           "persistent_notification": "Figyelmeztetések megjelenítése a Home Assistant értesítési listájában.",
-          "notify_kinds": "Válassza ki a kívánt értesítéseket. A Nyomtatás kész ki van kapcsolva, amíg be nem kapcsolja.",
+          "notify_kinds": "Válassza ki a kívánt értesítéseket. A Nyomtatás elindult és a Nyomtatás kész ki van kapcsolva, amíg be nem kapcsolja őket.",
+          "pause_soon_min": "Hány perccel a szeletelőben (Bambu Studio vagy OrcaSlicer) betervezett szünet előtt érkezzen az értesítés. A szünetet abból a szeletelt fájlból olvassa ki, amelyet a Bambu Lab integráció a nyomtatóról tölt le (ehhez ott meg kell adni a nyomtató IP-címét és hozzáférési kódját, a nyomtatóban pedig SD-kártyának vagy USB-meghajtónak kell lennie), vagy a lenti, szeletelt fájlokat tartalmazó mappából. A ha-bambulab 3.0.3-as vagy újabb verziójánál a Bambu Lab integrációban kapcsolja be a nyomtató „Gcode filename” érzékelőjét is. Az időpont hozzávetőleges.",
           "auto_assign": "Ha az AMS olyan filamentet jelez, amely egyértelműen egy raktári orsónak felel meg, az az orsó magától a helyre kerül.",
           "count_failed": "A nyomtatás leállása előtt kinyomtatott filamentrész levonása a haladás alapján. A grammok becslések; pontos értékért mérje le az orsót.",
           "check_before_print": "Ha nyomtatás indul, és egy orsón kevesebb filament van, mint amennyi kell, azonnal értesítést kap.",
@@ -92,7 +95,8 @@
           "humidity_max": "E páratartalom felett értesítést kap.",
           "stock_check_days": "Hetente egyszer emlékeztet azokra az orsókra, amelyeket ennyi napja nem mértek meg. A 0 kikapcsolja.",
           "camera_entity": "Kis kép erről a kameráról a kártyán, amíg a nyomtató nyomtat, körülbelül percenként frissül. Koppintson rá az élőképhez. Hagyja üresen a kikapcsoláshoz.",
-          "gcode_dir": "Ha a nyomtatást a nyomtatóról indítják, és a Home Assistant nem kap grammot, a grammokat a mappában lévő szeletelt .gcode.3mf vagy .gcode fájlból olvassa ki. A név lehet rövidített; ha egyetlen név sem egyezik, automatikusan az az egyetlen friss (az elmúlt 24 órából származó) fájl lesz használva, amelynek a nyomtatási ideje megfelel. A Bambu Studióban exportálja oda („Export plate sliced file” vagy „Export G-code”). A mappának szerepelnie kell az allowlist_external_dirs listában. Hagyja üresen a kikapcsoláshoz."
+          "gcode_dir": "Ha a nyomtatást a nyomtatóról indítják, és a Home Assistant nem kap grammot, a grammokat a mappában lévő szeletelt .gcode.3mf vagy .gcode fájlból olvassa ki. A név lehet rövidített; ha egyetlen név sem egyezik, automatikusan az az egyetlen friss (az elmúlt 24 órából származó) fájl lesz használva, amelynek a nyomtatási ideje megfelel. A Bambu Studióban exportálja oda („Export plate sliced file” vagy „Export G-code”). A mappának szerepelnie kell az allowlist_external_dirs listában. Hagyja üresen a kikapcsoláshoz.",
+          "shared_shelf": "Az orsópolc szűrői és csoportosítása ekkor minden képernyőn azonos, és négy select entitás révén automatizmusok, irányítópultok és hangvezérlés is módosíthatja őket. A telefonon beállított szűrő a falon lévő táblagépet is megváltoztatja. Kikapcsolva: minden eszköz megtartja a sajátját."
         },
         "sections": {
           "notify_by_kind": {
@@ -101,7 +105,11 @@
             "data": {
               "low": "Fogy a filament",
               "not_enough": "Nincs elég filament a nyomtatáshoz",
+              "print_started": "Nyomtatás elindult",
               "print_done": "Nyomtatás kész",
+              "pause_soon": "Hamarosan tervezett szünet",
+              "paused": "Nyomtatás szüneteltetve",
+              "error": "Nyomtatóhiba vagy sikertelen nyomtatás",
               "empty": "Az orsó üres",
               "unassigned": "Hozzá nem rendelt filamentfogyasztás",
               "slot": "Orsó az AMS-ben (ismeretlen vagy automatikusan hozzárendelt)",
@@ -113,12 +121,39 @@
               "stock_check": "Ideje megmérni az orsókat",
               "gcode": "Nyomtatás gramm nélkül"
             }
+          },
+          "notify_texts": {
+            "name": "Saját értesítési szövegek",
+            "description": "Hagyja üresen a mezőt, ha az alapértelmezett szöveg maradjon. A kapcsos zárójelben lévő értékeket az értesítés küldésekor cseréli le a rendszer. A telefonon lévő gombok nem változnak.",
+            "data": {
+              "print_started_title": "Nyomtatás elindult: cím",
+              "print_started_text": "Nyomtatás elindult: szöveg",
+              "print_done_title": "Nyomtatás kész: cím",
+              "print_done_text": "Nyomtatás kész: szöveg",
+              "low_title": "Fogy a filament: cím",
+              "low_text": "Fogy a filament: szöveg",
+              "pause_soon_title": "Hamarosan tervezett szünet: cím",
+              "pause_soon_text": "Hamarosan tervezett szünet: szöveg",
+              "paused_title": "Nyomtatás szüneteltetve: cím",
+              "paused_text": "Nyomtatás szüneteltetve: szöveg",
+              "error_title": "Nyomtatóhiba: cím",
+              "error_text": "Nyomtatóhiba: szöveg"
+            },
+            "data_description": {
+              "print_started_text": "Használható értékek: {print_started_values}",
+              "print_done_text": "Használható értékek: {print_done_values}. A leállított nyomtatásnál az alapértelmezett szöveg marad.",
+              "low_text": "Használható értékek: {low_values}",
+              "pause_soon_text": "Használható értékek: {pause_soon_values}",
+              "paused_text": "Használható értékek: {paused_values}",
+              "error_text": "Használható értékek: {error_values}"
+            }
           }
         }
       }
     },
     "error": {
-      "gcode_dir_invalid": "A mappa nem létezik, vagy a Home Assistant nem olvashatja. Adja hozzá az allowlist_external_dirs listához."
+      "gcode_dir_invalid": "A mappa nem létezik, vagy a Home Assistant nem olvashatja. Adja hozzá az allowlist_external_dirs listához.",
+      "text_value_unknown": "Az egyik értesítési szöveg ismeretlen értéket tartalmaz: {bad}. Csak a mező alatt felsorolt értékeket használja."
     }
   },
   "selector": {
@@ -147,7 +182,11 @@
       "options": {
         "low": "Fogy a filament",
         "not_enough": "Nincs elég filament a nyomtatáshoz",
+        "print_started": "Nyomtatás elindult",
         "print_done": "Nyomtatás kész",
+        "pause_soon": "Hamarosan tervezett szünet",
+        "paused": "Nyomtatás szüneteltetve",
+        "error": "Nyomtatóhiba vagy sikertelen nyomtatás",
         "empty": "Az orsó üres",
         "unassigned": "Hozzá nem rendelt filamentfogyasztás",
         "slot": "Orsó az AMS-ben (ismeretlen vagy automatikusan hozzárendelt)",
@@ -222,6 +261,47 @@
       },
       "spool_ext": {
         "name": "Orsó a külső tartón{n}"
+      },
+      "shelf_material": {
+        "name": "Polcszűrő: anyag",
+        "state": {
+          "all": "Mind"
+        }
+      },
+      "shelf_brand": {
+        "name": "Polcszűrő: márka",
+        "state": {
+          "all": "Mind"
+        }
+      },
+      "shelf_color": {
+        "name": "Polcszűrő: szín",
+        "state": {
+          "all": "Mind",
+          "white": "Fehér",
+          "grey": "Szürke",
+          "black": "Fekete",
+          "beige": "Bézs",
+          "brown": "Barna",
+          "red": "Piros",
+          "orange": "Narancs",
+          "yellow": "Sárga",
+          "green": "Zöld",
+          "turquoise": "Türkiz",
+          "blue": "Kék",
+          "purple": "Lila",
+          "pink": "Rózsaszín"
+        }
+      },
+      "shelf_group": {
+        "name": "Polc csoportosítása",
+        "state": {
+          "mat": "Anyag",
+          "brand": "Márka",
+          "type": "Márka + típus",
+          "color": "Szín",
+          "rating": "Értékelés"
+        }
       }
     },
     "binary_sensor": {
@@ -300,6 +380,18 @@
     "task_name": {
       "message": "Az egyéni karbantartási feladatnak nevet kell adni."
     },
+    "plate_not_found": {
+      "message": "A nyomtatótálca nem található."
+    },
+    "plate_name": {
+      "message": "A nyomtatótálcának nevet kell adni."
+    },
+    "ams_not_found": {
+      "message": "Az AMS nem található."
+    },
+    "bad_sensor": {
+      "message": "Válasszon érzékelő entitást."
+    },
     "project_not_found": {
       "message": "A projekt nem található."
     },
@@ -311,6 +403,18 @@
     },
     "gcode_file_invalid": {
       "message": "A fájl nem szeletelt .gcode.3mf vagy .gcode a beállított mappában, vagy nem tartalmaz filament-grammot."
+    },
+    "shop_item_name": {
+      "message": "A bevásárlólista tételének 1–120 karakteres név kell."
+    },
+    "shop_item_not_found": {
+      "message": "A bevásárlólista tétele nem található."
+    },
+    "shop_full": {
+      "message": "A bevásárlólistán legfeljebb {max} tétel lehet."
+    },
+    "shop_line_not_low": {
+      "message": "Csak fogyóban lévő színt lehet elrejteni."
     }
   },
   "services": {
@@ -784,6 +888,98 @@
         }
       }
     },
+    "save_shopping_item": {
+      "name": "Bevásárlólista-tétel mentése",
+      "description": "Tételt ad a bevásárlólistához, vagy módosít egyet.",
+      "fields": {
+        "id": {
+          "name": "Tétel",
+          "description": "A módosítandó meglévő tétel azonosítója. Új tétel hozzáadásához hagyja üresen."
+        },
+        "name": {
+          "name": "Név",
+          "description": "Mit kell venni. Új tételnél kötelező."
+        },
+        "qty": {
+          "name": "Mennyiség",
+          "description": "Hány darabot kell venni."
+        },
+        "like": {
+          "name": "Ugyanaz, mint az orsó",
+          "description": "Az újra megveendő, raktáron lévő orsó azonosítója vagy kódja. Üresen megszünteti a kapcsolást."
+        },
+        "ordered": {
+          "name": "Megrendelve",
+          "description": "Bekapcsolva: a tételt ma megrendeltként jelöli meg. Kikapcsolva eltávolítja a jelölést."
+        }
+      }
+    },
+    "remove_shopping_item": {
+      "name": "Bevásárlólista-tétel eltávolítása",
+      "description": "Eltávolít egy tételt a bevásárlólistáról.",
+      "fields": {
+        "id": {
+          "name": "Tétel",
+          "description": "A tétel azonosítója."
+        }
+      }
+    },
+    "set_shopping_line": {
+      "name": "Szín beállítása a bevásárlólistán",
+      "description": "Beállítja, hány darabot kell venni egy fogyóban lévő színből, vagy elrejti azt a bevásárlólistáról. Mindkettő törlődik, ha a színből ismét elég van.",
+      "fields": {
+        "key": {
+          "name": "Szín",
+          "description": "A színcsoport kulcsa a fogyó listából (anyag|szín|felület)."
+        },
+        "qty": {
+          "name": "Mennyiség",
+          "description": "Hány darabot kell venni."
+        },
+        "hidden": {
+          "name": "Rejtett",
+          "description": "Bekapcsolva elrejti a színt a listáról, kikapcsolva visszateszi."
+        }
+      }
+    },
+    "rate_filament": {
+      "name": "Filament értékelése",
+      "description": "A saját értékelése egy filamentről. A márkához, típushoz és színhez tartozik, így minden orsója ugyanazt az értékelést kapja.",
+      "fields": {
+        "spool": {
+          "name": "Orsó",
+          "description": "A filament bármelyik orsójának azonosítója vagy kódja."
+        },
+        "stars": {
+          "name": "Összbenyomás",
+          "description": "1–5 csillag. A 0 törli őket."
+        },
+        "color": {
+          "name": "Színállandóság",
+          "description": "1–5 csillag. A 0 törli őket."
+        },
+        "surface": {
+          "name": "Felületminőség",
+          "description": "1–5 csillag. A 0 törli őket."
+        },
+        "bed": {
+          "name": "Tapadás az asztalhoz",
+          "description": "1–5 csillag. A 0 törli őket."
+        },
+        "strings": {
+          "name": "Nincs szálazás",
+          "description": "1–5 csillag, az 5 azt jelenti, hogy egyáltalán nem szálazik. A 0 törli őket."
+        },
+        "again": {
+          "name": "Újravásárlás",
+          "description": "Be: megvenné újra. Ki: nem venné meg."
+        },
+        "note": {
+          "name": "Megjegyzés",
+          "description": "Saját megjegyzés, legfeljebb 500 karakter."
+        }
+      }
+    },
     "backup": {
       "name": "Biztonsági mentés",
       "description": "Visszaadja a teljes raktárat biztonsági mentésként (orsók, márkák, anyagok, sablonok, helyek, nyomtatások, havi statisztika), vagy fájlba menti.",
@@ -822,7 +1018,7 @@
         },
         "name": {
           "name": "Név",
-          "description": "Az egyéni feladat neve."
+          "description": "Egy egyéni feladat vagy egy nyomtatótálca neve."
         },
         "every_h": {
           "name": "Gyakoriság (óra)",
@@ -855,6 +1051,42 @@
         "task": {
           "name": "Feladat",
           "description": "A feladat azonosítója."
+        }
+      }
+    },
+    "set_plate": {
+      "name": "Nyomtatótálca beállítása",
+      "description": "Kiválasztja a nyomtatóban lévő nyomtatótálcát. A nyomtatási órák csak ehhez a tálcához adódnak hozzá.",
+      "fields": {
+        "printer": {
+          "name": "Nyomtató",
+          "description": "A nyomtató neve vagy bejegyzésazonosítója. Üresen az első nyomtatót jelenti."
+        },
+        "plate": {
+          "name": "Tálca",
+          "description": "A tálca azonosítója, megegyezik a karbantartási feladatáéval."
+        }
+      }
+    },
+    "set_ams_humidity": {
+      "name": "AMS páratartalom beállítása",
+      "description": "Beállítja egy AMS páratartalom-érzékelőjét és határértékét. Hagyja mindkettőt üresen a közös beállításokhoz való visszatéréshez.",
+      "fields": {
+        "printer": {
+          "name": "Nyomtató",
+          "description": "A nyomtató neve vagy bejegyzésazonosítója. Üresen az első nyomtatót jelenti."
+        },
+        "ams": {
+          "name": "AMS",
+          "description": "Az AMS száma, például 1, 2 vagy ht1."
+        },
+        "sensor": {
+          "name": "Érzékelő",
+          "description": "Ennek az AMS-nek a páratartalom-érzékelője. Üresen hagyva az AMS saját érzékelője."
+        },
+        "max": {
+          "name": "Legmagasabb páratartalom (%)",
+          "description": "E páratartalom felett értesítést kap."
         }
       }
     },

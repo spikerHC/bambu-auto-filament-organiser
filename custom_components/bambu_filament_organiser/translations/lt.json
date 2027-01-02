@@ -57,6 +57,7 @@
           "notify_targets": "Mobilieji pranešimai",
           "persistent_notification": "Pranešimai Home Assistant",
           "notify_kinds": "Siunčiami pranešimai",
+          "pause_soon_min": "Iš anksto pranešti apie suplanuotą pauzę (minutės)",
           "auto_assign": "Ritės priskiriamos automatiškai",
           "count_failed": "Skaičiuoti nepavykusius ir atšauktus spaudinius",
           "check_before_print": "Tikrinti giją prieš spausdinimą",
@@ -71,13 +72,15 @@
           "humidity_max": "Didžiausia drėgmė (%)",
           "stock_check_days": "Atsargų patikros priminimas po (dienų)",
           "camera_entity": "Kamera spausdintuve (nebūtina)",
-          "gcode_dir": "Aplankas su supjaustytais failais (.gcode.3mf arba .gcode, neprivaloma)"
+          "gcode_dir": "Aplankas su supjaustytais failais (.gcode.3mf arba .gcode, neprivaloma)",
+          "shared_shelf": "Bendrinti lentynos filtrus tarp įrenginių"
         },
         "data_description": {
           "low_threshold": "Bendras vienos spalvos gramų kiekis (visos tos pačios medžiagos, spalvos ir paviršiaus ritės), kuriam esant gaunate įspėjimą.",
-          "notify_targets": "Kur siunčiami pranešimai: į Home Assistant programėlę jūsų telefone, pvz., mobile_app_iphone, arba į pranešimų objektą, pavyzdžiui, „Telegram“ pokalbį. Pranešimų objektai gauna paprastą tekstą be mygtukų.",
+          "notify_targets": "Kur siunčiami pranešimai: į Home Assistant programėlę jūsų telefone, pvz., mobile_app_iphone, arba į pranešimų objektą, pavyzdžiui, „Telegram“ pokalbį. Pranešimų objektai negauna mygtukų. Programėlė ir „Telegram“ pokalbis taip pat gauna modelio paveikslėlį, kai spausdinimas prasideda ar baigiasi.",
           "persistent_notification": "Rodyti įspėjimus Home Assistant pranešimų sąraše.",
-          "notify_kinds": "Pasirinkite norimus pranešimus. „Spausdinimas baigtas“ išjungtas, kol jo neįjungsite.",
+          "notify_kinds": "Pasirinkite norimus pranešimus. „Spausdinimas pradėtas“ ir „Spausdinimas baigtas“ išjungti, kol jų neįjungsite.",
+          "pause_soon_min": "Likus kiek minučių iki pjaustyklėje (Bambu Studio arba OrcaSlicer) suplanuotos pauzės ateina pranešimas. Pauzė nuskaitoma iš supjaustyto failo, kurį Bambu Lab integracija atsisiunčia iš spausdintuvo (tam joje reikia spausdintuvo IP adreso ir prieigos kodo, o spausdintuve – SD kortelės arba USB atmintinės), arba iš toliau nurodyto aplanko su supjaustytais failais. Naudojant ha-bambulab 3.0.3 ar naujesnę versiją, Bambu Lab integracijoje taip pat įjunkite spausdintuvo jutiklį „Gcode filename“. Laikas yra apytikslis.",
           "auto_assign": "Kai AMS praneša apie giją, kuri aiškiai atitinka vieną atsargose esančią ritę, ta ritė pati įdedama į lizdą.",
           "count_failed": "Atimti gijos dalį, atspausdintą prieš sustojant spausdinimui, pagal eigą. Gramai yra įvertis; tiksliai vertei pasverkite ritę.",
           "check_before_print": "Kai prasideda spausdinimas, o ritėje yra mažiau gijos, nei reikia, iškart gaunate pranešimą.",
@@ -92,7 +95,8 @@
           "humidity_max": "Viršijus šią drėgmę gaunate pranešimą.",
           "stock_check_days": "Kartą per savaitę primena pasverti rites, kurios nebuvo sveriamos tiek dienų. 0 išjungia.",
           "camera_entity": "Mažas vaizdas iš šios kameros kortelėje, kol spausdintuvas spausdina, atnaujinamas maždaug kartą per minutę. Palieskite jį, kad pamatytumėte tiesioginį vaizdą. Palikite tuščią, kad išjungtumėte.",
-          "gcode_dir": "Kai spauda pradedama spausdintuve ir Home Assistant negauna gramų, gramai nuskaitomi iš supjaustyto .gcode.3mf arba .gcode failo šiame aplanke. Pavadinimas gali būti sutrumpintas; jei joks pavadinimas neatitinka, automatiškai naudojamas vienintelis neseniai sukurtas failas (per pastarąsias 24 valandas), kurio spausdinimo laikas atitinka. Bambu Studio programoje eksportuokite jį ten („Export plate sliced file“ arba „Export G-code“). Aplankas turi būti išvardytas allowlist_external_dirs. Palikite tuščią, kad išjungtumėte."
+          "gcode_dir": "Kai spauda pradedama spausdintuve ir Home Assistant negauna gramų, gramai nuskaitomi iš supjaustyto .gcode.3mf arba .gcode failo šiame aplanke. Pavadinimas gali būti sutrumpintas; jei joks pavadinimas neatitinka, automatiškai naudojamas vienintelis neseniai sukurtas failas (per pastarąsias 24 valandas), kurio spausdinimo laikas atitinka. Bambu Studio programoje eksportuokite jį ten („Export plate sliced file“ arba „Export G-code“). Aplankas turi būti išvardytas allowlist_external_dirs. Palikite tuščią, kad išjungtumėte.",
+          "shared_shelf": "Tada ričių lentynos filtrai ir grupavimas visuose ekranuose yra vienodi, o keturi select subjektai leidžia juos keisti automatizacijomis, ataskaitų sritimis ir balsu. Telefone nustatytas filtras pakeičia ir planšetę ant sienos. Išjungta: kiekvienas įrenginys turi savus."
         },
         "sections": {
           "notify_by_kind": {
@@ -101,7 +105,11 @@
             "data": {
               "low": "Gija baigiasi",
               "not_enough": "Nepakanka gijos spaudiniui",
+              "print_started": "Spausdinimas pradėtas",
               "print_done": "Spausdinimas baigtas",
+              "pause_soon": "Netrukus suplanuota pauzė",
+              "paused": "Spausdinimas pristabdytas",
+              "error": "Spausdintuvo klaida arba nepavykęs spausdinimas",
               "empty": "Ritė tuščia",
               "unassigned": "Nepriskirtas gijos sunaudojimas",
               "slot": "Ritė AMS (nežinoma arba priskirta automatiškai)",
@@ -113,12 +121,39 @@
               "stock_check": "Laikas pasverti rites",
               "gcode": "Spauda be gramų"
             }
+          },
+          "notify_texts": {
+            "name": "Savi pranešimų tekstai",
+            "description": "Palikite lauką tuščią, kad liktų standartinis tekstas. Reikšmės riestiniuose skliaustuose pakeičiamos siunčiant pranešimą. Mygtukai telefone lieka tie patys.",
+            "data": {
+              "print_started_title": "Spausdinimas pradėtas: antraštė",
+              "print_started_text": "Spausdinimas pradėtas: tekstas",
+              "print_done_title": "Spausdinimas baigtas: antraštė",
+              "print_done_text": "Spausdinimas baigtas: tekstas",
+              "low_title": "Gija baigiasi: antraštė",
+              "low_text": "Gija baigiasi: tekstas",
+              "pause_soon_title": "Netrukus suplanuota pauzė: antraštė",
+              "pause_soon_text": "Netrukus suplanuota pauzė: tekstas",
+              "paused_title": "Spausdinimas pristabdytas: antraštė",
+              "paused_text": "Spausdinimas pristabdytas: tekstas",
+              "error_title": "Spausdintuvo klaida: antraštė",
+              "error_text": "Spausdintuvo klaida: tekstas"
+            },
+            "data_description": {
+              "print_started_text": "Galimos naudoti reikšmės: {print_started_values}",
+              "print_done_text": "Galimos naudoti reikšmės: {print_done_values}. Sustabdytam spausdinimui lieka standartinis tekstas.",
+              "low_text": "Galimos naudoti reikšmės: {low_values}",
+              "pause_soon_text": "Galimos naudoti reikšmės: {pause_soon_values}",
+              "paused_text": "Galimos naudoti reikšmės: {paused_values}",
+              "error_text": "Galimos naudoti reikšmės: {error_values}"
+            }
           }
         }
       }
     },
     "error": {
-      "gcode_dir_invalid": "Aplanko nėra arba Home Assistant negali jo skaityti. Įtraukite jį į allowlist_external_dirs."
+      "gcode_dir_invalid": "Aplanko nėra arba Home Assistant negali jo skaityti. Įtraukite jį į allowlist_external_dirs.",
+      "text_value_unknown": "Pranešimo tekste yra nežinoma reikšmė: {bad}. Naudokite tik po lauku išvardytas reikšmes."
     }
   },
   "selector": {
@@ -147,7 +182,11 @@
       "options": {
         "low": "Gija baigiasi",
         "not_enough": "Nepakanka gijos spaudiniui",
+        "print_started": "Spausdinimas pradėtas",
         "print_done": "Spausdinimas baigtas",
+        "pause_soon": "Netrukus suplanuota pauzė",
+        "paused": "Spausdinimas pristabdytas",
+        "error": "Spausdintuvo klaida arba nepavykęs spausdinimas",
         "empty": "Ritė tuščia",
         "unassigned": "Nepriskirtas gijos sunaudojimas",
         "slot": "Ritė AMS (nežinoma arba priskirta automatiškai)",
@@ -222,6 +261,47 @@
       },
       "spool_ext": {
         "name": "Ritė ant išorinio laikiklio{n}"
+      },
+      "shelf_material": {
+        "name": "Lentynos filtras: medžiaga",
+        "state": {
+          "all": "Visi"
+        }
+      },
+      "shelf_brand": {
+        "name": "Lentynos filtras: prekės ženklas",
+        "state": {
+          "all": "Visi"
+        }
+      },
+      "shelf_color": {
+        "name": "Lentynos filtras: spalva",
+        "state": {
+          "all": "Visi",
+          "white": "Balta",
+          "grey": "Pilka",
+          "black": "Juoda",
+          "beige": "Smėlio",
+          "brown": "Ruda",
+          "red": "Raudona",
+          "orange": "Oranžinė",
+          "yellow": "Geltona",
+          "green": "Žalia",
+          "turquoise": "Turkio",
+          "blue": "Mėlyna",
+          "purple": "Violetinė",
+          "pink": "Rožinė"
+        }
+      },
+      "shelf_group": {
+        "name": "Lentynos grupavimas",
+        "state": {
+          "mat": "Medžiaga",
+          "brand": "Prekės ženklas",
+          "type": "Prekės ženklas + tipas",
+          "color": "Spalva",
+          "rating": "Įvertinimas"
+        }
       }
     },
     "binary_sensor": {
@@ -300,6 +380,18 @@
     "task_name": {
       "message": "Savai priežiūros užduočiai reikia pavadinimo."
     },
+    "plate_not_found": {
+      "message": "Spausdinimo pagrindas nerastas."
+    },
+    "plate_name": {
+      "message": "Spausdinimo pagrindui reikia pavadinimo."
+    },
+    "ams_not_found": {
+      "message": "AMS nerastas."
+    },
+    "bad_sensor": {
+      "message": "Pasirinkite jutiklio objektą."
+    },
     "project_not_found": {
       "message": "Projektas nerastas."
     },
@@ -311,6 +403,18 @@
     },
     "gcode_file_invalid": {
       "message": "Failas nėra supjaustytas .gcode.3mf arba .gcode nustatytame aplanke arba jame nėra filamento gramų."
+    },
+    "shop_item_name": {
+      "message": "Pirkinių sąrašo įrašui reikia 1–120 simbolių pavadinimo."
+    },
+    "shop_item_not_found": {
+      "message": "Pirkinių sąrašo įrašas nerastas."
+    },
+    "shop_full": {
+      "message": "Pirkinių sąraše telpa daugiausia {max} įrašų."
+    },
+    "shop_line_not_low": {
+      "message": "Paslėpti galima tik besibaigiančią spalvą."
     }
   },
   "services": {
@@ -784,6 +888,98 @@
         }
       }
     },
+    "save_shopping_item": {
+      "name": "Išsaugoti pirkinių sąrašo įrašą",
+      "description": "Prideda įrašą į pirkinių sąrašą arba jį pakeičia.",
+      "fields": {
+        "id": {
+          "name": "Įrašas",
+          "description": "Esamo keičiamo įrašo ID. Palikite tuščią, kad pridėtumėte naują."
+        },
+        "name": {
+          "name": "Pavadinimas",
+          "description": "Ką pirkti. Būtina naujam įrašui."
+        },
+        "qty": {
+          "name": "Kiekis",
+          "description": "Kiek vienetų pirkti."
+        },
+        "like": {
+          "name": "Tokia pati kaip ritė",
+          "description": "Atsargose esančios ritės, kurią norite pirkti dar kartą, ID arba kodas. Tuščias laukas pašalina susiejimą."
+        },
+        "ordered": {
+          "name": "Užsakyta",
+          "description": "Įjungus įrašas pažymimas kaip užsakytas šiandien. Išjungus žyma pašalinama."
+        }
+      }
+    },
+    "remove_shopping_item": {
+      "name": "Pašalinti pirkinių sąrašo įrašą",
+      "description": "Pašalina įrašą iš pirkinių sąrašo.",
+      "fields": {
+        "id": {
+          "name": "Įrašas",
+          "description": "Įrašo ID."
+        }
+      }
+    },
+    "set_shopping_line": {
+      "name": "Nustatyti spalvą pirkinių sąraše",
+      "description": "Nustato, kiek besibaigiančios spalvos vienetų pirkti, arba paslepia ją iš pirkinių sąrašo. Abu nustatymai pamirštami, kai spalvos vėl pakanka.",
+      "fields": {
+        "key": {
+          "name": "Spalva",
+          "description": "Spalvų grupės raktas iš besibaigiančiųjų sąrašo (medžiaga|spalva|paviršius)."
+        },
+        "qty": {
+          "name": "Kiekis",
+          "description": "Kiek vienetų pirkti."
+        },
+        "hidden": {
+          "name": "Paslėpta",
+          "description": "Įjungus spalva paslepiama iš sąrašo, išjungus grąžinama."
+        }
+      }
+    },
+    "rate_filament": {
+      "name": "Įvertinti giją",
+      "description": "Jūsų pačių gijos įvertinimas. Jis priklauso prekės ženklui, tipui ir spalvai, todėl yra bendras visoms tos gijos ritėms.",
+      "fields": {
+        "spool": {
+          "name": "Ritė",
+          "description": "Bet kurios šios gijos ritės id arba kodas."
+        },
+        "stars": {
+          "name": "Bendras įvertinimas",
+          "description": "Nuo 1 iki 5 žvaigždučių. 0 jas pašalina."
+        },
+        "color": {
+          "name": "Spalvos pastovumas",
+          "description": "Nuo 1 iki 5 žvaigždučių. 0 jas pašalina."
+        },
+        "surface": {
+          "name": "Paviršiaus kokybė",
+          "description": "Nuo 1 iki 5 žvaigždučių. 0 jas pašalina."
+        },
+        "bed": {
+          "name": "Sukibimas su pagrindu",
+          "description": "Nuo 1 iki 5 žvaigždučių. 0 jas pašalina."
+        },
+        "strings": {
+          "name": "Be siūlų",
+          "description": "Nuo 1 iki 5 žvaigždučių, 5 reiškia, kad siūlų visai nėra. 0 jas pašalina."
+        },
+        "again": {
+          "name": "Pirkti vėl",
+          "description": "Įjungta: pirktumėte vėl. Išjungta: nepirktumėte."
+        },
+        "note": {
+          "name": "Pastaba",
+          "description": "Jūsų pastaba, iki 500 simbolių."
+        }
+      }
+    },
     "backup": {
       "name": "Atsarginė kopija",
       "description": "Grąžina visas atsargas kaip atsarginę kopiją (ritės, prekės ženklai, medžiagos, šablonai, lizdai, spaudiniai, mėnesio statistika) arba išsaugo ją faile.",
@@ -822,7 +1018,7 @@
         },
         "name": {
           "name": "Pavadinimas",
-          "description": "Savos užduoties pavadinimas."
+          "description": "Savos užduoties arba spausdinimo pagrindo pavadinimas."
         },
         "every_h": {
           "name": "Kas (valandų)",
@@ -855,6 +1051,42 @@
         "task": {
           "name": "Užduotis",
           "description": "Užduoties ID."
+        }
+      }
+    },
+    "set_plate": {
+      "name": "Nustatyti spausdinimo pagrindą",
+      "description": "Parenka pagrindą, kuris dabar yra spausdintuve. Spausdinimo valandos pridedamos tik šiam pagrindui.",
+      "fields": {
+        "printer": {
+          "name": "Spausdintuvas",
+          "description": "Spausdintuvo pavadinimas arba įrašo ID. Palikite tuščią pirmam spausdintuvui."
+        },
+        "plate": {
+          "name": "Pagrindas",
+          "description": "Pagrindo ID, toks pat kaip jo priežiūros užduoties."
+        }
+      }
+    },
+    "set_ams_humidity": {
+      "name": "Nustatyti AMS drėgmę",
+      "description": "Nustato vieno AMS drėgmės jutiklį ir ribą. Palikite abu tuščius, kad grįžtumėte prie bendrų nuostatų.",
+      "fields": {
+        "printer": {
+          "name": "Spausdintuvas",
+          "description": "Spausdintuvo pavadinimas arba įrašo ID. Palikite tuščią pirmam spausdintuvui."
+        },
+        "ams": {
+          "name": "AMS",
+          "description": "AMS numeris, pavyzdžiui, 1, 2 arba ht1."
+        },
+        "sensor": {
+          "name": "Jutiklis",
+          "description": "Šio AMS drėgmės jutiklis. Palikite tuščią, kad būtų naudojamas paties AMS jutiklis."
+        },
+        "max": {
+          "name": "Didžiausia drėgmė (%)",
+          "description": "Viršijus šią drėgmę gaunate pranešimą."
         }
       }
     },

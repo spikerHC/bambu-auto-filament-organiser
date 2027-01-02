@@ -57,6 +57,7 @@
           "notify_targets": "Ilmoitukset puhelimeen",
           "persistent_notification": "Ilmoitukset Home Assistantissa",
           "notify_kinds": "Lähetettävät ilmoitukset",
+          "pause_soon_min": "Ilmoita suunnitellusta tauosta etukäteen (minuutteja)",
           "auto_assign": "Määritä kelat automaattisesti",
           "count_failed": "Laske epäonnistuneet ja perutut tulostukset",
           "check_before_print": "Tarkista filamentti ennen tulostusta",
@@ -71,13 +72,15 @@
           "humidity_max": "Suurin kosteus (%)",
           "stock_check_days": "Varastotarkistuksen muistutus (päivää)",
           "camera_entity": "Kamera tulostimessa (valinnainen)",
-          "gcode_dir": "Viipaloitujen tiedostojen kansio (.gcode.3mf tai .gcode, valinnainen)"
+          "gcode_dir": "Viipaloitujen tiedostojen kansio (.gcode.3mf tai .gcode, valinnainen)",
+          "shared_shelf": "Jaa hyllyn suodattimet laitteiden kesken"
         },
         "data_description": {
           "low_threshold": "Yhden värin grammat yhteensä (kaikki kelat, joilla on sama materiaali, väri ja pinta), joiden kohdalla saat varoituksen.",
-          "notify_targets": "Minne ilmoitukset lähetetään: puhelimesi Home Assistant -sovellukseen, esim. mobile_app_iphone, tai notify-entiteettiin, kuten Telegram-keskusteluun. Notify-entiteetit saavat pelkkää tekstiä ilman painikkeita.",
+          "notify_targets": "Minne ilmoitukset lähetetään: puhelimesi Home Assistant -sovellukseen, esim. mobile_app_iphone, tai notify-entiteettiin, kuten Telegram-keskusteluun. Notify-entiteetit eivät saa painikkeita. Sovellus ja Telegram-keskustelu saavat myös mallin kuvan, kun tulostus alkaa tai valmistuu.",
           "persistent_notification": "Näytä varoitukset Home Assistantin ilmoitusluettelossa.",
-          "notify_kinds": "Valitse haluamasi ilmoitukset. Tulostus valmis on pois päältä, kunnes otat sen käyttöön.",
+          "notify_kinds": "Valitse haluamasi ilmoitukset. Tulostus alkoi ja Tulostus valmis ovat pois päältä, kunnes otat ne käyttöön.",
+          "pause_soon_min": "Kuinka monta minuuttia ennen viipalointiohjelmassa (Bambu Studio tai OrcaSlicer) suunniteltua taukoa ilmoitus tulee. Tauko luetaan viipaloidusta tiedostosta, jonka Bambu Lab -integraatio lataa tulostimesta (sinne tarvitaan tulostimen IP-osoite ja pääsykoodi sekä tulostimeen SD-kortti tai USB-muisti), tai alla olevasta viipaloitujen tiedostojen kansiosta. Jos ha-bambulab on versio 3.0.3 tai uudempi, ota lisäksi Bambu Lab -integraatiossa käyttöön tulostimen anturi ”Gcode filename”. Aika on likimääräinen.",
           "auto_assign": "Kun AMS ilmoittaa filamentin, joka vastaa selvästi yhtä varaston kelaa, se kela asetetaan paikkaan itsestään.",
           "count_failed": "Vähentää sen osan filamentista, joka tulostettiin ennen tulostuksen pysähtymistä, tulostuksen edistymisen mukaan. Grammat ovat arvio; punnitse kela tarkkaa arvoa varten.",
           "check_before_print": "Kun tulostus alkaa ja kelalla on vähemmän filamenttia kuin tulostus tarvitsee, saat heti ilmoituksen.",
@@ -92,7 +95,8 @@
           "humidity_max": "Tätä kosteampana saat ilmoituksen.",
           "stock_check_days": "Muistuttaa kerran viikossa punnitsemaan kelat, joita ei ole punnittu näin moneen päivään. 0 poistaa muistutuksen käytöstä.",
           "camera_entity": "Pieni kuva tästä kamerasta kortilla tulostimen tulostaessa, päivitetään noin kerran minuutissa. Napauta kuvaa nähdäksesi suoran näkymän. Jätä tyhjäksi poistaaksesi toiminnon käytöstä.",
-          "gcode_dir": "Kun tulostus käynnistetään tulostimesta eikä Home Assistant saa grammoja, grammat luetaan tämän kansion viipaloidusta .gcode.3mf- tai .gcode-tiedostosta. Nimi saa olla lyhennetty; jos mikään nimi ei täsmää, käytetään automaattisesti ainoaa viimeaikaista tiedostoa (viimeisen 24 tunnin ajalta), jonka tulostusaika täsmää. Vie tiedosto Bambu Studiossa tähän kansioon (\"Export plate sliced file\" tai \"Export G-code\"). Kansion on oltava listattuna kohdassa allowlist_external_dirs. Jätä tyhjäksi poistaaksesi toiminnon käytöstä."
+          "gcode_dir": "Kun tulostus käynnistetään tulostimesta eikä Home Assistant saa grammoja, grammat luetaan tämän kansion viipaloidusta .gcode.3mf- tai .gcode-tiedostosta. Nimi saa olla lyhennetty; jos mikään nimi ei täsmää, käytetään automaattisesti ainoaa viimeaikaista tiedostoa (viimeisen 24 tunnin ajalta), jonka tulostusaika täsmää. Vie tiedosto Bambu Studiossa tähän kansioon (\"Export plate sliced file\" tai \"Export G-code\"). Kansion on oltava listattuna kohdassa allowlist_external_dirs. Jätä tyhjäksi poistaaksesi toiminnon käytöstä.",
+          "shared_shelf": "Kelahyllyn suodattimet ja ryhmittely ovat tällöin samat kaikilla näytöillä, ja neljän select-entiteetin avulla niitä voi muuttaa automaatioista, kojelaudoista ja puheella. Puhelimessa asetettu suodatin muuttaa myös seinällä olevan tabletin näkymää. Pois: jokaisella laitteella on omansa."
         },
         "sections": {
           "notify_by_kind": {
@@ -101,7 +105,11 @@
             "data": {
               "low": "Filamentti vähissä",
               "not_enough": "Filamentti ei riitä tulosteeseen",
+              "print_started": "Tulostus alkoi",
               "print_done": "Tulostus valmis",
+              "pause_soon": "Suunniteltu tauko lähestyy",
+              "paused": "Tulostus tauolla",
+              "error": "Tulostimen virhe tai epäonnistunut tulostus",
               "empty": "Kela on tyhjä",
               "unassigned": "Kulutus ilman paikkaa",
               "slot": "Kela AMS:ssä (tuntematon tai määritetty automaattisesti)",
@@ -113,12 +121,39 @@
               "stock_check": "Aika punnita kelat",
               "gcode": "Tulostus ilman grammoja"
             }
+          },
+          "notify_texts": {
+            "name": "Omat ilmoitustekstit",
+            "description": "Jätä kenttä tyhjäksi, niin vakioteksti säilyy. Aaltosulkeissa olevat arvot korvataan, kun ilmoitus lähetetään. Puhelimen painikkeet pysyvät samoina.",
+            "data": {
+              "print_started_title": "Tulostus alkoi: otsikko",
+              "print_started_text": "Tulostus alkoi: teksti",
+              "print_done_title": "Tulostus valmis: otsikko",
+              "print_done_text": "Tulostus valmis: teksti",
+              "low_title": "Filamentti vähissä: otsikko",
+              "low_text": "Filamentti vähissä: teksti",
+              "pause_soon_title": "Suunniteltu tauko lähestyy: otsikko",
+              "pause_soon_text": "Suunniteltu tauko lähestyy: teksti",
+              "paused_title": "Tulostus tauolla: otsikko",
+              "paused_text": "Tulostus tauolla: teksti",
+              "error_title": "Tulostimen virhe: otsikko",
+              "error_text": "Tulostimen virhe: teksti"
+            },
+            "data_description": {
+              "print_started_text": "Käytettävissä olevat arvot: {print_started_values}",
+              "print_done_text": "Käytettävissä olevat arvot: {print_done_values}. Pysäytetty tulostus käyttää vakiotekstiä.",
+              "low_text": "Käytettävissä olevat arvot: {low_values}",
+              "pause_soon_text": "Käytettävissä olevat arvot: {pause_soon_values}",
+              "paused_text": "Käytettävissä olevat arvot: {paused_values}",
+              "error_text": "Käytettävissä olevat arvot: {error_values}"
+            }
           }
         }
       }
     },
     "error": {
-      "gcode_dir_invalid": "Kansiota ei ole tai Home Assistant ei saa lukea sitä. Lisää se kohtaan allowlist_external_dirs."
+      "gcode_dir_invalid": "Kansiota ei ole tai Home Assistant ei saa lukea sitä. Lisää se kohtaan allowlist_external_dirs.",
+      "text_value_unknown": "Ilmoitustekstissä on tuntematon arvo: {bad}. Käytä vain kentän alla lueteltuja arvoja."
     }
   },
   "selector": {
@@ -147,7 +182,11 @@
       "options": {
         "low": "Filamentti vähissä",
         "not_enough": "Filamentti ei riitä tulosteeseen",
+        "print_started": "Tulostus alkoi",
         "print_done": "Tulostus valmis",
+        "pause_soon": "Suunniteltu tauko lähestyy",
+        "paused": "Tulostus tauolla",
+        "error": "Tulostimen virhe tai epäonnistunut tulostus",
         "empty": "Kela on tyhjä",
         "unassigned": "Kulutus ilman paikkaa",
         "slot": "Kela AMS:ssä (tuntematon tai määritetty automaattisesti)",
@@ -222,6 +261,47 @@
       },
       "spool_ext": {
         "name": "Kela ulkoisessa pidikkeessä{n}"
+      },
+      "shelf_material": {
+        "name": "Hyllyn suodatin: materiaali",
+        "state": {
+          "all": "Kaikki"
+        }
+      },
+      "shelf_brand": {
+        "name": "Hyllyn suodatin: merkki",
+        "state": {
+          "all": "Kaikki"
+        }
+      },
+      "shelf_color": {
+        "name": "Hyllyn suodatin: väri",
+        "state": {
+          "all": "Kaikki",
+          "white": "Valkoinen",
+          "grey": "Harmaa",
+          "black": "Musta",
+          "beige": "Beige",
+          "brown": "Ruskea",
+          "red": "Punainen",
+          "orange": "Oranssi",
+          "yellow": "Keltainen",
+          "green": "Vihreä",
+          "turquoise": "Turkoosi",
+          "blue": "Sininen",
+          "purple": "Violetti",
+          "pink": "Pinkki"
+        }
+      },
+      "shelf_group": {
+        "name": "Hyllyn ryhmittely",
+        "state": {
+          "mat": "Materiaali",
+          "brand": "Merkki",
+          "type": "Merkki + tyyppi",
+          "color": "Väri",
+          "rating": "Arvio"
+        }
       }
     },
     "binary_sensor": {
@@ -300,6 +380,18 @@
     "task_name": {
       "message": "Mukautetulle huoltotehtävälle on annettava nimi."
     },
+    "plate_not_found": {
+      "message": "Tulostusalustaa ei löytynyt."
+    },
+    "plate_name": {
+      "message": "Tulostusalustalle on annettava nimi."
+    },
+    "ams_not_found": {
+      "message": "AMS-yksikköä ei löytynyt."
+    },
+    "bad_sensor": {
+      "message": "Valitse anturientiteetti."
+    },
     "project_not_found": {
       "message": "Projektia ei löytynyt."
     },
@@ -311,6 +403,18 @@
     },
     "gcode_file_invalid": {
       "message": "Tiedosto ei ole viipaloitu .gcode.3mf tai .gcode määritetyssä kansiossa tai siinä ei ole filamentin grammoja."
+    },
+    "shop_item_name": {
+      "message": "Ostoslistan rivin nimen on oltava 1–120 merkkiä pitkä."
+    },
+    "shop_item_not_found": {
+      "message": "Ostoslistan riviä ei löytynyt."
+    },
+    "shop_full": {
+      "message": "Ostoslistalle mahtuu enintään {max} riviä."
+    },
+    "shop_line_not_low": {
+      "message": "Vain loppumassa olevan värin voi piilottaa."
     }
   },
   "services": {
@@ -784,6 +888,98 @@
         }
       }
     },
+    "save_shopping_item": {
+      "name": "Tallenna ostoslistan rivi",
+      "description": "Lisää rivin ostoslistalle tai muuttaa riviä.",
+      "fields": {
+        "id": {
+          "name": "Rivi",
+          "description": "Muutettavan rivin tunnus. Jätä tyhjäksi, jos haluat lisätä uuden."
+        },
+        "name": {
+          "name": "Nimi",
+          "description": "Mitä ostetaan. Pakollinen uudelle riville."
+        },
+        "qty": {
+          "name": "Määrä",
+          "description": "Montako kappaletta ostetaan."
+        },
+        "like": {
+          "name": "Sama kuin kela",
+          "description": "Uudelleen ostettavan varastossa olevan kelan tunnus tai koodi. Tyhjä poistaa linkityksen."
+        },
+        "ordered": {
+          "name": "Tilattu",
+          "description": "Päällä: merkitsee rivin tänään tilatuksi. Pois päältä poistaa merkinnän."
+        }
+      }
+    },
+    "remove_shopping_item": {
+      "name": "Poista ostoslistan rivi",
+      "description": "Poistaa rivin ostoslistalta.",
+      "fields": {
+        "id": {
+          "name": "Rivi",
+          "description": "Rivin tunnus."
+        }
+      }
+    },
+    "set_shopping_line": {
+      "name": "Määritä ostoslistan väri",
+      "description": "Määrittää, montako kappaletta loppumassa olevaa väriä ostetaan, tai piilottaa sen ostoslistalta. Molemmat unohdetaan, kun väriä on taas riittävästi.",
+      "fields": {
+        "key": {
+          "name": "Väri",
+          "description": "Väriryhmän avain Loppumassa-listalta (materiaali|väri|pinta)."
+        },
+        "qty": {
+          "name": "Määrä",
+          "description": "Montako kappaletta ostetaan."
+        },
+        "hidden": {
+          "name": "Piilotettu",
+          "description": "Päällä piilottaa värin listalta, pois päältä palauttaa sen."
+        }
+      }
+    },
+    "rate_filament": {
+      "name": "Arvioi filamentti",
+      "description": "Oma arviosi filamentista. Se kuuluu merkille, tyypille ja värille, joten sama arvio näkyy kaikilla sen keloilla.",
+      "fields": {
+        "spool": {
+          "name": "Kela",
+          "description": "Minkä tahansa tämän filamentin kelan tunnus tai koodi."
+        },
+        "stars": {
+          "name": "Kokonaisarvio",
+          "description": "1–5 tähteä. 0 poistaa ne."
+        },
+        "color": {
+          "name": "Värin tasalaatuisuus",
+          "description": "1–5 tähteä. 0 poistaa ne."
+        },
+        "surface": {
+          "name": "Pinnan laatu",
+          "description": "1–5 tähteä. 0 poistaa ne."
+        },
+        "bed": {
+          "name": "Tarttuvuus alustaan",
+          "description": "1–5 tähteä. 0 poistaa ne."
+        },
+        "strings": {
+          "name": "Ei lankoja",
+          "description": "1–5 tähteä, 5 tarkoittaa, ettei lankoja synny lainkaan. 0 poistaa ne."
+        },
+        "again": {
+          "name": "Osta uudelleen",
+          "description": "Päällä: ostaisit sen uudelleen. Pois: et ostaisi."
+        },
+        "note": {
+          "name": "Muistiinpano",
+          "description": "Oma muistiinpanosi, enintään 500 merkkiä."
+        }
+      }
+    },
     "backup": {
       "name": "Varmuuskopio",
       "description": "Palauttaa koko varaston varmuuskopiona (kelat, merkit, materiaalit, mallipohjat, paikat, tulostukset, kuukausitilastot) tai tallentaa sen tiedostoksi.",
@@ -822,7 +1018,7 @@
         },
         "name": {
           "name": "Nimi",
-          "description": "Mukautetun tehtävän nimi."
+          "description": "Mukautetun tehtävän tai tulostusalustan nimi."
         },
         "every_h": {
           "name": "Joka (tuntia)",
@@ -855,6 +1051,42 @@
         "task": {
           "name": "Tehtävä",
           "description": "Tehtävän tunnus."
+        }
+      }
+    },
+    "set_plate": {
+      "name": "Aseta tulostusalusta",
+      "description": "Valitsee tulostimessa nyt olevan alustan. Tulostustunnit lisätään vain tälle alustalle.",
+      "fields": {
+        "printer": {
+          "name": "Tulostin",
+          "description": "Tulostimen nimi tai entry-tunnus. Jätä tyhjäksi, niin käytetään ensimmäistä tulostinta."
+        },
+        "plate": {
+          "name": "Alusta",
+          "description": "Alustan tunnus, sama kuin sen huoltotehtävällä."
+        }
+      }
+    },
+    "set_ams_humidity": {
+      "name": "Aseta AMS:n kosteus",
+      "description": "Asettaa yhden AMS-yksikön kosteusanturin ja rajan. Jätä molemmat tyhjiksi, niin palataan yhteisiin asetuksiin.",
+      "fields": {
+        "printer": {
+          "name": "Tulostin",
+          "description": "Tulostimen nimi tai entry-tunnus. Jätä tyhjäksi, niin käytetään ensimmäistä tulostinta."
+        },
+        "ams": {
+          "name": "AMS",
+          "description": "AMS-yksikön numero, esimerkiksi 1, 2 tai ht1."
+        },
+        "sensor": {
+          "name": "Anturi",
+          "description": "Tämän AMS-yksikön kosteusanturi. Jätä tyhjäksi, niin käytetään AMS:n omaa anturia."
+        },
+        "max": {
+          "name": "Suurin kosteus (%)",
+          "description": "Tätä kosteampana saat ilmoituksen."
         }
       }
     },

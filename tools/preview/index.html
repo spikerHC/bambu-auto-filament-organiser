@@ -6,7 +6,12 @@ ha-card{display:block;background:var(--card-background-color);border-radius:12px
      Serve the repository root:  python3 -m http.server 8766
      Open:  http://localhost:8766/tools/preview/index.html?lang=sk&scheme=bambu   (lang: any file in translations/, scheme: default|bambu|bambu_light;
      also &sections=a,b, &cover=0, &camera=1 and &look=classic, see below; &keep=1 keeps the look chosen before;
-     &card=mini shows the small card, &w=358 gives the card a fixed width) -->
+     &card=mini shows the small card, &card=printer (with &model=H2D, &lan=1, &units=ams2,ht) the printer card,
+     &card=stock the stock card, &w=358 gives the card a fixed width;
+     build plates and humidity per AMS: see the end of demo.js, &single=1 one AMS, &old=1 a snapshot without them.
+     &display=1 sets the card option shelf_display (the shelf for a wall screen; big and stock card).
+     &shared=1 shares the shelf filters between devices: the snapshot has shelf_view and the mocked websocket command
+     changes it and pushes a new snapshot before it answers (window.wsDelay ms later); &shared=fail rejects it) -->
 <script src="demo.js"></script>
 <script>// Home Assistant's per user storage
 window.userData = async m => {
@@ -23,13 +28,18 @@ window.EN = await (await fetch(`${COMP}/translations/${LANG}.json`)).json();
 // ?look=classic shows the classic look (the user's own choice, as stored by Home Assistant; kept here in this browser)
 if (q.get("look")) { localStorage.setItem("preview-user-data", JSON.stringify({look: q.get("look")})); localStorage.setItem("bfo-look", q.get("look")); }
 else if (!q.get("keep")) { localStorage.removeItem("preview-user-data"); localStorage.removeItem("bfo-look"); }
-await import(`${COMP}/frontend/card.js?${Date.now()}`);
+const V = Date.now();
+await import(`${COMP}/frontend/card.js?${V}`);
+// the panel's own views: ?card=charts, ?card=shopping
+if (["charts", "shopping"].includes(q.get("card"))) await import(`${COMP}/frontend/${q.get("card")}.js?${V}`);
 const get = (o, path) => path.split(".").reduce((a, k) => a && a[k], o);
 const localize = k => { const m = k.match(/^component\.bambu_filament_organiser\.(.*)$/); const v = m && get(window.EN, m[1]); return typeof v === "string" ? v : k; };
-const el = document.createElement(q.get("card") === "mini" ? "bambu-filament-organiser-mini" : "bambu-filament-organiser-card");
+const TAGS = {mini: "mini", printer: "printer", stock: "stock", charts: "charts", shopping: "shopping"};
+const el = document.createElement(`bambu-filament-organiser-${TAGS[q.get("card")] || "card"}`);
 // ?sections=a,b passes the card option `sections`; ?cover=0 takes the print picture away
 const cfg = SCHEME ? {scheme: SCHEME} : {};
 if (q.get("sections")) cfg.sections = q.get("sections").split(",");
+if (q.get("display") === "1") cfg.shelf_display = true;
 el.setConfig(cfg);
 if (q.get("cover") === "0") {
   delete window.STATES["image.a1_cover_image"];
@@ -42,20 +52,44 @@ if (q.get("camera") === "1") {
 }
 // ?status=pause|failed|… shows another print state
 if (q.get("status")) window.STATES["sensor.a1_print_status"] = {state: q.get("status")};
-const callWS = window.userData;
-el.hass = {language: LANG, states: window.STATES, localize, callWS, loadBackendTranslation: async () => {}, connection: {subscribeMessage: async cb => { setTimeout(() => cb(window.DATA), 30); return () => {}; }}, callService: async (dom, svc, data) => ({response: svc === "report" ? window.demoReport(data.month) : {}}),
+// ?shared=1|fail: shelf filters kept by the integration (the option `shared_shelf`)
+const shared = q.get("shared");
+if (shared) window.DATA.shelf_view = {mat: "", brand: "", cg: "", by: "mat"};
+window.wsCalls = [];
+const callWS = async m => {
+  if (m.type !== "bambu_filament_organiser/shelf_view") return window.userData(m);
+  window.wsCalls.push(m);
+  await new Promise(r => setTimeout(r, window.wsDelay || 30));
+  if (shared !== "1") throw {code: "unknown_error", message: "The shelf filters could not be saved (demo)"};
+  const {type, ...change} = m;
+  Object.assign(window.DATA.shelf_view, change);
+  window.push?.();
+  return {};
+};
+// every call is kept in window.calls; the controls of the printer card change the demo states
+window.calls = [];
+const hass = {language: LANG, states: window.STATES, localize, callWS, loadBackendTranslation: async () => {}, connection: {subscribeMessage: async cb => { window.push = () => cb(window.DATA); setTimeout(window.push, 30); return () => {}; }}, callService: async (dom, svc, data) => {
+    window.calls.push([dom, svc, data]);
+    if (dom === "bambu_filament_organiser" && svc === "assign_slot" && window.DATA.slots[data.slot]) { window.DATA.slots[data.slot].spool_id = data.spool; window.push?.(); }
+    else if (dom === "bambu_filament_organiser" && window.demoMaint?.(svc, data)) {}
+    else if (dom === "bambu_filament_organiser" && window.demoShop(svc, data)) return {response: window.demoShop.response};
+    else if (window.demoControl(dom, svc, data)) el.hass = {...hass, states: {...window.STATES}};
+    return {response: svc === "report" ? window.demoReport(data.month) : {}};
+  },
   // the print pictures: one of a few samples per print id
   fetchWithAuth: url => { const n = [...url.split("/").pop()].reduce((a, c) => a + c.charCodeAt(0), 0); return fetch(`sample-${window.SAMPLES[n % window.SAMPLES.length]}.webp`); }};
+el.hass = hass;
 const holder = document.createElement("div");
 if (q.get("w")) holder.style.width = `${+q.get("w")}px`;
 holder.appendChild(el);
 document.body.appendChild(holder);
 window.el = el;
-// ?dialog=stats|print|gallery (and &mode=week|month|year|all, &dim=brand|col|printer) opens a dialog after the first render
+// ?dialog=stats|print|gallery|spool (spool: a rated one, &id= another; and &mode=week|month|year|all, &dim=brand|col|printer) opens a dialog after the first render
 if (q.get("dialog")) setTimeout(() => {
   const r = el.shadowRoot, $ = s => r.querySelector(s);
   if (q.get("dialog") === "stats") { $("[data-stats]").click(); const d = r.getElementById("dlg"); for (const k of ["mode", "dim"]) if (q.get(k)) d.querySelector(`[data-${k}="${q.get(k)}"]`).click(); }
   else if (q.get("dialog") === "gallery") $("[data-gallery]") ? $("[data-gallery]").click() : ($("[data-menu]").click(), $('#dlg [data-fn="gallery"]').click());
+  else if (q.get("dialog") === "spool") card().host.openSpool(q.get("id") || "d00");
   else if (q.get("dialog") === "print") $(`[data-pedit="${q.get("id") || "p2"}"]`).click();
 }, 300);
 // the shadow root of the card that shows: the classic one sits inside

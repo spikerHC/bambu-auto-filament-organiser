@@ -57,6 +57,7 @@
           "notify_targets": "Tilkynningar í síma",
           "persistent_notification": "Tilkynningar í Home Assistant",
           "notify_kinds": "Tilkynningar sem á að senda",
+          "pause_soon_min": "Láta vita af áætlaðri biðstöðu fyrirfram (mínútur)",
           "auto_assign": "Úthluta keflum sjálfkrafa",
           "count_failed": "Telja misheppnaðar og hætt við prentanir",
           "check_before_print": "Athuga filamentið fyrir prentun",
@@ -71,13 +72,15 @@
           "humidity_max": "Hámarksrakastig (%)",
           "stock_check_days": "Áminning um birgðaathugun eftir (daga)",
           "camera_entity": "Myndavél í prentaranum (valfrjálst)",
-          "gcode_dir": "Mappa með skornum skrám (.gcode.3mf eða .gcode, valfrjálst)"
+          "gcode_dir": "Mappa með skornum skrám (.gcode.3mf eða .gcode, valfrjálst)",
+          "shared_shelf": "Deila hillusíum á milli tækja"
         },
         "data_description": {
           "low_threshold": "Heildargrömm eins litar (öll kefli með sama efni, lit og áferð) þegar þú færð viðvörun.",
-          "notify_targets": "Hvert tilkynningar fara: í Home Assistant-forritið í símanum þínum, t.d. mobile_app_iphone, eða í notify-einingu, til dæmis Telegram-spjall. Notify-einingar fá hreinan texta án hnappa.",
+          "notify_targets": "Hvert tilkynningar fara: í Home Assistant-forritið í símanum þínum, t.d. mobile_app_iphone, eða í notify-einingu, til dæmis Telegram-spjall. Notify-einingar fá enga hnappa. Forritið og Telegram-spjall fá líka mynd af líkaninu þegar prentun hefst eða lýkur.",
           "persistent_notification": "Sýna viðvaranir á tilkynningalista Home Assistant.",
-          "notify_kinds": "Veldu tilkynningarnar sem þú vilt fá. Prentun lokið er slökkt þar til þú kveikir á henni.",
+          "notify_kinds": "Veldu tilkynningarnar sem þú vilt fá. Prentun hafin og Prentun lokið eru slökktar þar til þú kveikir á þeim.",
+          "pause_soon_min": "Hve mörgum mínútum fyrir biðstöðu, sem áætluð er í sneiðforritinu (Bambu Studio eða OrcaSlicer), tilkynningin berst. Biðstaðan er lesin úr skornu skránni sem Bambu Lab samþættingin sækir úr prentaranum (til þess þarf IP-tölu og aðgangskóða prentarans þar og SD-kort eða USB-lykil í prentaranum) eða úr möppunni með skornum skrám hér fyrir neðan. Með ha-bambulab 3.0.3 eða nýrri þarf einnig að virkja skynjarann „Gcode filename“ fyrir prentarann í Bambu Lab samþættingunni. Tíminn er áætlaður.",
           "auto_assign": "Þegar AMS tilkynnir filament sem passar greinilega við eitt kefli á lager er það kefli sett sjálfkrafa í hólfið.",
           "count_failed": "Dregur frá þann hluta filamentsins sem var prentaður áður en prentunin stöðvaðist, eftir framvindu prentunar. Grömmin eru áætlun; vigtaðu keflið til að fá nákvæmt gildi.",
           "check_before_print": "Þegar prentun hefst og kefli hefur minna filament en prentunin þarf færðu strax tilkynningu.",
@@ -92,7 +95,8 @@
           "humidity_max": "Yfir þessu rakastigi færðu tilkynningu.",
           "stock_check_days": "Minnir þig einu sinni í viku á að vigta kefli sem hafa ekki verið vigtuð í þennan fjölda daga. 0 slekkur á þessu.",
           "camera_entity": "Lítil mynd frá þessari myndavél á spjaldinu meðan prentarinn prentar, uppfærð um það bil einu sinni á mínútu. Ýttu á hana til að sjá beint streymi. Hafðu tómt til að slökkva á þessu.",
-          "gcode_dir": "Þegar prentun er ræst frá prentaranum og Home Assistant fær engin grömm eru grömmin lesin úr skornu .gcode.3mf eða .gcode skránni í þessari möppu. Nafnið má vera stytt; ef ekkert nafn passar er sjálfkrafa notuð eina nýlega skráin (frá síðustu 24 klukkustundum) með samsvarandi prenttíma. Fluttu hana þangað út í Bambu Studio („Export plate sliced file“ eða „Export G-code“). Mappan þarf að vera skráð í allowlist_external_dirs. Hafðu tómt til að slökkva á þessu."
+          "gcode_dir": "Þegar prentun er ræst frá prentaranum og Home Assistant fær engin grömm eru grömmin lesin úr skornu .gcode.3mf eða .gcode skránni í þessari möppu. Nafnið má vera stytt; ef ekkert nafn passar er sjálfkrafa notuð eina nýlega skráin (frá síðustu 24 klukkustundum) með samsvarandi prenttíma. Fluttu hana þangað út í Bambu Studio („Export plate sliced file“ eða „Export G-code“). Mappan þarf að vera skráð í allowlist_external_dirs. Hafðu tómt til að slökkva á þessu.",
+          "shared_shelf": "Síur og flokkun keflahillunnar eru þá eins á öllum skjám og fjórar select-einingar leyfa sjálfvirkni, mælaborðum og raddstýringu að breyta þeim. Sía sem er stillt í síma breytir líka spjaldtölvu á vegg. Slökkt: hvert tæki heldur sínum."
         },
         "sections": {
           "notify_by_kind": {
@@ -101,7 +105,11 @@
             "data": {
               "low": "Filament að klárast",
               "not_enough": "Ekki nóg filament fyrir prentun",
+              "print_started": "Prentun hafin",
               "print_done": "Prentun lokið",
+              "pause_soon": "Áætluð biðstaða nálgast",
+              "paused": "Prentun í biðstöðu",
+              "error": "Villa í prentara eða prentun sem mistókst",
               "empty": "Kefli er tómt",
               "unassigned": "Notkun án raufar",
               "slot": "Kefli í AMS (óþekkt eða úthlutað sjálfkrafa)",
@@ -113,12 +121,39 @@
               "stock_check": "Kominn tími til að vigta kefli",
               "gcode": "Prentun án gramma"
             }
+          },
+          "notify_texts": {
+            "name": "Þínir eigin tilkynningartextar",
+            "description": "Skildu reit eftir auðan til að halda staðlaða textanum. Gildum í slaufusvigum er skipt út þegar tilkynningin er send. Hnapparnir í símanum haldast óbreyttir.",
+            "data": {
+              "print_started_title": "Prentun hafin: titill",
+              "print_started_text": "Prentun hafin: texti",
+              "print_done_title": "Prentun lokið: titill",
+              "print_done_text": "Prentun lokið: texti",
+              "low_title": "Filament að klárast: titill",
+              "low_text": "Filament að klárast: texti",
+              "pause_soon_title": "Áætluð biðstaða nálgast: titill",
+              "pause_soon_text": "Áætluð biðstaða nálgast: texti",
+              "paused_title": "Prentun í biðstöðu: titill",
+              "paused_text": "Prentun í biðstöðu: texti",
+              "error_title": "Villa í prentara: titill",
+              "error_text": "Villa í prentara: texti"
+            },
+            "data_description": {
+              "print_started_text": "Gildi sem þú getur notað: {print_started_values}",
+              "print_done_text": "Gildi sem þú getur notað: {print_done_values}. Stöðvuð prentun heldur staðlaða textanum.",
+              "low_text": "Gildi sem þú getur notað: {low_values}",
+              "pause_soon_text": "Gildi sem þú getur notað: {pause_soon_values}",
+              "paused_text": "Gildi sem þú getur notað: {paused_values}",
+              "error_text": "Gildi sem þú getur notað: {error_values}"
+            }
           }
         }
       }
     },
     "error": {
-      "gcode_dir_invalid": "Mappan er ekki til eða Home Assistant má ekki lesa hana. Bættu henni við allowlist_external_dirs."
+      "gcode_dir_invalid": "Mappan er ekki til eða Home Assistant má ekki lesa hana. Bættu henni við allowlist_external_dirs.",
+      "text_value_unknown": "Tilkynningartexti inniheldur óþekkt gildi: {bad}. Notaðu aðeins gildin sem talin eru upp undir reitnum."
     }
   },
   "selector": {
@@ -147,7 +182,11 @@
       "options": {
         "low": "Filament að klárast",
         "not_enough": "Ekki nóg filament fyrir prentun",
+        "print_started": "Prentun hafin",
         "print_done": "Prentun lokið",
+        "pause_soon": "Áætluð biðstaða nálgast",
+        "paused": "Prentun í biðstöðu",
+        "error": "Villa í prentara eða prentun sem mistókst",
         "empty": "Kefli er tómt",
         "unassigned": "Notkun án raufar",
         "slot": "Kefli í AMS (óþekkt eða úthlutað sjálfkrafa)",
@@ -222,6 +261,47 @@
       },
       "spool_ext": {
         "name": "Kefli á ytri haldara{n}"
+      },
+      "shelf_material": {
+        "name": "Hillusía: efni",
+        "state": {
+          "all": "Allt"
+        }
+      },
+      "shelf_brand": {
+        "name": "Hillusía: vörumerki",
+        "state": {
+          "all": "Allt"
+        }
+      },
+      "shelf_color": {
+        "name": "Hillusía: litur",
+        "state": {
+          "all": "Allt",
+          "white": "Hvítt",
+          "grey": "Grátt",
+          "black": "Svart",
+          "beige": "Drapplitað",
+          "brown": "Brúnt",
+          "red": "Rautt",
+          "orange": "Appelsínugult",
+          "yellow": "Gult",
+          "green": "Grænt",
+          "turquoise": "Grænblátt",
+          "blue": "Blátt",
+          "purple": "Fjólublátt",
+          "pink": "Bleikt"
+        }
+      },
+      "shelf_group": {
+        "name": "Flokkun hillunnar",
+        "state": {
+          "mat": "Efni",
+          "brand": "Vörumerki",
+          "type": "Vörumerki + gerð",
+          "color": "Litur",
+          "rating": "Einkunn"
+        }
       }
     },
     "binary_sensor": {
@@ -300,6 +380,18 @@
     "task_name": {
       "message": "Sérsniðið viðhaldsverkefni þarf að hafa nafn."
     },
+    "plate_not_found": {
+      "message": "Prentflöturinn fannst ekki."
+    },
+    "plate_name": {
+      "message": "Prentflötur þarf að hafa nafn."
+    },
+    "ams_not_found": {
+      "message": "AMS fannst ekki."
+    },
+    "bad_sensor": {
+      "message": "Veldu skynjaraeiningu."
+    },
     "project_not_found": {
       "message": "Verkefnið fannst ekki."
     },
@@ -311,6 +403,18 @@
     },
     "gcode_file_invalid": {
       "message": "Skráin er ekki skorin .gcode.3mf eða .gcode í stilltu möppunni eða inniheldur engin grömm af þræði."
+    },
+    "shop_item_name": {
+      "message": "Færsla á innkaupalistanum þarf að hafa heiti sem er 1 til 120 stafir."
+    },
+    "shop_item_not_found": {
+      "message": "Færslan á innkaupalistanum fannst ekki."
+    },
+    "shop_full": {
+      "message": "Innkaupalistinn rúmar í mesta lagi {max} færslur."
+    },
+    "shop_line_not_low": {
+      "message": "Aðeins er hægt að fela lit sem er að klárast."
     }
   },
   "services": {
@@ -784,6 +888,98 @@
         }
       }
     },
+    "save_shopping_item": {
+      "name": "Vista færslu á innkaupalista",
+      "description": "Bætir færslu við innkaupalistann eða breytir færslu.",
+      "fields": {
+        "id": {
+          "name": "Færsla",
+          "description": "Auðkenni færslu sem á að breyta. Skildu eftir autt til að bæta nýrri við."
+        },
+        "name": {
+          "name": "Heiti",
+          "description": "Hvað á að kaupa. Nauðsynlegt fyrir nýja færslu."
+        },
+        "qty": {
+          "name": "Fjöldi",
+          "description": "Hve mörg stykki á að kaupa."
+        },
+        "like": {
+          "name": "Sama og kefli",
+          "description": "Auðkenni eða kóði keflis á lager sem á að kaupa aftur. Autt fjarlægir tenginguna."
+        },
+        "ordered": {
+          "name": "Pantað",
+          "description": "Kveikt: merkir færsluna sem pantaða í dag. Slökkt fjarlægir merkið."
+        }
+      }
+    },
+    "remove_shopping_item": {
+      "name": "Fjarlægja færslu af innkaupalista",
+      "description": "Fjarlægir færslu af innkaupalistanum.",
+      "fields": {
+        "id": {
+          "name": "Færsla",
+          "description": "Auðkenni færslunnar."
+        }
+      }
+    },
+    "set_shopping_line": {
+      "name": "Stilla lit á innkaupalista",
+      "description": "Stillir hve mörg stykki á að kaupa af lit sem er að klárast, eða felur hann á innkaupalistanum. Hvort tveggja gleymist þegar nóg er aftur til af litnum.",
+      "fields": {
+        "key": {
+          "name": "Litur",
+          "description": "Lykill litahópsins úr listanum Að klárast (efni|litur|áferð)."
+        },
+        "qty": {
+          "name": "Fjöldi",
+          "description": "Hve mörg stykki á að kaupa."
+        },
+        "hidden": {
+          "name": "Falið",
+          "description": "Kveikt felur litinn á listanum, slökkt setur hann aftur inn."
+        }
+      }
+    },
+    "rate_filament": {
+      "name": "Gefa filamenti einkunn",
+      "description": "Þín eigin einkunn fyrir filament. Hún tilheyrir merki, tegund og lit, svo öll kefli af því deila einkunninni.",
+      "fields": {
+        "spool": {
+          "name": "Kefli",
+          "description": "Auðkenni eða kóði einhvers keflis af filamentinu."
+        },
+        "stars": {
+          "name": "Heildareinkunn",
+          "description": "1 til 5 stjörnur. 0 fjarlægir þær."
+        },
+        "color": {
+          "name": "Stöðugleiki litar",
+          "description": "1 til 5 stjörnur. 0 fjarlægir þær."
+        },
+        "surface": {
+          "name": "Gæði yfirborðs",
+          "description": "1 til 5 stjörnur. 0 fjarlægir þær."
+        },
+        "bed": {
+          "name": "Viðloðun við prentflötinn",
+          "description": "1 til 5 stjörnur. 0 fjarlægir þær."
+        },
+        "strings": {
+          "name": "Engir þræðir",
+          "description": "1 til 5 stjörnur, 5 þýðir alls engir þræðir. 0 fjarlægir þær."
+        },
+        "again": {
+          "name": "Kaupa aftur",
+          "description": "Kveikt: þú myndir kaupa það aftur. Slökkt: ekki."
+        },
+        "note": {
+          "name": "Athugasemd",
+          "description": "Þín eigin athugasemd, allt að 500 stafir."
+        }
+      }
+    },
     "backup": {
       "name": "Öryggisafrit",
       "description": "Skilar öllum lagernum sem öryggisafriti (kefli, vörumerki, efni, sniðmát, raufar, prentanir, mánaðartölfræði) eða vistar það sem skrá.",
@@ -822,7 +1018,7 @@
         },
         "name": {
           "name": "Heiti",
-          "description": "Heiti sérsniðins verkefnis."
+          "description": "Heiti sérsniðins verkefnis eða prentflatar."
         },
         "every_h": {
           "name": "Á hverjum (klst.)",
@@ -855,6 +1051,42 @@
         "task": {
           "name": "Verkefni",
           "description": "Auðkenni verkefnisins."
+        }
+      }
+    },
+    "set_plate": {
+      "name": "Stilla prentflöt",
+      "description": "Velur prentflötinn sem er í prentaranum núna. Prenttímar bætast aðeins við þennan flöt.",
+      "fields": {
+        "printer": {
+          "name": "Prentari",
+          "description": "Heiti prentara eða auðkenni færslu. Skildu eftir autt fyrir fyrsta prentarann."
+        },
+        "plate": {
+          "name": "Plata",
+          "description": "Auðkenni plötunnar, það sama og viðhaldsverkefnis hennar."
+        }
+      }
+    },
+    "set_ams_humidity": {
+      "name": "Stilla rakastig AMS",
+      "description": "Stillir rakaskynjara og mörk eins AMS. Skildu bæði eftir auð til að fara aftur í sameiginlegu stillingarnar.",
+      "fields": {
+        "printer": {
+          "name": "Prentari",
+          "description": "Heiti prentara eða auðkenni færslu. Skildu eftir autt fyrir fyrsta prentarann."
+        },
+        "ams": {
+          "name": "AMS",
+          "description": "Númer AMS, til dæmis 1, 2 eða ht1."
+        },
+        "sensor": {
+          "name": "Skynjari",
+          "description": "Rakaskynjari þessa AMS. Skildu eftir autt til að nota skynjara AMS-tækisins sjálfs."
+        },
+        "max": {
+          "name": "Hámarksrakastig (%)",
+          "description": "Yfir þessu rakastigi færðu tilkynningu."
         }
       }
     },

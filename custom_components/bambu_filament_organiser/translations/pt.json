@@ -57,6 +57,7 @@
           "notify_targets": "Notificações no telemóvel",
           "persistent_notification": "Notificações no Home Assistant",
           "notify_kinds": "Notificações a enviar",
+          "pause_soon_min": "Avisar antes de uma pausa planeada (minutos)",
           "auto_assign": "Atribuir bobinas automaticamente",
           "count_failed": "Contar impressões falhadas e canceladas",
           "check_before_print": "Verificar o filamento antes de uma impressão",
@@ -71,13 +72,15 @@
           "humidity_max": "Humidade máxima (%)",
           "stock_check_days": "Lembrete de verificação de stock após (dias)",
           "camera_entity": "Câmara na impressora (opcional)",
-          "gcode_dir": "Pasta com ficheiros laminados (.gcode.3mf ou .gcode, opcional)"
+          "gcode_dir": "Pasta com ficheiros laminados (.gcode.3mf ou .gcode, opcional)",
+          "shared_shelf": "Partilhar os filtros da prateleira entre dispositivos"
         },
         "data_description": {
           "low_threshold": "Total de gramas de uma cor (todas as bobinas do mesmo material, cor e acabamento) a partir do qual recebe um aviso.",
-          "notify_targets": "Para onde vão as notificações: a aplicação Home Assistant no seu telemóvel, p. ex. mobile_app_iphone, ou uma entidade notify, como uma conversa do Telegram. As entidades notify recebem texto simples, sem botões.",
+          "notify_targets": "Para onde vão as notificações: a aplicação Home Assistant no seu telemóvel, p. ex. mobile_app_iphone, ou uma entidade notify, como uma conversa do Telegram. As entidades notify não recebem botões. A aplicação e uma conversa do Telegram recebem também a imagem do modelo quando uma impressão começa ou termina.",
           "persistent_notification": "Mostra os avisos na lista de notificações do Home Assistant.",
-          "notify_kinds": "Escolha as notificações que quer receber. Impressão concluída está desligada até a ligar.",
+          "notify_kinds": "Escolha as notificações que quer receber. Impressão iniciada e Impressão concluída estão desligadas até as ligar.",
+          "pause_soon_min": "Quantos minutos antes de uma pausa planeada no laminador (Bambu Studio ou OrcaSlicer) chega a notificação. A pausa é lida do ficheiro laminado que a integração Bambu Lab transfere da impressora (são necessários aí o endereço IP e o código de acesso da impressora, e um cartão SD ou uma pen USB na impressora) ou da pasta com ficheiros laminados abaixo. Com o ha-bambulab 3.0.3 ou mais recente, ative também o sensor «Nome do ficheiro Gcode» da impressora na integração Bambu Lab. A hora é aproximada.",
           "auto_assign": "Quando o AMS indica um filamento que corresponde claramente a uma bobina em stock, coloca essa bobina na ranhura sozinho.",
           "count_failed": "Desconta a parte do filamento impressa antes de a impressão parar, pelo progresso da impressão. Os gramas são uma estimativa; pese a bobina para obter um valor exato.",
           "check_before_print": "Quando uma impressão começa e uma bobina tem menos filamento do que a impressão precisa, recebe de imediato uma notificação.",
@@ -92,7 +95,8 @@
           "humidity_max": "Acima desta humidade recebe uma notificação.",
           "stock_check_days": "Lembra-o uma vez por semana de pesar as bobinas que não são pesadas há este número de dias. 0 desativa.",
           "camera_entity": "Uma pequena imagem desta câmara no cartão enquanto a impressora imprime, atualizada cerca de uma vez por minuto. Toque nela para ver em direto. Deixe vazio para desativar.",
-          "gcode_dir": "Quando uma impressão é iniciada na impressora e o Home Assistant não recebe os gramas, os gramas são lidos do ficheiro .gcode.3mf ou .gcode laminado desta pasta. O nome pode estar abreviado; se nenhum nome corresponder, é usado automaticamente o único ficheiro recente (das últimas 24 horas) com um tempo de impressão compatível. No Bambu Studio, exporte-o para lá (\"Export plate sliced file\" ou \"Export G-code\"). A pasta tem de estar indicada em allowlist_external_dirs. Deixe vazio para desativar."
+          "gcode_dir": "Quando uma impressão é iniciada na impressora e o Home Assistant não recebe os gramas, os gramas são lidos do ficheiro .gcode.3mf ou .gcode laminado desta pasta. O nome pode estar abreviado; se nenhum nome corresponder, é usado automaticamente o único ficheiro recente (das últimas 24 horas) com um tempo de impressão compatível. No Bambu Studio, exporte-o para lá (\"Export plate sliced file\" ou \"Export G-code\"). A pasta tem de estar indicada em allowlist_external_dirs. Deixe vazio para desativar.",
+          "shared_shelf": "Os filtros e o agrupamento da prateleira de bobinas passam a ser iguais em todos os ecrãs, e quatro entidades select permitem alterá-los por automações, painéis e voz. Um filtro definido no telemóvel muda também o tablet na parede. Desativado: cada dispositivo mantém os seus."
         },
         "sections": {
           "notify_by_kind": {
@@ -101,7 +105,11 @@
             "data": {
               "low": "Filamento a acabar",
               "not_enough": "Filamento insuficiente para uma impressão",
+              "print_started": "Impressão iniciada",
               "print_done": "Impressão concluída",
+              "pause_soon": "Pausa planeada em breve",
+              "paused": "Impressão em pausa",
+              "error": "Erro da impressora ou impressão falhada",
               "empty": "Bobina vazia",
               "unassigned": "Consumo não atribuído",
               "slot": "Bobina no AMS (desconhecida ou atribuída automaticamente)",
@@ -113,12 +121,39 @@
               "stock_check": "Hora de pesar as bobinas",
               "gcode": "Impressão sem gramas"
             }
+          },
+          "notify_texts": {
+            "name": "Os seus próprios textos de notificação",
+            "description": "Deixe um campo vazio para manter o texto padrão. Os valores entre chavetas são substituídos quando a notificação é enviada. Os botões no telemóvel mantêm-se iguais.",
+            "data": {
+              "print_started_title": "Impressão iniciada: título",
+              "print_started_text": "Impressão iniciada: texto",
+              "print_done_title": "Impressão concluída: título",
+              "print_done_text": "Impressão concluída: texto",
+              "low_title": "Filamento a acabar: título",
+              "low_text": "Filamento a acabar: texto",
+              "pause_soon_title": "Pausa planeada em breve: título",
+              "pause_soon_text": "Pausa planeada em breve: texto",
+              "paused_title": "Impressão em pausa: título",
+              "paused_text": "Impressão em pausa: texto",
+              "error_title": "Erro da impressora: título",
+              "error_text": "Erro da impressora: texto"
+            },
+            "data_description": {
+              "print_started_text": "Valores que pode utilizar: {print_started_values}",
+              "print_done_text": "Valores que pode utilizar: {print_done_values}. Uma impressão parada mantém o texto padrão.",
+              "low_text": "Valores que pode utilizar: {low_values}",
+              "pause_soon_text": "Valores que pode utilizar: {pause_soon_values}",
+              "paused_text": "Valores que pode utilizar: {paused_values}",
+              "error_text": "Valores que pode utilizar: {error_values}"
+            }
           }
         }
       }
     },
     "error": {
-      "gcode_dir_invalid": "A pasta não existe ou o Home Assistant não a pode ler. Adicione-a a allowlist_external_dirs."
+      "gcode_dir_invalid": "A pasta não existe ou o Home Assistant não a pode ler. Adicione-a a allowlist_external_dirs.",
+      "text_value_unknown": "Um texto de notificação contém um valor desconhecido: {bad}. Utilize apenas os valores indicados por baixo do campo."
     }
   },
   "selector": {
@@ -147,7 +182,11 @@
       "options": {
         "low": "Filamento a acabar",
         "not_enough": "Filamento insuficiente para uma impressão",
+        "print_started": "Impressão iniciada",
         "print_done": "Impressão concluída",
+        "pause_soon": "Pausa planeada em breve",
+        "paused": "Impressão em pausa",
+        "error": "Erro da impressora ou impressão falhada",
         "empty": "Bobina vazia",
         "unassigned": "Consumo não atribuído",
         "slot": "Bobina no AMS (desconhecida ou atribuída automaticamente)",
@@ -222,6 +261,47 @@
       },
       "spool_ext": {
         "name": "Bobina no suporte externo{n}"
+      },
+      "shelf_material": {
+        "name": "Filtro da prateleira: material",
+        "state": {
+          "all": "Todas"
+        }
+      },
+      "shelf_brand": {
+        "name": "Filtro da prateleira: marca",
+        "state": {
+          "all": "Todas"
+        }
+      },
+      "shelf_color": {
+        "name": "Filtro da prateleira: cor",
+        "state": {
+          "all": "Todas",
+          "white": "Branco",
+          "grey": "Cinzento",
+          "black": "Preto",
+          "beige": "Bege",
+          "brown": "Castanho",
+          "red": "Vermelho",
+          "orange": "Laranja",
+          "yellow": "Amarelo",
+          "green": "Verde",
+          "turquoise": "Turquesa",
+          "blue": "Azul",
+          "purple": "Roxo",
+          "pink": "Rosa"
+        }
+      },
+      "shelf_group": {
+        "name": "Agrupamento da prateleira",
+        "state": {
+          "mat": "Material",
+          "brand": "Marca",
+          "type": "Marca + tipo",
+          "color": "Cor",
+          "rating": "Avaliação"
+        }
       }
     },
     "binary_sensor": {
@@ -300,6 +380,18 @@
     "task_name": {
       "message": "Uma tarefa de manutenção personalizada precisa de um nome."
     },
+    "plate_not_found": {
+      "message": "A placa de impressão não foi encontrada."
+    },
+    "plate_name": {
+      "message": "Uma placa de impressão precisa de um nome."
+    },
+    "ams_not_found": {
+      "message": "O AMS não foi encontrado."
+    },
+    "bad_sensor": {
+      "message": "Escolha uma entidade de sensor."
+    },
     "project_not_found": {
       "message": "O projeto não foi encontrado."
     },
@@ -311,6 +403,18 @@
     },
     "gcode_file_invalid": {
       "message": "O ficheiro não é um .gcode.3mf ou .gcode laminado na pasta configurada ou não contém gramas de filamento."
+    },
+    "shop_item_name": {
+      "message": "Um artigo da lista de compras precisa de um nome com 1 a 120 caracteres."
+    },
+    "shop_item_not_found": {
+      "message": "O artigo da lista de compras não foi encontrado."
+    },
+    "shop_full": {
+      "message": "A lista de compras tem no máximo {max} artigos."
+    },
+    "shop_line_not_low": {
+      "message": "Só é possível ocultar uma cor que está a acabar."
     }
   },
   "services": {
@@ -784,6 +888,98 @@
         }
       }
     },
+    "save_shopping_item": {
+      "name": "Guardar artigo de compras",
+      "description": "Adiciona um artigo à lista de compras ou altera um.",
+      "fields": {
+        "id": {
+          "name": "Artigo",
+          "description": "Id de um artigo existente a alterar. Deixe vazio para adicionar um novo."
+        },
+        "name": {
+          "name": "Nome",
+          "description": "O que comprar. Obrigatório para um artigo novo."
+        },
+        "qty": {
+          "name": "Quantidade",
+          "description": "Quantas unidades comprar."
+        },
+        "like": {
+          "name": "Igual à bobina",
+          "description": "Id ou código de uma bobina em stock para voltar a comprar. Vazio remove a ligação."
+        },
+        "ordered": {
+          "name": "Encomendado",
+          "description": "Ligado: marca o artigo como encomendado hoje. Desligado remove a marca."
+        }
+      }
+    },
+    "remove_shopping_item": {
+      "name": "Remover artigo de compras",
+      "description": "Remove um artigo da lista de compras.",
+      "fields": {
+        "id": {
+          "name": "Artigo",
+          "description": "Id do artigo."
+        }
+      }
+    },
+    "set_shopping_line": {
+      "name": "Definir cor nas compras",
+      "description": "Define quantas unidades comprar de uma cor a acabar, ou oculta-a da lista de compras. Ambas as definições são esquecidas quando voltar a haver o suficiente dessa cor.",
+      "fields": {
+        "key": {
+          "name": "Cor",
+          "description": "Chave do grupo de cor da lista «A acabar» (material|cor|acabamento)."
+        },
+        "qty": {
+          "name": "Quantidade",
+          "description": "Quantas unidades comprar."
+        },
+        "hidden": {
+          "name": "Oculto",
+          "description": "Ligado oculta a cor da lista, desligado repõe-na."
+        }
+      }
+    },
+    "rate_filament": {
+      "name": "Avaliar filamento",
+      "description": "A sua avaliação de um filamento. Pertence à marca, ao tipo e à cor, por isso é partilhada por todas as bobinas dele.",
+      "fields": {
+        "spool": {
+          "name": "Bobina",
+          "description": "Id ou código de qualquer bobina desse filamento."
+        },
+        "stars": {
+          "name": "Geral",
+          "description": "1 a 5 estrelas. 0 remove-as."
+        },
+        "color": {
+          "name": "Consistência da cor",
+          "description": "1 a 5 estrelas. 0 remove-as."
+        },
+        "surface": {
+          "name": "Qualidade da superfície",
+          "description": "1 a 5 estrelas. 0 remove-as."
+        },
+        "bed": {
+          "name": "Aderência à placa",
+          "description": "1 a 5 estrelas. 0 remove-as."
+        },
+        "strings": {
+          "name": "Sem fiapos",
+          "description": "1 a 5 estrelas; 5 significa nenhum fiapo. 0 remove-as."
+        },
+        "again": {
+          "name": "Voltar a comprar",
+          "description": "Ligado: voltaria a comprá-lo. Desligado: não."
+        },
+        "note": {
+          "name": "Nota",
+          "description": "A sua nota, até 500 caracteres."
+        }
+      }
+    },
     "backup": {
       "name": "Cópia de segurança",
       "description": "Devolve todo o inventário como cópia de segurança (bobinas, marcas, materiais, modelos, ranhuras, impressões, estatísticas mensais) ou guarda-a como ficheiro.",
@@ -822,7 +1018,7 @@
         },
         "name": {
           "name": "Nome",
-          "description": "Nome de uma tarefa personalizada."
+          "description": "Nome de uma tarefa personalizada ou de uma placa de impressão."
         },
         "every_h": {
           "name": "A cada (horas)",
@@ -855,6 +1051,42 @@
         "task": {
           "name": "Tarefa",
           "description": "ID da tarefa."
+        }
+      }
+    },
+    "set_plate": {
+      "name": "Definir a placa de impressão",
+      "description": "Escolhe a placa que está agora na impressora. As horas de impressão são somadas apenas a esta placa.",
+      "fields": {
+        "printer": {
+          "name": "Impressora",
+          "description": "Nome da impressora ou ID da entrada. Deixe vazio para a primeira impressora."
+        },
+        "plate": {
+          "name": "Placa",
+          "description": "ID da placa, o mesmo da respetiva tarefa de manutenção."
+        }
+      }
+    },
+    "set_ams_humidity": {
+      "name": "Definir a humidade do AMS",
+      "description": "Define o sensor de humidade e o limite de um AMS. Deixe ambos vazios para voltar às definições comuns.",
+      "fields": {
+        "printer": {
+          "name": "Impressora",
+          "description": "Nome da impressora ou ID da entrada. Deixe vazio para a primeira impressora."
+        },
+        "ams": {
+          "name": "AMS",
+          "description": "Número do AMS, por exemplo 1, 2 ou ht1."
+        },
+        "sensor": {
+          "name": "Sensor",
+          "description": "Sensor de humidade deste AMS. Deixe vazio para usar o sensor do próprio AMS."
+        },
+        "max": {
+          "name": "Humidade máxima (%)",
+          "description": "Acima desta humidade recebe uma notificação."
         }
       }
     },

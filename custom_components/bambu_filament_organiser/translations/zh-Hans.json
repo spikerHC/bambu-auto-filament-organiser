@@ -57,6 +57,7 @@
           "notify_targets": "手机通知",
           "persistent_notification": "Home Assistant 内通知",
           "notify_kinds": "要发送的通知",
+          "pause_soon_min": "提前通知计划暂停（分钟）",
           "auto_assign": "自动分配料盘",
           "count_failed": "统计失败和取消的打印",
           "check_before_print": "打印前检查耗材",
@@ -71,13 +72,15 @@
           "humidity_max": "最高湿度（%）",
           "stock_check_days": "库存检查提醒（天数）",
           "camera_entity": "打印机内的摄像头（可选）",
-          "gcode_dir": "已切片文件所在文件夹（.gcode.3mf 或 .gcode，可选）"
+          "gcode_dir": "已切片文件所在文件夹（.gcode.3mf 或 .gcode，可选）",
+          "shared_shelf": "在设备间共享料盘架筛选"
         },
         "data_description": {
           "low_threshold": "同一颜色（材料、颜色和表面相同的所有料盘）的总克数降到此值时发出提醒。",
-          "notify_targets": "通知的发送目标：手机上的 Home Assistant 应用（例如 mobile_app_iphone），或 notify 实体（如 Telegram 聊天）。notify 实体只收到不带按钮的纯文本。",
+          "notify_targets": "通知的发送目标：手机上的 Home Assistant 应用（例如 mobile_app_iphone），或 notify 实体（如 Telegram 聊天）。notify 实体收不到按钮。打印开始或完成时，应用和 Telegram 聊天还会收到模型图片。",
           "persistent_notification": "在 Home Assistant 通知列表中显示提醒。",
-          "notify_kinds": "选择你需要的通知。“打印完成”默认关闭，需要手动开启。",
+          "notify_kinds": "选择你需要的通知。“打印开始”和“打印完成”默认关闭，需要手动开启。",
+          "pause_soon_min": "在切片软件（Bambu Studio 或 OrcaSlicer）中设置的暂停之前多少分钟发送通知。暂停位置从 Bambu Lab 集成由打印机下载的已切片文件中读取（需要在该集成中填写打印机的 IP 地址和访问码，并在打印机中插入 SD 卡或 U 盘），或从下方的已切片文件文件夹中读取。使用 ha-bambulab 3.0.3 或更高版本时，还需在 Bambu Lab 集成中启用打印机的传感器“Gcode 文件名”。时间为估计值。",
           "auto_assign": "当 AMS 报告的耗材与库存中的某个料盘明确匹配时，自动将该料盘放入槽位。",
           "count_failed": "按打印进度扣除停止前已打印的耗材。克数为估算值；如需准确数值，请称量料盘。",
           "check_before_print": "打印开始时，如果某个料盘的耗材少于打印所需，会立即收到通知。",
@@ -92,7 +95,8 @@
           "humidity_max": "高于此湿度时发送通知。",
           "stock_check_days": "每周提醒一次，称重超过这么多天未称重的料盘。0 表示关闭。",
           "camera_entity": "打印机打印时，在卡片上显示来自此摄像头的小图，大约每分钟刷新一次。点按小图可查看实时画面。留空则关闭此功能。",
-          "gcode_dir": "当打印从打印机上启动且 Home Assistant 未获得克数时，将从此文件夹中已切片的 .gcode.3mf 或 .gcode 文件读取克数。文件名可以被缩短；如果没有名称匹配，则自动使用唯一一个打印时间相符的近期文件（最近 24 小时内）。请在 Bambu Studio 中将其导出到该文件夹（“Export plate sliced file” 或 “Export G-code”）。该文件夹必须列在 allowlist_external_dirs 中。留空则关闭此功能。"
+          "gcode_dir": "当打印从打印机上启动且 Home Assistant 未获得克数时，将从此文件夹中已切片的 .gcode.3mf 或 .gcode 文件读取克数。文件名可以被缩短；如果没有名称匹配，则自动使用唯一一个打印时间相符的近期文件（最近 24 小时内）。请在 Bambu Studio 中将其导出到该文件夹（“Export plate sliced file” 或 “Export G-code”）。该文件夹必须列在 allowlist_external_dirs 中。留空则关闭此功能。",
+          "shared_shelf": "料盘架的筛选和分组在所有屏幕上保持一致，并可通过四个 select 实体由自动化、仪表盘和语音进行修改。在手机上设置的筛选也会改变墙上的平板。关闭时：每台设备各自保存。"
         },
         "sections": {
           "notify_by_kind": {
@@ -101,7 +105,11 @@
             "data": {
               "low": "耗材即将用完",
               "not_enough": "打印所需耗材不足",
+              "print_started": "打印开始",
               "print_done": "打印完成",
+              "pause_soon": "即将到达计划暂停",
+              "paused": "打印已暂停",
+              "error": "打印机错误或打印失败",
               "empty": "料盘已空",
               "unassigned": "未分配的耗材用量",
               "slot": "AMS 中的料盘（未知或自动分配）",
@@ -113,12 +121,39 @@
               "stock_check": "该称重料盘了",
               "gcode": "打印无克数"
             }
+          },
+          "notify_texts": {
+            "name": "自定义通知文本",
+            "description": "字段留空则保留标准文本。花括号中的值会在发送通知时替换。手机上的按钮保持不变。",
+            "data": {
+              "print_started_title": "打印开始：标题",
+              "print_started_text": "打印开始：内容",
+              "print_done_title": "打印完成：标题",
+              "print_done_text": "打印完成：内容",
+              "low_title": "耗材即将用完：标题",
+              "low_text": "耗材即将用完：内容",
+              "pause_soon_title": "即将到达计划暂停：标题",
+              "pause_soon_text": "即将到达计划暂停：内容",
+              "paused_title": "打印已暂停：标题",
+              "paused_text": "打印已暂停：内容",
+              "error_title": "打印机错误：标题",
+              "error_text": "打印机错误：内容"
+            },
+            "data_description": {
+              "print_started_text": "可使用的值：{print_started_values}",
+              "print_done_text": "可使用的值：{print_done_values}。已停止的打印仍使用标准文本。",
+              "low_text": "可使用的值：{low_values}",
+              "pause_soon_text": "可使用的值：{pause_soon_values}",
+              "paused_text": "可使用的值：{paused_values}",
+              "error_text": "可使用的值：{error_values}"
+            }
           }
         }
       }
     },
     "error": {
-      "gcode_dir_invalid": "该文件夹不存在，或 Home Assistant 无权读取。请将其添加到 allowlist_external_dirs。"
+      "gcode_dir_invalid": "该文件夹不存在，或 Home Assistant 无权读取。请将其添加到 allowlist_external_dirs。",
+      "text_value_unknown": "某条通知文本包含未知的值：{bad}。请只使用字段下方列出的值。"
     }
   },
   "selector": {
@@ -147,7 +182,11 @@
       "options": {
         "low": "耗材即将用完",
         "not_enough": "打印所需耗材不足",
+        "print_started": "打印开始",
         "print_done": "打印完成",
+        "pause_soon": "即将到达计划暂停",
+        "paused": "打印已暂停",
+        "error": "打印机错误或打印失败",
         "empty": "料盘已空",
         "unassigned": "未分配的耗材用量",
         "slot": "AMS 中的料盘（未知或自动分配）",
@@ -222,6 +261,47 @@
       },
       "spool_ext": {
         "name": "外挂料架上的料盘{n}"
+      },
+      "shelf_material": {
+        "name": "料盘架筛选：材料",
+        "state": {
+          "all": "全部"
+        }
+      },
+      "shelf_brand": {
+        "name": "料盘架筛选：品牌",
+        "state": {
+          "all": "全部"
+        }
+      },
+      "shelf_color": {
+        "name": "料盘架筛选：颜色",
+        "state": {
+          "all": "全部",
+          "white": "白色",
+          "grey": "灰色",
+          "black": "黑色",
+          "beige": "米色",
+          "brown": "棕色",
+          "red": "红色",
+          "orange": "橙色",
+          "yellow": "黄色",
+          "green": "绿色",
+          "turquoise": "青色",
+          "blue": "蓝色",
+          "purple": "紫色",
+          "pink": "粉色"
+        }
+      },
+      "shelf_group": {
+        "name": "料盘架分组",
+        "state": {
+          "mat": "材料",
+          "brand": "品牌",
+          "type": "品牌 + 类型",
+          "color": "颜色",
+          "rating": "评价"
+        }
       }
     },
     "binary_sensor": {
@@ -300,6 +380,18 @@
     "task_name": {
       "message": "自定义保养任务需要名称。"
     },
+    "plate_not_found": {
+      "message": "未找到打印板。"
+    },
+    "plate_name": {
+      "message": "打印板需要名称。"
+    },
+    "ams_not_found": {
+      "message": "未找到 AMS。"
+    },
+    "bad_sensor": {
+      "message": "请选择一个传感器实体。"
+    },
     "project_not_found": {
       "message": "未找到项目。"
     },
@@ -311,6 +403,18 @@
     },
     "gcode_file_invalid": {
       "message": "该文件不是已配置文件夹中的已切片 .gcode.3mf 或 .gcode，或其中没有耗材克数。"
+    },
+    "shop_item_name": {
+      "message": "购物清单项目的名称需为 1 到 120 个字符。"
+    },
+    "shop_item_not_found": {
+      "message": "找不到该购物清单项目。"
+    },
+    "shop_full": {
+      "message": "购物清单最多可容纳 {max} 个项目。"
+    },
+    "shop_line_not_low": {
+      "message": "只有即将用完的颜色才能隐藏。"
     }
   },
   "services": {
@@ -784,6 +888,98 @@
         }
       }
     },
+    "save_shopping_item": {
+      "name": "保存购物清单项目",
+      "description": "向购物清单添加项目或修改项目。",
+      "fields": {
+        "id": {
+          "name": "项目",
+          "description": "要修改的现有项目的 ID。留空则添加新项目。"
+        },
+        "name": {
+          "name": "名称",
+          "description": "要买什么。新项目必须填写。"
+        },
+        "qty": {
+          "name": "数量",
+          "description": "要买多少件。"
+        },
+        "like": {
+          "name": "与料盘相同",
+          "description": "要再次购买的库存料盘的 ID 或代码。留空则移除关联。"
+        },
+        "ordered": {
+          "name": "已订购",
+          "description": "开启：将项目标记为今天订购。关闭则移除标记。"
+        }
+      }
+    },
+    "remove_shopping_item": {
+      "name": "删除购物清单项目",
+      "description": "从购物清单中删除一个项目。",
+      "fields": {
+        "id": {
+          "name": "项目",
+          "description": "项目的 ID。"
+        }
+      }
+    },
+    "set_shopping_line": {
+      "name": "设置购物清单颜色",
+      "description": "设置某种即将用完的颜色要买多少件，或将其从购物清单中隐藏。该颜色重新充足后，这两项设置都会清除。",
+      "fields": {
+        "key": {
+          "name": "颜色",
+          "description": "“即将用完”列表中颜色组的键（材料|颜色|表面）。"
+        },
+        "qty": {
+          "name": "数量",
+          "description": "要买多少件。"
+        },
+        "hidden": {
+          "name": "隐藏",
+          "description": "开启则在清单中隐藏该颜色，关闭则放回。"
+        }
+      }
+    },
+    "rate_filament": {
+      "name": "评价耗材",
+      "description": "你对某种耗材的个人评价。它按品牌、类型和颜色记录，因此该耗材的所有料盘共用。",
+      "fields": {
+        "spool": {
+          "name": "料盘",
+          "description": "该耗材任一料盘的 id 或代码。"
+        },
+        "stars": {
+          "name": "总体评价",
+          "description": "1 到 5 星。0 表示清除。"
+        },
+        "color": {
+          "name": "颜色稳定性",
+          "description": "1 到 5 星。0 表示清除。"
+        },
+        "surface": {
+          "name": "表面质量",
+          "description": "1 到 5 星。0 表示清除。"
+        },
+        "bed": {
+          "name": "热床附着力",
+          "description": "1 到 5 星。0 表示清除。"
+        },
+        "strings": {
+          "name": "无拉丝",
+          "description": "1 到 5 星，5 表示完全不拉丝。0 表示清除。"
+        },
+        "again": {
+          "name": "再次购买",
+          "description": "开启：还会再买。关闭：不会再买。"
+        },
+        "note": {
+          "name": "备注",
+          "description": "你的备注，最多 500 个字符。"
+        }
+      }
+    },
     "backup": {
       "name": "备份",
       "description": "以备份形式返回整个库存（料盘、品牌、材料、模板、槽位、打印记录、月度统计），或保存为文件。",
@@ -822,7 +1018,7 @@
         },
         "name": {
           "name": "名称",
-          "description": "自定义任务的名称。"
+          "description": "自定义任务或打印板的名称。"
         },
         "every_h": {
           "name": "每隔（小时）",
@@ -855,6 +1051,42 @@
         "task": {
           "name": "任务",
           "description": "任务 ID。"
+        }
+      }
+    },
+    "set_plate": {
+      "name": "设置打印板",
+      "description": "选择当前装在打印机中的打印板。打印时长只计入这块打印板。",
+      "fields": {
+        "printer": {
+          "name": "打印机",
+          "description": "打印机名称或条目 ID。留空则使用第一台打印机。"
+        },
+        "plate": {
+          "name": "打印板",
+          "description": "打印板的 ID，与其保养任务的 ID 相同。"
+        }
+      }
+    },
+    "set_ams_humidity": {
+      "name": "设置 AMS 湿度",
+      "description": "设置单个 AMS 的湿度传感器和上限。两项都留空则恢复使用通用设置。",
+      "fields": {
+        "printer": {
+          "name": "打印机",
+          "description": "打印机名称或条目 ID。留空则使用第一台打印机。"
+        },
+        "ams": {
+          "name": "AMS",
+          "description": "AMS 的编号，例如 1、2 或 ht1。"
+        },
+        "sensor": {
+          "name": "传感器",
+          "description": "此 AMS 的湿度传感器。留空则使用 AMS 自带的传感器。"
+        },
+        "max": {
+          "name": "最高湿度（%）",
+          "description": "高于此湿度时发送通知。"
         }
       }
     },

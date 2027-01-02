@@ -57,6 +57,7 @@
           "notify_targets": "Mobile notifications",
           "persistent_notification": "Notifications in Home Assistant",
           "notify_kinds": "Notifications to send",
+          "pause_soon_min": "Tell a planned pause ahead (minutes)",
           "auto_assign": "Assign spools automatically",
           "count_failed": "Count failed and cancelled prints",
           "check_before_print": "Check the filament before a print",
@@ -71,13 +72,15 @@
           "humidity_max": "Highest humidity (%)",
           "stock_check_days": "Stock check reminder after (days)",
           "camera_entity": "Camera in the printer (optional)",
-          "gcode_dir": "Folder with sliced files (.gcode.3mf or .gcode, optional)"
+          "gcode_dir": "Folder with sliced files (.gcode.3mf or .gcode, optional)",
+          "shared_shelf": "Share the shelf filters between devices"
         },
         "data_description": {
           "low_threshold": "Total grams of one colour (all spools of the same material, colour and finish) at which you get a warning.",
-          "notify_targets": "Where notifications go: the Home Assistant app on your phone, e.g. mobile_app_iphone, or a notify entity such as a Telegram chat. Notify entities get plain text without buttons.",
+          "notify_targets": "Where notifications go: the Home Assistant app on your phone, e.g. mobile_app_iphone, or a notify entity such as a Telegram chat. Notify entities get no buttons. The app and a Telegram chat also get the picture of the model when a print starts or finishes.",
           "persistent_notification": "Show warnings in the Home Assistant notification list.",
-          "notify_kinds": "Pick the notifications you want. Print finished is off until you turn it on.",
+          "notify_kinds": "Pick the notifications you want. Print started and Print finished are off until you turn them on.",
+          "pause_soon_min": "How many minutes before a pause planned in the slicer (Bambu Studio or OrcaSlicer) the notification comes. The pause is read from the sliced file that the Bambu Lab integration downloads from the printer (needs the printer's IP address and access code there, and an SD card or USB drive in the printer) or from the folder with sliced files below. With ha-bambulab 3.0.3 or newer, also enable the sensor “Gcode filename” of the printer in the Bambu Lab integration. The time is approximate.",
           "auto_assign": "When the AMS reports a filament that clearly matches one spool in stock, put that spool into the slot by itself.",
           "count_failed": "Subtract the part of the filament that was printed before the print stopped, by the print progress. The grams are an estimate; weigh the spool for an exact value.",
           "check_before_print": "When a print starts and a spool has less filament than the print needs, you get a notification right away.",
@@ -92,7 +95,8 @@
           "humidity_max": "Above this humidity you get a notification.",
           "stock_check_days": "Reminds you once a week to weigh spools that were not weighed for this many days. 0 turns it off.",
           "camera_entity": "A small picture from this camera on the card while the printer prints, refreshed about once a minute. Tap it for the live view. Leave it empty to turn it off.",
-          "gcode_dir": "When a print is started from the printer and Home Assistant gets no grams, the grams are read from the sliced .gcode.3mf or .gcode file in this folder. The name may be shortened; if no name matches, a single recent file (last 24 hours) with a matching print time is used automatically. In Bambu Studio export it there ((Export plate sliced file) or (Export G-code)). The folder must be listed in allowlist_external_dirs. Leave empty to turn this off."
+          "gcode_dir": "When a print is started from the printer and Home Assistant gets no grams, the grams are read from the sliced .gcode.3mf or .gcode file in this folder. The name may be shortened; if no name matches, a single recent file (last 24 hours) with a matching print time is used automatically. In Bambu Studio export it there ((Export plate sliced file) or (Export G-code)). The folder must be listed in allowlist_external_dirs. Leave empty to turn this off.",
+          "shared_shelf": "Filters and grouping of the spool shelf are then the same on every screen, and four select entities let automations, dashboards and voice change them. A filter set on a phone also changes a tablet on the wall. Off: every device keeps its own."
         },
         "sections": {
           "notify_by_kind": {
@@ -101,7 +105,11 @@
             "data": {
               "low": "Filament running low",
               "not_enough": "Not enough filament for a print",
+              "print_started": "Print started",
               "print_done": "Print finished",
+              "pause_soon": "Planned pause soon",
+              "paused": "Print paused",
+              "error": "Printer error or failed print",
               "empty": "Spool is empty",
               "unassigned": "Filament use not assigned",
               "slot": "Spool in the AMS (unknown or assigned automatically)",
@@ -113,12 +121,39 @@
               "stock_check": "Time to weigh spools",
               "gcode": "Print without grams"
             }
+          },
+          "notify_texts": {
+            "name": "Your own notification texts",
+            "description": "Leave a field empty to keep the standard text. Values in curly brackets are replaced when the notification is sent. Buttons on the phone stay the same.",
+            "data": {
+              "print_started_title": "Print started: title",
+              "print_started_text": "Print started: text",
+              "print_done_title": "Print finished: title",
+              "print_done_text": "Print finished: text",
+              "low_title": "Filament running low: title",
+              "low_text": "Filament running low: text",
+              "pause_soon_title": "Planned pause soon: title",
+              "pause_soon_text": "Planned pause soon: text",
+              "paused_title": "Print paused: title",
+              "paused_text": "Print paused: text",
+              "error_title": "Printer error: title",
+              "error_text": "Printer error: text"
+            },
+            "data_description": {
+              "print_started_text": "Values you can use: {print_started_values}",
+              "print_done_text": "Values you can use: {print_done_values}. A stopped print keeps the standard text.",
+              "low_text": "Values you can use: {low_values}",
+              "pause_soon_text": "Values you can use: {pause_soon_values}",
+              "paused_text": "Values you can use: {paused_values}",
+              "error_text": "Values you can use: {error_values}"
+            }
           }
         }
       }
     },
     "error": {
-      "gcode_dir_invalid": "The folder does not exist or Home Assistant may not read it. Add it to allowlist_external_dirs."
+      "gcode_dir_invalid": "The folder does not exist or Home Assistant may not read it. Add it to allowlist_external_dirs.",
+      "text_value_unknown": "A notification text contains an unknown value: {bad}. Use only the values listed under the field."
     }
   },
   "selector": {
@@ -147,7 +182,11 @@
       "options": {
         "low": "Filament running low",
         "not_enough": "Not enough filament for a print",
+        "print_started": "Print started",
         "print_done": "Print finished",
+        "pause_soon": "Planned pause soon",
+        "paused": "Print paused",
+        "error": "Printer error or failed print",
         "empty": "Spool is empty",
         "unassigned": "Filament use not assigned",
         "slot": "Spool in the AMS (unknown or assigned automatically)",
@@ -222,6 +261,47 @@
       },
       "spool_ext": {
         "name": "Spool on external holder{n}"
+      },
+      "shelf_material": {
+        "name": "Shelf filter: material",
+        "state": {
+          "all": "All"
+        }
+      },
+      "shelf_brand": {
+        "name": "Shelf filter: brand",
+        "state": {
+          "all": "All"
+        }
+      },
+      "shelf_color": {
+        "name": "Shelf filter: colour",
+        "state": {
+          "all": "All",
+          "white": "White",
+          "grey": "Grey",
+          "black": "Black",
+          "beige": "Beige",
+          "brown": "Brown",
+          "red": "Red",
+          "orange": "Orange",
+          "yellow": "Yellow",
+          "green": "Green",
+          "turquoise": "Turquoise",
+          "blue": "Blue",
+          "purple": "Purple",
+          "pink": "Pink"
+        }
+      },
+      "shelf_group": {
+        "name": "Shelf grouping",
+        "state": {
+          "mat": "Material",
+          "brand": "Brand",
+          "type": "Brand + type",
+          "color": "Colour",
+          "rating": "Rating"
+        }
       }
     },
     "binary_sensor": {
@@ -300,6 +380,18 @@
     "task_name": {
       "message": "A custom maintenance task needs a name."
     },
+    "plate_not_found": {
+      "message": "Build plate was not found."
+    },
+    "plate_name": {
+      "message": "A build plate needs a name."
+    },
+    "ams_not_found": {
+      "message": "AMS was not found."
+    },
+    "bad_sensor": {
+      "message": "Choose a sensor entity."
+    },
     "project_not_found": {
       "message": "Project was not found."
     },
@@ -311,6 +403,18 @@
     },
     "gcode_file_invalid": {
       "message": "The file is not a sliced .gcode.3mf or .gcode in the configured folder, or it holds no filament grams."
+    },
+    "shop_item_name": {
+      "message": "A shopping list item needs a name of 1 to 120 characters."
+    },
+    "shop_item_not_found": {
+      "message": "Shopping list item was not found."
+    },
+    "shop_full": {
+      "message": "The shopping list holds at most {max} items."
+    },
+    "shop_line_not_low": {
+      "message": "Only a colour that is running low can be hidden."
     }
   },
   "services": {
@@ -784,6 +888,98 @@
         }
       }
     },
+    "save_shopping_item": {
+      "name": "Save shopping list item",
+      "description": "Adds an item to the shopping list or changes one.",
+      "fields": {
+        "id": {
+          "name": "Item",
+          "description": "Id of an existing item to change. Leave empty to add a new one."
+        },
+        "name": {
+          "name": "Name",
+          "description": "What to buy. Needed for a new item."
+        },
+        "qty": {
+          "name": "Quantity",
+          "description": "How many pieces to buy."
+        },
+        "like": {
+          "name": "Same as spool",
+          "description": "Id or code of a spool in stock to buy again. Empty removes the link."
+        },
+        "ordered": {
+          "name": "Ordered",
+          "description": "On: marks the item as ordered today. Off removes the mark."
+        }
+      }
+    },
+    "remove_shopping_item": {
+      "name": "Remove shopping list item",
+      "description": "Removes an item from the shopping list.",
+      "fields": {
+        "id": {
+          "name": "Item",
+          "description": "Id of the item."
+        }
+      }
+    },
+    "set_shopping_line": {
+      "name": "Set shopping list colour",
+      "description": "Sets how many pieces to buy of a colour running low, or hides it from the shopping list. Both are forgotten once the colour has enough again.",
+      "fields": {
+        "key": {
+          "name": "Colour",
+          "description": "Key of the colour group from the low list (material|colour|finish)."
+        },
+        "qty": {
+          "name": "Quantity",
+          "description": "How many pieces to buy."
+        },
+        "hidden": {
+          "name": "Hidden",
+          "description": "On hides the colour from the list, off puts it back."
+        }
+      }
+    },
+    "rate_filament": {
+      "name": "Rate filament",
+      "description": "Your own rating of a filament. It belongs to the brand, type and colour, so every spool of it shares the rating.",
+      "fields": {
+        "spool": {
+          "name": "Spool",
+          "description": "Id or code of any spool of the filament."
+        },
+        "stars": {
+          "name": "Overall",
+          "description": "1 to 5 stars. 0 removes them."
+        },
+        "color": {
+          "name": "Colour consistency",
+          "description": "1 to 5 stars. 0 removes them."
+        },
+        "surface": {
+          "name": "Surface quality",
+          "description": "1 to 5 stars. 0 removes them."
+        },
+        "bed": {
+          "name": "Bed adhesion",
+          "description": "1 to 5 stars. 0 removes them."
+        },
+        "strings": {
+          "name": "No stringing",
+          "description": "1 to 5 stars, 5 means no strings at all. 0 removes them."
+        },
+        "again": {
+          "name": "Buy again",
+          "description": "On: you would buy it again. Off: you would not."
+        },
+        "note": {
+          "name": "Note",
+          "description": "Your own note, up to 500 characters."
+        }
+      }
+    },
     "backup": {
       "name": "Backup",
       "description": "Returns the whole inventory as a backup (spools, brands, materials, templates, slots, prints, monthly statistics), or saves it as a file.",
@@ -822,7 +1018,7 @@
         },
         "name": {
           "name": "Name",
-          "description": "Name of a custom task."
+          "description": "Name of a custom task or of a build plate."
         },
         "every_h": {
           "name": "Every (hours)",
@@ -855,6 +1051,42 @@
         "task": {
           "name": "Task",
           "description": "Id of the task."
+        }
+      }
+    },
+    "set_plate": {
+      "name": "Set build plate",
+      "description": "Chooses the build plate that is in the printer now. Print hours are added to this plate only.",
+      "fields": {
+        "printer": {
+          "name": "Printer",
+          "description": "Printer name or entry id. Leave empty for the first printer."
+        },
+        "plate": {
+          "name": "Plate",
+          "description": "Id of the plate, the same as its maintenance task."
+        }
+      }
+    },
+    "set_ams_humidity": {
+      "name": "Set AMS humidity",
+      "description": "Sets the humidity sensor and the limit of one AMS. Leave both empty to go back to the common settings.",
+      "fields": {
+        "printer": {
+          "name": "Printer",
+          "description": "Printer name or entry id. Leave empty for the first printer."
+        },
+        "ams": {
+          "name": "AMS",
+          "description": "Number of the AMS, for example 1, 2 or ht1."
+        },
+        "sensor": {
+          "name": "Sensor",
+          "description": "Humidity sensor of this AMS. Leave empty for the sensor of the AMS itself."
+        },
+        "max": {
+          "name": "Highest humidity (%)",
+          "description": "Above this humidity you get a notification."
         }
       }
     },

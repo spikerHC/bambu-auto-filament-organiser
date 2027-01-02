@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import datetime
 import math
 import re
 import time
@@ -10,7 +11,7 @@ import zipfile
 from typing import Any, Iterable
 from xml.etree import ElementTree
 
-from .const import BRANDS, COLOR_MATCH, DEFAULT_TARES, EXT, GENERIC_TARE, UNASSIGNED
+from .const import BRANDS, COLOR_MATCH, DEFAULT_NOTIFY_KINDS, DEFAULT_TARES, EXT, FINISHES, GENERIC_TARE, MATERIALS, NEW_KINDS, NOTIFY_V, PLAN_GRACE, UNASSIGNED
 
 # ---------------------------------------------------------------- notification texts
 
@@ -120,6 +121,30 @@ def slot_from_weight_key(key: str, rack: int | None = None) -> str | None:
     if m:
         return slot_id(int(m.group(1)), int(m.group(2)))
     return None
+
+
+PRINTER_MODELS = ("A1", "A1mini", "A2L", "P1P", "P1S", "P2S", "P3C", "X1C", "X1E", "X2D", "H2S", "H2D", "H2C", "H3C")
+_MODEL_KEYS = {m.lower(): m for m in PRINTER_MODELS} | {"h2dpro": "H2D", "x1": "X1C"}
+
+
+def model_key(value: Any) -> str:
+    """The model of the printer as the card names it; "" when it is not one the card knows (e.g. the R1 laser)."""
+    return _MODEL_KEYS.get(re.sub(r"[\s_\-]", "", str(value or "")).lower(), "")
+
+
+_UNIT_TYPES = {"ams": "ams", "amslite": "lite", "ams2pro": "ams2", "amsht": "ht", "ams3h": "ams3h", "ams3p": "ams3p"}
+
+
+def unit_type(device_model: Any, slot_count: int, printer_model: str) -> str:
+    """Type of an AMS unit from its device model, else guessed from its slots and the printer."""
+    known = _UNIT_TYPES.get(re.sub(r"[\s_\-]", "", str(device_model or "")).lower())
+    if known:
+        return known
+    if slot_count == 1:
+        return "ht"
+    if slot_count > 4:
+        return {9: "ams3h", 7: "ams3p"}.get(slot_count, "ams")
+    return "lite" if printer_model in ("A1", "A1mini", "A2L") else "ams"
 
 
 def slot_id(ams_number: int, tray_number: int) -> str:
@@ -687,7 +712,7 @@ def _same_brand(a: Any, b: Any) -> bool:
 
 def fm_spool(item: dict) -> dict:
     """A Filament Manager spool (ha-bambulab 'Filament inventory' sensor) as fields for a new spool."""
-    from .const import FINISHES, MATERIALS
+    from .const import MATERIALS
 
     name = str(item.get("name") or "").strip()
     known = {m.upper(): m for m in MATERIALS}
@@ -717,10 +742,41 @@ def notice_kind(notice_id: str) -> str | None:
     nid = str(notice_id or "")
     if nid in NOTIFY_KINDS:
         return nid
+    if nid.startswith("print_started_"):
+        return "print_started"
+    if nid.startswith("pause_soon_"):
+        return "pause_soon"
     head = nid.split("_", 1)[0]
     if nid == "stock_check":
         return "stock_check"
-    return head if head in ("low", "empty", "slot", "maint", "gcode") else None
+    return head if head in ("low", "empty", "slot", "maint", "gcode", "humidity", "paused", "error") else None
+
+
+def notify_kinds(options: Any) -> list[str]:
+    """Notification types that are on. Options saved before a type existed never had the choice, so it is on for them."""
+    stored = options.get("notify_kinds")
+    if stored is None:
+        return list(DEFAULT_NOTIFY_KINDS)
+    kinds = list(stored or [])
+    if (options.get("notify_v") or 0) < NOTIFY_V:
+        kinds += [k for k in NEW_KINDS if k not in kinds]
+    return kinds
+
+
+def fill_text(template: str, values: dict[str, Any]) -> str:
+    """A user's notification text with `{word}` replaced by known values. Never str.format: the text is the user's,
+    and a value (a print name) with braces must stay as it is."""
+    def one(m: re.Match) -> str:
+        key = m.group(1).lower()
+        return str(values[key]) if key in values else m.group(0)
+
+    return re.sub(r"\{(\w+)\}", one, template)
+
+
+def unknown_values(template: str, allowed: Iterable[str]) -> list[str]:
+    """The `{...}` groups of a user's text that would not be replaced."""
+    known = {f"{{{a}}}" for a in allowed}
+    return [g for g in re.findall(r"\{[^{}]*\}", template) if g.lower() not in known]
 
 
 def duration_text(seconds: Any) -> str:
@@ -931,9 +987,71 @@ def guess_color_name(hex_value: Any, language: str = "en") -> str:
     return name
 
 
-def material_from_tray(tray_type: Any) -> str:
-    from .const import MATERIALS
+# ---------------------------------------------------------------- shared shelf view
 
+# colour groups of the shelf, in the order of CG in card.js
+COLOR_GROUPS = ("white", "grey", "black", "beige", "brown", "red", "orange", "yellow", "green", "turquoise", "blue", "purple", "pink")
+_HUE_GROUPS = ((15, "red"), (40, "orange"), (65, "yellow"), (160, "green"), (200, "turquoise"), (255, "blue"), (290, "purple"), (335, "pink"), (360, "red"))
+SHELF_BY = ("mat", "brand", "type", "color", "rating")
+
+
+def color_group(value: Any) -> str:
+    """Exact port of colorGroup() in card.js (unlike guess_color_name it knows beige and brown)."""
+    h = value[:7] if isinstance(value, str) and re.match(r"#[0-9a-fA-F]{6}", value) else "#888888"
+    r, g, b = _rgb(h)
+    mx, mn = max(r, g, b), min(r, g, b)
+    light = (mx + mn) / 510
+    sat = 0 if mx == mn else (mx - mn) / (255 - abs(mx + mn - 255))
+    if light > 0.9:
+        return "white"
+    if light < 0.12:
+        return "black"
+    if sat < 0.15:
+        return "grey"
+    d = mx - mn
+    # fmod keeps the sign like % in JavaScript
+    part = math.fmod((g - b) / d, 6) if mx == r else (b - r) / d + 2 if mx == g else (r - g) / d + 4
+    hue = math.fmod(part * 60 + 360, 360)
+    if 10 <= hue < 50 and light > 0.65 and sat < 0.75:
+        return "beige"
+    if 10 <= hue < 50 and (light < 0.45 or (sat < 0.5 and light < 0.65)):
+        return "brown"
+    return next(name for limit, name in _HUE_GROUPS if hue < limit)
+
+
+def empty_shelf_view() -> dict[str, str]:
+    """Filters ("" = all) and grouping of the spool shelf."""
+    return {"mat": "", "brand": "", "cg": "", "by": "mat"}
+
+
+def shelf_choices(spools: Iterable[dict]) -> dict[str, list[str]]:
+    """What the card's shelf offers: material and colour of the active spools, brand of every spool not archived."""
+    stock = [s for s in spools if not s.get("archived")]
+    active = [s for s in stock if is_active(s)]
+    rank: dict[str, int] = {}
+    for i, material in enumerate(MATERIALS):
+        rank.setdefault(mat_base(material), i)
+    groups = {color_group(s.get("color")) for s in active}
+    return {
+        "mat": sorted({mat_base(s.get("material")) for s in active} - {""}, key=lambda m: (rank.get(m, len(MATERIALS)), m)),
+        "brand": sorted({str(s.get("brand") or "").strip() for s in stock} - {""}, key=lambda b: (b.casefold(), b)),
+        "cg": [g for g in COLOR_GROUPS if g in groups],
+    }
+
+
+def clean_shelf_view(view: Any, spools: Iterable[dict]) -> dict[str, str]:
+    """A stored or sent view with everything the inventory does not offer set back to "all"."""
+    out = empty_shelf_view()
+    if not isinstance(view, dict):
+        return out
+    for key, values in {**shelf_choices(spools), "by": SHELF_BY}.items():
+        value = view.get(key)
+        if isinstance(value, str) and value in values:
+            out[key] = value
+    return out
+
+
+def material_from_tray(tray_type: Any) -> str:
     t = str(tray_type or "PLA").upper().strip()
     for m in MATERIALS:
         if m.upper() == t:
@@ -1372,6 +1490,154 @@ def substitutes(spools: list[dict], spool: dict, need: float, exclude: set[str])
     return sorted(out, key=order)
 
 
+# ---------------------------------------------------------------- shopping list
+
+SHOP_MAX_ITEMS = 200
+SHOP_MAX_QTY = 99
+SHOP_NAME_MAX = 120
+
+
+def empty_shop() -> dict[str, Any]:
+    return {"items": [], "qty": {}, "hidden": []}
+
+
+def shop_name(value: Any) -> str | None:
+    """The stripped name of a shopping list item, None when empty or too long."""
+    name = value.strip() if isinstance(value, str) else ""
+    return name if 0 < len(name) <= SHOP_NAME_MAX else None
+
+
+def shop_key(item: dict[str, Any]) -> tuple[str, str | None, str | None]:
+    """Items with the same key are the same thing: the name (however it is written), `like` and the order date."""
+    name = unicodedata.normalize("NFC", unicodedata.normalize("NFC", item["name"]).casefold())
+    return " ".join(name.split()), item["like"], item["ordered"]
+
+
+def shop_fits(one: dict[str, Any], other: dict[str, Any]) -> bool:
+    """Whether two items can become one: the same thing and not more pieces than one item holds."""
+    return shop_key(one) == shop_key(other) and one["qty"] + other["qty"] <= SHOP_MAX_QTY
+
+
+def merge_shop_items(items: Iterable[dict[str, Any]]) -> list[dict[str, Any]]:
+    """The same things as one item with the pieces added up. The first one keeps its place, id and
+    spelling; what would go over SHOP_MAX_QTY stays apart, so no pieces are lost."""
+    out: list[dict[str, Any]] = []
+    groups: dict[tuple, list[dict[str, Any]]] = {}
+    for item in items:
+        group = groups.setdefault(shop_key(item), [])
+        into = next((i for i in group if shop_fits(i, item)), None)
+        if into is None:
+            into = dict(item)
+            group.append(into)
+            out.append(into)
+        else:
+            into["qty"] += item["qty"]
+    return out
+
+
+def clean_shop(value: Any, spool_ids: Iterable[str]) -> dict[str, Any]:
+    """A stored or restored shopping list with everything malformed taken out."""
+    out = empty_shop()
+    if not isinstance(value, dict):
+        return out
+    spool_ids, seen = set(spool_ids), set()
+
+    def qty(v: Any) -> int:
+        n = num(v)
+        return 1 if n is None else max(1, min(SHOP_MAX_QTY, int(n)))
+
+    def date(v: Any) -> str | None:
+        try:
+            return datetime.date.fromisoformat(v).isoformat()
+        except (TypeError, ValueError):
+            return None
+
+    items = value.get("items")
+    for item in items if isinstance(items, list) else []:
+        if not isinstance(item, dict):
+            continue
+        ident, name, like = item.get("id"), item.get("name"), item.get("like")
+        name = shop_name(name.strip()[:SHOP_NAME_MAX]) if isinstance(name, str) else None
+        if not isinstance(ident, str) or not ident or ident in seen or not name:
+            continue
+        seen.add(ident)
+        out["items"].append(
+            {
+                "id": ident,
+                "name": name,
+                "qty": qty(item.get("qty")),
+                "like": like if isinstance(like, str) and like in spool_ids else None,
+                "ordered": date(item.get("ordered")),
+            }
+        )
+    out["items"] = merge_shop_items(out["items"])[:SHOP_MAX_ITEMS]  # cut last: duplicates take no room
+    counts = value.get("qty")
+    for key, n in (counts if isinstance(counts, dict) else {}).items():
+        if isinstance(key, str) and qty(n) > 1:  # 1 is the default, not stored
+            out["qty"][key] = qty(n)
+    hidden = value.get("hidden")
+    out["hidden"] = list(dict.fromkeys(k for k in hidden if isinstance(k, str))) if isinstance(hidden, list) else []
+    return out
+
+
+# ---------------------------------------------------------------- filament ratings
+
+RATING_PARTS = ("stars", "color", "surface", "bed", "strings")  # 1 to 5 each
+RATING_NOTE_MAX = 500
+_FINISH_NAMES = {"dual": "Dual Color", "tri": "Tri Color"}  # the others are the capitalised key (card.js FINISH_EN)
+
+
+def filament_type(spool: dict) -> str:
+    """The product line, else the material with the finish word unless it holds one already (card.js `typeName`)."""
+    product = str(spool.get("product") or "").strip()
+    if product:
+        return product
+    words = str(spool.get("material") or "").split()
+    finish = spool.get("finish")
+    if finish and finish in FINISHES and not any(w.lower() in FINISHES for w in words[1:]):
+        words.append(finish)
+    return " ".join(
+        _FINISH_NAMES.get(w.lower(), w.capitalize()) if i and w.lower() in FINISHES else w for i, w in enumerate(words)
+    )
+
+
+def rating_key(spool: dict) -> str:
+    """"brand|type|colour": spools with the same key are the same filament and share a rating."""
+    color = str(spool.get("color_name") or "").strip() or f"{spool.get('color') or ''} {spool.get('colors') or ''}"
+    parts = (spool.get("brand"), filament_type(spool), color)
+    return "|".join(" ".join(deacc(p).replace("|", " ").split()) for p in parts)
+
+
+def clean_rating(value: Any) -> dict[str, Any]:
+    """A rating with everything malformed or empty taken out; {} when nothing is rated."""
+    if not isinstance(value, dict):
+        return {}
+    out: dict[str, Any] = {}
+    for part in RATING_PARTS:
+        n = value.get(part)
+        if isinstance(n, (int, float)) and not isinstance(n, bool) and n in (1, 2, 3, 4, 5):
+            out[part] = int(n)
+    if isinstance(value.get("again"), bool):
+        out["again"] = value["again"]
+    note = value.get("note")
+    if isinstance(note, str) and note.strip():
+        out["note"] = note.strip()[:RATING_NOTE_MAX].rstrip()
+    if out:
+        try:
+            out["updated"] = datetime.date.fromisoformat(value.get("updated")).isoformat()
+        except (TypeError, ValueError):
+            pass
+    return out
+
+
+def clean_ratings(value: Any) -> dict[str, dict[str, Any]]:
+    """Stored or restored ratings {rating_key: rating} with everything malformed taken out."""
+    if not isinstance(value, dict):
+        return {}
+    cleaned = {k: clean_rating(v) for k, v in value.items() if isinstance(k, str) and k}
+    return {k: v for k, v in cleaned.items() if v}
+
+
 # ---------------------------------------------------------------- backup
 
 BACKUP_FORMAT = "bambu_filament_organiser_backup"
@@ -1418,14 +1684,17 @@ def map_backup_printers(saved: list[dict], current: list[tuple[str, str]]) -> di
 
 
 def maint_status(tasks: dict, hours: float) -> list[dict]:
-    """Maintenance tasks with the print hours used since last done and left until due, the most urgent first."""
+    """Maintenance tasks with the print hours used since last done and left until due, the most urgent first.
+    A build plate with its own print seconds counts only those (`hours`), not the printer's."""
     out = []
     for t in (tasks or {}).values():
         every = num(t.get("every_h")) or 0.0
-        used = max(0.0, (num(hours) or 0.0) - (num(t.get("last_h")) or 0.0))
+        own = round((num(t.get("print_s")) or 0.0) / 3600, 1) if t.get("kind") == "plate" and "print_s" in t else None
+        used = max(0.0, (own if own is not None else num(hours) or 0.0) - (num(t.get("last_h")) or 0.0))
         out.append(
             {
                 **t,
+                **({} if own is None else {"hours": own}),
                 "every_h": every,
                 "used_h": round(used, 1),
                 "left_h": round(every - used, 1),
@@ -1885,3 +2154,152 @@ def custom_title(title: str, stored: str, name: str) -> str:
     if not title or (title.startswith(f"{name} (") and title.endswith(")")):
         return ""
     return "" if looks_like_serial(title) else title
+
+
+# ---------------------------------------------------------------- pauses planned in the G-code
+
+# progress and remaining minutes, layer changes, and whatever stops the printer. One pass over whole blocks of text:
+# the files reach hundreds of MB and this runs on a Raspberry Pi. Only at the start of a line, so the settings
+# comment "; machine_pause_gcode = M400 U1" is no pause.
+_STOP_RE = re.compile(rb"\n(?:M73 (?:P(\d+) R(\d+)|L(\d+))|(; ?PAUSE_PRINTING\b|M400 U1\b|M60[01]\b))")
+_PLATE_GCODE_RE = re.compile(r"Metadata/plate_(\d+)\.gcode")
+_CACHE_PLATE_RE = re.compile(r"\.plate\.(\d+)(?=\.gcode$)", re.I)  # "<name>.plate.2.gcode", ha-bambulab 3.0.3
+PLAN_CHUNK = 256 * 1024  # each chunk holds the GIL only for a moment
+PLAN_MAX = 1024**3  # bytes unpacked
+PLAN_LINE_MAX = 1024 * 1024  # no G-code line is this long: not a text file
+
+
+def scan_gcode(chunks: Iterable[bytes]) -> dict[str, Any]:
+    """{"stops": [[R, layer], ...], "marks": {percent: [max R, min R]}} of the G-code of one plate.
+
+    R is the slicer's remaining minutes (M73) valid at the pause, layer 0 = unknown."""
+    stops: list[list[int]] = []
+    marks: dict[int, list[int]] = {}
+    seen: set[int] = set()
+    left: int | None = None
+    layer = 0
+
+    def scan(buf: bytes, end: int) -> None:
+        nonlocal left, layer
+        for m in _STOP_RE.finditer(buf, 0, end):
+            percent, remaining, number, stop = m.groups()
+            if percent is not None:
+                p, left = int(percent), int(remaining)
+                mark = marks.setdefault(p, [left, left])
+                mark[0], mark[1] = max(mark[0], left), min(mark[1], left)
+            elif number is not None:
+                layer = int(number)
+            elif left is not None and left not in seen:  # the comment and its command are one stop
+                seen.add(left)
+                stops.append([left, layer])
+
+    buf = b"\n"
+    for chunk in chunks:
+        buf += chunk
+        cut = buf.rfind(b"\n")
+        if cut > 0:  # whole lines only; the rest begins with its newline and goes into the next round
+            scan(buf, cut)
+            buf = buf[cut:]
+        elif len(buf) > PLAN_LINE_MAX:
+            buf = b""
+    scan(buf, len(buf))
+    return {"stops": stops, "marks": marks}
+
+
+def _cache_plate(name: Any) -> int | None:
+    """2 from "Benchy.plate.2.gcode" (`plate_from_name` does not read this spelling)."""
+    m = _CACHE_PLATE_RE.search(str(name or ""))
+    return int(m.group(1)) if m else None
+
+
+def read_plan(path: Any, names: Iterable[Any]) -> dict[str, Any] | None:
+    """scan_gcode of the plate printed, from a .gcode or a sliced .3mf, plus "plate" and "sure" (of the plate).
+
+    None without G-code or M73 marks, when too big or on any problem, and for a .gcode not (yet) written to the end."""
+    try:
+        chunked = lambda f: iter(lambda: f.read(PLAN_CHUNK), b"")  # noqa: E731
+        names = list(names)
+        sure = True
+        if str(path).lower().endswith(".gcode"):
+            plate = _cache_plate(path) or next((n for n in map(plate_from_name, [*names, path]) if n), 1)
+            with open(path, "rb") as f:
+                if f.seek(0, 2) > PLAN_MAX:
+                    return None
+                f.seek(0)
+                plan = scan_gcode(chunked(f))
+            if 100 not in plan["marks"]:  # the slicers end with "M73 P100 R0": the file may still be being written
+                return None
+        else:
+            with zipfile.ZipFile(path) as zf:
+                plates = {int(m.group(1)): i for i in zf.infolist() if (m := _PLATE_GCODE_RE.fullmatch(i.filename))}
+                if not plates:
+                    return None
+                if len(plates) == 1:
+                    plate = next(iter(plates))
+                else:
+                    plate = next((n for n in map(plate_from_name, names) if n in plates), None)
+                    if plate is None:
+                        plate, sure = 1 if 1 in plates else min(plates), False
+                if plates[plate].file_size > PLAN_MAX:
+                    return None
+                with zf.open(plates[plate]) as f:
+                    plan = scan_gcode(chunked(f))
+        return {**plan, "plate": plate, "sure": sure} if plan["marks"] else None
+    except Exception:  # noqa: BLE001 - a damaged or half written file must never get in the way of a print
+        return None
+
+
+def plan_files(
+    files: list[tuple[str, str, float]], task_name: Any, gcode_name: Any, started: float, now: float
+) -> list[tuple[str, bool]]:
+    """Which files of ha-bambulab's cache, as (path, name, mtime), may be this print's: (path, sure), best first.
+
+    A file touched since the print started counts; one of the same name from before only after PLAN_GRACE,
+    because a newer one may still be downloading. A .gcode of another plate than the printed one never counts."""
+    names = [task_name, None if _generic_gcode_name(gcode_name) else gcode_name]
+    keys = {k for n in names if n and (k := _file_key(n, False))}
+    plate = next((n for n in map(plate_from_name, (gcode_name, task_name)) if n), None)
+    newest = sorted((f for f in files if plate is None or _cache_plate(f[1]) in (None, plate)), key=lambda f: -f[2])
+    matches = [f for f in newest if _file_key(_CACHE_PLATE_RE.sub("", re.sub(r"^\d+-", "", f[1])), False) in keys]
+    matches.sort(key=lambda f: f[1].lower().endswith(".gcode"))  # a .3mf first, else still newest first
+    matched = {f[0] for f in matches}
+    fresh = started - 60
+
+    def of(name: str) -> bool:  # without a known plate only plate 1 is taken for sure
+        return plate is not None or _cache_plate(name) in (None, 1)
+
+    out = [(path, of(name)) for path, name, mtime in matches if mtime >= fresh]
+    out += [(path, False) for path, _name, mtime in newest if mtime >= fresh and path not in matched][:1]
+    if now - started >= PLAN_GRACE:
+        out += [(path, of(name)) for path, name, mtime in matches if mtime < fresh]
+    return out
+
+
+def plan_scale(marks: dict[int, list[int]], percent: float, left: float, strict: bool = False) -> float | None:
+    """How the printer's remaining minutes relate to the slicer's at the same percent; None = not this file.
+
+    1.0 unless the print speed was changed on the printer and the firmware rescaled its time.
+    `strict`, for a file that may be another print's: only times that agree count, never a rescaled one."""
+    if not marks:
+        return None
+    below = [p for p in marks if p <= percent]
+    high, low = marks[max(below) if below else min(marks)]
+    if low - 2 <= left <= high + 2:
+        return 1.0
+    if high < 10 and not strict:  # too little left to compare ratios
+        return 1.0 if max(low - left, left - high) <= 10 else None
+    ratio = left / max(low if left < low else high, 1)
+    if 0.9 <= ratio <= 1.1:
+        return 1.0
+    if strict:
+        return None
+    return ratio if 0.4 <= ratio <= 2.5 else None
+
+
+def next_stop(stops: list[list[int]], left: float, scale: float) -> tuple[int, int, int] | None:
+    """(R, layer, minutes to go) of the nearest pause that is still at least a whole minute away."""
+    ahead = [(wait, r, layer) for r, layer in stops if (wait := round(left - r * scale)) >= 1]
+    if not ahead:
+        return None
+    wait, r, layer = min(ahead)
+    return r, layer, wait

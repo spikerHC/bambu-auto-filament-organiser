@@ -57,6 +57,7 @@
           "notify_targets": "Mobilne obavijesti",
           "persistent_notification": "Obavijesti u Home Assistantu",
           "notify_kinds": "Obavijesti za slanje",
+          "pause_soon_min": "Najavi planiranu pauzu unaprijed (minute)",
           "auto_assign": "Automatski dodijeli kolute",
           "count_failed": "Broji neuspjele i otkazane ispise",
           "check_before_print": "Provjeri filament prije ispisa",
@@ -71,13 +72,15 @@
           "humidity_max": "Najveća vlaga (%)",
           "stock_check_days": "Podsjetnik za provjeru zalihe nakon (dana)",
           "camera_entity": "Kamera u pisaču (neobavezno)",
-          "gcode_dir": "Mapa s izrezanim datotekama (.gcode.3mf ili .gcode, neobavezno)"
+          "gcode_dir": "Mapa s izrezanim datotekama (.gcode.3mf ili .gcode, neobavezno)",
+          "shared_shelf": "Dijeli filtre police između uređaja"
         },
         "data_description": {
           "low_threshold": "Ukupni grami jedne boje (svi koluti istog materijala, boje i površine) pri kojima dobivate upozorenje.",
-          "notify_targets": "Kamo idu obavijesti: u aplikaciju Home Assistant na vašem telefonu, npr. mobile_app_iphone, ili na entitet za obavijesti, primjerice Telegram chat. Entiteti za obavijesti primaju običan tekst bez gumba.",
+          "notify_targets": "Kamo idu obavijesti: u aplikaciju Home Assistant na vašem telefonu, npr. mobile_app_iphone, ili na entitet za obavijesti, primjerice Telegram chat. Entiteti za obavijesti ne dobivaju gumbe. Aplikacija i Telegram chat dobivaju i sliku modela kad ispis započne ili završi.",
           "persistent_notification": "Prikaži upozorenja na popisu obavijesti Home Assistanta.",
-          "notify_kinds": "Odaberite obavijesti koje želite. Ispis završen je isključen dok ga ne uključite.",
+          "notify_kinds": "Odaberite obavijesti koje želite. Ispis započeo i Ispis završen isključeni su dok ih ne uključite.",
+          "pause_soon_min": "Koliko minuta prije pauze planirane u sliceru (Bambu Studio ili OrcaSlicer) stiže obavijest. Pauza se čita iz izrezane datoteke koju integracija Bambu Lab preuzima s pisača (za to su ondje potrebni IP adresa i pristupni kod pisača te SD kartica ili USB memorija u pisaču) ili iz mape s izrezanim datotekama u nastavku. Uz ha-bambulab 3.0.3 ili noviji uključite i senzor „Gcode filename“ pisača u integraciji Bambu Lab. Vrijeme je približno.",
           "auto_assign": "Kad AMS prijavi filament koji jasno odgovara jednom kolutu na zalihi, taj se kolut sam stavlja u utor.",
           "count_failed": "Oduzmi dio filamenta ispisan prije zaustavljanja ispisa, prema napretku ispisa. Grami su procjena; za točnu vrijednost izvažite kolut.",
           "check_before_print": "Kad ispis započne, a kolut ima manje filamenta nego što ispis treba, odmah dobivate obavijest.",
@@ -92,7 +95,8 @@
           "humidity_max": "Iznad ove vlage dobivate obavijest.",
           "stock_check_days": "Jednom tjedno podsjeća da izvažete kolute koji nisu vagani toliko dana. 0 isključuje.",
           "camera_entity": "Mala slika s ove kamere na kartici dok pisač ispisuje, osvježava se otprilike jednom u minuti. Dodirnite je za prikaz uživo. Ostavite prazno za isključivanje.",
-          "gcode_dir": "Kada se ispis pokrene s pisača, a Home Assistant ne dobije grame, grami se čitaju iz izrezane .gcode.3mf ili .gcode datoteke u ovoj mapi. Naziv može biti skraćen; ako nijedan naziv ne odgovara, automatski se koristi jedina nedavna datoteka (iz posljednja 24 sata) s odgovarajućim vremenom ispisa. U Bambu Studiju je izvezite tamo (\"Export plate sliced file\" ili \"Export G-code\"). Mapa mora biti navedena u allowlist_external_dirs. Ostavite prazno za isključivanje."
+          "gcode_dir": "Kada se ispis pokrene s pisača, a Home Assistant ne dobije grame, grami se čitaju iz izrezane .gcode.3mf ili .gcode datoteke u ovoj mapi. Naziv može biti skraćen; ako nijedan naziv ne odgovara, automatski se koristi jedina nedavna datoteka (iz posljednja 24 sata) s odgovarajućim vremenom ispisa. U Bambu Studiju je izvezite tamo (\"Export plate sliced file\" ili \"Export G-code\"). Mapa mora biti navedena u allowlist_external_dirs. Ostavite prazno za isključivanje.",
+          "shared_shelf": "Filtri i grupiranje police koluta tada su isti na svakom zaslonu, a četiri select entiteta omogućuju da ih mijenjaju automatizacije, nadzorne ploče i glas. Filtar postavljen na telefonu mijenja i tablet na zidu. Isključeno: svaki uređaj zadržava svoje."
         },
         "sections": {
           "notify_by_kind": {
@@ -101,7 +105,11 @@
             "data": {
               "low": "Filament ponestaje",
               "not_enough": "Nedovoljno filamenta za ispis",
+              "print_started": "Ispis započeo",
               "print_done": "Ispis završen",
+              "pause_soon": "Uskoro planirana pauza",
+              "paused": "Ispis pauziran",
+              "error": "Greška pisača ili neuspio ispis",
               "empty": "Kolut je prazan",
               "unassigned": "Potrošnja filamenta nije dodijeljena",
               "slot": "Kolut u AMS-u (nepoznat ili automatski dodijeljen)",
@@ -113,12 +121,39 @@
               "stock_check": "Vrijeme je za vaganje kolutova",
               "gcode": "Ispis bez grama"
             }
+          },
+          "notify_texts": {
+            "name": "Vlastiti tekstovi obavijesti",
+            "description": "Ostavite polje prazno da zadržite standardni tekst. Vrijednosti u vitičastim zagradama zamjenjuju se pri slanju obavijesti. Gumbi na telefonu ostaju isti.",
+            "data": {
+              "print_started_title": "Ispis započeo: naslov",
+              "print_started_text": "Ispis započeo: tekst",
+              "print_done_title": "Ispis završen: naslov",
+              "print_done_text": "Ispis završen: tekst",
+              "low_title": "Filament ponestaje: naslov",
+              "low_text": "Filament ponestaje: tekst",
+              "pause_soon_title": "Uskoro planirana pauza: naslov",
+              "pause_soon_text": "Uskoro planirana pauza: tekst",
+              "paused_title": "Ispis pauziran: naslov",
+              "paused_text": "Ispis pauziran: tekst",
+              "error_title": "Greška pisača: naslov",
+              "error_text": "Greška pisača: tekst"
+            },
+            "data_description": {
+              "print_started_text": "Vrijednosti koje možete upotrijebiti: {print_started_values}",
+              "print_done_text": "Vrijednosti koje možete upotrijebiti: {print_done_values}. Zaustavljeni ispis zadržava standardni tekst.",
+              "low_text": "Vrijednosti koje možete upotrijebiti: {low_values}",
+              "pause_soon_text": "Vrijednosti koje možete upotrijebiti: {pause_soon_values}",
+              "paused_text": "Vrijednosti koje možete upotrijebiti: {paused_values}",
+              "error_text": "Vrijednosti koje možete upotrijebiti: {error_values}"
+            }
           }
         }
       }
     },
     "error": {
-      "gcode_dir_invalid": "Mapa ne postoji ili je Home Assistant ne smije čitati. Dodajte je u allowlist_external_dirs."
+      "gcode_dir_invalid": "Mapa ne postoji ili je Home Assistant ne smije čitati. Dodajte je u allowlist_external_dirs.",
+      "text_value_unknown": "Tekst obavijesti sadrži nepoznatu vrijednost: {bad}. Upotrijebite samo vrijednosti navedene ispod polja."
     }
   },
   "selector": {
@@ -147,7 +182,11 @@
       "options": {
         "low": "Filament ponestaje",
         "not_enough": "Nedovoljno filamenta za ispis",
+        "print_started": "Ispis započeo",
         "print_done": "Ispis završen",
+        "pause_soon": "Uskoro planirana pauza",
+        "paused": "Ispis pauziran",
+        "error": "Greška pisača ili neuspio ispis",
         "empty": "Kolut je prazan",
         "unassigned": "Potrošnja filamenta nije dodijeljena",
         "slot": "Kolut u AMS-u (nepoznat ili automatski dodijeljen)",
@@ -222,6 +261,47 @@
       },
       "spool_ext": {
         "name": "Kolut na vanjskom držaču{n}"
+      },
+      "shelf_material": {
+        "name": "Filtar police: materijal",
+        "state": {
+          "all": "Sve"
+        }
+      },
+      "shelf_brand": {
+        "name": "Filtar police: marka",
+        "state": {
+          "all": "Sve"
+        }
+      },
+      "shelf_color": {
+        "name": "Filtar police: boja",
+        "state": {
+          "all": "Sve",
+          "white": "Bijela",
+          "grey": "Siva",
+          "black": "Crna",
+          "beige": "Bež",
+          "brown": "Smeđa",
+          "red": "Crvena",
+          "orange": "Narančasta",
+          "yellow": "Žuta",
+          "green": "Zelena",
+          "turquoise": "Tirkizna",
+          "blue": "Plava",
+          "purple": "Ljubičasta",
+          "pink": "Ružičasta"
+        }
+      },
+      "shelf_group": {
+        "name": "Grupiranje police",
+        "state": {
+          "mat": "Materijal",
+          "brand": "Marka",
+          "type": "Marka + vrsta",
+          "color": "Boja",
+          "rating": "Ocjena"
+        }
       }
     },
     "binary_sensor": {
@@ -300,6 +380,18 @@
     "task_name": {
       "message": "Vlastiti zadatak održavanja treba naziv."
     },
+    "plate_not_found": {
+      "message": "Podloga za ispis nije pronađena."
+    },
+    "plate_name": {
+      "message": "Podloga za ispis treba naziv."
+    },
+    "ams_not_found": {
+      "message": "AMS nije pronađen."
+    },
+    "bad_sensor": {
+      "message": "Odaberite entitet senzora."
+    },
     "project_not_found": {
       "message": "Projekt nije pronađen."
     },
@@ -311,6 +403,18 @@
     },
     "gcode_file_invalid": {
       "message": "Datoteka nije izrezani .gcode.3mf ili .gcode u postavljenoj mapi ili ne sadrži grame filamenta."
+    },
+    "shop_item_name": {
+      "message": "Stavka popisa za kupnju mora imati naziv od 1 do 120 znakova."
+    },
+    "shop_item_not_found": {
+      "message": "Stavka popisa za kupnju nije pronađena."
+    },
+    "shop_full": {
+      "message": "Popis za kupnju može imati najviše {max} stavki."
+    },
+    "shop_line_not_low": {
+      "message": "Sakriti se može samo boja koja ponestaje."
     }
   },
   "services": {
@@ -784,6 +888,98 @@
         }
       }
     },
+    "save_shopping_item": {
+      "name": "Spremi stavku popisa za kupnju",
+      "description": "Dodaje stavku na popis za kupnju ili je mijenja.",
+      "fields": {
+        "id": {
+          "name": "Stavka",
+          "description": "ID postojeće stavke koju želite promijeniti. Ostavite prazno za dodavanje nove."
+        },
+        "name": {
+          "name": "Naziv",
+          "description": "Što kupiti. Obavezno za novu stavku."
+        },
+        "qty": {
+          "name": "Količina",
+          "description": "Koliko komada kupiti."
+        },
+        "like": {
+          "name": "Ista kao kolut",
+          "description": "ID ili kod koluta na zalihi koji želite ponovno kupiti. Prazno uklanja poveznicu."
+        },
+        "ordered": {
+          "name": "Naručeno",
+          "description": "Uključeno: označava stavku kao naručenu danas. Isključeno uklanja oznaku."
+        }
+      }
+    },
+    "remove_shopping_item": {
+      "name": "Ukloni stavku popisa za kupnju",
+      "description": "Uklanja stavku s popisa za kupnju.",
+      "fields": {
+        "id": {
+          "name": "Stavka",
+          "description": "ID stavke."
+        }
+      }
+    },
+    "set_shopping_line": {
+      "name": "Postavi boju na popisu za kupnju",
+      "description": "Postavlja koliko komada boje koja ponestaje treba kupiti ili je skriva s popisa za kupnju. Oboje se zaboravlja čim boje opet ima dovoljno.",
+      "fields": {
+        "key": {
+          "name": "Boja",
+          "description": "Ključ grupe boja s popisa onih koje ponestaju (materijal|boja|površina)."
+        },
+        "qty": {
+          "name": "Količina",
+          "description": "Koliko komada kupiti."
+        },
+        "hidden": {
+          "name": "Skriveno",
+          "description": "Uključeno skriva boju s popisa, isključeno je vraća."
+        }
+      }
+    },
+    "rate_filament": {
+      "name": "Ocijeni filament",
+      "description": "Vaša vlastita ocjena filamenta. Vezana je uz marku, vrstu i boju pa je dijele svi njegovi koluti.",
+      "fields": {
+        "spool": {
+          "name": "Kolut",
+          "description": "Id ili kod bilo kojeg koluta tog filamenta."
+        },
+        "stars": {
+          "name": "Ukupna ocjena",
+          "description": "1 do 5 zvjezdica. 0 ih uklanja."
+        },
+        "color": {
+          "name": "Ujednačenost boje",
+          "description": "1 do 5 zvjezdica. 0 ih uklanja."
+        },
+        "surface": {
+          "name": "Kvaliteta površine",
+          "description": "1 do 5 zvjezdica. 0 ih uklanja."
+        },
+        "bed": {
+          "name": "Prianjanje na podlogu",
+          "description": "1 do 5 zvjezdica. 0 ih uklanja."
+        },
+        "strings": {
+          "name": "Bez končanja",
+          "description": "1 do 5 zvjezdica, 5 znači da uopće nema niti. 0 ih uklanja."
+        },
+        "again": {
+          "name": "Kupiti ponovno",
+          "description": "Uključeno: kupili biste ga ponovno. Isključeno: ne biste."
+        },
+        "note": {
+          "name": "Bilješka",
+          "description": "Vaša bilješka, do 500 znakova."
+        }
+      }
+    },
     "backup": {
       "name": "Sigurnosna kopija",
       "description": "Vraća cijelu zalihu kao sigurnosnu kopiju (koluti, marke, materijali, predlošci, utori, ispisi, mjesečna statistika) ili je sprema u datoteku.",
@@ -822,7 +1018,7 @@
         },
         "name": {
           "name": "Naziv",
-          "description": "Naziv vlastitog zadatka."
+          "description": "Naziv vlastitog zadatka ili podloge za ispis."
         },
         "every_h": {
           "name": "Svakih (sati)",
@@ -855,6 +1051,42 @@
         "task": {
           "name": "Zadatak",
           "description": "ID zadatka."
+        }
+      }
+    },
+    "set_plate": {
+      "name": "Postavi podlogu za ispis",
+      "description": "Odabire podlogu koja je sada u pisaču. Sati ispisa dodaju se samo toj podlozi.",
+      "fields": {
+        "printer": {
+          "name": "Pisač",
+          "description": "Naziv pisača ili ID unosa. Ostavite prazno za prvi pisač."
+        },
+        "plate": {
+          "name": "Podloga",
+          "description": "ID podloge, isti kao kod njezina zadatka održavanja."
+        }
+      }
+    },
+    "set_ams_humidity": {
+      "name": "Postavi vlagu AMS-a",
+      "description": "Postavlja senzor vlage i granicu jednog AMS-a. Ostavite oboje prazno za povratak na zajedničke postavke.",
+      "fields": {
+        "printer": {
+          "name": "Pisač",
+          "description": "Naziv pisača ili ID unosa. Ostavite prazno za prvi pisač."
+        },
+        "ams": {
+          "name": "AMS",
+          "description": "Broj AMS-a, na primjer 1, 2 ili ht1."
+        },
+        "sensor": {
+          "name": "Senzor",
+          "description": "Senzor vlage ovog AMS-a. Ostavite prazno za senzor samog AMS-a."
+        },
+        "max": {
+          "name": "Najveća vlaga (%)",
+          "description": "Iznad ove vlage dobivate obavijest."
         }
       }
     },

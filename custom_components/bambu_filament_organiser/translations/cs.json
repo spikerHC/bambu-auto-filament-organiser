@@ -57,6 +57,7 @@
           "notify_targets": "Upozornění do mobilu",
           "persistent_notification": "Upozornění v Home Assistant",
           "notify_kinds": "Které notifikace posílat",
+          "pause_soon_min": "Ohlásit plánovanou pauzu předem (minuty)",
           "auto_assign": "Přiřazovat cívky automaticky",
           "count_failed": "Počítat neúspěšné a zrušené tisky",
           "check_before_print": "Kontrola filamentu před tiskem",
@@ -71,13 +72,15 @@
           "humidity_max": "Nejvyšší vlhkost (%)",
           "stock_check_days": "Připomenutí kontroly skladu po (dnech)",
           "camera_entity": "Kamera v tiskárně (nepovinné)",
-          "gcode_dir": "Složka se slicovanými soubory (.gcode.3mf nebo .gcode, volitelné)"
+          "gcode_dir": "Složka se slicovanými soubory (.gcode.3mf nebo .gcode, volitelné)",
+          "shared_shelf": "Sdílet filtry police mezi zařízeními"
         },
         "data_description": {
           "low_threshold": "Součet gramů jedné barvy (všechny cívky stejného materiálu, barvy a povrchu), při kterém přijde upozornění.",
-          "notify_targets": "Kam chodí upozornění: do aplikace Home Assistant v telefonu, např. mobile_app_iphone, nebo do notify entity, třeba chatu v Telegramu. Notify entity dostávají prostý text bez tlačítek.",
+          "notify_targets": "Kam chodí upozornění: do aplikace Home Assistant v telefonu, např. mobile_app_iphone, nebo do notify entity, třeba chatu v Telegramu. Notify entity nedostávají tlačítka. Aplikace a chat v Telegramu dostanou i obrázek modelu, když tisk začne nebo skončí.",
           "persistent_notification": "Zobrazit upozornění v seznamu oznámení Home Assistant.",
-          "notify_kinds": "Vyberte notifikace, které chcete dostávat. Dokončený tisk je vypnutý, dokud ho nezapnete.",
+          "notify_kinds": "Vyberte notifikace, které chcete dostávat. Tisk zahájen a Tisk dokončen jsou vypnuté, dokud je nezapnete.",
+          "pause_soon_min": "Kolik minut před pauzou naplánovanou ve sliceru (Bambu Studio nebo OrcaSlicer) přijde notifikace. Pauza se čte ze slicovaného souboru, který integrace Bambu Lab stáhne z tiskárny (potřebuje v ní IP adresu a přístupový kód tiskárny a SD kartu nebo USB disk v tiskárně), nebo z níže uvedené složky se slicovanými soubory. S ha-bambulab 3.0.3 nebo novější zapněte také senzor „Název Gcode souboru“ tiskárny v integraci Bambu Lab. Čas je přibližný.",
           "auto_assign": "Když AMS hlásí filament, který jasně odpovídá jedné cívce ze skladu, vloží ji do slotu sám.",
           "count_failed": "Odečte tu část filamentu, která se vytiskla před zastavením, podle průběhu tisku. Gramy jsou odhad; přesnou hodnotu zjistíte zvážením cívky.",
           "check_before_print": "Když začne tisk a na cívce je méně filamentu, než tisk potřebuje, hned přijde upozornění.",
@@ -92,7 +95,8 @@
           "humidity_max": "Nad touto vlhkostí přijde upozornění.",
           "stock_check_days": "Jednou týdně připomene zvážit cívky, které nebyly zvážené tolik dní. 0 připomínku vypne.",
           "camera_entity": "Malý obrázek z této kamery v kartě, zatímco tiskárna tiskne, obnovovaný zhruba jednou za minutu. Klepnutím na něj otevřete živý obraz. Když pole necháte prázdné, funkce se vypne.",
-          "gcode_dir": "Když se tisk spustí z tiskárny a Home Assistant nedostane gramy, gramy se přečtou ze slicovaného souboru .gcode.3mf nebo .gcode v této složce. Název může být zkrácený; pokud žádný název nesedí, použije se automaticky jediný nedávný soubor (z posledních 24 hodin) s odpovídající dobou tisku. V Bambu Studio ho tam exportujte (\"Export plate sliced file\" nebo \"Export G-code\"). Složka musí být uvedena v allowlist_external_dirs. Když ji necháte prázdnou, funkce se vypne."
+          "gcode_dir": "Když se tisk spustí z tiskárny a Home Assistant nedostane gramy, gramy se přečtou ze slicovaného souboru .gcode.3mf nebo .gcode v této složce. Název může být zkrácený; pokud žádný název nesedí, použije se automaticky jediný nedávný soubor (z posledních 24 hodin) s odpovídající dobou tisku. V Bambu Studio ho tam exportujte (\"Export plate sliced file\" nebo \"Export G-code\"). Složka musí být uvedena v allowlist_external_dirs. Když ji necháte prázdnou, funkce se vypne.",
+          "shared_shelf": "Filtry a seskupení police cívek jsou pak na každé obrazovce stejné a čtyři entity typu select umožňují měnit je z automatizací, dashboardů i hlasem. Filtr nastavený v telefonu změní i tablet na zdi. Vypnuto: každé zařízení má vlastní."
         },
         "sections": {
           "notify_by_kind": {
@@ -101,7 +105,11 @@
             "data": {
               "low": "Filament dochází",
               "not_enough": "Na tisk nebude dost filamentu",
+              "print_started": "Tisk zahájen",
               "print_done": "Tisk dokončen",
+              "pause_soon": "Blíží se plánovaná pauza",
+              "paused": "Tisk pozastaven",
+              "error": "Chyba tiskárny nebo selhaný tisk",
               "empty": "Cívka je prázdná",
               "unassigned": "Spotřeba bez slotu",
               "slot": "Cívka v AMS (neznámá nebo přiřazená automaticky)",
@@ -113,12 +121,39 @@
               "stock_check": "Čas zvážit cívky",
               "gcode": "Tisk bez gramů"
             }
+          },
+          "notify_texts": {
+            "name": "Vlastní texty notifikací",
+            "description": "Prázdné pole ponechá standardní text. Hodnoty ve složených závorkách se nahradí při odeslání notifikace. Tlačítka v telefonu zůstávají stejná.",
+            "data": {
+              "print_started_title": "Tisk zahájen: nadpis",
+              "print_started_text": "Tisk zahájen: text",
+              "print_done_title": "Tisk dokončen: nadpis",
+              "print_done_text": "Tisk dokončen: text",
+              "low_title": "Filament dochází: nadpis",
+              "low_text": "Filament dochází: text",
+              "pause_soon_title": "Blíží se plánovaná pauza: nadpis",
+              "pause_soon_text": "Blíží se plánovaná pauza: text",
+              "paused_title": "Tisk pozastaven: nadpis",
+              "paused_text": "Tisk pozastaven: text",
+              "error_title": "Chyba tiskárny: nadpis",
+              "error_text": "Chyba tiskárny: text"
+            },
+            "data_description": {
+              "print_started_text": "Hodnoty, které můžete použít: {print_started_values}",
+              "print_done_text": "Hodnoty, které můžete použít: {print_done_values}. Zastavený tisk si ponechá standardní text.",
+              "low_text": "Hodnoty, které můžete použít: {low_values}",
+              "pause_soon_text": "Hodnoty, které můžete použít: {pause_soon_values}",
+              "paused_text": "Hodnoty, které můžete použít: {paused_values}",
+              "error_text": "Hodnoty, které můžete použít: {error_values}"
+            }
           }
         }
       }
     },
     "error": {
-      "gcode_dir_invalid": "Složka neexistuje nebo ji Home Assistant nesmí číst. Přidejte ji do allowlist_external_dirs."
+      "gcode_dir_invalid": "Složka neexistuje nebo ji Home Assistant nesmí číst. Přidejte ji do allowlist_external_dirs.",
+      "text_value_unknown": "Text notifikace obsahuje neznámou hodnotu: {bad}. Použijte jen hodnoty uvedené pod polem."
     }
   },
   "selector": {
@@ -147,7 +182,11 @@
       "options": {
         "low": "Filament dochází",
         "not_enough": "Na tisk nebude dost filamentu",
+        "print_started": "Tisk zahájen",
         "print_done": "Tisk dokončen",
+        "pause_soon": "Blíží se plánovaná pauza",
+        "paused": "Tisk pozastaven",
+        "error": "Chyba tiskárny nebo selhaný tisk",
         "empty": "Cívka je prázdná",
         "unassigned": "Spotřeba bez slotu",
         "slot": "Cívka v AMS (neznámá nebo přiřazená automaticky)",
@@ -222,6 +261,47 @@
       },
       "spool_ext": {
         "name": "Cívka na externím držáku{n}"
+      },
+      "shelf_material": {
+        "name": "Filtr police: materiál",
+        "state": {
+          "all": "Všechny"
+        }
+      },
+      "shelf_brand": {
+        "name": "Filtr police: výrobce",
+        "state": {
+          "all": "Všechny"
+        }
+      },
+      "shelf_color": {
+        "name": "Filtr police: barva",
+        "state": {
+          "all": "Všechny",
+          "white": "Bílá",
+          "grey": "Šedá",
+          "black": "Černá",
+          "beige": "Béžová",
+          "brown": "Hnědá",
+          "red": "Červená",
+          "orange": "Oranžová",
+          "yellow": "Žlutá",
+          "green": "Zelená",
+          "turquoise": "Tyrkysová",
+          "blue": "Modrá",
+          "purple": "Fialová",
+          "pink": "Růžová"
+        }
+      },
+      "shelf_group": {
+        "name": "Seskupení police",
+        "state": {
+          "mat": "Materiál",
+          "brand": "Výrobce",
+          "type": "Výrobce + typ",
+          "color": "Barva",
+          "rating": "Hodnocení"
+        }
       }
     },
     "binary_sensor": {
@@ -300,6 +380,18 @@
     "task_name": {
       "message": "Vlastní úkol údržby musí mít název."
     },
+    "plate_not_found": {
+      "message": "Tisková podložka nebyla nalezena."
+    },
+    "plate_name": {
+      "message": "Tisková podložka musí mít název."
+    },
+    "ams_not_found": {
+      "message": "AMS nebylo nalezeno."
+    },
+    "bad_sensor": {
+      "message": "Vyberte entitu senzoru."
+    },
     "project_not_found": {
       "message": "Projekt nebyl nalezen."
     },
@@ -311,6 +403,18 @@
     },
     "gcode_file_invalid": {
       "message": "Soubor není slicovaný .gcode.3mf nebo .gcode v nastavené složce nebo neobsahuje gramy filamentu."
+    },
+    "shop_item_name": {
+      "message": "Položka nákupního seznamu musí mít název o délce 1 až 120 znaků."
+    },
+    "shop_item_not_found": {
+      "message": "Položka nákupního seznamu nebyla nalezena."
+    },
+    "shop_full": {
+      "message": "Nákupní seznam pojme nejvýše {max} položek."
+    },
+    "shop_line_not_low": {
+      "message": "Skrýt lze jen barvu, která dochází."
     }
   },
   "services": {
@@ -784,6 +888,98 @@
         }
       }
     },
+    "save_shopping_item": {
+      "name": "Uložit položku nákupního seznamu",
+      "description": "Přidá položku do nákupního seznamu nebo ji změní.",
+      "fields": {
+        "id": {
+          "name": "Položka",
+          "description": "ID existující položky, kterou chcete změnit. Pro přidání nové nechte prázdné."
+        },
+        "name": {
+          "name": "Název",
+          "description": "Co koupit. U nové položky povinné."
+        },
+        "qty": {
+          "name": "Počet",
+          "description": "Kolik kusů koupit."
+        },
+        "like": {
+          "name": "Stejné jako cívka",
+          "description": "ID nebo kód cívky ze skladu, kterou chcete koupit znovu. Prázdné propojení odstraní."
+        },
+        "ordered": {
+          "name": "Objednáno",
+          "description": "Zapnuto: označí položku jako dnes objednanou. Vypnuto značku odstraní."
+        }
+      }
+    },
+    "remove_shopping_item": {
+      "name": "Odebrat položku nákupního seznamu",
+      "description": "Odebere položku z nákupního seznamu.",
+      "fields": {
+        "id": {
+          "name": "Položka",
+          "description": "ID položky."
+        }
+      }
+    },
+    "set_shopping_line": {
+      "name": "Nastavit barvu v nákupním seznamu",
+      "description": "Nastaví, kolik kusů docházející barvy koupit, nebo ji z nákupního seznamu skryje. Obojí se zapomene, jakmile je barvy opět dost.",
+      "fields": {
+        "key": {
+          "name": "Barva",
+          "description": "Klíč barevné skupiny ze seznamu Dochází (materiál|barva|povrch)."
+        },
+        "qty": {
+          "name": "Počet",
+          "description": "Kolik kusů koupit."
+        },
+        "hidden": {
+          "name": "Skryté",
+          "description": "Zapnuto barvu ze seznamu skryje, vypnuto ji vrátí."
+        }
+      }
+    },
+    "rate_filament": {
+      "name": "Ohodnotit filament",
+      "description": "Vaše vlastní hodnocení filamentu. Patří k výrobci, typu a barvě, takže ho sdílejí všechny jeho cívky.",
+      "fields": {
+        "spool": {
+          "name": "Cívka",
+          "description": "Id nebo kód kterékoli cívky tohoto filamentu."
+        },
+        "stars": {
+          "name": "Celkově",
+          "description": "1 až 5 hvězdiček. 0 je odstraní."
+        },
+        "color": {
+          "name": "Stálost barvy",
+          "description": "1 až 5 hvězdiček. 0 je odstraní."
+        },
+        "surface": {
+          "name": "Kvalita povrchu",
+          "description": "1 až 5 hvězdiček. 0 je odstraní."
+        },
+        "bed": {
+          "name": "Přilnavost k podložce",
+          "description": "1 až 5 hvězdiček. 0 je odstraní."
+        },
+        "strings": {
+          "name": "Bez stringování",
+          "description": "1 až 5 hvězdiček, 5 znamená úplně bez vláken. 0 je odstraní."
+        },
+        "again": {
+          "name": "Koupit znovu",
+          "description": "Zapnuto: koupili byste ho znovu. Vypnuto: nekoupili."
+        },
+        "note": {
+          "name": "Poznámka",
+          "description": "Vlastní poznámka, nejvýše 500 znaků."
+        }
+      }
+    },
     "backup": {
       "name": "Záloha",
       "description": "Vrátí celý sklad jako zálohu (cívky, výrobci, materiály, šablony, sloty, tisky, měsíční statistiky) nebo ji uloží jako soubor.",
@@ -822,7 +1018,7 @@
         },
         "name": {
           "name": "Název",
-          "description": "Název vlastního úkolu."
+          "description": "Název vlastního úkolu nebo tiskové podložky."
         },
         "every_h": {
           "name": "Každých (hodin)",
@@ -855,6 +1051,42 @@
         "task": {
           "name": "Úkol",
           "description": "ID úkolu."
+        }
+      }
+    },
+    "set_plate": {
+      "name": "Nastavit tiskovou podložku",
+      "description": "Vybere podložku, která je teď v tiskárně. Hodiny tisku se přičítají jen k této podložce.",
+      "fields": {
+        "printer": {
+          "name": "Tiskárna",
+          "description": "Název tiskárny nebo ID záznamu. Nechte prázdné pro první tiskárnu."
+        },
+        "plate": {
+          "name": "Podložka",
+          "description": "ID podložky, stejné jako u jejího úkolu údržby."
+        }
+      }
+    },
+    "set_ams_humidity": {
+      "name": "Nastavit vlhkost AMS",
+      "description": "Nastaví senzor vlhkosti a limit jednoho AMS. Ponechte obojí prázdné pro návrat ke společnému nastavení.",
+      "fields": {
+        "printer": {
+          "name": "Tiskárna",
+          "description": "Název tiskárny nebo ID záznamu. Nechte prázdné pro první tiskárnu."
+        },
+        "ams": {
+          "name": "AMS",
+          "description": "Číslo AMS, například 1, 2 nebo ht1."
+        },
+        "sensor": {
+          "name": "Senzor",
+          "description": "Senzor vlhkosti tohoto AMS. Nechte prázdné pro senzor samotného AMS."
+        },
+        "max": {
+          "name": "Nejvyšší vlhkost (%)",
+          "description": "Nad touto vlhkostí přijde upozornění."
         }
       }
     },

@@ -57,6 +57,7 @@
           "notify_targets": "Mobilna obaveštenja",
           "persistent_notification": "Obaveštenja u Home Assistant-u",
           "notify_kinds": "Obaveštenja za slanje",
+          "pause_soon_min": "Najavi planiranu pauzu unapred (minuti)",
           "auto_assign": "Automatski dodeli kalemove",
           "count_failed": "Broji neuspele i otkazane štampe",
           "check_before_print": "Proveri filament pre štampe",
@@ -71,13 +72,15 @@
           "humidity_max": "Najveća vlažnost (%)",
           "stock_check_days": "Podsetnik za proveru zaliha (dani)",
           "camera_entity": "Kamera u štampaču (opciono)",
-          "gcode_dir": "Fascikla sa isečenim datotekama (.gcode.3mf ili .gcode, opciono)"
+          "gcode_dir": "Fascikla sa isečenim datotekama (.gcode.3mf ili .gcode, opciono)",
+          "shared_shelf": "Deli filtere police između uređaja"
         },
         "data_description": {
           "low_threshold": "Ukupni grami jedne boje (svi kalemovi istog materijala, boje i površine) pri kojima dobijate upozorenje.",
-          "notify_targets": "Kuda idu obaveštenja: u aplikaciju Home Assistant na vašem telefonu, npr. mobile_app_iphone, ili na entitet za obaveštenja, na primer Telegram čet. Entiteti za obaveštenja dobijaju običan tekst bez dugmadi.",
+          "notify_targets": "Kuda idu obaveštenja: u aplikaciju Home Assistant na vašem telefonu, npr. mobile_app_iphone, ili na entitet za obaveštenja, na primer Telegram čet. Entiteti za obaveštenja ne dobijaju dugmad. Aplikacija i Telegram čet dobijaju i sliku modela kada štampa počne ili se završi.",
           "persistent_notification": "Prikaži upozorenja na listi obaveštenja Home Assistant-a.",
-          "notify_kinds": "Izaberite obaveštenja koja želite. Štampa završena je isključena dok je ne uključite.",
+          "notify_kinds": "Izaberite obaveštenja koja želite. Štampa započeta i Štampa završena su isključene dok ih ne uključite.",
+          "pause_soon_min": "Koliko minuta pre pauze planirane u slajseru (Bambu Studio ili OrcaSlicer) stiže obaveštenje. Pauza se čita iz isečene datoteke koju integracija Bambu Lab preuzima sa štampača (za to su tamo potrebni IP adresa i pristupni kod štampača, kao i SD kartica ili USB memorija u štampaču) ili iz fascikle sa isečenim datotekama ispod. Uz ha-bambulab 3.0.3 ili noviji uključite i senzor štampača „Gcode filename“ u integraciji Bambu Lab. Vreme je približno.",
           "auto_assign": "Kada AMS prijavi filament koji jasno odgovara jednom kalemu na zalihi, taj kalem se sam stavlja u slot.",
           "count_failed": "Oduzmi deo filamenta odštampan pre zaustavljanja štampe, prema napretku štampe. Grami su procena; za tačnu vrednost izmerite kalem.",
           "check_before_print": "Kada štampa počne, a kalem ima manje filamenta nego što štampi treba, odmah dobijate obaveštenje.",
@@ -92,7 +95,8 @@
           "humidity_max": "Iznad ove vlažnosti dobijate obaveštenje.",
           "stock_check_days": "Jednom nedeljno podseća da izvagate kalemove koji nisu vagani toliko dana. 0 ga isključuje.",
           "camera_entity": "Mala slika sa ove kamere na kartici dok štampač štampa, osvežava se otprilike jednom u minutu. Dodirnite je za prikaz uživo. Ostavite prazno za isključivanje.",
-          "gcode_dir": "Kada se štampa pokrene sa štampača, a Home Assistant ne dobije grame, grami se čitaju iz isečene .gcode.3mf ili .gcode datoteke u ovoj fascikli. Naziv može biti skraćen; ako nijedan naziv ne odgovara, automatski se koristi jedina skorašnja datoteka (iz poslednja 24 sata) sa odgovarajućim vremenom štampe. U Bambu Studio-u je izvezite tamo (\"Export plate sliced file\" ili \"Export G-code\"). Fascikla mora biti navedena u allowlist_external_dirs. Ostavite prazno za isključivanje."
+          "gcode_dir": "Kada se štampa pokrene sa štampača, a Home Assistant ne dobije grame, grami se čitaju iz isečene .gcode.3mf ili .gcode datoteke u ovoj fascikli. Naziv može biti skraćen; ako nijedan naziv ne odgovara, automatski se koristi jedina skorašnja datoteka (iz poslednja 24 sata) sa odgovarajućim vremenom štampe. U Bambu Studio-u je izvezite tamo (\"Export plate sliced file\" ili \"Export G-code\"). Fascikla mora biti navedena u allowlist_external_dirs. Ostavite prazno za isključivanje.",
+          "shared_shelf": "Filteri i grupisanje police kalemova tada su isti na svakom ekranu, a četiri select entiteta omogućavaju da ih menjaju automatizacije, kontrolne table i glas. Filter podešen na telefonu menja i tablet na zidu. Isključeno: svaki uređaj čuva svoje."
         },
         "sections": {
           "notify_by_kind": {
@@ -101,7 +105,11 @@
             "data": {
               "low": "Filament je pri kraju",
               "not_enough": "Nedovoljno filamenta za štampu",
+              "print_started": "Štampa započeta",
               "print_done": "Štampa završena",
+              "pause_soon": "Uskoro planirana pauza",
+              "paused": "Štampa pauzirana",
+              "error": "Greška štampača ili neuspela štampa",
               "empty": "Kalem je prazan",
               "unassigned": "Potrošnja filamenta nije dodeljena",
               "slot": "Kalem u AMS-u (nepoznat ili automatski dodeljen)",
@@ -113,12 +121,39 @@
               "stock_check": "Vreme je za vaganje kalemova",
               "gcode": "Štampa bez grama"
             }
+          },
+          "notify_texts": {
+            "name": "Sopstveni tekstovi obaveštenja",
+            "description": "Ostavite polje prazno da zadržite standardni tekst. Vrednosti u vitičastim zagradama zamenjuju se pri slanju obaveštenja. Dugmad na telefonu ostaju ista.",
+            "data": {
+              "print_started_title": "Štampa započeta: naslov",
+              "print_started_text": "Štampa započeta: tekst",
+              "print_done_title": "Štampa završena: naslov",
+              "print_done_text": "Štampa završena: tekst",
+              "low_title": "Filament je pri kraju: naslov",
+              "low_text": "Filament je pri kraju: tekst",
+              "pause_soon_title": "Uskoro planirana pauza: naslov",
+              "pause_soon_text": "Uskoro planirana pauza: tekst",
+              "paused_title": "Štampa pauzirana: naslov",
+              "paused_text": "Štampa pauzirana: tekst",
+              "error_title": "Greška štampača: naslov",
+              "error_text": "Greška štampača: tekst"
+            },
+            "data_description": {
+              "print_started_text": "Vrednosti koje možete koristiti: {print_started_values}",
+              "print_done_text": "Vrednosti koje možete koristiti: {print_done_values}. Zaustavljena štampa zadržava standardni tekst.",
+              "low_text": "Vrednosti koje možete koristiti: {low_values}",
+              "pause_soon_text": "Vrednosti koje možete koristiti: {pause_soon_values}",
+              "paused_text": "Vrednosti koje možete koristiti: {paused_values}",
+              "error_text": "Vrednosti koje možete koristiti: {error_values}"
+            }
           }
         }
       }
     },
     "error": {
-      "gcode_dir_invalid": "Fascikla ne postoji ili je Home Assistant ne sme da čita. Dodajte je u allowlist_external_dirs."
+      "gcode_dir_invalid": "Fascikla ne postoji ili je Home Assistant ne sme da čita. Dodajte je u allowlist_external_dirs.",
+      "text_value_unknown": "Tekst obaveštenja sadrži nepoznatu vrednost: {bad}. Koristite samo vrednosti navedene ispod polja."
     }
   },
   "selector": {
@@ -147,7 +182,11 @@
       "options": {
         "low": "Filament je pri kraju",
         "not_enough": "Nedovoljno filamenta za štampu",
+        "print_started": "Štampa započeta",
         "print_done": "Štampa završena",
+        "pause_soon": "Uskoro planirana pauza",
+        "paused": "Štampa pauzirana",
+        "error": "Greška štampača ili neuspela štampa",
         "empty": "Kalem je prazan",
         "unassigned": "Potrošnja filamenta nije dodeljena",
         "slot": "Kalem u AMS-u (nepoznat ili automatski dodeljen)",
@@ -222,6 +261,47 @@
       },
       "spool_ext": {
         "name": "Kalem na spoljnom držaču{n}"
+      },
+      "shelf_material": {
+        "name": "Filter police: materijal",
+        "state": {
+          "all": "Sve"
+        }
+      },
+      "shelf_brand": {
+        "name": "Filter police: marka",
+        "state": {
+          "all": "Sve"
+        }
+      },
+      "shelf_color": {
+        "name": "Filter police: boja",
+        "state": {
+          "all": "Sve",
+          "white": "Bela",
+          "grey": "Siva",
+          "black": "Crna",
+          "beige": "Bež",
+          "brown": "Braon",
+          "red": "Crvena",
+          "orange": "Narandžasta",
+          "yellow": "Žuta",
+          "green": "Zelena",
+          "turquoise": "Tirkizna",
+          "blue": "Plava",
+          "purple": "Ljubičasta",
+          "pink": "Roze"
+        }
+      },
+      "shelf_group": {
+        "name": "Grupisanje police",
+        "state": {
+          "mat": "Materijal",
+          "brand": "Marka",
+          "type": "Marka + vrsta",
+          "color": "Boja",
+          "rating": "Ocena"
+        }
       }
     },
     "binary_sensor": {
@@ -300,6 +380,18 @@
     "task_name": {
       "message": "Prilagođeni zadatak održavanja mora imati naziv."
     },
+    "plate_not_found": {
+      "message": "Radna ploča nije pronađena."
+    },
+    "plate_name": {
+      "message": "Radna ploča mora imati naziv."
+    },
+    "ams_not_found": {
+      "message": "AMS nije pronađen."
+    },
+    "bad_sensor": {
+      "message": "Izaberite entitet senzora."
+    },
     "project_not_found": {
       "message": "Projekat nije pronađen."
     },
@@ -311,6 +403,18 @@
     },
     "gcode_file_invalid": {
       "message": "Datoteka nije isečeni .gcode.3mf ili .gcode u podešenoj fascikli ili ne sadrži grame filamenta."
+    },
+    "shop_item_name": {
+      "message": "Stavka liste za kupovinu mora imati naziv od 1 do 120 znakova."
+    },
+    "shop_item_not_found": {
+      "message": "Stavka liste za kupovinu nije pronađena."
+    },
+    "shop_full": {
+      "message": "Lista za kupovinu može imati najviše {max} stavki."
+    },
+    "shop_line_not_low": {
+      "message": "Sakriti se može samo boja koja je pri kraju."
     }
   },
   "services": {
@@ -784,6 +888,98 @@
         }
       }
     },
+    "save_shopping_item": {
+      "name": "Sačuvaj stavku liste za kupovinu",
+      "description": "Dodaje stavku na listu za kupovinu ili je menja.",
+      "fields": {
+        "id": {
+          "name": "Stavka",
+          "description": "ID postojeće stavke koju želite da promenite. Ostavite prazno da dodate novu."
+        },
+        "name": {
+          "name": "Naziv",
+          "description": "Šta kupiti. Obavezno za novu stavku."
+        },
+        "qty": {
+          "name": "Količina",
+          "description": "Koliko komada kupiti."
+        },
+        "like": {
+          "name": "Isto kao kalem",
+          "description": "ID ili kod kalema na zalihi koji želite ponovo da kupite. Prazno uklanja vezu."
+        },
+        "ordered": {
+          "name": "Naručeno",
+          "description": "Uključeno: označava stavku kao naručenu danas. Isključeno uklanja oznaku."
+        }
+      }
+    },
+    "remove_shopping_item": {
+      "name": "Ukloni stavku sa liste za kupovinu",
+      "description": "Uklanja stavku sa liste za kupovinu.",
+      "fields": {
+        "id": {
+          "name": "Stavka",
+          "description": "ID stavke."
+        }
+      }
+    },
+    "set_shopping_line": {
+      "name": "Podesi boju na listi za kupovinu",
+      "description": "Podešava koliko komada boje pri kraju treba kupiti ili je sakriva sa liste za kupovinu. Oboje se zaboravlja čim boje opet ima dovoljno.",
+      "fields": {
+        "key": {
+          "name": "Boja",
+          "description": "Ključ grupe boja sa liste onih pri kraju (materijal|boja|površina)."
+        },
+        "qty": {
+          "name": "Količina",
+          "description": "Koliko komada kupiti."
+        },
+        "hidden": {
+          "name": "Sakriveno",
+          "description": "Uključeno sakriva boju sa liste, isključeno je vraća."
+        }
+      }
+    },
+    "rate_filament": {
+      "name": "Oceni filament",
+      "description": "Vaša lična ocena filamenta. Vezana je za marku, vrstu i boju, pa je dele svi njegovi kalemovi.",
+      "fields": {
+        "spool": {
+          "name": "Kalem",
+          "description": "Id ili kod bilo kog kalema tog filamenta."
+        },
+        "stars": {
+          "name": "Ukupna ocena",
+          "description": "1 do 5 zvezdica. 0 ih uklanja."
+        },
+        "color": {
+          "name": "Ujednačenost boje",
+          "description": "1 do 5 zvezdica. 0 ih uklanja."
+        },
+        "surface": {
+          "name": "Kvalitet površine",
+          "description": "1 do 5 zvezdica. 0 ih uklanja."
+        },
+        "bed": {
+          "name": "Prijanjanje za podlogu",
+          "description": "1 do 5 zvezdica. 0 ih uklanja."
+        },
+        "strings": {
+          "name": "Bez niti",
+          "description": "1 do 5 zvezdica, 5 znači da uopšte nema niti. 0 ih uklanja."
+        },
+        "again": {
+          "name": "Kupiti ponovo",
+          "description": "Uključeno: kupili biste ga ponovo. Isključeno: ne biste."
+        },
+        "note": {
+          "name": "Beleška",
+          "description": "Vaša beleška, do 500 znakova."
+        }
+      }
+    },
     "backup": {
       "name": "Rezervna kopija",
       "description": "Vraća celu zalihu kao rezervnu kopiju (kalemovi, marke, materijali, šabloni, slotovi, štampe, mesečna statistika) ili je čuva u datoteku.",
@@ -822,7 +1018,7 @@
         },
         "name": {
           "name": "Naziv",
-          "description": "Naziv prilagođenog zadatka."
+          "description": "Naziv prilagođenog zadatka ili radne ploče."
         },
         "every_h": {
           "name": "Na svakih (sati)",
@@ -855,6 +1051,42 @@
         "task": {
           "name": "Zadatak",
           "description": "Id zadatka."
+        }
+      }
+    },
+    "set_plate": {
+      "name": "Postavi radnu ploču",
+      "description": "Bira ploču koja je sada u štampaču. Sati štampe se dodaju samo ovoj ploči.",
+      "fields": {
+        "printer": {
+          "name": "Štampač",
+          "description": "Naziv štampača ili id unosa. Ostavite prazno za prvi štampač."
+        },
+        "plate": {
+          "name": "Ploča",
+          "description": "Id ploče, isti kao kod njenog zadatka održavanja."
+        }
+      }
+    },
+    "set_ams_humidity": {
+      "name": "Postavi vlažnost AMS-a",
+      "description": "Postavlja senzor vlažnosti i granicu jednog AMS-a. Ostavite oba polja prazna da biste se vratili na zajednička podešavanja.",
+      "fields": {
+        "printer": {
+          "name": "Štampač",
+          "description": "Naziv štampača ili id unosa. Ostavite prazno za prvi štampač."
+        },
+        "ams": {
+          "name": "AMS",
+          "description": "Broj AMS-a, na primer 1, 2 ili ht1."
+        },
+        "sensor": {
+          "name": "Senzor",
+          "description": "Senzor vlažnosti ovog AMS-a. Ostavite prazno za senzor samog AMS-a."
+        },
+        "max": {
+          "name": "Najveća vlažnost (%)",
+          "description": "Iznad ove vlažnosti dobijate obaveštenje."
         }
       }
     },

@@ -1,5 +1,9 @@
 """Unit tests of the pure logic."""
 
+import json
+from pathlib import Path
+import shutil
+import subprocess
 import unicodedata
 import zipfile
 
@@ -192,7 +196,7 @@ def test_every_language_is_complete() -> None:
             assert f"\n  {key}: {{title:" in card, (name, key)
 
 
-@pytest.mark.parametrize("name", ["card.js", "card-classic.js"])
+@pytest.mark.parametrize("name", ["card.js", "card-classic.js", "charts.js", "shopping.js", "now.js"])
 def test_card_texts_have_the_same_keys(name) -> None:
     """Every language of a card's text table has the keys of English (the table is read by node)."""
     import json
@@ -472,6 +476,7 @@ def test_colour_codes_in_new_languages() -> None:
 def test_notice_kinds_duration_and_power() -> None:
     assert logic.notice_kind("low_a-bla-bl") == "low" and logic.notice_kind("slot_2-1") == "slot"
     assert logic.notice_kind("not_enough") == "not_enough" and logic.notice_kind("print_done") == "print_done"
+    assert logic.notice_kind("print_started_abc123") == "print_started"
     assert logic.notice_kind("tag_x") is None and logic.notice_kind("lowx") is None
     assert logic.duration_text(3900) == "1:05 h" and logic.duration_text(1500) == "25 min"
     assert logic.integrate_power(1.0, 1000, 0, 3600 / 4) == 1.25
@@ -1041,3 +1046,192 @@ def test_telegram_escape():
     assert logic.telegram_escape('<a & "b"> _', "html") == '&lt;a &amp; "b"&gt; _'
     for mode in ("plain_text", "", "other"):
         assert logic.telegram_escape("vase_v2 <&>", mode) == "vase_v2 <&>"
+
+
+def test_clean_shop() -> None:
+    assert logic.clean_shop(None, []) == {"items": [], "qty": {}, "hidden": []}
+    shop = logic.clean_shop(
+        {
+            "items": [
+                {"id": "a", "name": "  Glue  ", "qty": 500, "like": "s1", "ordered": "2026-01-02"},
+                {"id": "a", "name": "twice"},
+                {"id": "b", "name": "x" * 200, "qty": float("inf"), "like": "gone", "ordered": "soon"},
+                {"id": "c", "name": "  "},
+                {"name": "no id"},
+                "junk",
+            ],
+            "qty": {"k": 3, "one": 1, "bad": None, "big": 1000},
+            "hidden": ["k", "k", 5],
+        },
+        ["s1"],
+    )
+    assert shop["items"] == [
+        {"id": "a", "name": "Glue", "qty": 99, "like": "s1", "ordered": "2026-01-02"},
+        {"id": "b", "name": "x" * 120, "qty": 1, "like": None, "ordered": None},
+    ]
+    assert shop["qty"] == {"k": 3, "big": 99} and shop["hidden"] == ["k"]
+    many = logic.clean_shop({"items": [{"id": str(i), "name": str(i)} for i in range(300)]}, [])
+    assert len(many["items"]) == logic.SHOP_MAX_ITEMS
+    # duplicates are joined before the limit, so they push nothing out
+    stored = [{"id": f"d{i}", "name": "dup"} for i in range(250)] + [{"id": "last", "name": "other"}]
+    joined = logic.clean_shop({"items": stored}, [])["items"]
+    assert [(i["id"], i["qty"]) for i in joined] == [("d0", 99), ("d99", 99), ("d198", 52), ("last", 1)]
+
+
+def test_merge_shop_items() -> None:
+    def item(ident, name, qty=1, like=None, ordered=None):
+        return {"id": ident, "name": name, "qty": qty, "like": like, "ordered": ordered}
+
+    items = [
+        item("a", "Lepidlo  Čierne"),
+        item("b", "glue", like="s1"),
+        item("c", " lepidlo\tC\u030cIERNE ", 2),  # decomposed Č
+        item("d", "Lepidlo Čierne", ordered="2026-01-02"),
+        item("e", "Lepidlo Čierne", ordered="2026-01-03"),
+        item("f", "glue"),
+        item("g", "Glue", 4, like="s1"),
+    ]
+    before = [dict(i) for i in items]
+    out = logic.merge_shop_items(items)
+    assert [(i["id"], i["name"], i["qty"]) for i in out] == [
+        ("a", "Lepidlo  Čierne", 3), ("b", "glue", 5), ("d", "Lepidlo Čierne", 1), ("e", "Lepidlo Čierne", 1), ("f", "glue", 1),
+    ]
+    assert items == before
+    out = logic.merge_shop_items([item("a", "x", 98), item("b", "x", 2), item("c", "x", 1)])
+    assert [(i["id"], i["qty"]) for i in out] == [("a", 99), ("b", 2)]
+
+
+def test_filament_type() -> None:
+    for spool, name in [
+        ({"material": "PLA"}, "PLA"),
+        ({"material": "PLA", "product": " PLA Basic ", "finish": "matte"}, "PLA Basic"),
+        ({"material": "PLA", "finish": "matte"}, "PLA Matte"),
+        ({"material": "PLA matte", "finish": "matte"}, "PLA Matte"),
+        ({"material": "PLA  Silk", "finish": "matte"}, "PLA Silk"),
+        ({"material": "PETG", "finish": "dual"}, "PETG Dual Color"),
+        ({"material": "Wood", "finish": "wood"}, "Wood Wood"),  # the first word is the material
+        ({"material": "PLA", "finish": "glossy"}, "PLA"),
+        ({}, ""),
+    ]:
+        assert logic.filament_type(spool) == name, spool
+
+
+def test_rating_key() -> None:
+    key = logic.rating_key
+    spool = {"brand": "  Prusa |  Polymers ", "material": "PLA", "color_name": " Galaxy  Čierna", "color": "#000000"}
+    assert key(spool) == "PRUSA POLYMERS|PLA|GALAXY CIERNA"
+    assert key(spool) == key({**spool, "brand": "prusa polymers", "color_name": "galaxy cierna", "color": "#111111", "code": "X"})
+    assert key({"material": "PLA", "finish": "matte", "color": "#ff0000"}) == "|PLA MATTE|#FF0000"
+    assert key({"material": "PLA", "color": "#FF0000", "colors": "#00FF00,#0000FF"}) == "|PLA|#FF0000 #00FF00,#0000FF"
+    assert key({"material": "PLA", "color": "#FF0000"}) != key({"material": "PLA", "color": "#FF0001"})
+    assert key({}) == "||"
+
+
+def test_clean_rating() -> None:
+    full = {"stars": 1, "color": 2, "surface": 3, "bed": 4, "strings": 5, "again": False, "note": "a", "updated": "2026-02-03"}
+    assert logic.clean_rating(full) == full
+    assert logic.clean_rating({"stars": True, "color": 0, "surface": 6, "bed": "3", "strings": 2.5, "again": 1, "note": "  ", "updated": "2026-02-03"}) == {}
+    assert logic.clean_rating({"stars": 4.0, "note": " " + "x" * 499 + " yz", "updated": "yesterday", "extra": 1}) == {"stars": 4, "note": "x" * 499}
+    assert logic.clean_rating({"again": True, "updated": 5}) == {"again": True}
+    for bad in (None, [], "x", 3):
+        assert logic.clean_rating(bad) == {}
+        assert logic.clean_ratings(bad) == {}
+    assert logic.clean_ratings({"a": full, "b": {}, "c": 1, "": full, 2: full}) == {"a": full}
+
+
+def test_maint_status_plate_uses_its_own_hours():
+    tasks = {
+        "plate": {"id": "plate", "kind": "plate", "every_h": 25, "last_h": 2, "print_s": 36000.0},
+        "p2": {"id": "p2", "kind": "plate", "every_h": 25, "last_h": 0, "print_s": 100.0 * 3600},
+        "lube": {"id": "lube", "kind": "lube", "every_h": 200, "last_h": 10},
+    }
+    rows = {r["id"]: r for r in logic.maint_status(tasks, 30.0)}
+    assert rows["plate"]["hours"] == 10.0 and rows["plate"]["used_h"] == 8 and not rows["plate"]["due"]
+    assert rows["p2"]["hours"] == 100.0 and rows["p2"]["due"]
+    assert rows["lube"]["used_h"] == 20 and "hours" not in rows["lube"]
+
+
+def test_notice_kind_humidity_of_a_unit():
+    assert logic.notice_kind("humidity_1") == "humidity" and logic.notice_kind("humidity_ht1") == "humidity"
+    assert logic.notice_kind("humidity") == "humidity"
+
+
+def test_mat_base_as_the_card():
+    assert [logic.mat_base(m) for m in ("PLA Matte", "PETG-CF", "PLA+", "pa6-cf", "", None)] == ["PLA", "PETG", "PLA", "PA6", "", ""]
+
+
+_SHELF_SPOOLS = [
+    {"material": "PETG-CF", "brand": " Sunlu ", "color": "#FF0000"},
+    {"material": "PLA Matte", "brand": "eSUN", "color": "#000000"},
+    {"material": "Zeta", "brand": "", "color": ""},
+    {"material": "Alpha", "color": "#FFFFFF"},
+    {"material": "ABS", "brand": "Devil Design", "color": "#0000FF", "empty": True},
+    {"material": "TPU", "brand": "Gone", "color": "#00FF00", "archived": True},
+]
+
+
+def test_shelf_choices():
+    # material and colour: active spools; brand: every spool not archived; material in the order of MATERIALS
+    assert logic.shelf_choices(_SHELF_SPOOLS) == {
+        "mat": ["PLA", "PETG", "ALPHA", "ZETA"],
+        "brand": ["Devil Design", "eSUN", "Sunlu"],
+        "cg": ["white", "grey", "black", "red"],
+    }
+    assert logic.shelf_choices([]) == {"mat": [], "brand": [], "cg": []}
+
+
+def test_clean_shelf_view():
+    empty = {"mat": "", "brand": "", "cg": "", "by": "mat"}
+    assert logic.empty_shelf_view() == empty
+    view = {"mat": "PETG", "brand": "Sunlu", "cg": "red", "by": "type"}
+    assert logic.clean_shelf_view(view, _SHELF_SPOOLS) == view
+    gone = {"mat": "ABS", "brand": "Gone", "cg": "blue", "by": "weight"}
+    assert logic.clean_shelf_view(gone, _SHELF_SPOOLS) == empty
+    for junk in (None, 5, "x", [], {"mat": 1, "brand": ["Sunlu"], "cg": None, "by": {}, "more": 1}):
+        assert logic.clean_shelf_view(junk, _SHELF_SPOOLS) == empty
+
+
+def test_color_group_matches_the_card():
+    """The select entity and the card must put a spool into the same colour group."""
+    node = shutil.which("node")
+    if not node:
+        pytest.skip("node not installed")
+    card = (Path(__file__).parent.parent / "custom_components/bambu_filament_organiser/frontend/card.js").read_text(encoding="utf-8")
+
+    def cut(start, end):
+        a = card.index(start)
+        return card[a : card.index(end, a) + len(end)]
+
+    script = "\n".join(
+        [
+            cut("const hex = ", "\n"),
+            cut("const CG = ", "\n"),
+            cut("function colorGroup(", "\n}\n"),
+            'const list = JSON.parse(require("fs").readFileSync(0, "utf8"));',
+            "console.log(JSON.stringify([CG, list.map(colorGroup)]));",
+        ]
+    )
+    levels = (0, 16, 40, 62, 90, 115, 140, 165, 190, 215, 240, 255)
+    colors = [f"#{r:02X}{g:02X}{b:02X}" for r in levels for g in levels for b in levels]
+    colors += ["", None, "red", "FF0000", "#FF0000AA", "#ff8800", "#12345"]
+    out = subprocess.run([node, "-e", script], input=json.dumps(colors), capture_output=True, text=True, check=True)
+    groups, expected = json.loads(out.stdout)
+    assert list(logic.COLOR_GROUPS) == groups
+    wrong = [(c, want, logic.color_group(c)) for c, want in zip(colors, expected) if logic.color_group(c) != want]
+    assert not wrong, wrong[:10]
+    assert set(expected) == set(groups)
+
+
+def test_notify_kinds_of_old_options() -> None:
+    assert "paused" in logic.notify_kinds({}) and "print_done" not in logic.notify_kinds({})
+    assert logic.notify_kinds({"notify_kinds": ["low"]}) == ["low", "pause_soon", "paused", "error"]
+    assert logic.notify_kinds({"notify_kinds": ["low"], "notify_v": 2}) == ["low"]
+    assert logic.notice_kind("paused_abc") == "paused" and logic.notice_kind("error_abc") == "error"
+
+
+def test_own_notification_texts() -> None:
+    values = {"job": "a {grams} print", "grams": "5"}
+    assert logic.fill_text("{Job}: {grams} g {foo} {{ job }} {} {0.x}", values) == "a {grams} print: 5 g {foo} {{ job }} {} {0.x}"
+    assert logic.fill_text("{{job}}", {"job": "x"}) == "{x}"
+    assert logic.unknown_values("{job} {GRAMS}", ("job", "grams")) == []
+    assert logic.unknown_values("{{ job }} {foo} {}", ("job",)) == ["{ job }", "{foo}", "{}"]

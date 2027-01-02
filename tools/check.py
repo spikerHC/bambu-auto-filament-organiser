@@ -2,7 +2,7 @@
 
 Run from the repository root:  python tools/check.py
 It checks Python and JavaScript syntax, the translation files, the notification texts
-and the text tables of both card looks in every language. The full tests (pytest) need
+and the text tables of both card looks and the panel's own tabs in every language. The full tests (pytest) need
 pytest-homeassistant-custom-component; GitHub runs them on every push.
 """
 from __future__ import annotations
@@ -50,8 +50,8 @@ for p in sorted([*COMP.glob("*.py"), *(ROOT / "tests").glob("*.py"), *(ROOT / "t
 
 # manifest
 manifest = json.loads((COMP / "manifest.json").read_text(encoding="utf-8"))
-if not re.fullmatch(r"\d+\.\d+\.\d+", manifest.get("version", "")):
-    errors.append("manifest.json: version must look like 1.2.3")
+if not re.fullmatch(r"\d+\.\d+\.\d+(b\d+)?", manifest.get("version", "")):
+    errors.append("manifest.json: version must look like 1.2.3 (or 1.2.3b1 for a trial version)")
 
 # translations: every file has the keys and placeholders of en.json
 folder = COMP / "translations"
@@ -74,38 +74,41 @@ msgs = next(ast.literal_eval(n.value) for n in tree.body if isinstance(n, ast.An
 for lang, table in msgs.items():
     same(f"messages.py {lang}", msgs["en"], table)
 
-# the frontend: syntax, and the text tables of both looks in every language
+# the frontend: syntax, and the text tables in every language
 card = COMP / "frontend" / "card.js"
 classic = COMP / "frontend" / "card-classic.js"
 node = shutil.which("node")
 if node:
-    for js in (card, classic, COMP / "frontend" / "panel.js"):
+    views = [COMP / "frontend" / name for name in ("charts.js", "shopping.js", "now.js")]  # views of the panel, own text tables
+    for js in (card, classic, *views, COMP / "frontend" / "panel.js"):
         r = subprocess.run([node, "--check", str(js)], capture_output=True, text=True)
         if r.returncode:
             errors.append(f"{js.name}: {r.stderr.strip()[:300]}")
     script = r"""
 const s = require("fs").readFileSync(process.argv[1], "utf8");
-const a = s.indexOf("const L = {"), b = s.indexOf("\n};\n", a);
-const L = eval("(" + s.slice(a + 10, b + 2) + ")");
+const head = `const ${process.argv[2]} = {`, a = s.indexOf(head), b = s.indexOf("\n};\n", a);
+const L = eval("(" + s.slice(a + head.length - 1, b + 2) + ")");
 const flat = (o, p = "") => Object.entries(o).flatMap(([k, v]) => typeof v === "object" ? flat(v, p + k + ".") : [[p + k, v]]);
 console.log(JSON.stringify(Object.fromEntries(Object.entries(L).map(([l, t]) => [l, Object.fromEntries(flat(t))]))));
 """
-    for js in (card, classic):
-        r = subprocess.run([node, "-e", script, str(js)], capture_output=True, text=True)
+    # (RATE_L: the texts of the filament ratings, in card.js only)
+    for js, var in ((card, "L"), (card, "RATE_L"), *((j, "L") for j in (classic, *views))):
+        name = js.name if var == "L" else f"{js.name} {var}"
+        r = subprocess.run([node, "-e", script, str(js), var], capture_output=True, text=True)
         if r.returncode:
-            errors.append(f"{js.name} text table: {r.stderr.strip()[:300]}")
+            errors.append(f"{name} text table: {r.stderr.strip()[:300]}")
             continue
         tables = json.loads(r.stdout)
         for lang, table in tables.items():
-            same(f"{js.name} {lang}", tables["en"], table)
+            same(f"{name} {lang}", tables["en"], table)
         # every language of the translation files has a card table (zh-Hans -> zh, nn -> nb)
         for lang in langs:
             key = {"zh-Hans": "zh", "nn": "nb"}.get(lang, lang)
             if key not in tables:
-                errors.append(f"{js.name}: no text table for {lang}")
+                errors.append(f"{name}: no text table for {lang}")
         for lang in tables:
             if lang not in {"zh", *langs}:
-                errors.append(f"{js.name}: {lang} has no translations/{lang}.json")
+                errors.append(f"{name}: {lang} has no translations/{lang}.json")
 else:
     print("node not found: the card files are not checked")
 

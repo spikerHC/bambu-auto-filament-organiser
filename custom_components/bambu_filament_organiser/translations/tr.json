@@ -57,6 +57,7 @@
           "notify_targets": "Mobil bildirimler",
           "persistent_notification": "Home Assistant bildirimleri",
           "notify_kinds": "Gönderilecek bildirimler",
+          "pause_soon_min": "Planlanan duraklatmayı önceden bildir (dakika)",
           "auto_assign": "Makaraları otomatik ata",
           "count_failed": "Başarısız ve iptal edilen baskıları say",
           "check_before_print": "Baskıdan önce filamenti kontrol et",
@@ -71,13 +72,15 @@
           "humidity_max": "En yüksek nem (%)",
           "stock_check_days": "Stok kontrolü hatırlatması (gün)",
           "camera_entity": "Yazıcıdaki kamera (isteğe bağlı)",
-          "gcode_dir": "Dilimlenmiş dosyaların klasörü (.gcode.3mf veya .gcode, isteğe bağlı)"
+          "gcode_dir": "Dilimlenmiş dosyaların klasörü (.gcode.3mf veya .gcode, isteğe bağlı)",
+          "shared_shelf": "Raf filtrelerini cihazlar arasında paylaş"
         },
         "data_description": {
           "low_threshold": "Bir rengin (aynı malzeme, renk ve yüzeydeki tüm makaralar) uyarı aldığınız toplam gram miktarı.",
-          "notify_targets": "Bildirimlerin gideceği yer: telefonunuzdaki Home Assistant uygulaması, ör. mobile_app_iphone, veya Telegram sohbeti gibi bir bildirim varlığı. Bildirim varlıkları düğmesiz düz metin alır.",
+          "notify_targets": "Bildirimlerin gideceği yer: telefonunuzdaki Home Assistant uygulaması, ör. mobile_app_iphone, veya Telegram sohbeti gibi bir bildirim varlığı. Bildirim varlıkları düğme almaz. Uygulama ve Telegram sohbeti, bir baskı başladığında veya bittiğinde modelin resmini de alır.",
           "persistent_notification": "Uyarıları Home Assistant bildirim listesinde göster.",
-          "notify_kinds": "İstediğiniz bildirimleri seçin. Baskı bitti siz açana kadar kapalıdır.",
+          "notify_kinds": "İstediğiniz bildirimleri seçin. Baskı başladı ve Baskı bitti siz açana kadar kapalıdır.",
+          "pause_soon_min": "Dilimleyicide (Bambu Studio veya OrcaSlicer) planlanan duraklatmadan kaç dakika önce bildirim geleceği. Duraklatma, Bambu Lab entegrasyonunun yazıcıdan indirdiği dilimlenmiş dosyadan (bunun için orada yazıcının IP adresi ve erişim kodu, yazıcıda da bir SD kart veya USB bellek gerekir) ya da aşağıdaki dilimlenmiş dosyalar klasöründen okunur. ha-bambulab 3.0.3 veya daha yeni bir sürümde, Bambu Lab entegrasyonunda yazıcının “G-code dosya adı” sensörünü de etkinleştirin. Zaman yaklaşıktır.",
           "auto_assign": "AMS, stoktaki bir makarayla açıkça eşleşen bir filament bildirdiğinde o makarayı kendiliğinden yuvaya koy.",
           "count_failed": "Baskı durmadan önce basılan filament kısmını baskı ilerlemesine göre düş. Gramlar tahminidir; kesin değer için makarayı tartın.",
           "check_before_print": "Bir baskı başladığında bir makarada baskının gerektirdiğinden az filament varsa hemen bildirim alırsınız.",
@@ -92,7 +95,8 @@
           "humidity_max": "Bu nemin üzerinde bildirim alırsınız.",
           "stock_check_days": "Bu kadar gündür tartılmamış makaralar için haftada bir hatırlatır. 0 kapatır.",
           "camera_entity": "Yazıcı baskı yaparken bu kameradan küçük bir görüntü kartta gösterilir ve yaklaşık dakikada bir yenilenir. Canlı görüntü için üzerine dokunun. Kapatmak için boş bırakın.",
-          "gcode_dir": "Baskı yazıcıdan başlatıldığında ve Home Assistant gramları alamadığında, gramlar bu klasördeki dilimlenmiş .gcode.3mf veya .gcode dosyasından okunur. Ad kısaltılmış olabilir; hiçbir ad eşleşmezse, baskı süresi uyan tek yeni dosya (son 24 saat) otomatik olarak kullanılır. Bambu Studio'da dosyayı oraya dışa aktarın (\"Export plate sliced file\" veya \"Export G-code\"). Klasör allowlist_external_dirs içinde listelenmiş olmalıdır. Kapatmak için boş bırakın."
+          "gcode_dir": "Baskı yazıcıdan başlatıldığında ve Home Assistant gramları alamadığında, gramlar bu klasördeki dilimlenmiş .gcode.3mf veya .gcode dosyasından okunur. Ad kısaltılmış olabilir; hiçbir ad eşleşmezse, baskı süresi uyan tek yeni dosya (son 24 saat) otomatik olarak kullanılır. Bambu Studio'da dosyayı oraya dışa aktarın (\"Export plate sliced file\" veya \"Export G-code\"). Klasör allowlist_external_dirs içinde listelenmiş olmalıdır. Kapatmak için boş bırakın.",
+          "shared_shelf": "Makara rafının filtreleri ve gruplaması her ekranda aynı olur; dört select varlığı da bunları otomasyonlardan, panolardan ve sesle değiştirmeyi sağlar. Telefonda ayarlanan bir filtre duvardaki tableti de değiştirir. Kapalı: her cihaz kendi ayarını korur."
         },
         "sections": {
           "notify_by_kind": {
@@ -101,7 +105,11 @@
             "data": {
               "low": "Filament azalıyor",
               "not_enough": "Baskı için yeterli filament yok",
+              "print_started": "Baskı başladı",
               "print_done": "Baskı bitti",
+              "pause_soon": "Planlanan duraklatma yaklaşıyor",
+              "paused": "Baskı duraklatıldı",
+              "error": "Yazıcı hatası veya başarısız baskı",
               "empty": "Makara boş",
               "unassigned": "Atanmamış filament kullanımı",
               "slot": "AMS'deki makara (bilinmeyen veya otomatik atanan)",
@@ -113,12 +121,39 @@
               "stock_check": "Makaraları tartma zamanı",
               "gcode": "Gramsız baskı"
             }
+          },
+          "notify_texts": {
+            "name": "Kendi bildirim metinleriniz",
+            "description": "Standart metni korumak için alanı boş bırakın. Süslü parantez içindeki değerler bildirim gönderilirken değiştirilir. Telefondaki düğmeler aynı kalır.",
+            "data": {
+              "print_started_title": "Baskı başladı: başlık",
+              "print_started_text": "Baskı başladı: metin",
+              "print_done_title": "Baskı bitti: başlık",
+              "print_done_text": "Baskı bitti: metin",
+              "low_title": "Filament azalıyor: başlık",
+              "low_text": "Filament azalıyor: metin",
+              "pause_soon_title": "Planlanan duraklatma yaklaşıyor: başlık",
+              "pause_soon_text": "Planlanan duraklatma yaklaşıyor: metin",
+              "paused_title": "Baskı duraklatıldı: başlık",
+              "paused_text": "Baskı duraklatıldı: metin",
+              "error_title": "Yazıcı hatası: başlık",
+              "error_text": "Yazıcı hatası: metin"
+            },
+            "data_description": {
+              "print_started_text": "Kullanabileceğiniz değerler: {print_started_values}",
+              "print_done_text": "Kullanabileceğiniz değerler: {print_done_values}. Durdurulan bir baskıda standart metin kullanılır.",
+              "low_text": "Kullanabileceğiniz değerler: {low_values}",
+              "pause_soon_text": "Kullanabileceğiniz değerler: {pause_soon_values}",
+              "paused_text": "Kullanabileceğiniz değerler: {paused_values}",
+              "error_text": "Kullanabileceğiniz değerler: {error_values}"
+            }
           }
         }
       }
     },
     "error": {
-      "gcode_dir_invalid": "Klasör yok veya Home Assistant onu okuyamıyor. allowlist_external_dirs içine ekleyin."
+      "gcode_dir_invalid": "Klasör yok veya Home Assistant onu okuyamıyor. allowlist_external_dirs içine ekleyin.",
+      "text_value_unknown": "Bir bildirim metni bilinmeyen bir değer içeriyor: {bad}. Yalnızca alanın altında listelenen değerleri kullanın."
     }
   },
   "selector": {
@@ -147,7 +182,11 @@
       "options": {
         "low": "Filament azalıyor",
         "not_enough": "Baskı için yeterli filament yok",
+        "print_started": "Baskı başladı",
         "print_done": "Baskı bitti",
+        "pause_soon": "Planlanan duraklatma yaklaşıyor",
+        "paused": "Baskı duraklatıldı",
+        "error": "Yazıcı hatası veya başarısız baskı",
         "empty": "Makara boş",
         "unassigned": "Atanmamış filament kullanımı",
         "slot": "AMS'deki makara (bilinmeyen veya otomatik atanan)",
@@ -222,6 +261,47 @@
       },
       "spool_ext": {
         "name": "Harici tutucudaki makara{n}"
+      },
+      "shelf_material": {
+        "name": "Raf filtresi: malzeme",
+        "state": {
+          "all": "Tümü"
+        }
+      },
+      "shelf_brand": {
+        "name": "Raf filtresi: marka",
+        "state": {
+          "all": "Tümü"
+        }
+      },
+      "shelf_color": {
+        "name": "Raf filtresi: renk",
+        "state": {
+          "all": "Tümü",
+          "white": "Beyaz",
+          "grey": "Gri",
+          "black": "Siyah",
+          "beige": "Bej",
+          "brown": "Kahverengi",
+          "red": "Kırmızı",
+          "orange": "Turuncu",
+          "yellow": "Sarı",
+          "green": "Yeşil",
+          "turquoise": "Turkuaz",
+          "blue": "Mavi",
+          "purple": "Mor",
+          "pink": "Pembe"
+        }
+      },
+      "shelf_group": {
+        "name": "Raf gruplaması",
+        "state": {
+          "mat": "Malzeme",
+          "brand": "Marka",
+          "type": "Marka + tür",
+          "color": "Renk",
+          "rating": "Değerlendirme"
+        }
       }
     },
     "binary_sensor": {
@@ -300,6 +380,18 @@
     "task_name": {
       "message": "Özel bir bakım görevinin adı olmalıdır."
     },
+    "plate_not_found": {
+      "message": "Baskı plakası bulunamadı."
+    },
+    "plate_name": {
+      "message": "Baskı plakasının bir adı olmalıdır."
+    },
+    "ams_not_found": {
+      "message": "AMS bulunamadı."
+    },
+    "bad_sensor": {
+      "message": "Bir sensör varlığı seçin."
+    },
     "project_not_found": {
       "message": "Proje bulunamadı."
     },
@@ -311,6 +403,18 @@
     },
     "gcode_file_invalid": {
       "message": "Dosya, ayarlanan klasördeki dilimlenmiş bir .gcode.3mf veya .gcode değil veya filament gramı içermiyor."
+    },
+    "shop_item_name": {
+      "message": "Alışveriş listesi öğesinin 1 ila 120 karakterlik bir adı olmalıdır."
+    },
+    "shop_item_not_found": {
+      "message": "Alışveriş listesi öğesi bulunamadı."
+    },
+    "shop_full": {
+      "message": "Alışveriş listesi en fazla {max} öğe alır."
+    },
+    "shop_line_not_low": {
+      "message": "Yalnızca azalan bir renk gizlenebilir."
     }
   },
   "services": {
@@ -784,6 +888,98 @@
         }
       }
     },
+    "save_shopping_item": {
+      "name": "Alışveriş öğesini kaydet",
+      "description": "Alışveriş listesine bir öğe ekler veya bir öğeyi değiştirir.",
+      "fields": {
+        "id": {
+          "name": "Öğe",
+          "description": "Değiştirilecek mevcut öğenin kimliği. Yeni öğe eklemek için boş bırakın."
+        },
+        "name": {
+          "name": "Ad",
+          "description": "Ne alınacağı. Yeni öğe için gereklidir."
+        },
+        "qty": {
+          "name": "Miktar",
+          "description": "Kaç adet alınacağı."
+        },
+        "like": {
+          "name": "Şu makarayla aynı",
+          "description": "Yeniden alınacak, stoktaki bir makaranın kimliği veya kodu. Boş değer bağlantıyı kaldırır."
+        },
+        "ordered": {
+          "name": "Sipariş edildi",
+          "description": "Açık: öğeyi bugün sipariş edildi olarak işaretler. Kapalı işareti kaldırır."
+        }
+      }
+    },
+    "remove_shopping_item": {
+      "name": "Alışveriş öğesini kaldır",
+      "description": "Alışveriş listesinden bir öğeyi kaldırır.",
+      "fields": {
+        "id": {
+          "name": "Öğe",
+          "description": "Öğenin kimliği."
+        }
+      }
+    },
+    "set_shopping_line": {
+      "name": "Alışveriş rengini ayarla",
+      "description": "Azalan bir renkten kaç adet alınacağını belirler veya rengi alışveriş listesinden gizler. Renk yeniden yeterli olduğunda ikisi de unutulur.",
+      "fields": {
+        "key": {
+          "name": "Renk",
+          "description": "Azalanlar listesindeki renk grubunun anahtarı (malzeme|renk|yüzey)."
+        },
+        "qty": {
+          "name": "Miktar",
+          "description": "Kaç adet alınacağı."
+        },
+        "hidden": {
+          "name": "Gizli",
+          "description": "Açık rengi listeden gizler, kapalı geri koyar."
+        }
+      }
+    },
+    "rate_filament": {
+      "name": "Filamenti değerlendir",
+      "description": "Bir filament için kendi değerlendirmeniz. Marka, tür ve renge aittir; bu yüzden o filamentin tüm makaraları aynı değerlendirmeyi paylaşır.",
+      "fields": {
+        "spool": {
+          "name": "Makara",
+          "description": "Bu filamentin herhangi bir makarasının kimliği veya kodu."
+        },
+        "stars": {
+          "name": "Genel",
+          "description": "1–5 yıldız. 0 yıldızları kaldırır."
+        },
+        "color": {
+          "name": "Renk tutarlılığı",
+          "description": "1–5 yıldız. 0 yıldızları kaldırır."
+        },
+        "surface": {
+          "name": "Yüzey kalitesi",
+          "description": "1–5 yıldız. 0 yıldızları kaldırır."
+        },
+        "bed": {
+          "name": "Tablaya yapışma",
+          "description": "1–5 yıldız. 0 yıldızları kaldırır."
+        },
+        "strings": {
+          "name": "İplenme yok",
+          "description": "1–5 yıldız; 5 hiç iplenme olmadığı anlamına gelir. 0 yıldızları kaldırır."
+        },
+        "again": {
+          "name": "Tekrar satın al",
+          "description": "Açık: tekrar alırdınız. Kapalı: almazdınız."
+        },
+        "note": {
+          "name": "Not",
+          "description": "Kendi notunuz, en fazla 500 karakter."
+        }
+      }
+    },
     "backup": {
       "name": "Yedek",
       "description": "Tüm stoku yedek olarak döndürür (makaralar, markalar, malzemeler, şablonlar, yuvalar, baskılar, aylık istatistikler) veya dosya olarak kaydeder.",
@@ -822,7 +1018,7 @@
         },
         "name": {
           "name": "Ad",
-          "description": "Özel görevin adı."
+          "description": "Özel görevin veya baskı plakasının adı."
         },
         "every_h": {
           "name": "Her (saat)",
@@ -855,6 +1051,42 @@
         "task": {
           "name": "Görev",
           "description": "Görevin kimliği."
+        }
+      }
+    },
+    "set_plate": {
+      "name": "Baskı plakasını ayarla",
+      "description": "Şu anda yazıcıda olan baskı plakasını seçer. Baskı saatleri yalnızca bu plakaya eklenir.",
+      "fields": {
+        "printer": {
+          "name": "Yazıcı",
+          "description": "Yazıcı adı veya kayıt kimliği. Boş bırakılırsa ilk yazıcı kullanılır."
+        },
+        "plate": {
+          "name": "Plaka",
+          "description": "Plakanın kimliği; bakım görevinin kimliğiyle aynıdır."
+        }
+      }
+    },
+    "set_ams_humidity": {
+      "name": "AMS nemini ayarla",
+      "description": "Bir AMS'nin nem sensörünü ve sınırını ayarlar. Ortak ayarlara dönmek için ikisini de boş bırakın.",
+      "fields": {
+        "printer": {
+          "name": "Yazıcı",
+          "description": "Yazıcı adı veya kayıt kimliği. Boş bırakılırsa ilk yazıcı kullanılır."
+        },
+        "ams": {
+          "name": "AMS",
+          "description": "AMS numarası, örneğin 1, 2 veya ht1."
+        },
+        "sensor": {
+          "name": "Sensör",
+          "description": "Bu AMS'nin nem sensörü. AMS'nin kendi sensörü için boş bırakın."
+        },
+        "max": {
+          "name": "En yüksek nem (%)",
+          "description": "Bu nemin üzerinde bildirim alırsınız."
         }
       }
     },

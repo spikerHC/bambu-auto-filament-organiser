@@ -57,6 +57,7 @@
           "notify_targets": "Mobilna obvestila",
           "persistent_notification": "Obvestila v Home Assistantu",
           "notify_kinds": "Obvestila za pošiljanje",
+          "pause_soon_min": "Vnaprej javi načrtovan premor (minute)",
           "auto_assign": "Samodejno dodeli tuljave",
           "count_failed": "Štej neuspele in preklicane tiske",
           "check_before_print": "Preveri filament pred tiskanjem",
@@ -71,13 +72,15 @@
           "humidity_max": "Najvišja vlaga (%)",
           "stock_check_days": "Opomnik za pregled zaloge po (dneh)",
           "camera_entity": "Kamera v tiskalniku (neobvezno)",
-          "gcode_dir": "Mapa z razrezanimi datotekami (.gcode.3mf ali .gcode, neobvezno)"
+          "gcode_dir": "Mapa z razrezanimi datotekami (.gcode.3mf ali .gcode, neobvezno)",
+          "shared_shelf": "Deli filtre police med napravami"
         },
         "data_description": {
           "low_threshold": "Skupni grami ene barve (vse tuljave istega materiala, barve in površine), pri katerih prejmete opozorilo.",
-          "notify_targets": "Kam gredo obvestila: v aplikacijo Home Assistant na vašem telefonu, npr. mobile_app_iphone, ali na entiteto za obveščanje, na primer klepet v Telegramu. Entitete za obveščanje prejmejo navadno besedilo brez gumbov.",
+          "notify_targets": "Kam gredo obvestila: v aplikacijo Home Assistant na vašem telefonu, npr. mobile_app_iphone, ali na entiteto za obveščanje, na primer klepet v Telegramu. Entitete za obveščanje ne prejmejo gumbov. Aplikacija in klepet v Telegramu prejmeta tudi sliko modela, ko se tiskanje začne ali konča.",
           "persistent_notification": "Prikaži opozorila na seznamu obvestil Home Assistanta.",
-          "notify_kinds": "Izberite želena obvestila. Tiskanje končano je izklopljeno, dokler ga ne vklopite.",
+          "notify_kinds": "Izberite želena obvestila. Tiskanje se je začelo in Tiskanje končano sta izklopljeni, dokler ju ne vklopite.",
+          "pause_soon_min": "Koliko minut pred premorom, načrtovanim v rezalniku (Bambu Studio ali OrcaSlicer), pride obvestilo. Premor se prebere iz razrezane datoteke, ki jo integracija Bambu Lab prenese iz tiskalnika (za to sta tam potrebna naslov IP in koda za dostop tiskalnika ter kartica SD ali ključek USB v tiskalniku), ali iz spodnje mape z razrezanimi datotekami. Pri ha-bambulab 3.0.3 ali novejšem v integraciji Bambu Lab omogočite tudi senzor tiskalnika „Gcode filename“. Čas je približen.",
           "auto_assign": "Ko AMS sporoči filament, ki se jasno ujema z eno tuljavo na zalogi, se ta tuljava sama postavi v režo.",
           "count_failed": "Odštej del filamenta, natisnjen pred ustavitvijo tiskanja, glede na napredek. Grami so ocena; za natančno vrednost stehtajte tuljavo.",
           "check_before_print": "Ko se tiskanje začne in ima tuljava manj filamenta, kot ga tisk potrebuje, takoj prejmete obvestilo.",
@@ -92,7 +95,8 @@
           "humidity_max": "Nad to vlago prejmete obvestilo.",
           "stock_check_days": "Enkrat na teden vas opomni, naj stehtate tuljave, ki jih ni bilo tehtanih toliko dni. 0 izklopi.",
           "camera_entity": "Majhna slika s te kamere na kartici, medtem ko tiskalnik tiska, osvežena približno enkrat na minuto. Tapnite jo za prikaz v živo. Pustite prazno za izklop.",
-          "gcode_dir": "Ko se tiskanje zažene na tiskalniku in Home Assistant ne dobi gramov, se grami preberejo iz razrezane datoteke .gcode.3mf ali .gcode v tej mapi. Ime je lahko skrajšano; če se nobeno ime ne ujema, se samodejno uporabi edina nedavna datoteka (iz zadnjih 24 ur) z ustreznim časom tiskanja. V Bambu Studiu jo izvozite tja (\"Export plate sliced file\" ali \"Export G-code\"). Mapa mora biti navedena v allowlist_external_dirs. Pustite prazno za izklop."
+          "gcode_dir": "Ko se tiskanje zažene na tiskalniku in Home Assistant ne dobi gramov, se grami preberejo iz razrezane datoteke .gcode.3mf ali .gcode v tej mapi. Ime je lahko skrajšano; če se nobeno ime ne ujema, se samodejno uporabi edina nedavna datoteka (iz zadnjih 24 ur) z ustreznim časom tiskanja. V Bambu Studiu jo izvozite tja (\"Export plate sliced file\" ali \"Export G-code\"). Mapa mora biti navedena v allowlist_external_dirs. Pustite prazno za izklop.",
+          "shared_shelf": "Filtri in združevanje police tuljav so tedaj enaki na vseh zaslonih, štiri entitete select pa omogočajo, da jih spreminjajo avtomatizacije, nadzorne plošče in glas. Filter, nastavljen na telefonu, spremeni tudi tablico na steni. Izklopljeno: vsaka naprava ohrani svoje."
         },
         "sections": {
           "notify_by_kind": {
@@ -101,7 +105,11 @@
             "data": {
               "low": "Filamenta zmanjkuje",
               "not_enough": "Premalo filamenta za tisk",
+              "print_started": "Tiskanje se je začelo",
               "print_done": "Tiskanje končano",
+              "pause_soon": "Kmalu načrtovan premor",
+              "paused": "Tiskanje začasno ustavljeno",
+              "error": "Napaka tiskalnika ali neuspelo tiskanje",
               "empty": "Tuljava je prazna",
               "unassigned": "Poraba filamenta ni dodeljena",
               "slot": "Tuljava v AMS (neznana ali samodejno dodeljena)",
@@ -113,12 +121,39 @@
               "stock_check": "Čas je za tehtanje tuljav",
               "gcode": "Tisk brez gramov"
             }
+          },
+          "notify_texts": {
+            "name": "Lastna besedila obvestil",
+            "description": "Pustite polje prazno, da ostane standardno besedilo. Vrednosti v zavitih oklepajih se zamenjajo ob pošiljanju obvestila. Gumbi na telefonu ostanejo enaki.",
+            "data": {
+              "print_started_title": "Tiskanje se je začelo: naslov",
+              "print_started_text": "Tiskanje se je začelo: besedilo",
+              "print_done_title": "Tiskanje končano: naslov",
+              "print_done_text": "Tiskanje končano: besedilo",
+              "low_title": "Filamenta zmanjkuje: naslov",
+              "low_text": "Filamenta zmanjkuje: besedilo",
+              "pause_soon_title": "Kmalu načrtovan premor: naslov",
+              "pause_soon_text": "Kmalu načrtovan premor: besedilo",
+              "paused_title": "Tiskanje začasno ustavljeno: naslov",
+              "paused_text": "Tiskanje začasno ustavljeno: besedilo",
+              "error_title": "Napaka tiskalnika: naslov",
+              "error_text": "Napaka tiskalnika: besedilo"
+            },
+            "data_description": {
+              "print_started_text": "Vrednosti, ki jih lahko uporabite: {print_started_values}",
+              "print_done_text": "Vrednosti, ki jih lahko uporabite: {print_done_values}. Ustavljeno tiskanje obdrži standardno besedilo.",
+              "low_text": "Vrednosti, ki jih lahko uporabite: {low_values}",
+              "pause_soon_text": "Vrednosti, ki jih lahko uporabite: {pause_soon_values}",
+              "paused_text": "Vrednosti, ki jih lahko uporabite: {paused_values}",
+              "error_text": "Vrednosti, ki jih lahko uporabite: {error_values}"
+            }
           }
         }
       }
     },
     "error": {
-      "gcode_dir_invalid": "Mapa ne obstaja ali je Home Assistant ne sme brati. Dodajte jo v allowlist_external_dirs."
+      "gcode_dir_invalid": "Mapa ne obstaja ali je Home Assistant ne sme brati. Dodajte jo v allowlist_external_dirs.",
+      "text_value_unknown": "Besedilo obvestila vsebuje neznano vrednost: {bad}. Uporabite samo vrednosti, navedene pod poljem."
     }
   },
   "selector": {
@@ -147,7 +182,11 @@
       "options": {
         "low": "Filamenta zmanjkuje",
         "not_enough": "Premalo filamenta za tisk",
+        "print_started": "Tiskanje se je začelo",
         "print_done": "Tiskanje končano",
+        "pause_soon": "Kmalu načrtovan premor",
+        "paused": "Tiskanje začasno ustavljeno",
+        "error": "Napaka tiskalnika ali neuspelo tiskanje",
         "empty": "Tuljava je prazna",
         "unassigned": "Poraba filamenta ni dodeljena",
         "slot": "Tuljava v AMS (neznana ali samodejno dodeljena)",
@@ -222,6 +261,47 @@
       },
       "spool_ext": {
         "name": "Tuljava na zunanjem držalu{n}"
+      },
+      "shelf_material": {
+        "name": "Filter police: material",
+        "state": {
+          "all": "Vse"
+        }
+      },
+      "shelf_brand": {
+        "name": "Filter police: znamka",
+        "state": {
+          "all": "Vse"
+        }
+      },
+      "shelf_color": {
+        "name": "Filter police: barva",
+        "state": {
+          "all": "Vse",
+          "white": "Bela",
+          "grey": "Siva",
+          "black": "Črna",
+          "beige": "Bež",
+          "brown": "Rjava",
+          "red": "Rdeča",
+          "orange": "Oranžna",
+          "yellow": "Rumena",
+          "green": "Zelena",
+          "turquoise": "Turkizna",
+          "blue": "Modra",
+          "purple": "Vijolična",
+          "pink": "Roza"
+        }
+      },
+      "shelf_group": {
+        "name": "Združevanje na polici",
+        "state": {
+          "mat": "Material",
+          "brand": "Znamka",
+          "type": "Znamka + vrsta",
+          "color": "Barva",
+          "rating": "Ocena"
+        }
       }
     },
     "binary_sensor": {
@@ -300,6 +380,18 @@
     "task_name": {
       "message": "Lastna naloga vzdrževanja potrebuje ime."
     },
+    "plate_not_found": {
+      "message": "Tiskalna plošča ni bila najdena."
+    },
+    "plate_name": {
+      "message": "Tiskalna plošča potrebuje ime."
+    },
+    "ams_not_found": {
+      "message": "AMS ni bil najden."
+    },
+    "bad_sensor": {
+      "message": "Izberite entiteto senzorja."
+    },
     "project_not_found": {
       "message": "Projekt ni bil najden."
     },
@@ -311,6 +403,18 @@
     },
     "gcode_file_invalid": {
       "message": "Datoteka ni razrezan .gcode.3mf ali .gcode v nastavljeni mapi ali ne vsebuje gramov filamenta."
+    },
+    "shop_item_name": {
+      "message": "Postavka nakupovalnega seznama mora imeti ime, dolgo od 1 do 120 znakov."
+    },
+    "shop_item_not_found": {
+      "message": "Postavke nakupovalnega seznama ni mogoče najti."
+    },
+    "shop_full": {
+      "message": "Nakupovalni seznam lahko vsebuje največ {max} postavk."
+    },
+    "shop_line_not_low": {
+      "message": "Skriti je mogoče samo barvo, ki je zmanjkuje."
     }
   },
   "services": {
@@ -784,6 +888,98 @@
         }
       }
     },
+    "save_shopping_item": {
+      "name": "Shrani postavko nakupovalnega seznama",
+      "description": "Doda postavko na nakupovalni seznam ali jo spremeni.",
+      "fields": {
+        "id": {
+          "name": "Postavka",
+          "description": "ID obstoječe postavke, ki jo želite spremeniti. Pustite prazno, da dodate novo."
+        },
+        "name": {
+          "name": "Ime",
+          "description": "Kaj kupiti. Obvezno za novo postavko."
+        },
+        "qty": {
+          "name": "Količina",
+          "description": "Koliko kosov kupiti."
+        },
+        "like": {
+          "name": "Enako kot tuljava",
+          "description": "ID ali koda tuljave v zalogi, ki jo želite znova kupiti. Prazno odstrani povezavo."
+        },
+        "ordered": {
+          "name": "Naročeno",
+          "description": "Vklop: postavko označi kot naročeno danes. Izklop odstrani oznako."
+        }
+      }
+    },
+    "remove_shopping_item": {
+      "name": "Odstrani postavko nakupovalnega seznama",
+      "description": "Odstrani postavko z nakupovalnega seznama.",
+      "fields": {
+        "id": {
+          "name": "Postavka",
+          "description": "ID postavke."
+        }
+      }
+    },
+    "set_shopping_line": {
+      "name": "Nastavi barvo na nakupovalnem seznamu",
+      "description": "Nastavi, koliko kosov barve, ki je zmanjkuje, kupiti, ali jo skrije z nakupovalnega seznama. Oboje se pozabi, ko je barve spet dovolj.",
+      "fields": {
+        "key": {
+          "name": "Barva",
+          "description": "Ključ skupine barv s seznama tistih, ki jih zmanjkuje (material|barva|površina)."
+        },
+        "qty": {
+          "name": "Količina",
+          "description": "Koliko kosov kupiti."
+        },
+        "hidden": {
+          "name": "Skrito",
+          "description": "Vklop skrije barvo s seznama, izklop jo vrne."
+        }
+      }
+    },
+    "rate_filament": {
+      "name": "Oceni filament",
+      "description": "Vaša ocena filamenta. Vezana je na znamko, vrsto in barvo, zato si jo delijo vse njegove tuljave.",
+      "fields": {
+        "spool": {
+          "name": "Tuljava",
+          "description": "Id ali koda katere koli tuljave tega filamenta."
+        },
+        "stars": {
+          "name": "Skupna ocena",
+          "description": "Od 1 do 5 zvezdic. 0 jih odstrani."
+        },
+        "color": {
+          "name": "Enakomernost barve",
+          "description": "Od 1 do 5 zvezdic. 0 jih odstrani."
+        },
+        "surface": {
+          "name": "Kakovost površine",
+          "description": "Od 1 do 5 zvezdic. 0 jih odstrani."
+        },
+        "bed": {
+          "name": "Oprijem na ploščo",
+          "description": "Od 1 do 5 zvezdic. 0 jih odstrani."
+        },
+        "strings": {
+          "name": "Brez nitk",
+          "description": "Od 1 do 5 zvezdic, 5 pomeni povsem brez nitk. 0 jih odstrani."
+        },
+        "again": {
+          "name": "Kupiti znova",
+          "description": "Vklopljeno: kupili bi ga znova. Izklopljeno: ne bi."
+        },
+        "note": {
+          "name": "Opomba",
+          "description": "Vaša opomba, največ 500 znakov."
+        }
+      }
+    },
     "backup": {
       "name": "Varnostna kopija",
       "description": "Vrne celotno zalogo kot varnostno kopijo (tuljave, znamke, materiali, predloge, reže, tiski, mesečna statistika) ali jo shrani v datoteko.",
@@ -822,7 +1018,7 @@
         },
         "name": {
           "name": "Ime",
-          "description": "Ime lastne naloge."
+          "description": "Ime lastne naloge ali tiskalne plošče."
         },
         "every_h": {
           "name": "Vsakih (ur)",
@@ -855,6 +1051,42 @@
         "task": {
           "name": "Naloga",
           "description": "ID naloge."
+        }
+      }
+    },
+    "set_plate": {
+      "name": "Nastavi tiskalno ploščo",
+      "description": "Izbere ploščo, ki je zdaj v tiskalniku. Ure tiskanja se prištejejo samo tej plošči.",
+      "fields": {
+        "printer": {
+          "name": "Tiskalnik",
+          "description": "Ime tiskalnika ali ID vnosa. Pustite prazno za prvi tiskalnik."
+        },
+        "plate": {
+          "name": "Plošča",
+          "description": "ID plošče, enak ID-ju njene naloge vzdrževanja."
+        }
+      }
+    },
+    "set_ams_humidity": {
+      "name": "Nastavi vlago AMS",
+      "description": "Nastavi senzor vlage in mejo enega AMS. Pustite oboje prazno za vrnitev na skupne nastavitve.",
+      "fields": {
+        "printer": {
+          "name": "Tiskalnik",
+          "description": "Ime tiskalnika ali ID vnosa. Pustite prazno za prvi tiskalnik."
+        },
+        "ams": {
+          "name": "AMS",
+          "description": "Številka AMS, na primer 1, 2 ali ht1."
+        },
+        "sensor": {
+          "name": "Senzor",
+          "description": "Senzor vlage tega AMS. Pustite prazno za senzor samega AMS."
+        },
+        "max": {
+          "name": "Najvišja vlaga (%)",
+          "description": "Nad to vlago prejmete obvestilo."
         }
       }
     },

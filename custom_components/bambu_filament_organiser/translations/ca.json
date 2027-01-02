@@ -57,6 +57,7 @@
           "notify_targets": "Notificacions mòbils",
           "persistent_notification": "Notificacions a Home Assistant",
           "notify_kinds": "Notificacions a enviar",
+          "pause_soon_min": "Avisar abans d'una pausa programada (minuts)",
           "auto_assign": "Assigna les bobines automàticament",
           "count_failed": "Compta les impressions fallides i cancel·lades",
           "check_before_print": "Comprova el filament abans d'imprimir",
@@ -71,13 +72,15 @@
           "humidity_max": "Humitat màxima (%)",
           "stock_check_days": "Recordatori de revisió d'estoc després de (dies)",
           "camera_entity": "Càmera a la impressora (opcional)",
-          "gcode_dir": "Carpeta amb els fitxers laminats (.gcode.3mf o .gcode, opcional)"
+          "gcode_dir": "Carpeta amb els fitxers laminats (.gcode.3mf o .gcode, opcional)",
+          "shared_shelf": "Comparteix els filtres del prestatge entre dispositius"
         },
         "data_description": {
           "low_threshold": "Grams totals d'un color (totes les bobines del mateix material, color i acabat) als quals reps un avís.",
-          "notify_targets": "On van les notificacions: a l'app de Home Assistant al teu telèfon, p. ex. mobile_app_iphone, o a una entitat de notificació, com ara un xat de Telegram. Les entitats de notificació reben text sense format i sense botons.",
+          "notify_targets": "On van les notificacions: a l'app de Home Assistant al teu telèfon, p. ex. mobile_app_iphone, o a una entitat de notificació, com ara un xat de Telegram. Les entitats de notificació no reben botons. L'app i un xat de Telegram també reben la imatge del model quan una impressió comença o s'acaba.",
           "persistent_notification": "Mostra els avisos a la llista de notificacions de Home Assistant.",
-          "notify_kinds": "Tria les notificacions que vulguis. «Impressió acabada» està desactivada fins que l'activis.",
+          "notify_kinds": "Tria les notificacions que vulguis. «Impressió iniciada» i «Impressió acabada» estan desactivades fins que les activis.",
+          "pause_soon_min": "Quants minuts abans d'una pausa programada al laminador (Bambu Studio o OrcaSlicer) arriba la notificació. La pausa es llegeix del fitxer laminat que la integració Bambu Lab baixa de la impressora (cal que hi hagi allà l'adreça IP i el codi d'accés de la impressora, i una targeta SD o una memòria USB a la impressora) o de la carpeta amb els fitxers laminats de més avall. Amb ha-bambulab 3.0.3 o posterior, activeu també el sensor «Nom del Gcode» de la impressora a la integració Bambu Lab. L'hora és aproximada.",
           "auto_assign": "Quan l'AMS informa d'un filament que coincideix clarament amb una bobina de l'inventari, aquesta bobina es posa sola a la ranura.",
           "count_failed": "Resta la part del filament impresa abans que s'aturés la impressió, segons el progrés. Els grams són una estimació; pesa la bobina per tenir un valor exacte.",
           "check_before_print": "Quan comença una impressió i una bobina té menys filament del que cal, reps una notificació de seguida.",
@@ -92,7 +95,8 @@
           "humidity_max": "Per sobre d'aquesta humitat reps una notificació.",
           "stock_check_days": "Et recorda un cop per setmana que pesis les bobines que no s'han pesat en tants dies. 0 ho desactiva.",
           "camera_entity": "Una petita imatge d'aquesta càmera a la targeta mentre la impressora imprimeix, actualitzada aproximadament un cop per minut. Toqueu-la per veure-ho en directe. Deixeu-ho buit per desactivar-ho.",
-          "gcode_dir": "Quan una impressió s'inicia des de la impressora i Home Assistant no rep els grams, els grams es llegeixen del fitxer .gcode.3mf o .gcode laminat d'aquesta carpeta. El nom pot estar abreujat; si cap nom coincideix, s'utilitza automàticament l'únic fitxer recent (de les últimes 24 hores) amb un temps d'impressió coincident. A Bambu Studio exporteu-lo allà (\"Export plate sliced file\" o \"Export G-code\"). La carpeta ha de constar a allowlist_external_dirs. Deixeu-ho buit per desactivar-ho."
+          "gcode_dir": "Quan una impressió s'inicia des de la impressora i Home Assistant no rep els grams, els grams es llegeixen del fitxer .gcode.3mf o .gcode laminat d'aquesta carpeta. El nom pot estar abreujat; si cap nom coincideix, s'utilitza automàticament l'únic fitxer recent (de les últimes 24 hores) amb un temps d'impressió coincident. A Bambu Studio exporteu-lo allà (\"Export plate sliced file\" o \"Export G-code\"). La carpeta ha de constar a allowlist_external_dirs. Deixeu-ho buit per desactivar-ho.",
+          "shared_shelf": "Els filtres i l'agrupació del prestatge de bobines són llavors iguals a totes les pantalles, i quatre entitats select permeten canviar-los amb automatitzacions, taulers i la veu. Un filtre posat al telèfon també canvia la tauleta de la paret. Desactivat: cada dispositiu conserva els seus."
         },
         "sections": {
           "notify_by_kind": {
@@ -101,7 +105,11 @@
             "data": {
               "low": "S'acaba el filament",
               "not_enough": "No hi ha prou filament per a la impressió",
+              "print_started": "Impressió iniciada",
               "print_done": "Impressió acabada",
+              "pause_soon": "Aviat hi haurà una pausa programada",
+              "paused": "Impressió en pausa",
+              "error": "Error de la impressora o impressió fallida",
               "empty": "La bobina és buida",
               "unassigned": "Consum de filament sense assignar",
               "slot": "Bobina a l'AMS (desconeguda o assignada automàticament)",
@@ -113,12 +121,39 @@
               "stock_check": "És hora de pesar les bobines",
               "gcode": "Impressió sense grams"
             }
+          },
+          "notify_texts": {
+            "name": "Els teus textos de notificació",
+            "description": "Deixa un camp buit per mantenir el text estàndard. Els valors entre claus se substitueixen quan s'envia la notificació. Els botons del telèfon continuen sent els mateixos.",
+            "data": {
+              "print_started_title": "Impressió iniciada: títol",
+              "print_started_text": "Impressió iniciada: text",
+              "print_done_title": "Impressió acabada: títol",
+              "print_done_text": "Impressió acabada: text",
+              "low_title": "S'acaba el filament: títol",
+              "low_text": "S'acaba el filament: text",
+              "pause_soon_title": "Aviat hi haurà una pausa programada: títol",
+              "pause_soon_text": "Aviat hi haurà una pausa programada: text",
+              "paused_title": "Impressió en pausa: títol",
+              "paused_text": "Impressió en pausa: text",
+              "error_title": "Error de la impressora: títol",
+              "error_text": "Error de la impressora: text"
+            },
+            "data_description": {
+              "print_started_text": "Valors que pots fer servir: {print_started_values}",
+              "print_done_text": "Valors que pots fer servir: {print_done_values}. Una impressió aturada manté el text estàndard.",
+              "low_text": "Valors que pots fer servir: {low_values}",
+              "pause_soon_text": "Valors que pots fer servir: {pause_soon_values}",
+              "paused_text": "Valors que pots fer servir: {paused_values}",
+              "error_text": "Valors que pots fer servir: {error_values}"
+            }
           }
         }
       }
     },
     "error": {
-      "gcode_dir_invalid": "La carpeta no existeix o Home Assistant no la pot llegir. Afegiu-la a allowlist_external_dirs."
+      "gcode_dir_invalid": "La carpeta no existeix o Home Assistant no la pot llegir. Afegiu-la a allowlist_external_dirs.",
+      "text_value_unknown": "Un text de notificació conté un valor desconegut: {bad}. Fes servir només els valors indicats sota el camp."
     }
   },
   "selector": {
@@ -147,7 +182,11 @@
       "options": {
         "low": "S'acaba el filament",
         "not_enough": "No hi ha prou filament per a la impressió",
+        "print_started": "Impressió iniciada",
         "print_done": "Impressió acabada",
+        "pause_soon": "Aviat hi haurà una pausa programada",
+        "paused": "Impressió en pausa",
+        "error": "Error de la impressora o impressió fallida",
         "empty": "La bobina és buida",
         "unassigned": "Consum de filament sense assignar",
         "slot": "Bobina a l'AMS (desconeguda o assignada automàticament)",
@@ -222,6 +261,47 @@
       },
       "spool_ext": {
         "name": "Bobina al suport extern{n}"
+      },
+      "shelf_material": {
+        "name": "Filtre del prestatge: material",
+        "state": {
+          "all": "Totes"
+        }
+      },
+      "shelf_brand": {
+        "name": "Filtre del prestatge: marca",
+        "state": {
+          "all": "Totes"
+        }
+      },
+      "shelf_color": {
+        "name": "Filtre del prestatge: color",
+        "state": {
+          "all": "Totes",
+          "white": "Blanc",
+          "grey": "Gris",
+          "black": "Negre",
+          "beige": "Beix",
+          "brown": "Marró",
+          "red": "Vermell",
+          "orange": "Taronja",
+          "yellow": "Groc",
+          "green": "Verd",
+          "turquoise": "Turquesa",
+          "blue": "Blau",
+          "purple": "Lila",
+          "pink": "Rosa"
+        }
+      },
+      "shelf_group": {
+        "name": "Agrupació del prestatge",
+        "state": {
+          "mat": "Material",
+          "brand": "Marca",
+          "type": "Marca + tipus",
+          "color": "Color",
+          "rating": "Valoració"
+        }
       }
     },
     "binary_sensor": {
@@ -300,6 +380,18 @@
     "task_name": {
       "message": "Una tasca de manteniment personalitzada necessita un nom."
     },
+    "plate_not_found": {
+      "message": "No s'ha trobat la placa d'impressió."
+    },
+    "plate_name": {
+      "message": "Una placa d'impressió necessita un nom."
+    },
+    "ams_not_found": {
+      "message": "No s'ha trobat l'AMS."
+    },
+    "bad_sensor": {
+      "message": "Tria una entitat de sensor."
+    },
     "project_not_found": {
       "message": "No s'ha trobat el projecte."
     },
@@ -311,6 +403,18 @@
     },
     "gcode_file_invalid": {
       "message": "El fitxer no és un .gcode.3mf o .gcode laminat de la carpeta configurada o no conté grams de filament."
+    },
+    "shop_item_name": {
+      "message": "Un article de la llista de la compra necessita un nom d'1 a 120 caràcters."
+    },
+    "shop_item_not_found": {
+      "message": "No s'ha trobat l'article de la llista de la compra."
+    },
+    "shop_full": {
+      "message": "La llista de la compra admet com a màxim {max} articles."
+    },
+    "shop_line_not_low": {
+      "message": "Només es pot amagar un color que s'acaba."
     }
   },
   "services": {
@@ -784,6 +888,98 @@
         }
       }
     },
+    "save_shopping_item": {
+      "name": "Desa un article de la compra",
+      "description": "Afegeix un article a la llista de la compra o en modifica un.",
+      "fields": {
+        "id": {
+          "name": "Article",
+          "description": "Id d'un article existent per modificar. Deixa-ho buit per afegir-ne un de nou."
+        },
+        "name": {
+          "name": "Nom",
+          "description": "Què cal comprar. Obligatori per a un article nou."
+        },
+        "qty": {
+          "name": "Quantitat",
+          "description": "Quantes unitats cal comprar."
+        },
+        "like": {
+          "name": "Igual que la bobina",
+          "description": "Id o codi d'una bobina en estoc per tornar-la a comprar. Buit treu l'enllaç."
+        },
+        "ordered": {
+          "name": "Demanat",
+          "description": "Activat: marca l'article com a demanat avui. Desactivat treu la marca."
+        }
+      }
+    },
+    "remove_shopping_item": {
+      "name": "Elimina un article de la compra",
+      "description": "Elimina un article de la llista de la compra.",
+      "fields": {
+        "id": {
+          "name": "Article",
+          "description": "Id de l'article."
+        }
+      }
+    },
+    "set_shopping_line": {
+      "name": "Ajusta un color de la compra",
+      "description": "Defineix quantes unitats cal comprar d'un color que s'acaba, o l'amaga de la llista de la compra. Totes dues coses s'obliden quan el color torna a ser suficient.",
+      "fields": {
+        "key": {
+          "name": "Color",
+          "description": "Clau del grup de color de la llista dels que s'acaben (material|color|acabat)."
+        },
+        "qty": {
+          "name": "Quantitat",
+          "description": "Quantes unitats cal comprar."
+        },
+        "hidden": {
+          "name": "Amagat",
+          "description": "Activat amaga el color de la llista, desactivat el torna a mostrar."
+        }
+      }
+    },
+    "rate_filament": {
+      "name": "Valora el filament",
+      "description": "La teva valoració d'un filament. Va lligada a la marca, el tipus i el color, de manera que totes les seves bobines la comparteixen.",
+      "fields": {
+        "spool": {
+          "name": "Bobina",
+          "description": "Id o codi de qualsevol bobina d'aquest filament."
+        },
+        "stars": {
+          "name": "General",
+          "description": "D'1 a 5 estrelles. 0 les treu."
+        },
+        "color": {
+          "name": "Uniformitat del color",
+          "description": "D'1 a 5 estrelles. 0 les treu."
+        },
+        "surface": {
+          "name": "Qualitat de la superfície",
+          "description": "D'1 a 5 estrelles. 0 les treu."
+        },
+        "bed": {
+          "name": "Adherència al llit",
+          "description": "D'1 a 5 estrelles. 0 les treu."
+        },
+        "strings": {
+          "name": "Sense fils",
+          "description": "D'1 a 5 estrelles; 5 vol dir cap fil. 0 les treu."
+        },
+        "again": {
+          "name": "Tornar a comprar",
+          "description": "Activat: el tornaries a comprar. Desactivat: no."
+        },
+        "note": {
+          "name": "Nota",
+          "description": "La teva nota, fins a 500 caràcters."
+        }
+      }
+    },
     "backup": {
       "name": "Còpia de seguretat",
       "description": "Retorna tot l'inventari com a còpia de seguretat (bobines, marques, materials, plantilles, ranures, impressions, estadístiques mensuals) o el desa en un fitxer.",
@@ -822,7 +1018,7 @@
         },
         "name": {
           "name": "Nom",
-          "description": "Nom d'una tasca personalitzada."
+          "description": "Nom d'una tasca personalitzada o d'una placa d'impressió."
         },
         "every_h": {
           "name": "Cada (hores)",
@@ -855,6 +1051,42 @@
         "task": {
           "name": "Tasca",
           "description": "Identificador de la tasca."
+        }
+      }
+    },
+    "set_plate": {
+      "name": "Defineix la placa d'impressió",
+      "description": "Tria la placa que hi ha ara a la impressora. Les hores d'impressió només se sumen a aquesta placa.",
+      "fields": {
+        "printer": {
+          "name": "Impressora",
+          "description": "Nom de la impressora o identificador de l'entrada. Deixa-ho buit per a la primera impressora."
+        },
+        "plate": {
+          "name": "Placa",
+          "description": "Identificador de la placa, el mateix que el de la seva tasca de manteniment."
+        }
+      }
+    },
+    "set_ams_humidity": {
+      "name": "Defineix la humitat de l'AMS",
+      "description": "Defineix el sensor d'humitat i el límit d'un AMS. Deixa tots dos buits per tornar a la configuració comuna.",
+      "fields": {
+        "printer": {
+          "name": "Impressora",
+          "description": "Nom de la impressora o identificador de l'entrada. Deixa-ho buit per a la primera impressora."
+        },
+        "ams": {
+          "name": "AMS",
+          "description": "Número de l'AMS, per exemple 1, 2 o ht1."
+        },
+        "sensor": {
+          "name": "Sensor",
+          "description": "Sensor d'humitat d'aquest AMS. Deixa-ho buit per fer servir el sensor del mateix AMS."
+        },
+        "max": {
+          "name": "Humitat màxima (%)",
+          "description": "Per sobre d'aquesta humitat reps una notificació."
         }
       }
     },

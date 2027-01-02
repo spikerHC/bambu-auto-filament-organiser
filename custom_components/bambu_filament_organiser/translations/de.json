@@ -57,6 +57,7 @@
           "notify_targets": "Benachrichtigungen aufs Handy",
           "persistent_notification": "Benachrichtigungen in Home Assistant",
           "notify_kinds": "Zu sendende Benachrichtigungen",
+          "pause_soon_min": "Geplante Pause vorher melden (Minuten)",
           "auto_assign": "Spulen automatisch zuordnen",
           "count_failed": "Fehlgeschlagene und abgebrochene Drucke zählen",
           "check_before_print": "Filament vor dem Druck prüfen",
@@ -71,13 +72,15 @@
           "humidity_max": "Höchste Luftfeuchtigkeit (%)",
           "stock_check_days": "Erinnerung an die Bestandskontrolle nach (Tagen)",
           "camera_entity": "Kamera im Drucker (optional)",
-          "gcode_dir": "Ordner mit gesliceten Dateien (.gcode.3mf oder .gcode, optional)"
+          "gcode_dir": "Ordner mit gesliceten Dateien (.gcode.3mf oder .gcode, optional)",
+          "shared_shelf": "Regalfilter zwischen Geräten teilen"
         },
         "data_description": {
           "low_threshold": "Gesamtgramm einer Farbe (alle Spulen mit gleichem Material, Farbe und Oberfläche), ab der gewarnt wird.",
-          "notify_targets": "Wohin die Benachrichtigungen gehen: an die Home-Assistant-App auf dem Handy, z. B. mobile_app_iphone, oder an eine Notify-Entität wie einen Telegram-Chat. Notify-Entitäten erhalten reinen Text ohne Schaltflächen.",
+          "notify_targets": "Wohin die Benachrichtigungen gehen: an die Home-Assistant-App auf dem Handy, z. B. mobile_app_iphone, oder an eine Notify-Entität wie einen Telegram-Chat. Notify-Entitäten erhalten keine Schaltflächen. Die App und ein Telegram-Chat erhalten beim Start und Ende eines Drucks auch das Bild des Modells.",
           "persistent_notification": "Warnungen in der Benachrichtigungsliste von Home Assistant anzeigen.",
-          "notify_kinds": "Wählen Sie die Benachrichtigungen, die Sie möchten. Druck fertig ist aus, bis Sie es einschalten.",
+          "notify_kinds": "Wählen Sie die Benachrichtigungen, die Sie möchten. Druck gestartet und Druck fertig sind aus, bis Sie sie einschalten.",
+          "pause_soon_min": "Wie viele Minuten vor einer im Slicer (Bambu Studio oder OrcaSlicer) geplanten Pause die Benachrichtigung kommt. Die Pause wird aus der gesliceten Datei gelesen, die die Bambu-Lab-Integration vom Drucker herunterlädt (dafür müssen dort IP-Adresse und Zugangscode des Druckers eingetragen sein und eine SD-Karte oder ein USB-Stick im Drucker stecken), oder aus dem Ordner mit gesliceten Dateien weiter unten. Ab ha-bambulab 3.0.3 aktiviere außerdem den Sensor „Gcode Dateiname“ des Druckers in der Bambu-Lab-Integration. Die Zeit ist ungefähr.",
           "auto_assign": "Wenn das AMS ein Filament meldet, das eindeutig zu einer Spule im Lager passt, wird diese Spule selbst in den Slot gesetzt.",
           "count_failed": "Zieht den Teil des Filaments ab, der vor dem Abbruch gedruckt wurde, nach dem Druckfortschritt. Die Gramm sind eine Schätzung; für einen genauen Wert die Spule wiegen.",
           "check_before_print": "Startet ein Druck und hat eine Spule weniger Filament, als der Druck braucht, kommt sofort eine Benachrichtigung.",
@@ -92,7 +95,8 @@
           "humidity_max": "Über diesem Wert kommt eine Benachrichtigung.",
           "stock_check_days": "Erinnert dich einmal pro Woche daran, Spulen zu wiegen, die so viele Tage nicht gewogen wurden. 0 schaltet es aus.",
           "camera_entity": "Ein kleines Bild dieser Kamera auf der Karte, während der Drucker druckt, etwa einmal pro Minute aktualisiert. Tippen Sie darauf für die Live-Ansicht. Leer lassen, um die Funktion auszuschalten.",
-          "gcode_dir": "Wird ein Druck am Drucker gestartet und Home Assistant bekommt keine Gramm-Angaben, werden die Gramm aus der gesliceten .gcode.3mf- oder .gcode-Datei in diesem Ordner gelesen. Der Name darf gekürzt sein; passt kein Name, wird automatisch die einzige neuere Datei (der letzten 24 Stunden) mit passender Druckzeit verwendet. Exportieren Sie sie in Bambu Studio dorthin („Export plate sliced file“ oder „Export G-code“). Der Ordner muss in allowlist_external_dirs eingetragen sein. Leer lassen, um die Funktion auszuschalten."
+          "gcode_dir": "Wird ein Druck am Drucker gestartet und Home Assistant bekommt keine Gramm-Angaben, werden die Gramm aus der gesliceten .gcode.3mf- oder .gcode-Datei in diesem Ordner gelesen. Der Name darf gekürzt sein; passt kein Name, wird automatisch die einzige neuere Datei (der letzten 24 Stunden) mit passender Druckzeit verwendet. Exportieren Sie sie in Bambu Studio dorthin („Export plate sliced file“ oder „Export G-code“). Der Ordner muss in allowlist_external_dirs eingetragen sein. Leer lassen, um die Funktion auszuschalten.",
+          "shared_shelf": "Filter und Gruppierung des Spulenregals sind dann auf jedem Bildschirm gleich, und vier Select-Entitäten lassen sie per Automation, Dashboard und Sprache ändern. Ein Filter am Telefon ändert auch das Tablet an der Wand. Aus: Jedes Gerät behält seine eigenen."
         },
         "sections": {
           "notify_by_kind": {
@@ -101,7 +105,11 @@
             "data": {
               "low": "Filament wird knapp",
               "not_enough": "Nicht genug Filament für einen Druck",
+              "print_started": "Druck gestartet",
               "print_done": "Druck fertig",
+              "pause_soon": "Geplante Pause steht bevor",
+              "paused": "Druck pausiert",
+              "error": "Druckerfehler oder fehlgeschlagener Druck",
               "empty": "Spule ist leer",
               "unassigned": "Verbrauch ohne Slot",
               "slot": "Spule im AMS (unbekannt oder automatisch zugeordnet)",
@@ -113,12 +121,39 @@
               "stock_check": "Zeit, Spulen zu wiegen",
               "gcode": "Druck ohne Gramm"
             }
+          },
+          "notify_texts": {
+            "name": "Eigene Benachrichtigungstexte",
+            "description": "Lassen Sie ein Feld leer, um den Standardtext zu behalten. Werte in geschweiften Klammern werden beim Senden der Benachrichtigung ersetzt. Die Schaltflächen auf dem Telefon bleiben gleich.",
+            "data": {
+              "print_started_title": "Druck gestartet: Titel",
+              "print_started_text": "Druck gestartet: Text",
+              "print_done_title": "Druck fertig: Titel",
+              "print_done_text": "Druck fertig: Text",
+              "low_title": "Filament wird knapp: Titel",
+              "low_text": "Filament wird knapp: Text",
+              "pause_soon_title": "Geplante Pause steht bevor: Titel",
+              "pause_soon_text": "Geplante Pause steht bevor: Text",
+              "paused_title": "Druck pausiert: Titel",
+              "paused_text": "Druck pausiert: Text",
+              "error_title": "Druckerfehler: Titel",
+              "error_text": "Druckerfehler: Text"
+            },
+            "data_description": {
+              "print_started_text": "Verfügbare Werte: {print_started_values}",
+              "print_done_text": "Verfügbare Werte: {print_done_values}. Ein abgebrochener Druck behält den Standardtext.",
+              "low_text": "Verfügbare Werte: {low_values}",
+              "pause_soon_text": "Verfügbare Werte: {pause_soon_values}",
+              "paused_text": "Verfügbare Werte: {paused_values}",
+              "error_text": "Verfügbare Werte: {error_values}"
+            }
           }
         }
       }
     },
     "error": {
-      "gcode_dir_invalid": "Der Ordner existiert nicht oder Home Assistant darf ihn nicht lesen. Tragen Sie ihn in allowlist_external_dirs ein."
+      "gcode_dir_invalid": "Der Ordner existiert nicht oder Home Assistant darf ihn nicht lesen. Tragen Sie ihn in allowlist_external_dirs ein.",
+      "text_value_unknown": "Ein Benachrichtigungstext enthält einen unbekannten Wert: {bad}. Verwenden Sie nur die unter dem Feld aufgeführten Werte."
     }
   },
   "selector": {
@@ -147,7 +182,11 @@
       "options": {
         "low": "Filament wird knapp",
         "not_enough": "Nicht genug Filament für einen Druck",
+        "print_started": "Druck gestartet",
         "print_done": "Druck fertig",
+        "pause_soon": "Geplante Pause steht bevor",
+        "paused": "Druck pausiert",
+        "error": "Druckerfehler oder fehlgeschlagener Druck",
         "empty": "Spule ist leer",
         "unassigned": "Verbrauch ohne Slot",
         "slot": "Spule im AMS (unbekannt oder automatisch zugeordnet)",
@@ -222,6 +261,47 @@
       },
       "spool_ext": {
         "name": "Spule am externen Halter{n}"
+      },
+      "shelf_material": {
+        "name": "Regalfilter: Material",
+        "state": {
+          "all": "Alle"
+        }
+      },
+      "shelf_brand": {
+        "name": "Regalfilter: Hersteller",
+        "state": {
+          "all": "Alle"
+        }
+      },
+      "shelf_color": {
+        "name": "Regalfilter: Farbe",
+        "state": {
+          "all": "Alle",
+          "white": "Weiß",
+          "grey": "Grau",
+          "black": "Schwarz",
+          "beige": "Beige",
+          "brown": "Braun",
+          "red": "Rot",
+          "orange": "Orange",
+          "yellow": "Gelb",
+          "green": "Grün",
+          "turquoise": "Türkis",
+          "blue": "Blau",
+          "purple": "Lila",
+          "pink": "Rosa"
+        }
+      },
+      "shelf_group": {
+        "name": "Regalgruppierung",
+        "state": {
+          "mat": "Material",
+          "brand": "Hersteller",
+          "type": "Hersteller + Typ",
+          "color": "Farbe",
+          "rating": "Bewertung"
+        }
       }
     },
     "binary_sensor": {
@@ -300,6 +380,18 @@
     "task_name": {
       "message": "Eine eigene Wartungsaufgabe braucht einen Namen."
     },
+    "plate_not_found": {
+      "message": "Die Druckplatte wurde nicht gefunden."
+    },
+    "plate_name": {
+      "message": "Eine Druckplatte braucht einen Namen."
+    },
+    "ams_not_found": {
+      "message": "Das AMS wurde nicht gefunden."
+    },
+    "bad_sensor": {
+      "message": "Wähle eine Sensor-Entität."
+    },
     "project_not_found": {
       "message": "Das Projekt wurde nicht gefunden."
     },
@@ -311,6 +403,18 @@
     },
     "gcode_file_invalid": {
       "message": "Die Datei ist keine geslicete .gcode.3mf oder .gcode im eingestellten Ordner oder enthält keine Filament-Gramm-Angaben."
+    },
+    "shop_item_name": {
+      "message": "Ein Eintrag der Einkaufsliste braucht einen Namen mit 1 bis 120 Zeichen."
+    },
+    "shop_item_not_found": {
+      "message": "Der Eintrag der Einkaufsliste wurde nicht gefunden."
+    },
+    "shop_full": {
+      "message": "Die Einkaufsliste fasst höchstens {max} Einträge."
+    },
+    "shop_line_not_low": {
+      "message": "Nur eine Farbe, die knapp wird, kann ausgeblendet werden."
     }
   },
   "services": {
@@ -784,6 +888,98 @@
         }
       }
     },
+    "save_shopping_item": {
+      "name": "Eintrag der Einkaufsliste speichern",
+      "description": "Fügt der Einkaufsliste einen Eintrag hinzu oder ändert einen.",
+      "fields": {
+        "id": {
+          "name": "Eintrag",
+          "description": "Id eines vorhandenen Eintrags, der geändert werden soll. Leer lassen, um einen neuen hinzuzufügen."
+        },
+        "name": {
+          "name": "Name",
+          "description": "Was gekauft werden soll. Für einen neuen Eintrag erforderlich."
+        },
+        "qty": {
+          "name": "Menge",
+          "description": "Wie viele Stück gekauft werden sollen."
+        },
+        "like": {
+          "name": "Wie Spule",
+          "description": "Id oder Code einer Spule im Lager, die erneut gekauft werden soll. Leer entfernt die Verknüpfung."
+        },
+        "ordered": {
+          "name": "Bestellt",
+          "description": "Ein: markiert den Eintrag als heute bestellt. Aus entfernt die Markierung."
+        }
+      }
+    },
+    "remove_shopping_item": {
+      "name": "Eintrag der Einkaufsliste entfernen",
+      "description": "Entfernt einen Eintrag von der Einkaufsliste.",
+      "fields": {
+        "id": {
+          "name": "Eintrag",
+          "description": "Id des Eintrags."
+        }
+      }
+    },
+    "set_shopping_line": {
+      "name": "Farbe der Einkaufsliste festlegen",
+      "description": "Legt fest, wie viele Stück einer knappen Farbe gekauft werden sollen, oder blendet sie in der Einkaufsliste aus. Beides wird vergessen, sobald wieder genug von der Farbe da ist.",
+      "fields": {
+        "key": {
+          "name": "Farbe",
+          "description": "Schlüssel der Farbgruppe aus der Liste „Wird knapp“ (Material|Farbe|Oberfläche)."
+        },
+        "qty": {
+          "name": "Menge",
+          "description": "Wie viele Stück gekauft werden sollen."
+        },
+        "hidden": {
+          "name": "Ausgeblendet",
+          "description": "Ein blendet die Farbe in der Liste aus, aus zeigt sie wieder an."
+        }
+      }
+    },
+    "rate_filament": {
+      "name": "Filament bewerten",
+      "description": "Deine eigene Bewertung eines Filaments. Sie gehört zu Marke, Typ und Farbe, daher teilen sich alle Spulen davon die Bewertung.",
+      "fields": {
+        "spool": {
+          "name": "Spule",
+          "description": "Id oder Code einer beliebigen Spule dieses Filaments."
+        },
+        "stars": {
+          "name": "Gesamt",
+          "description": "1 bis 5 Sterne. 0 entfernt sie."
+        },
+        "color": {
+          "name": "Farbkonstanz",
+          "description": "1 bis 5 Sterne. 0 entfernt sie."
+        },
+        "surface": {
+          "name": "Oberflächenqualität",
+          "description": "1 bis 5 Sterne. 0 entfernt sie."
+        },
+        "bed": {
+          "name": "Betthaftung",
+          "description": "1 bis 5 Sterne. 0 entfernt sie."
+        },
+        "strings": {
+          "name": "Kein Stringing",
+          "description": "1 bis 5 Sterne, 5 bedeutet gar keine Fäden. 0 entfernt sie."
+        },
+        "again": {
+          "name": "Wieder kaufen",
+          "description": "Ein: Du würdest es wieder kaufen. Aus: eher nicht."
+        },
+        "note": {
+          "name": "Notiz",
+          "description": "Deine eigene Notiz, bis zu 500 Zeichen."
+        }
+      }
+    },
     "backup": {
       "name": "Sicherung",
       "description": "Gibt das ganze Lager als Sicherung zurück (Spulen, Hersteller, Materialien, Vorlagen, Slots, Drucke, Monatsstatistiken) oder speichert sie als Datei.",
@@ -822,7 +1018,7 @@
         },
         "name": {
           "name": "Name",
-          "description": "Name einer eigenen Aufgabe."
+          "description": "Name einer eigenen Aufgabe oder einer Druckplatte."
         },
         "every_h": {
           "name": "Alle (Stunden)",
@@ -855,6 +1051,42 @@
         "task": {
           "name": "Aufgabe",
           "description": "ID der Aufgabe."
+        }
+      }
+    },
+    "set_plate": {
+      "name": "Druckplatte festlegen",
+      "description": "Legt fest, welche Druckplatte jetzt im Drucker ist. Die Druckstunden werden nur dieser Platte angerechnet.",
+      "fields": {
+        "printer": {
+          "name": "Drucker",
+          "description": "Druckername oder Entry-ID. Leer lassen für den ersten Drucker."
+        },
+        "plate": {
+          "name": "Platte",
+          "description": "ID der Druckplatte, dieselbe wie die ihrer Wartungsaufgabe."
+        }
+      }
+    },
+    "set_ams_humidity": {
+      "name": "AMS-Feuchtigkeit festlegen",
+      "description": "Legt den Feuchtigkeitssensor und den Grenzwert eines AMS fest. Lass beides leer, um zu den allgemeinen Einstellungen zurückzukehren.",
+      "fields": {
+        "printer": {
+          "name": "Drucker",
+          "description": "Druckername oder Entry-ID. Leer lassen für den ersten Drucker."
+        },
+        "ams": {
+          "name": "AMS",
+          "description": "Nummer des AMS, zum Beispiel 1, 2 oder ht1."
+        },
+        "sensor": {
+          "name": "Sensor",
+          "description": "Feuchtigkeitssensor dieses AMS. Leer lassen für den Sensor des AMS selbst."
+        },
+        "max": {
+          "name": "Höchste Luftfeuchtigkeit (%)",
+          "description": "Über diesem Wert kommt eine Benachrichtigung."
         }
       }
     },

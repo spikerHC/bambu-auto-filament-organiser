@@ -57,6 +57,7 @@
           "notify_targets": "Aviseringar i mobilen",
           "persistent_notification": "Aviseringar i Home Assistant",
           "notify_kinds": "Aviseringar att skicka",
+          "pause_soon_min": "Meddela en planerad paus i förväg (minuter)",
           "auto_assign": "Tilldela spolar automatiskt",
           "count_failed": "Räkna misslyckade och avbrutna utskrifter",
           "check_before_print": "Kontrollera filamentet före en utskrift",
@@ -71,13 +72,15 @@
           "humidity_max": "Högsta luftfuktighet (%)",
           "stock_check_days": "Påminnelse om lagerkontroll efter (dagar)",
           "camera_entity": "Kamera i skrivaren (valfritt)",
-          "gcode_dir": "Mapp med slicade filer (.gcode.3mf eller .gcode, valfritt)"
+          "gcode_dir": "Mapp med slicade filer (.gcode.3mf eller .gcode, valfritt)",
+          "shared_shelf": "Dela hyllans filter mellan enheter"
         },
         "data_description": {
           "low_threshold": "Totalt antal gram av en färg (alla spolar med samma material, färg och yta) då du får en varning.",
-          "notify_targets": "Dit aviseringarna skickas: Home Assistant-appen i din telefon, t.ex. mobile_app_iphone, eller en notify-entitet, till exempel en Telegram-chatt. Notify-entiteter får ren text utan knappar.",
+          "notify_targets": "Dit aviseringarna skickas: Home Assistant-appen i din telefon, t.ex. mobile_app_iphone, eller en notify-entitet, till exempel en Telegram-chatt. Notify-entiteter får inga knappar. Appen och en Telegram-chatt får även bilden av modellen när en utskrift startar eller blir klar.",
           "persistent_notification": "Visa varningar i aviseringslistan i Home Assistant.",
-          "notify_kinds": "Välj de aviseringar du vill ha. Utskrift klar är av tills du slår på den.",
+          "notify_kinds": "Välj de aviseringar du vill ha. Utskrift startad och Utskrift klar är av tills du slår på dem.",
+          "pause_soon_min": "Hur många minuter före en paus som planerats i slicern (Bambu Studio eller OrcaSlicer) aviseringen kommer. Pausen läses från den slicade filen som Bambu Lab-integrationen laddar ner från skrivaren (kräver skrivarens IP-adress och åtkomstkod där samt ett SD-kort eller USB-minne i skrivaren) eller från mappen med slicade filer nedan. Med ha-bambulab 3.0.3 eller nyare måste du även aktivera skrivarens sensor ”Gcode filename” i Bambu Lab-integrationen. Tiden är ungefärlig.",
           "auto_assign": "När AMS rapporterar ett filament som tydligt matchar en spole i lager sätts den spolen i facket av sig själv.",
           "count_failed": "Drar av den del av filamentet som skrevs ut innan utskriften stoppades, utifrån utskriftsförloppet. Grammen är en uppskattning; väg spolen för ett exakt värde.",
           "check_before_print": "När en utskrift startar och en spole har mindre filament än utskriften behöver får du direkt en avisering.",
@@ -92,7 +95,8 @@
           "humidity_max": "Över den här luftfuktigheten får du en avisering.",
           "stock_check_days": "Påminner dig en gång i veckan om att väga spolar som inte har vägts på så många dagar. 0 stänger av den.",
           "camera_entity": "En liten bild från den här kameran på kortet medan skrivaren skriver ut, uppdaterad ungefär en gång i minuten. Tryck på den för livebilden. Lämna tomt för att stänga av.",
-          "gcode_dir": "När en utskrift startas från skrivaren och Home Assistant inte får några gram läses gramvikten från den slicade .gcode.3mf- eller .gcode-filen i den här mappen. Namnet får vara förkortat; om inget namn stämmer används automatiskt den enda senaste filen (från de senaste 24 timmarna) med en matchande utskriftstid. Exportera den dit i Bambu Studio (\"Export plate sliced file\" eller \"Export G-code\"). Mappen måste finnas i allowlist_external_dirs. Lämna tomt för att stänga av."
+          "gcode_dir": "När en utskrift startas från skrivaren och Home Assistant inte får några gram läses gramvikten från den slicade .gcode.3mf- eller .gcode-filen i den här mappen. Namnet får vara förkortat; om inget namn stämmer används automatiskt den enda senaste filen (från de senaste 24 timmarna) med en matchande utskriftstid. Exportera den dit i Bambu Studio (\"Export plate sliced file\" eller \"Export G-code\"). Mappen måste finnas i allowlist_external_dirs. Lämna tomt för att stänga av.",
+          "shared_shelf": "Spolhyllans filter och gruppering blir då lika på alla skärmar, och fyra select-entiteter låter automationer, instrumentpaneler och röststyrning ändra dem. Ett filter som ställs in i telefonen ändrar även surfplattan på väggen. Av: varje enhet behåller sina egna."
         },
         "sections": {
           "notify_by_kind": {
@@ -101,7 +105,11 @@
             "data": {
               "low": "Filamentet tar slut",
               "not_enough": "För lite filament för en utskrift",
+              "print_started": "Utskrift startad",
               "print_done": "Utskrift klar",
+              "pause_soon": "Planerad paus snart",
+              "paused": "Utskrift pausad",
+              "error": "Skrivarfel eller misslyckad utskrift",
               "empty": "Spolen är tom",
               "unassigned": "Förbrukning utan fack",
               "slot": "Spole i AMS (okänd eller tilldelad automatiskt)",
@@ -113,12 +121,39 @@
               "stock_check": "Dags att väga spolar",
               "gcode": "Utskrift utan gram"
             }
+          },
+          "notify_texts": {
+            "name": "Egna aviseringstexter",
+            "description": "Lämna ett fält tomt för att behålla standardtexten. Värden inom klammerparenteser ersätts när aviseringen skickas. Knapparna på telefonen är desamma.",
+            "data": {
+              "print_started_title": "Utskrift startad: rubrik",
+              "print_started_text": "Utskrift startad: text",
+              "print_done_title": "Utskrift klar: rubrik",
+              "print_done_text": "Utskrift klar: text",
+              "low_title": "Filamentet tar slut: rubrik",
+              "low_text": "Filamentet tar slut: text",
+              "pause_soon_title": "Planerad paus snart: rubrik",
+              "pause_soon_text": "Planerad paus snart: text",
+              "paused_title": "Utskrift pausad: rubrik",
+              "paused_text": "Utskrift pausad: text",
+              "error_title": "Skrivarfel: rubrik",
+              "error_text": "Skrivarfel: text"
+            },
+            "data_description": {
+              "print_started_text": "Värden du kan använda: {print_started_values}",
+              "print_done_text": "Värden du kan använda: {print_done_values}. En stoppad utskrift behåller standardtexten.",
+              "low_text": "Värden du kan använda: {low_values}",
+              "pause_soon_text": "Värden du kan använda: {pause_soon_values}",
+              "paused_text": "Värden du kan använda: {paused_values}",
+              "error_text": "Värden du kan använda: {error_values}"
+            }
           }
         }
       }
     },
     "error": {
-      "gcode_dir_invalid": "Mappen finns inte eller så får inte Home Assistant läsa den. Lägg till den i allowlist_external_dirs."
+      "gcode_dir_invalid": "Mappen finns inte eller så får inte Home Assistant läsa den. Lägg till den i allowlist_external_dirs.",
+      "text_value_unknown": "En aviseringstext innehåller ett okänt värde: {bad}. Använd bara värdena som anges under fältet."
     }
   },
   "selector": {
@@ -147,7 +182,11 @@
       "options": {
         "low": "Filamentet tar slut",
         "not_enough": "För lite filament för en utskrift",
+        "print_started": "Utskrift startad",
         "print_done": "Utskrift klar",
+        "pause_soon": "Planerad paus snart",
+        "paused": "Utskrift pausad",
+        "error": "Skrivarfel eller misslyckad utskrift",
         "empty": "Spolen är tom",
         "unassigned": "Förbrukning utan fack",
         "slot": "Spole i AMS (okänd eller tilldelad automatiskt)",
@@ -222,6 +261,47 @@
       },
       "spool_ext": {
         "name": "Spole på extern hållare{n}"
+      },
+      "shelf_material": {
+        "name": "Hyllfilter: material",
+        "state": {
+          "all": "Alla"
+        }
+      },
+      "shelf_brand": {
+        "name": "Hyllfilter: märke",
+        "state": {
+          "all": "Alla"
+        }
+      },
+      "shelf_color": {
+        "name": "Hyllfilter: färg",
+        "state": {
+          "all": "Alla",
+          "white": "Vit",
+          "grey": "Grå",
+          "black": "Svart",
+          "beige": "Beige",
+          "brown": "Brun",
+          "red": "Röd",
+          "orange": "Orange",
+          "yellow": "Gul",
+          "green": "Grön",
+          "turquoise": "Turkos",
+          "blue": "Blå",
+          "purple": "Lila",
+          "pink": "Rosa"
+        }
+      },
+      "shelf_group": {
+        "name": "Hyllans gruppering",
+        "state": {
+          "mat": "Material",
+          "brand": "Märke",
+          "type": "Märke + typ",
+          "color": "Färg",
+          "rating": "Betyg"
+        }
       }
     },
     "binary_sensor": {
@@ -300,6 +380,18 @@
     "task_name": {
       "message": "En egen underhållsuppgift behöver ett namn."
     },
+    "plate_not_found": {
+      "message": "Byggplattan hittades inte."
+    },
+    "plate_name": {
+      "message": "En byggplatta behöver ett namn."
+    },
+    "ams_not_found": {
+      "message": "AMS hittades inte."
+    },
+    "bad_sensor": {
+      "message": "Välj en sensorentitet."
+    },
     "project_not_found": {
       "message": "Projektet hittades inte."
     },
@@ -311,6 +403,18 @@
     },
     "gcode_file_invalid": {
       "message": "Filen är ingen slicad .gcode.3mf eller .gcode i den inställda mappen eller innehåller inga gram filament."
+    },
+    "shop_item_name": {
+      "message": "En post på inköpslistan behöver ett namn på 1 till 120 tecken."
+    },
+    "shop_item_not_found": {
+      "message": "Posten på inköpslistan hittades inte."
+    },
+    "shop_full": {
+      "message": "Inköpslistan rymmer högst {max} poster."
+    },
+    "shop_line_not_low": {
+      "message": "Bara en färg som håller på att ta slut kan döljas."
     }
   },
   "services": {
@@ -784,6 +888,98 @@
         }
       }
     },
+    "save_shopping_item": {
+      "name": "Spara post på inköpslistan",
+      "description": "Lägger till en post på inköpslistan eller ändrar en.",
+      "fields": {
+        "id": {
+          "name": "Post",
+          "description": "Id för en befintlig post som ska ändras. Lämna tomt för att lägga till en ny."
+        },
+        "name": {
+          "name": "Namn",
+          "description": "Vad som ska köpas. Krävs för en ny post."
+        },
+        "qty": {
+          "name": "Antal",
+          "description": "Hur många stycken som ska köpas."
+        },
+        "like": {
+          "name": "Samma som spole",
+          "description": "Id eller kod för en spole i lagret som ska köpas igen. Tomt tar bort kopplingen."
+        },
+        "ordered": {
+          "name": "Beställd",
+          "description": "På: markerar posten som beställd i dag. Av tar bort markeringen."
+        }
+      }
+    },
+    "remove_shopping_item": {
+      "name": "Ta bort post från inköpslistan",
+      "description": "Tar bort en post från inköpslistan.",
+      "fields": {
+        "id": {
+          "name": "Post",
+          "description": "Postens id."
+        }
+      }
+    },
+    "set_shopping_line": {
+      "name": "Ställ in färg på inköpslistan",
+      "description": "Ställer in hur många stycken som ska köpas av en färg som håller på att ta slut, eller döljer den från inköpslistan. Båda glöms bort när det finns tillräckligt av färgen igen.",
+      "fields": {
+        "key": {
+          "name": "Färg",
+          "description": "Nyckel för färggruppen i listan Tar snart slut (material|färg|yta)."
+        },
+        "qty": {
+          "name": "Antal",
+          "description": "Hur många stycken som ska köpas."
+        },
+        "hidden": {
+          "name": "Dold",
+          "description": "På döljer färgen från listan, av lägger tillbaka den."
+        }
+      }
+    },
+    "rate_filament": {
+      "name": "Betygsätt filament",
+      "description": "Ditt eget betyg på ett filament. Det hör till märke, typ och färg, så alla spolar av det delar betyget.",
+      "fields": {
+        "spool": {
+          "name": "Spole",
+          "description": "Id eller kod för valfri spole av filamentet."
+        },
+        "stars": {
+          "name": "Helhetsbetyg",
+          "description": "1 till 5 stjärnor. 0 tar bort dem."
+        },
+        "color": {
+          "name": "Jämn färg",
+          "description": "1 till 5 stjärnor. 0 tar bort dem."
+        },
+        "surface": {
+          "name": "Ytkvalitet",
+          "description": "1 till 5 stjärnor. 0 tar bort dem."
+        },
+        "bed": {
+          "name": "Vidhäftning mot bädden",
+          "description": "1 till 5 stjärnor. 0 tar bort dem."
+        },
+        "strings": {
+          "name": "Ingen trådning",
+          "description": "1 till 5 stjärnor, 5 betyder inga trådar alls. 0 tar bort dem."
+        },
+        "again": {
+          "name": "Köpa igen",
+          "description": "På: du skulle köpa det igen. Av: det skulle du inte."
+        },
+        "note": {
+          "name": "Anteckning",
+          "description": "Din egen anteckning, högst 500 tecken."
+        }
+      }
+    },
     "backup": {
       "name": "Säkerhetskopia",
       "description": "Returnerar hela lagret som säkerhetskopia (spolar, märken, material, mallar, platser, utskrifter, månadsstatistik) eller sparar den som fil.",
@@ -822,7 +1018,7 @@
         },
         "name": {
           "name": "Namn",
-          "description": "Namn på en egen uppgift."
+          "description": "Namn på en egen uppgift eller en byggplatta."
         },
         "every_h": {
           "name": "Var (timmar)",
@@ -855,6 +1051,42 @@
         "task": {
           "name": "Uppgift",
           "description": "Uppgiftens id."
+        }
+      }
+    },
+    "set_plate": {
+      "name": "Ställ in byggplatta",
+      "description": "Väljer byggplattan som sitter i skrivaren nu. Utskriftstimmarna läggs bara till på den här plattan.",
+      "fields": {
+        "printer": {
+          "name": "Skrivare",
+          "description": "Skrivarens namn eller post-id. Lämna tomt för den första skrivaren."
+        },
+        "plate": {
+          "name": "Platta",
+          "description": "Plattans id, samma som för dess underhållsuppgift."
+        }
+      }
+    },
+    "set_ams_humidity": {
+      "name": "Ställ in AMS-luftfuktighet",
+      "description": "Ställer in fuktsensorn och gränsvärdet för en AMS. Lämna båda tomma för att gå tillbaka till de gemensamma inställningarna.",
+      "fields": {
+        "printer": {
+          "name": "Skrivare",
+          "description": "Skrivarens namn eller post-id. Lämna tomt för den första skrivaren."
+        },
+        "ams": {
+          "name": "AMS",
+          "description": "AMS-enhetens nummer, till exempel 1, 2 eller ht1."
+        },
+        "sensor": {
+          "name": "Sensor",
+          "description": "Fuktsensor för den här AMS-enheten. Lämna tomt för AMS-enhetens egen sensor."
+        },
+        "max": {
+          "name": "Högsta luftfuktighet (%)",
+          "description": "Över den här luftfuktigheten får du en avisering."
         }
       }
     },

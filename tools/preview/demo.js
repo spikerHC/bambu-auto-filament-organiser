@@ -69,6 +69,7 @@ window.DATA.templates = [
   D.prints.splice(2, 0, {id: "pc1", name: "Wall hook (stopped)", state: "cancelled", factor: 0.2, ended: now - 30 * 3600, total_g: 6.4, parts: [{code: "G-RED-SUN", grams: 6.4, spool_id: "d02", slot: "3", material: "PETG", brand: "Sunlu", color: "#C8202A", color_name: "Red"}], unassigned_g: 0,
     cost: {material: 0.1, energy: 0.02, kwh: 0.08, total: 0.12, energy_source: "estimate"}});
   D.prints.find(p => p.id === "p2").state = "failed";
+  for (const p of D.prints) p.started ||= p.ended - 600 - Math.round(p.total_g * 150);
   // days of the last 10 weeks (about 3 prints a day on most days)
   const pad = n => String(n).padStart(2, "0"), key = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
   const days = {}, months = {}, zero = () => ({grams: 0, prints: 0, cost: 0, material: 0, energy: 0, kwh: 0, ok: 0, failed: 0, cancelled: 0, waste_g: 0, waste_cost: 0});
@@ -187,4 +188,225 @@ window.SAMPLES = ["vase", "pot", "ball", "box"];
   }
   D.summary.spools = D.spools.filter(s => !s.archived).length;
   D.summary.total_g = Math.round(D.spools.filter(s => !s.archived).reduce((a, s) => a + s.remaining_g, 0));
+})();
+
+// ?card=printer (or ?model=KEY): the printer and its AMS units as the snapshot has them; &units=ams2,ht picks other AMS,
+// &lan=1 adds the controls (they work in the preview), &ams=… and &printers=… work here too
+(() => {
+  const q = new URLSearchParams(location.search), D = window.DATA, S = window.STATES;
+  if (q.get("card") !== "printer" && !q.get("model")) return;
+  const model = q.get("model") || "P2S";
+  const by = {A1: "lite", A1mini: "lite", A2L: "lite", P1P: "ams", P1S: "ams", P2S: "ams2", P3C: "ams3p", X1C: "ams", X1E: "ams", X2D: "ams2", H2S: "ams2", H2D: "ams2,ht", H2C: "ams2,ht", H3C: "ams3h"};
+  const types = q.get("units") === "0" ? [] : (q.get("units") || by[model] || "ams").split(",");
+  const names = {A1mini: "A1 mini", X1C: "X1 Carbon"};
+  const add = (role, state, attributes = {}, domain = "sensor") => { const id = `${domain}.a1_${role}`; D.printer.entities[role] = id; S[id] = {state: String(state), attributes}; return id; };
+  const ids = ["d00", "d01", "d02", "d03", "d09", "d08", "d23", "d06", "d11", "d07", "d12", "d26", "d14", "d17", "d16", "d05"];
+  D.slots = {}; D.printer.units = [];
+  let n = 0, main = 0, ht = 0;
+  types.forEach((type, u) => {
+    const count = {ht: 1, ams3h: 9, ams3p: 7}[type] || 4;
+    if (type !== "ht") main++; else ht++;
+    const keys = Array.from({length: count}, (_, i) => type === "ht" ? `ht${ht}` : main > 1 ? `${main}-${i + 1}` : String(i + 1));
+    for (const k of keys) {
+      const want = ids[n++ % ids.length], sp = D.spools.find(x => x.id === want);
+      D.slots[k] = {spool_id: sp.id, label: type === "ht" ? "AMS HT" : types.length > 1 ? `AMS ${main} · Slot ${k.split("-").pop()}` : `Slot ${k}`, tray: {type: sp.material, color: sp.color, active: false}};
+    }
+    let humidity = null;
+    if (type !== "lite") humidity = add(`hum${u}`, [24, 12, 33, 29][u % 4]);
+    D.printer.units.push({id: type === "ht" ? `ht${ht}` : String(main), type, slots: keys, humidity});
+  });
+  if (types.length === 1 && types[0] === "lite") delete D.humidity;
+  const slots = Object.keys(D.slots), feed = q.get("feed") || slots[Math.min(2, slots.length - 1)];
+  if (D.slots[feed]) D.slots[feed].tray.active = true;
+  D.slots.ext = {spool_id: null, label: "External spool", tray: {type: "", color: "#888888", empty: true}};
+  for (const sp of D.spools) sp.slot = slots.find(k => D.slots[k].spool_id === sp.id) || null;
+  S["sensor.a1_print_weight"] = {state: "64.5", attributes: feed ? {[`AMS 1 Tray ${feed}`]: 46.2} : {}};
+  D.printer.model = model;
+  D.printer.name = `Bambu Lab ${names[model] || model}`;
+  if (!["A1", "A1mini", "A2L", "P1P", "P1S"].includes(model)) { add("chamber_temp", 35); add("target_chamber_temp", 0); }
+  if (["X2D", "H2D", "H2C"].includes(model)) {
+    delete D.printer.entities.nozzle_temp; delete D.printer.entities.target_nozzle_temp;
+    delete S["sensor.a1_nozzle_temp"]; delete S["sensor.a1_target_nozzle_temp"];
+    add("left_nozzle_temp", 148); add("left_target_nozzle_temp", 0); add("right_nozzle_temp", 219); add("right_target_nozzle_temp", 220); add("active_nozzle", "right");
+  }
+  add("cooling_fan_speed", 80);
+  add("speed_profile", "standard");
+  if (q.get("lan")) {
+    add("light", "on", {}, "light");
+    for (const r of ["pause", "resume", "stop"]) add(`btn_${r}`, r === "resume" ? "unavailable" : "unknown", {}, "button");
+    add("sel_speed", "standard", {options: ["silent", "standard", "sport", "ludicrous"]}, "select");
+    add("set_nozzle", 220, {min: 0, max: 300}, "number");
+    add("set_bed", 70, {min: 0, max: 100}, "number");
+    if (D.printer.entities.chamber_temp) add("set_chamber", 0, {min: 0, max: 60}, "number");
+  }
+})();
+
+// the printer's answer to a control of the preview: the new states, or false when it is not one
+window.demoControl = (domain, service, data) => {
+  const S = window.STATES, set = (id, state) => { S[id] = {...S[id], state: String(state)}; };
+  if (domain === "light") set(data.entity_id, S[data.entity_id].state === "on" ? "off" : "on");
+  else if (domain === "select") set(data.entity_id, data.option);
+  else if (domain === "number") {
+    set(data.entity_id, data.value);
+    const kind = data.entity_id.split("set_")[1];
+    set(kind === "nozzle" && S["sensor.a1_active_nozzle"] ? `sensor.a1_${S["sensor.a1_active_nozzle"].state}_target_nozzle_temp` : `sensor.a1_target_${kind}_temp`, data.value);
+  } else if (domain === "button") {
+    const what = data.entity_id.split("btn_")[1];
+    set("sensor.a1_print_status", what === "pause" ? "pause" : what === "resume" ? "running" : "idle");
+    set("button.a1_btn_pause", what === "resume" ? "unknown" : "unavailable");
+    set("button.a1_btn_resume", what === "pause" ? "unknown" : "unavailable");
+    set("button.a1_btn_stop", what === "stop" ? "unavailable" : "unknown");
+  } else return false;
+  return true;
+};
+
+// Shopping list (panel tab). Demo entries only with ?card=shopping or ?tab=shopping, so the cards look as before
+(() => {
+  const q = new URLSearchParams(location.search), D = window.DATA;
+  if (q.get("card") !== "shopping" && q.get("tab") !== "shopping") return;
+  const x = new Date(); x.setDate(x.getDate() - 2);
+  D.ordered = {"PLA SILK|SILK GOLD|silk": `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, "0")}-${String(x.getDate()).padStart(2, "0")}`};
+  D.shop = {items: [{id: "s1", name: "Bambu Lab · PLA Basic · Black", qty: 2, like: "d19", ordered: null}, {id: "s2", name: "Nozzle 0.4 mm hardened", qty: 1, like: null, ordered: null}], qty: {}, hidden: []};
+})();
+
+// filament ratings (1.11.0): the same rating object on every spool of the filament (d00, d04 and d19 are one);
+// d07 is rated down and running low, so the shopping list shows it
+(() => {
+  const rate = (ids, rating) => { for (const s of window.DATA.spools) if (ids.includes(s.id)) s.rating = {...rating, updated: "2026-12-01"}; };
+  rate(["d00", "d04", "d19"], {stars: 4, color: 5, surface: 4, bed: 5, strings: 3, again: true, note: "Print at 215 °C, textured plate."});
+  rate(["d07"], {stars: 2, strings: 1, again: false});
+  rate(["d01", "d18"], {stars: 5, again: true});
+  rate(["d02"], {stars: 3, again: true});
+})();
+
+// the shopping list's services (and add_spool) on the demo data; true when handled, the answer in window.demoShop.response
+window.demoShop = (service, data) => {
+  const D = window.DATA, date = () => { const x = new Date(); return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, "0")}-${String(x.getDate()).padStart(2, "0")}`; };
+  const shop = D.shop ||= {items: [], qty: {}, hidden: []};
+  window.demoShop.response = {};
+  if (service === "save_shopping_item") {
+    // as in the backend: the same thing (name however written, `like`, order date) is one row with the pieces added up
+    const key = i => JSON.stringify([i.name.normalize("NFC").toLowerCase().split(/\s+/).filter(Boolean).join(" "), i.like, i.ordered]);
+    const fits = (a, b) => key(a) === key(b) && a.qty + b.qty <= 99;
+    let it = data.id ? shop.items.find(i => i.id === data.id) : null;
+    const changes = {};
+    for (const k of ["name", "qty", "like"]) if (k in data) changes[k] = data[k];
+    if ("ordered" in data) changes.ordered = data.ordered ? it?.ordered || date() : null;
+    if (!it) {
+      const item = {id: `s${Date.now().toString(36)}${shop.items.length}`, name: "", qty: 1, like: null, ordered: null, ...changes};
+      const twin = shop.items.find(i => fits(i, item));
+      if (twin) twin.qty += item.qty; else shop.items.push(item);
+    } else {
+      const before = key(it);
+      Object.assign(it, changes);
+      if (key(it) !== before) for (const other of shop.items.filter(i => i !== it)) if (fits(it, other)) { it.qty += other.qty; shop.items.splice(shop.items.indexOf(other), 1); }
+    }
+  } else if (service === "remove_shopping_item") shop.items = shop.items.filter(i => i.id !== data.id);
+  else if (service === "set_shopping_line") {
+    if ("qty" in data) shop.qty[data.key] = data.qty;
+    if ("hidden" in data) shop.hidden = [...shop.hidden.filter(k => k !== data.key), ...(data.hidden ? [data.key] : [])];
+  } else if (service === "mark_ordered") {
+    D.ordered ||= {};
+    if (data.ordered) D.ordered[data.key] = date(); else delete D.ordered[data.key];
+  } else if (service === "rate_filament") {
+    // as in the backend: only the given fields change, and every spool of the filament shares the rating
+    const spool = D.spools.find(s => s.id === data.spool || s.code === data.spool);
+    const r = {...spool.rating};
+    for (const [k, v] of Object.entries(data)) if (k !== "spool") { if (v === 0 || v === null || v === "") delete r[k]; else r[k] = v; }
+    delete r.updated;
+    const rating = Object.keys(r).length ? {...r, updated: date()} : null;
+    const key = s => JSON.stringify([s.brand || "", s.product || [s.material, s.finish].join(" "), s.color_name || s.color].map(v => String(v).toLowerCase()));
+    for (const s of D.spools) if (key(s) === key(spool)) s.rating = rating && {...rating};
+    window.demoShop.response = {rating};
+  } else if (service === "add_spool") {
+    const flat = v => String(v || "").normalize("NFD").replace(/\p{M}/gu, "").toUpperCase();
+    const line = `${flat(data.material || "PLA")}|${flat(data.color_name).trim()}|${data.finish || ""}`;
+    const same = D.spools.filter(s => s.line === line), net = data.net_g || 1000;
+    const spool = {colors: "", brand: "", material: "PLA", finish: "", color_name: "", price: null, location: "", note: "", ...data,
+      id: `n${Date.now().toString(36)}`, code: data.code || (same.length ? `${same[0].code.replace(/-\d+$/, "")}-${same.length + 1}` : `NEW-${D.spools.length + 1}`),
+      color: Array.isArray(data.color) ? "#" + data.color.map(v => v.toString(16).padStart(2, "0")).join("").toUpperCase() : data.color || "#888888",
+      net_g: net, remaining_g: data.remaining_g ?? net, empty: false, archived: false, slot: data.slot || null, line, added_at: Date.now() / 1000};
+    D.spools.push(spool);
+    const total = D.spools.filter(s => s.line === line && !s.empty && !s.archived).reduce((a, s) => a + s.remaining_g, 0), low = D.low.find(l => l.key === line);
+    if (total > (low?.limit_g ?? D.threshold)) { D.low = D.low.filter(l => l.key !== line); delete D.ordered?.[line]; }
+    else if (low) Object.assign(low, {total_g: total, spools: low.spools + 1});
+    else D.low.push({key: line, material: spool.material, color_name: spool.color_name, color: spool.color, finish: spool.finish, code: spool.code, total_g: total, limit_g: D.threshold, spools: 1, codes: [spool.code]});
+    window.demoShop.response = {spool};
+  } else return false;
+  setTimeout(() => window.push?.(), 20);
+  return true;
+};
+
+// Build plates and humidity per AMS. By default the big card's printer has two AMS units; &single=1 keeps one, and ?ams=,
+// ?card=printer and &model= bring their own units. &old=1 is a snapshot of a backend without any of these fields
+(() => {
+  const q = new URLSearchParams(location.search), D = window.DATA, S = window.STATES;
+  const printerCard = q.get("card") === "printer" || q.get("model");
+  if (!q.get("ams") && !printerCard && !q.get("single")) {
+    ["d09", "d06", "d11", "d17"].forEach((id, i) => {
+      const sp = D.spools.find(x => x.id === id), k = `2-${i + 1}`;
+      D.slots[k] = {spool_id: id, label: `AMS 2 · Slot ${i + 1}`, tray: {type: sp.material, color: sp.color, active: false}};
+      sp.slot = k;
+    });
+    for (const i of [1, 2, 3, 4]) D.slots[i].label = `AMS 1 · Slot ${i}`;
+    const ext = D.slots.ext; delete D.slots.ext; D.slots.ext = ext;
+  }
+  if (q.get("old")) return;
+  // two plates: the one in the printer and another that is due
+  const plate = (id, name, hours, every, done, last_at, now) => ({id, kind: "plate", name, every_h: every, last_h: done, last_at, hours, used_h: +(hours - done).toFixed(1), left_h: +(every - hours + done).toFixed(1), due: hours - done >= every, pct: Math.round((hours - done) / every * 100), now});
+  D.maint = [plate("plate", "Bambu original", 96.4, 25, 84.2, "2026-11-12", true), plate("p2b1c3", "Blue plate", 41, 25, 13.5, "2026-10-28", false), ...D.maint.filter(x => x.kind !== "plate")];
+  D.plate = "plate";
+  // humidity: one entry per AMS unit; the second one has its own sensor and limit, and is above it
+  const ids = Object.keys(D.slots).filter(k => !k.startsWith("ext"));
+  const units = D.printer.units?.length ? D.printer.units.map(u => u.id) : [...new Set(ids.map(k => k.startsWith("ht") ? k : k.includes("-") ? k.split("-")[0] : "1"))];
+  const sensor = (id, state, name) => { S[id] = {state: String(state), attributes: {device_class: "humidity", friendly_name: name, unit_of_measurement: "%"}}; return id; };
+  sensor("sensor.dry_box_humidity", 52, "Dry box <shelf> & drawer");
+  sensor("sensor.workshop_humidity", 46, "Workshop humidity");
+  const options = D.humidity?.max ?? 40;
+  const set = {};   // unit -> {sensor, max}, as the backend stores it
+  const own = {};
+  units.forEach((u, i) => {
+    const has = D.printer.units?.length ? D.printer.units[i].humidity : sensor(`sensor.a1_ams${u}_humidity`, [28, 36, 31][i % 3], `AMS ${u} humidity`);
+    own[u] = has || "";
+    if (has) S[has].attributes = {...S[has].attributes, device_class: "humidity", friendly_name: S[has].attributes?.friendly_name || `AMS ${u} humidity`};
+  });
+  if (units.length) set[units[units.length - 1]] = {sensor: "", max: 30};
+  const hums = () => Object.fromEntries(units.map(u => {
+    const chosen = set[u]?.sensor || "", eff = chosen || own[u], v = parseFloat(S[eff]?.state), value = Number.isFinite(v) ? v : null, max = set[u]?.max ?? options;
+    return [u, {sensor: eff, chosen, own: own[u], value, max, high: value != null && value > max, set: !!set[u]}];
+  }));
+  D.ams_humidity = hums();
+
+  // the services of the plates, the maintenance tasks and the AMS humidity; true when handled
+  window.demoMaint = (service, data) => {
+    const plates = () => D.maint.filter(x => x.kind === "plate");
+    const fix = x => { if (x.kind === "plate") x.used_h = +(x.hours - x.last_h).toFixed(1); x.left_h = +(x.every_h - x.used_h).toFixed(1); x.due = x.every_h > 0 && x.used_h >= x.every_h; x.pct = x.every_h ? Math.round(x.used_h / x.every_h * 100) : 0; };
+    const choose = id => { D.plate = id; for (const x of plates()) x.now = x.id === id; };
+    const task = D.maint.find(x => x.id === data.task);
+    if (service === "set_plate") {
+      if (!plates().some(x => x.id === data.plate)) throw new Error("Build plate was not found.");
+      choose(data.plate);
+    } else if (service === "save_maintenance") {
+      const name = String(data.name || "").trim();
+      if (task) { if (name && task.kind !== "lube" && task.kind !== "nozzle") task.name = name; task.every_h = data.every_h; fix(task); }
+      else {
+        if (data.kind === "plate" && !name && plates().length) throw new Error("A build plate needs a name.");
+        const t = {id: `n${D.maint.length}${Date.now().toString(36)}`, kind: data.kind, name, every_h: data.every_h, last_h: data.kind === "plate" ? 0 : D.print_hours, last_at: "", used_h: 0, ...(data.kind === "plate" ? {hours: 0, now: !plates().length} : {})};
+        fix(t); D.maint.push(t);
+        if (t.now) D.plate = t.id;
+      }
+    } else if (service === "maintenance_done") {
+      task.last_h = task.kind === "plate" ? task.hours : D.print_hours; task.used_h = 0; task.last_at = new Date().toISOString().slice(0, 10); fix(task);
+    } else if (service === "remove_maintenance") {
+      D.maint = D.maint.filter(x => x.id !== data.task);
+      if (data.task === D.plate) choose(plates()[0]?.id || "");
+    } else if (service === "set_ams_humidity") {
+      if (!units.includes(data.ams)) throw new Error("AMS was not found.");
+      if (!("sensor" in data) && !("max" in data)) delete set[data.ams];
+      else set[data.ams] = {sensor: data.sensor ?? set[data.ams]?.sensor ?? "", max: data.max ?? set[data.ams]?.max};
+      D.ams_humidity = hums();
+    } else return false;
+    setTimeout(() => window.push?.(), 20);
+    return true;
+  };
 })();
