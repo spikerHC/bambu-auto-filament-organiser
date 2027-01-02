@@ -96,8 +96,33 @@ CONF_POWER_SENSOR = "power_sensor"  # W of the printer plug, added up to kWh whe
 # notification types: each can be turned off and sent to its own notify services (else CONF_NOTIFY_TARGETS)
 CONF_NOTIFY_KINDS = "notify_kinds"
 CONF_NOTIFY_BY_KIND = "notify_by_kind"  # options section {kind: [notify services]}
-NOTIFY_KINDS = ["low", "not_enough", "print_done", "empty", "unassigned", "slot", "dry", "humidity", "fm_new", "maint", "stock_check", "month_summary", "gcode"]
-DEFAULT_NOTIFY_KINDS = [k for k in NOTIFY_KINDS if k not in ("print_done", "month_summary")]
+NOTIFY_KINDS = ["low", "not_enough", "print_started", "print_done", "pause_soon", "paused", "error", "empty", "unassigned", "slot", "dry", "humidity", "fm_new", "maint", "stock_check", "month_summary", "gcode"]
+DEFAULT_NOTIFY_KINDS = [k for k in NOTIFY_KINDS if k not in ("print_started", "print_done", "month_summary")]
+# types added later: options saved before (notify_v below NOTIFY_V) never had the choice, so they get them
+NEW_KINDS = ("pause_soon", "paused", "error")
+CONF_PAUSE_SOON = "pause_soon_min"  # minutes ahead a planned pause is announced
+DEFAULT_PAUSE_SOON = 5
+CONF_NOTIFY_V = "notify_v"
+NOTIFY_V = 2
+# own notification texts {"<kind>_title"/"<kind>_text": template} and the values each type can use
+CONF_NOTIFY_TEXTS = "notify_texts"
+NOTIFY_TEXT_VALUES = {
+    "print_started": ("job", "printer", "grams", "time", "spools"),
+    "print_done": ("job", "printer", "grams", "time", "cost", "spools"),
+    "low": ("name", "code", "grams", "limit"),
+    "pause_soon": ("job", "printer", "time", "layer", "progress"),
+    "paused": ("job", "printer", "reason", "progress"),
+    "error": ("job", "printer", "error", "code", "progress"),
+}
+# watched only for the pause and error notices: role -> (domain, unique id key); optional
+ALERT_ROLES: dict[str, tuple[str, str]] = {"stage": ("sensor", "stage"), "print_error": ("binary_sensor", "print_error")}
+CANCEL_CODES = ("0300_400C", "0500_400E")  # the user stopped the print: no error to report
+ALERT_WAIT = 10  # seconds: short pauses stay quiet and the error can arrive after the status
+# advance notice of a pause planned in the slicer
+PLAN_GRACE = 300  # s: a file of the same name from an earlier print is not trusted before this, a newer one may still be downloading
+PLAN_GIVE_UP = 3600  # s after the print was first seen printing: no more looking for its file
+START_WAIT = 60  # seconds: name, grams, time and picture of a new print arrive one after another
+START_LATE = 10  # %: a print first seen later than this is not announced as started
 
 # printer states (lower case, from the Bambu Lab integration)
 RUNNING_STATES = ("running", "pause", "prepare", "slicing", "init")

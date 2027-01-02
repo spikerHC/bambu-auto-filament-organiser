@@ -57,6 +57,7 @@
           "notify_targets": "Notificações no telemóvel",
           "persistent_notification": "Notificações no Home Assistant",
           "notify_kinds": "Notificações a enviar",
+          "pause_soon_min": "Avisar antes de uma pausa planeada (minutos)",
           "auto_assign": "Atribuir bobinas automaticamente",
           "count_failed": "Contar impressões falhadas e canceladas",
           "check_before_print": "Verificar o filamento antes de uma impressão",
@@ -76,9 +77,10 @@
         },
         "data_description": {
           "low_threshold": "Total de gramas de uma cor (todas as bobinas do mesmo material, cor e acabamento) a partir do qual recebe um aviso.",
-          "notify_targets": "Para onde vão as notificações: a aplicação Home Assistant no seu telemóvel, p. ex. mobile_app_iphone, ou uma entidade notify, como uma conversa do Telegram. As entidades notify recebem texto simples, sem botões.",
+          "notify_targets": "Para onde vão as notificações: a aplicação Home Assistant no seu telemóvel, p. ex. mobile_app_iphone, ou uma entidade notify, como uma conversa do Telegram. As entidades notify não recebem botões. A aplicação e uma conversa do Telegram recebem também a imagem do modelo quando uma impressão começa ou termina.",
           "persistent_notification": "Mostra os avisos na lista de notificações do Home Assistant.",
-          "notify_kinds": "Escolha as notificações que quer receber. Impressão concluída está desligada até a ligar.",
+          "notify_kinds": "Escolha as notificações que quer receber. Impressão iniciada e Impressão concluída estão desligadas até as ligar.",
+          "pause_soon_min": "Quantos minutos antes de uma pausa planeada no laminador (Bambu Studio ou OrcaSlicer) chega a notificação. A pausa é lida do ficheiro laminado que a integração Bambu Lab transfere da impressora (são necessários aí o endereço IP e o código de acesso da impressora, e um cartão SD ou uma pen USB na impressora) ou da pasta com ficheiros laminados abaixo. Com o ha-bambulab 3.0.3 ou mais recente, ative também o sensor «Nome do ficheiro Gcode» da impressora na integração Bambu Lab. A hora é aproximada.",
           "auto_assign": "Quando o AMS indica um filamento que corresponde claramente a uma bobina em stock, coloca essa bobina na ranhura sozinho.",
           "count_failed": "Desconta a parte do filamento impressa antes de a impressão parar, pelo progresso da impressão. Os gramas são uma estimativa; pese a bobina para obter um valor exato.",
           "check_before_print": "Quando uma impressão começa e uma bobina tem menos filamento do que a impressão precisa, recebe de imediato uma notificação.",
@@ -103,7 +105,11 @@
             "data": {
               "low": "Filamento a acabar",
               "not_enough": "Filamento insuficiente para uma impressão",
+              "print_started": "Impressão iniciada",
               "print_done": "Impressão concluída",
+              "pause_soon": "Pausa planeada em breve",
+              "paused": "Impressão em pausa",
+              "error": "Erro da impressora ou impressão falhada",
               "empty": "Bobina vazia",
               "unassigned": "Consumo não atribuído",
               "slot": "Bobina no AMS (desconhecida ou atribuída automaticamente)",
@@ -115,12 +121,39 @@
               "stock_check": "Hora de pesar as bobinas",
               "gcode": "Impressão sem gramas"
             }
+          },
+          "notify_texts": {
+            "name": "Os seus próprios textos de notificação",
+            "description": "Deixe um campo vazio para manter o texto padrão. Os valores entre chavetas são substituídos quando a notificação é enviada. Os botões no telemóvel mantêm-se iguais.",
+            "data": {
+              "print_started_title": "Impressão iniciada: título",
+              "print_started_text": "Impressão iniciada: texto",
+              "print_done_title": "Impressão concluída: título",
+              "print_done_text": "Impressão concluída: texto",
+              "low_title": "Filamento a acabar: título",
+              "low_text": "Filamento a acabar: texto",
+              "pause_soon_title": "Pausa planeada em breve: título",
+              "pause_soon_text": "Pausa planeada em breve: texto",
+              "paused_title": "Impressão em pausa: título",
+              "paused_text": "Impressão em pausa: texto",
+              "error_title": "Erro da impressora: título",
+              "error_text": "Erro da impressora: texto"
+            },
+            "data_description": {
+              "print_started_text": "Valores que pode utilizar: {print_started_values}",
+              "print_done_text": "Valores que pode utilizar: {print_done_values}. Uma impressão parada mantém o texto padrão.",
+              "low_text": "Valores que pode utilizar: {low_values}",
+              "pause_soon_text": "Valores que pode utilizar: {pause_soon_values}",
+              "paused_text": "Valores que pode utilizar: {paused_values}",
+              "error_text": "Valores que pode utilizar: {error_values}"
+            }
           }
         }
       }
     },
     "error": {
-      "gcode_dir_invalid": "A pasta não existe ou o Home Assistant não a pode ler. Adicione-a a allowlist_external_dirs."
+      "gcode_dir_invalid": "A pasta não existe ou o Home Assistant não a pode ler. Adicione-a a allowlist_external_dirs.",
+      "text_value_unknown": "Um texto de notificação contém um valor desconhecido: {bad}. Utilize apenas os valores indicados por baixo do campo."
     }
   },
   "selector": {
@@ -149,7 +182,11 @@
       "options": {
         "low": "Filamento a acabar",
         "not_enough": "Filamento insuficiente para uma impressão",
+        "print_started": "Impressão iniciada",
         "print_done": "Impressão concluída",
+        "pause_soon": "Pausa planeada em breve",
+        "paused": "Impressão em pausa",
+        "error": "Erro da impressora ou impressão falhada",
         "empty": "Bobina vazia",
         "unassigned": "Consumo não atribuído",
         "slot": "Bobina no AMS (desconhecida ou atribuída automaticamente)",

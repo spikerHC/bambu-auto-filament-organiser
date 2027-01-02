@@ -57,6 +57,7 @@
           "notify_targets": "Mobile notifications",
           "persistent_notification": "Notifications in Home Assistant",
           "notify_kinds": "Notifications to send",
+          "pause_soon_min": "Tell a planned pause ahead (minutes)",
           "auto_assign": "Assign spools automatically",
           "count_failed": "Count failed and cancelled prints",
           "check_before_print": "Check the filament before a print",
@@ -76,9 +77,10 @@
         },
         "data_description": {
           "low_threshold": "Total grams of one colour (all spools of the same material, colour and finish) at which you get a warning.",
-          "notify_targets": "Where notifications go: the Home Assistant app on your phone, e.g. mobile_app_iphone, or a notify entity such as a Telegram chat. Notify entities get plain text without buttons.",
+          "notify_targets": "Where notifications go: the Home Assistant app on your phone, e.g. mobile_app_iphone, or a notify entity such as a Telegram chat. Notify entities get no buttons. The app and a Telegram chat also get the picture of the model when a print starts or finishes.",
           "persistent_notification": "Show warnings in the Home Assistant notification list.",
-          "notify_kinds": "Pick the notifications you want. Print finished is off until you turn it on.",
+          "notify_kinds": "Pick the notifications you want. Print started and Print finished are off until you turn them on.",
+          "pause_soon_min": "How many minutes before a pause planned in the slicer (Bambu Studio or OrcaSlicer) the notification comes. The pause is read from the sliced file that the Bambu Lab integration downloads from the printer (needs the printer's IP address and access code there, and an SD card or USB drive in the printer) or from the folder with sliced files below. With ha-bambulab 3.0.3 or newer, also enable the sensor “Gcode filename” of the printer in the Bambu Lab integration. The time is approximate.",
           "auto_assign": "When the AMS reports a filament that clearly matches one spool in stock, put that spool into the slot by itself.",
           "count_failed": "Subtract the part of the filament that was printed before the print stopped, by the print progress. The grams are an estimate; weigh the spool for an exact value.",
           "check_before_print": "When a print starts and a spool has less filament than the print needs, you get a notification right away.",
@@ -103,7 +105,11 @@
             "data": {
               "low": "Filament running low",
               "not_enough": "Not enough filament for a print",
+              "print_started": "Print started",
               "print_done": "Print finished",
+              "pause_soon": "Planned pause soon",
+              "paused": "Print paused",
+              "error": "Printer error or failed print",
               "empty": "Spool is empty",
               "unassigned": "Filament use not assigned",
               "slot": "Spool in the AMS (unknown or assigned automatically)",
@@ -115,12 +121,39 @@
               "stock_check": "Time to weigh spools",
               "gcode": "Print without grams"
             }
+          },
+          "notify_texts": {
+            "name": "Your own notification texts",
+            "description": "Leave a field empty to keep the standard text. Values in curly brackets are replaced when the notification is sent. Buttons on the phone stay the same.",
+            "data": {
+              "print_started_title": "Print started: title",
+              "print_started_text": "Print started: text",
+              "print_done_title": "Print finished: title",
+              "print_done_text": "Print finished: text",
+              "low_title": "Filament running low: title",
+              "low_text": "Filament running low: text",
+              "pause_soon_title": "Planned pause soon: title",
+              "pause_soon_text": "Planned pause soon: text",
+              "paused_title": "Print paused: title",
+              "paused_text": "Print paused: text",
+              "error_title": "Printer error: title",
+              "error_text": "Printer error: text"
+            },
+            "data_description": {
+              "print_started_text": "Values you can use: {print_started_values}",
+              "print_done_text": "Values you can use: {print_done_values}. A stopped print keeps the standard text.",
+              "low_text": "Values you can use: {low_values}",
+              "pause_soon_text": "Values you can use: {pause_soon_values}",
+              "paused_text": "Values you can use: {paused_values}",
+              "error_text": "Values you can use: {error_values}"
+            }
           }
         }
       }
     },
     "error": {
-      "gcode_dir_invalid": "The folder does not exist or Home Assistant may not read it. Add it to allowlist_external_dirs."
+      "gcode_dir_invalid": "The folder does not exist or Home Assistant may not read it. Add it to allowlist_external_dirs.",
+      "text_value_unknown": "A notification text contains an unknown value: {bad}. Use only the values listed under the field."
     }
   },
   "selector": {
@@ -149,7 +182,11 @@
       "options": {
         "low": "Filament running low",
         "not_enough": "Not enough filament for a print",
+        "print_started": "Print started",
         "print_done": "Print finished",
+        "pause_soon": "Planned pause soon",
+        "paused": "Print paused",
+        "error": "Printer error or failed print",
         "empty": "Spool is empty",
         "unassigned": "Filament use not assigned",
         "slot": "Spool in the AMS (unknown or assigned automatically)",

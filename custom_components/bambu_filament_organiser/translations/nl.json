@@ -57,6 +57,7 @@
           "notify_targets": "Meldingen op de telefoon",
           "persistent_notification": "Meldingen in Home Assistant",
           "notify_kinds": "Te versturen meldingen",
+          "pause_soon_min": "Geplande pauze vooraf melden (minuten)",
           "auto_assign": "Spoelen automatisch toewijzen",
           "count_failed": "Mislukte en geannuleerde prints meetellen",
           "check_before_print": "Filament controleren vóór een print",
@@ -76,9 +77,10 @@
         },
         "data_description": {
           "low_threshold": "Totaal aantal grammen van één kleur (alle spoelen met hetzelfde materiaal, dezelfde kleur en afwerking) waarbij je een waarschuwing krijgt.",
-          "notify_targets": "Waar meldingen heen gaan: de Home Assistant-app op je telefoon, bijv. mobile_app_iphone, of een notify-entiteit, zoals een Telegram-chat. Notify-entiteiten krijgen platte tekst zonder knoppen.",
+          "notify_targets": "Waar meldingen heen gaan: de Home Assistant-app op je telefoon, bijv. mobile_app_iphone, of een notify-entiteit, zoals een Telegram-chat. Notify-entiteiten krijgen geen knoppen. De app en een Telegram-chat krijgen ook de afbeelding van het model wanneer een print start of klaar is.",
           "persistent_notification": "Waarschuwingen tonen in de meldingenlijst van Home Assistant.",
-          "notify_kinds": "Kies de meldingen die je wilt. Print klaar staat uit tot je het aanzet.",
+          "notify_kinds": "Kies de meldingen die je wilt. Print gestart en Print klaar staan uit tot je ze aanzet.",
+          "pause_soon_min": "Hoeveel minuten vóór een in de slicer (Bambu Studio of OrcaSlicer) geplande pauze de melding komt. De pauze wordt gelezen uit het geslicete bestand dat de Bambu Lab-integratie van de printer downloadt (daarvoor zijn daar het IP-adres en de toegangscode van de printer nodig, en een SD-kaart of USB-stick in de printer) of uit de map met geslicete bestanden hieronder. Schakel bij ha-bambulab 3.0.3 of nieuwer ook de sensor “Gcode-bestandsnaam” van de printer in de Bambu Lab-integratie in. De tijd is bij benadering.",
           "auto_assign": "Als de AMS een filament meldt dat duidelijk bij één spoel uit de voorraad past, wordt die spoel vanzelf in het slot gezet.",
           "count_failed": "Trekt het deel van het filament af dat geprint is voordat de print stopte, op basis van de printvoortgang. De grammen zijn een schatting; weeg de spoel voor een exacte waarde.",
           "check_before_print": "Als een print start en een spoel minder filament heeft dan de print nodig heeft, krijg je meteen een melding.",
@@ -103,7 +105,11 @@
             "data": {
               "low": "Filament raakt op",
               "not_enough": "Te weinig filament voor een print",
+              "print_started": "Print gestart",
               "print_done": "Print klaar",
+              "pause_soon": "Geplande pauze komt eraan",
+              "paused": "Print gepauzeerd",
+              "error": "Printerfout of mislukte print",
               "empty": "Spoel is leeg",
               "unassigned": "Verbruik zonder slot",
               "slot": "Spoel in de AMS (onbekend of automatisch toegewezen)",
@@ -115,12 +121,39 @@
               "stock_check": "Tijd om spoelen te wegen",
               "gcode": "Print zonder grammen"
             }
+          },
+          "notify_texts": {
+            "name": "Eigen meldingsteksten",
+            "description": "Laat een veld leeg om de standaardtekst te houden. Waarden tussen accolades worden ingevuld wanneer de melding wordt verstuurd. De knoppen op de telefoon blijven hetzelfde.",
+            "data": {
+              "print_started_title": "Print gestart: titel",
+              "print_started_text": "Print gestart: tekst",
+              "print_done_title": "Print klaar: titel",
+              "print_done_text": "Print klaar: tekst",
+              "low_title": "Filament raakt op: titel",
+              "low_text": "Filament raakt op: tekst",
+              "pause_soon_title": "Geplande pauze komt eraan: titel",
+              "pause_soon_text": "Geplande pauze komt eraan: tekst",
+              "paused_title": "Print gepauzeerd: titel",
+              "paused_text": "Print gepauzeerd: tekst",
+              "error_title": "Printerfout: titel",
+              "error_text": "Printerfout: tekst"
+            },
+            "data_description": {
+              "print_started_text": "Waarden die je kunt gebruiken: {print_started_values}",
+              "print_done_text": "Waarden die je kunt gebruiken: {print_done_values}. Een gestopte print houdt de standaardtekst.",
+              "low_text": "Waarden die je kunt gebruiken: {low_values}",
+              "pause_soon_text": "Waarden die je kunt gebruiken: {pause_soon_values}",
+              "paused_text": "Waarden die je kunt gebruiken: {paused_values}",
+              "error_text": "Waarden die je kunt gebruiken: {error_values}"
+            }
           }
         }
       }
     },
     "error": {
-      "gcode_dir_invalid": "De map bestaat niet of Home Assistant mag hem niet lezen. Voeg hem toe aan allowlist_external_dirs."
+      "gcode_dir_invalid": "De map bestaat niet of Home Assistant mag hem niet lezen. Voeg hem toe aan allowlist_external_dirs.",
+      "text_value_unknown": "Een meldingstekst bevat een onbekende waarde: {bad}. Gebruik alleen de waarden die onder het veld staan."
     }
   },
   "selector": {
@@ -149,7 +182,11 @@
       "options": {
         "low": "Filament raakt op",
         "not_enough": "Te weinig filament voor een print",
+        "print_started": "Print gestart",
         "print_done": "Print klaar",
+        "pause_soon": "Geplande pauze komt eraan",
+        "paused": "Print gepauzeerd",
+        "error": "Printerfout of mislukte print",
         "empty": "Spoel is leeg",
         "unassigned": "Verbruik zonder slot",
         "slot": "Spoel in de AMS (onbekend of automatisch toegewezen)",

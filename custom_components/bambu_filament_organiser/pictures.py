@@ -11,6 +11,7 @@ import logging
 import os
 import re
 import shutil
+import uuid
 
 from homeassistant.core import HomeAssistant
 
@@ -22,6 +23,8 @@ JOB = "job"  # file name (without .webp) of the picture of the running print
 MAX_INPUT = 10 * 1024 * 1024
 MAX_PIXELS = 16_000_000
 MAX_SIDE = 480
+BACKGROUND = (205, 209, 214)  # of the JPEG: white and black models both show on it
+MARGIN = 0.06
 _ID = re.compile(r"[A-Za-z0-9_-]{1,64}")
 
 
@@ -63,6 +66,48 @@ def shrink(data: bytes) -> bytes | None:
     except Exception as err:  # noqa: BLE001
         _LOGGER.debug("Could not shrink the print picture: %s", err)
         return None
+
+
+def jpeg(data: bytes) -> bytes | None:
+    """The stored picture as a JPEG for notifications (phones and Telegram do not reliably take WebP): 2:1, as Android
+    crops notification pictures to that, the model in the middle of a light grey; None when that cannot be done."""
+    if not data or len(data) > MAX_INPUT:
+        return None
+    try:
+        from PIL import Image
+
+        with Image.open(io.BytesIO(data)) as src:
+            if src.width * src.height > MAX_PIXELS:
+                return None
+            img = src.convert("RGBA")
+        # the canvas is made around the model, so the model is never scaled
+        height = round(max(img.height, img.width / 2) / (1 - 2 * MARGIN))
+        canvas = Image.new("RGB", (2 * height, height), BACKGROUND)
+        canvas.paste(img, ((canvas.width - img.width) // 2, (canvas.height - img.height) // 2), img)
+        out = io.BytesIO()
+        canvas.save(out, "JPEG", quality=88)
+        return out.getvalue()
+    except Exception as err:  # noqa: BLE001
+        _LOGGER.debug("Could not convert the print picture: %s", err)
+        return None
+
+
+def share(folders: list[str], source: str) -> str | None:
+    """A temporary JPEG copy of the stored picture `source` in the first folder that takes it; its path, else None."""
+    data = jpeg(read(source) or b"")
+    if data is None:
+        return None
+    name = f"{DOMAIN}_{uuid.uuid4().hex}.jpg"
+    for base in folders:
+        target = os.path.join(base, name)
+        try:
+            write(target, data)
+        except OSError as err:
+            _LOGGER.debug("Could not write %s: %s", target, err)
+            remove(target + ".tmp", target)
+            continue
+        return target
+    return None
 
 
 def write(target: str, data: bytes) -> None:

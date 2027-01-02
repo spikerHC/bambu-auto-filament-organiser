@@ -57,6 +57,7 @@
           "notify_targets": "Powiadomienia na telefon",
           "persistent_notification": "Powiadomienia w Home Assistant",
           "notify_kinds": "Wysyłane powiadomienia",
+          "pause_soon_min": "Zapowiadaj zaplanowaną pauzę wcześniej (minuty)",
           "auto_assign": "Przypisuj szpule automatycznie",
           "count_failed": "Licz nieudane i anulowane wydruki",
           "check_before_print": "Sprawdzaj filament przed wydrukiem",
@@ -76,9 +77,10 @@
         },
         "data_description": {
           "low_threshold": "Suma gramów jednego koloru (wszystkie szpule z tym samym materiałem, kolorem i wykończeniem), przy której pojawi się ostrzeżenie.",
-          "notify_targets": "Dokąd trafiają powiadomienia: do aplikacji Home Assistant w telefonie, np. mobile_app_iphone, lub do encji notify, na przykład czatu w Telegramie. Encje notify dostają zwykły tekst bez przycisków.",
+          "notify_targets": "Dokąd trafiają powiadomienia: do aplikacji Home Assistant w telefonie, np. mobile_app_iphone, lub do encji notify, na przykład czatu w Telegramie. Encje notify nie dostają przycisków. Aplikacja i czat w Telegramie dostają też obraz modelu, gdy wydruk się zaczyna lub kończy.",
           "persistent_notification": "Pokazuj ostrzeżenia na liście powiadomień Home Assistant.",
-          "notify_kinds": "Wybierz powiadomienia, które chcesz dostawać. Wydruk zakończony jest wyłączony, dopóki go nie włączysz.",
+          "notify_kinds": "Wybierz powiadomienia, które chcesz dostawać. Wydruk rozpoczęty i Wydruk zakończony są wyłączone, dopóki ich nie włączysz.",
+          "pause_soon_min": "Na ile minut przed pauzą zaplanowaną w slicerze (Bambu Studio lub OrcaSlicer) przychodzi powiadomienie. Pauza jest odczytywana z pociętego pliku, który integracja Bambu Lab pobiera z drukarki (wymaga to podania w niej adresu IP i kodu dostępu drukarki oraz karty SD lub pamięci USB w drukarce), albo z folderu z pociętymi plikami poniżej. W przypadku ha-bambulab 3.0.3 lub nowszego włącz też w integracji Bambu Lab sensor drukarki „Nazwa pliku G-code”. Czas jest przybliżony.",
           "auto_assign": "Gdy AMS zgłasza filament, który wyraźnie pasuje do jednej szpuli z magazynu, sam wstawi ją do slotu.",
           "count_failed": "Odejmuje tę część filamentu, która została wydrukowana przed zatrzymaniem, według postępu wydruku. Gramy są szacunkiem; dokładną wartość da zważenie szpuli.",
           "check_before_print": "Gdy wydruk się zaczyna, a na szpuli jest mniej filamentu, niż potrzeba, od razu przychodzi powiadomienie.",
@@ -103,7 +105,11 @@
             "data": {
               "low": "Filament się kończy",
               "not_enough": "Za mało filamentu na wydruk",
+              "print_started": "Wydruk rozpoczęty",
               "print_done": "Wydruk zakończony",
+              "pause_soon": "Wkrótce zaplanowana pauza",
+              "paused": "Wydruk wstrzymany",
+              "error": "Błąd drukarki lub nieudany wydruk",
               "empty": "Szpula jest pusta",
               "unassigned": "Zużycie bez slotu",
               "slot": "Szpula w AMS (nieznana lub przypisana automatycznie)",
@@ -115,12 +121,39 @@
               "stock_check": "Czas zważyć szpule",
               "gcode": "Wydruk bez gramów"
             }
+          },
+          "notify_texts": {
+            "name": "Własne teksty powiadomień",
+            "description": "Zostaw pole puste, aby zachować standardowy tekst. Wartości w nawiasach klamrowych są podstawiane przy wysyłaniu powiadomienia. Przyciski w telefonie pozostają bez zmian.",
+            "data": {
+              "print_started_title": "Wydruk rozpoczęty: tytuł",
+              "print_started_text": "Wydruk rozpoczęty: treść",
+              "print_done_title": "Wydruk zakończony: tytuł",
+              "print_done_text": "Wydruk zakończony: treść",
+              "low_title": "Filament się kończy: tytuł",
+              "low_text": "Filament się kończy: treść",
+              "pause_soon_title": "Wkrótce zaplanowana pauza: tytuł",
+              "pause_soon_text": "Wkrótce zaplanowana pauza: treść",
+              "paused_title": "Wydruk wstrzymany: tytuł",
+              "paused_text": "Wydruk wstrzymany: treść",
+              "error_title": "Błąd drukarki: tytuł",
+              "error_text": "Błąd drukarki: treść"
+            },
+            "data_description": {
+              "print_started_text": "Dostępne wartości: {print_started_values}",
+              "print_done_text": "Dostępne wartości: {print_done_values}. Przerwany wydruk zachowuje standardowy tekst.",
+              "low_text": "Dostępne wartości: {low_values}",
+              "pause_soon_text": "Dostępne wartości: {pause_soon_values}",
+              "paused_text": "Dostępne wartości: {paused_values}",
+              "error_text": "Dostępne wartości: {error_values}"
+            }
           }
         }
       }
     },
     "error": {
-      "gcode_dir_invalid": "Folder nie istnieje albo Home Assistant nie może go odczytać. Dodaj go do allowlist_external_dirs."
+      "gcode_dir_invalid": "Folder nie istnieje albo Home Assistant nie może go odczytać. Dodaj go do allowlist_external_dirs.",
+      "text_value_unknown": "Tekst powiadomienia zawiera nieznaną wartość: {bad}. Używaj tylko wartości podanych pod polem."
     }
   },
   "selector": {
@@ -149,7 +182,11 @@
       "options": {
         "low": "Filament się kończy",
         "not_enough": "Za mało filamentu na wydruk",
+        "print_started": "Wydruk rozpoczęty",
         "print_done": "Wydruk zakończony",
+        "pause_soon": "Wkrótce zaplanowana pauza",
+        "paused": "Wydruk wstrzymany",
+        "error": "Błąd drukarki lub nieudany wydruk",
         "empty": "Szpula jest pusta",
         "unassigned": "Zużycie bez slotu",
         "slot": "Szpula w AMS (nieznana lub przypisana automatycznie)",

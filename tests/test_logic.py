@@ -476,6 +476,7 @@ def test_colour_codes_in_new_languages() -> None:
 def test_notice_kinds_duration_and_power() -> None:
     assert logic.notice_kind("low_a-bla-bl") == "low" and logic.notice_kind("slot_2-1") == "slot"
     assert logic.notice_kind("not_enough") == "not_enough" and logic.notice_kind("print_done") == "print_done"
+    assert logic.notice_kind("print_started_abc123") == "print_started"
     assert logic.notice_kind("tag_x") is None and logic.notice_kind("lowx") is None
     assert logic.duration_text(3900) == "1:05 h" and logic.duration_text(1500) == "25 min"
     assert logic.integrate_power(1.0, 1000, 0, 3600 / 4) == 1.25
@@ -1219,3 +1220,18 @@ def test_color_group_matches_the_card():
     wrong = [(c, want, logic.color_group(c)) for c, want in zip(colors, expected) if logic.color_group(c) != want]
     assert not wrong, wrong[:10]
     assert set(expected) == set(groups)
+
+
+def test_notify_kinds_of_old_options() -> None:
+    assert "paused" in logic.notify_kinds({}) and "print_done" not in logic.notify_kinds({})
+    assert logic.notify_kinds({"notify_kinds": ["low"]}) == ["low", "pause_soon", "paused", "error"]
+    assert logic.notify_kinds({"notify_kinds": ["low"], "notify_v": 2}) == ["low"]
+    assert logic.notice_kind("paused_abc") == "paused" and logic.notice_kind("error_abc") == "error"
+
+
+def test_own_notification_texts() -> None:
+    values = {"job": "a {grams} print", "grams": "5"}
+    assert logic.fill_text("{Job}: {grams} g {foo} {{ job }} {} {0.x}", values) == "a {grams} print: 5 g {foo} {{ job }} {} {0.x}"
+    assert logic.fill_text("{{job}}", {"job": "x"}) == "{x}"
+    assert logic.unknown_values("{job} {GRAMS}", ("job", "grams")) == []
+    assert logic.unknown_values("{{ job }} {foo} {}", ("job",)) == ["{ job }", "{foo}", "{}"]

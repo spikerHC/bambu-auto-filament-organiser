@@ -57,6 +57,7 @@
           "notify_targets": "Notifications sur le téléphone",
           "persistent_notification": "Notifications dans Home Assistant",
           "notify_kinds": "Notifications à envoyer",
+          "pause_soon_min": "Annoncer une pause programmée à l'avance (minutes)",
           "auto_assign": "Associer les bobines automatiquement",
           "count_failed": "Compter les impressions échouées et annulées",
           "check_before_print": "Vérifier le filament avant l'impression",
@@ -76,9 +77,10 @@
         },
         "data_description": {
           "low_threshold": "Total en grammes d'une couleur (toutes les bobines de même matériau, couleur et finition) à partir duquel vous êtes averti.",
-          "notify_targets": "Où vont les notifications : à l'application Home Assistant sur le téléphone, p. ex. mobile_app_iphone, ou à une entité notify, par exemple une discussion Telegram. Les entités notify reçoivent du texte brut sans boutons.",
+          "notify_targets": "Où vont les notifications : à l'application Home Assistant sur le téléphone, p. ex. mobile_app_iphone, ou à une entité notify, par exemple une discussion Telegram. Les entités notify ne reçoivent pas de boutons. L'application et une discussion Telegram reçoivent aussi l'image du modèle au début et à la fin d'une impression.",
           "persistent_notification": "Afficher les avertissements dans la liste des notifications de Home Assistant.",
-          "notify_kinds": "Choisissez les notifications souhaitées. Impression terminée est désactivée tant que vous ne l'activez pas.",
+          "notify_kinds": "Choisissez les notifications souhaitées. Impression commencée et Impression terminée sont désactivées tant que vous ne les activez pas.",
+          "pause_soon_min": "Combien de minutes avant une pause programmée dans le slicer (Bambu Studio ou OrcaSlicer) la notification arrive. La pause est lue dans le fichier découpé que l'intégration Bambu Lab télécharge depuis l'imprimante (il faut pour cela que l'adresse IP et le code d'accès de l'imprimante y soient renseignés, et qu'une carte SD ou une clé USB soit dans l'imprimante) ou dans le dossier des fichiers découpés ci-dessous. Avec ha-bambulab 3.0.3 ou plus récent, activez aussi le capteur « Fichier G-code » de l'imprimante dans l'intégration Bambu Lab. L'heure est approximative.",
           "auto_assign": "Quand l'AMS signale un filament qui correspond clairement à une bobine du stock, elle est placée seule dans l'emplacement.",
           "count_failed": "Déduit la part de filament imprimée avant l'arrêt, selon la progression. Les grammes sont une estimation ; pesez la bobine pour une valeur exacte.",
           "check_before_print": "Quand une impression démarre et qu'une bobine a moins de filament que nécessaire, vous êtes prévenu tout de suite.",
@@ -103,7 +105,11 @@
             "data": {
               "low": "Filament bientôt épuisé",
               "not_enough": "Pas assez de filament pour une impression",
+              "print_started": "Impression commencée",
               "print_done": "Impression terminée",
+              "pause_soon": "Pause programmée bientôt",
+              "paused": "Impression en pause",
+              "error": "Erreur de l'imprimante ou impression échouée",
               "empty": "Bobine vide",
               "unassigned": "Consommation non attribuée",
               "slot": "Bobine dans l'AMS (inconnue ou attribuée automatiquement)",
@@ -115,12 +121,39 @@
               "stock_check": "Il est temps de peser les bobines",
               "gcode": "Impression sans grammes"
             }
+          },
+          "notify_texts": {
+            "name": "Vos propres textes de notification",
+            "description": "Laissez un champ vide pour garder le texte standard. Les valeurs entre accolades sont remplacées lors de l'envoi de la notification. Les boutons sur le téléphone restent les mêmes.",
+            "data": {
+              "print_started_title": "Impression commencée : titre",
+              "print_started_text": "Impression commencée : texte",
+              "print_done_title": "Impression terminée : titre",
+              "print_done_text": "Impression terminée : texte",
+              "low_title": "Filament bientôt épuisé : titre",
+              "low_text": "Filament bientôt épuisé : texte",
+              "pause_soon_title": "Pause programmée bientôt : titre",
+              "pause_soon_text": "Pause programmée bientôt : texte",
+              "paused_title": "Impression en pause : titre",
+              "paused_text": "Impression en pause : texte",
+              "error_title": "Erreur de l'imprimante : titre",
+              "error_text": "Erreur de l'imprimante : texte"
+            },
+            "data_description": {
+              "print_started_text": "Valeurs utilisables : {print_started_values}",
+              "print_done_text": "Valeurs utilisables : {print_done_values}. Une impression arrêtée garde le texte standard.",
+              "low_text": "Valeurs utilisables : {low_values}",
+              "pause_soon_text": "Valeurs utilisables : {pause_soon_values}",
+              "paused_text": "Valeurs utilisables : {paused_values}",
+              "error_text": "Valeurs utilisables : {error_values}"
+            }
           }
         }
       }
     },
     "error": {
-      "gcode_dir_invalid": "Le dossier n'existe pas ou Home Assistant n'a pas le droit de le lire. Ajoutez-le à allowlist_external_dirs."
+      "gcode_dir_invalid": "Le dossier n'existe pas ou Home Assistant n'a pas le droit de le lire. Ajoutez-le à allowlist_external_dirs.",
+      "text_value_unknown": "Un texte de notification contient une valeur inconnue : {bad}. Utilisez uniquement les valeurs indiquées sous le champ."
     }
   },
   "selector": {
@@ -149,7 +182,11 @@
       "options": {
         "low": "Filament bientôt épuisé",
         "not_enough": "Pas assez de filament pour une impression",
+        "print_started": "Impression commencée",
         "print_done": "Impression terminée",
+        "pause_soon": "Pause programmée bientôt",
+        "paused": "Impression en pause",
+        "error": "Erreur de l'imprimante ou impression échouée",
         "empty": "Bobine vide",
         "unassigned": "Consommation non attribuée",
         "slot": "Bobine dans l'AMS (inconnue ou attribuée automatiquement)",

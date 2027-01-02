@@ -57,6 +57,7 @@
           "notify_targets": "Mobilie paziņojumi",
           "persistent_notification": "Paziņojumi Home Assistant",
           "notify_kinds": "Sūtāmie paziņojumi",
+          "pause_soon_min": "Iepriekš paziņot par plānotu pauzi (minūtes)",
           "auto_assign": "Piešķirt spoles automātiski",
           "count_failed": "Skaitīt neizdevušās un atceltās drukas",
           "check_before_print": "Pārbaudīt filamentu pirms drukas",
@@ -76,9 +77,10 @@
         },
         "data_description": {
           "low_threshold": "Vienas krāsas kopējie grami (visas tā paša materiāla, krāsas un virsmas spoles), pie kuriem saņemat brīdinājumu.",
-          "notify_targets": "Kur tiek sūtīti paziņojumi: uz Home Assistant lietotni jūsu tālrunī, piem., mobile_app_iphone, vai uz paziņojumu entītiju, piemēram, Telegram tērzēšanu. Paziņojumu entītijas saņem vienkāršu tekstu bez pogām.",
+          "notify_targets": "Kur tiek sūtīti paziņojumi: uz Home Assistant lietotni jūsu tālrunī, piem., mobile_app_iphone, vai uz paziņojumu entītiju, piemēram, Telegram tērzēšanu. Paziņojumu entītijas nesaņem pogas. Lietotne un Telegram tērzēšana saņem arī modeļa attēlu, kad druka sākas vai beidzas.",
           "persistent_notification": "Rādīt brīdinājumus Home Assistant paziņojumu sarakstā.",
-          "notify_kinds": "Izvēlieties vēlamos paziņojumus. “Druka pabeigta” ir izslēgts, līdz to ieslēdzat.",
+          "notify_kinds": "Izvēlieties vēlamos paziņojumus. “Druka sākta” un “Druka pabeigta” ir izslēgti, līdz tos ieslēdzat.",
+          "pause_soon_min": "Cik minūtes pirms griezējprogrammā (Bambu Studio vai OrcaSlicer) ieplānotas pauzes pienāk paziņojums. Pauze tiek nolasīta no sagrieztā faila, ko Bambu Lab integrācija lejupielādē no printera (tam tur nepieciešama printera IP adrese un piekļuves kods, kā arī SD karte vai USB zibatmiņa printerī), vai no tālāk norādītās mapes ar sagrieztajiem failiem. Ja izmantojat ha-bambulab 3.0.3 vai jaunāku versiju, Bambu Lab integrācijā iespējojiet arī printera sensoru „Gcode filename”. Laiks ir aptuvens.",
           "auto_assign": "Kad AMS ziņo par filamentu, kas skaidri atbilst vienai spolei krājumā, šī spole pati tiek ievietota slotā.",
           "count_failed": "Atņemt filamenta daļu, kas nodrukāta pirms drukas apstāšanās, pēc progresa. Grami ir aptuveni; precīzai vērtībai nosveriet spoli.",
           "check_before_print": "Kad sākas druka un spolē ir mazāk filamenta, nekā drukai vajag, jūs uzreiz saņemat paziņojumu.",
@@ -103,7 +105,11 @@
             "data": {
               "low": "Filaments beidzas",
               "not_enough": "Drukai nepietiek filamenta",
+              "print_started": "Druka sākta",
               "print_done": "Druka pabeigta",
+              "pause_soon": "Drīz plānota pauze",
+              "paused": "Druka pauzēta",
+              "error": "Printera kļūda vai neizdevusies druka",
               "empty": "Spole ir tukša",
               "unassigned": "Nepiešķirts filamenta patēriņš",
               "slot": "Spole AMS (nezināma vai piešķirta automātiski)",
@@ -115,12 +121,39 @@
               "stock_check": "Laiks nosvērt spoles",
               "gcode": "Druka bez gramiem"
             }
+          },
+          "notify_texts": {
+            "name": "Savi paziņojumu teksti",
+            "description": "Atstājiet lauku tukšu, lai saglabātu standarta tekstu. Vērtības figūriekavās tiek aizstātas, nosūtot paziņojumu. Pogas tālrunī paliek tās pašas.",
+            "data": {
+              "print_started_title": "Druka sākta: virsraksts",
+              "print_started_text": "Druka sākta: teksts",
+              "print_done_title": "Druka pabeigta: virsraksts",
+              "print_done_text": "Druka pabeigta: teksts",
+              "low_title": "Filaments beidzas: virsraksts",
+              "low_text": "Filaments beidzas: teksts",
+              "pause_soon_title": "Drīz plānota pauze: virsraksts",
+              "pause_soon_text": "Drīz plānota pauze: teksts",
+              "paused_title": "Druka pauzēta: virsraksts",
+              "paused_text": "Druka pauzēta: teksts",
+              "error_title": "Printera kļūda: virsraksts",
+              "error_text": "Printera kļūda: teksts"
+            },
+            "data_description": {
+              "print_started_text": "Izmantojamās vērtības: {print_started_values}",
+              "print_done_text": "Izmantojamās vērtības: {print_done_values}. Apturētai drukai paliek standarta teksts.",
+              "low_text": "Izmantojamās vērtības: {low_values}",
+              "pause_soon_text": "Izmantojamās vērtības: {pause_soon_values}",
+              "paused_text": "Izmantojamās vērtības: {paused_values}",
+              "error_text": "Izmantojamās vērtības: {error_values}"
+            }
           }
         }
       }
     },
     "error": {
-      "gcode_dir_invalid": "Mape neeksistē vai Home Assistant nedrīkst to lasīt. Pievienojiet to allowlist_external_dirs."
+      "gcode_dir_invalid": "Mape neeksistē vai Home Assistant nedrīkst to lasīt. Pievienojiet to allowlist_external_dirs.",
+      "text_value_unknown": "Paziņojuma tekstā ir nezināma vērtība: {bad}. Izmantojiet tikai zem lauka uzskaitītās vērtības."
     }
   },
   "selector": {
@@ -149,7 +182,11 @@
       "options": {
         "low": "Filaments beidzas",
         "not_enough": "Drukai nepietiek filamenta",
+        "print_started": "Druka sākta",
         "print_done": "Druka pabeigta",
+        "pause_soon": "Drīz plānota pauze",
+        "paused": "Druka pauzēta",
+        "error": "Printera kļūda vai neizdevusies druka",
         "empty": "Spole ir tukša",
         "unassigned": "Nepiešķirts filamenta patēriņš",
         "slot": "Spole AMS (nezināma vai piešķirta automātiski)",

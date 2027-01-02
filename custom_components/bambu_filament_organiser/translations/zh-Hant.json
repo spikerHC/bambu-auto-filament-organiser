@@ -57,6 +57,7 @@
           "notify_targets": "行動裝置通知",
           "persistent_notification": "Home Assistant 中的通知",
           "notify_kinds": "要傳送的通知",
+          "pause_soon_min": "提前通知預定暫停（分鐘）",
           "auto_assign": "自動分配料盤",
           "count_failed": "統計失敗與取消的列印",
           "check_before_print": "列印前檢查線材",
@@ -76,9 +77,10 @@
         },
         "data_description": {
           "low_threshold": "某一顏色（相同材料、顏色與表面的所有料盤）的總克數低於此值時發出提醒。",
-          "notify_targets": "通知的傳送目標：手機上的 Home Assistant App（例如 mobile_app_iphone），或通知實體（如 Telegram 聊天）。通知實體只會收到不含按鈕的純文字。",
+          "notify_targets": "通知的傳送目標：手機上的 Home Assistant App（例如 mobile_app_iphone），或通知實體（如 Telegram 聊天）。通知實體不會收到按鈕。列印開始或完成時，App 和 Telegram 聊天還會收到模型圖片。",
           "persistent_notification": "在 Home Assistant 通知清單中顯示警告。",
-          "notify_kinds": "選擇需要的通知。「列印完成」預設關閉，需手動開啟。",
+          "notify_kinds": "選擇需要的通知。「列印開始」和「列印完成」預設關閉，需手動開啟。",
+          "pause_soon_min": "在切片軟體（Bambu Studio 或 OrcaSlicer）中設定的暫停之前多少分鐘傳送通知。暫停位置會從 Bambu Lab 整合由印表機下載的已切片檔案讀取（需要在該整合中填寫印表機的 IP 位址和存取碼，並在印表機中插入 SD 卡或隨身碟），或從下方的已切片檔案資料夾讀取。使用 ha-bambulab 3.0.3 或更新版本時，還需在 Bambu Lab 整合中啟用印表機的感測器「G-code 檔名」。時間為約略值。",
           "auto_assign": "當 AMS 回報的線材明確符合庫存中的某一個料盤時，自動將該料盤放入槽位。",
           "count_failed": "依列印進度扣除列印停止前已列印的線材。克數為估計值，若需準確值請秤重料盤。",
           "check_before_print": "列印開始時，若料盤上的線材少於列印所需，會立即收到通知。",
@@ -103,7 +105,11 @@
             "data": {
               "low": "線材即將用完",
               "not_enough": "線材不足以完成列印",
+              "print_started": "列印開始",
               "print_done": "列印完成",
+              "pause_soon": "即將到達預定暫停",
+              "paused": "列印已暫停",
+              "error": "印表機錯誤或列印失敗",
               "empty": "料盤已空",
               "unassigned": "未分配的線材用量",
               "slot": "AMS 中的料盤（未知或已自動分配）",
@@ -115,12 +121,39 @@
               "stock_check": "該稱重料盤了",
               "gcode": "列印無克數"
             }
+          },
+          "notify_texts": {
+            "name": "自訂通知文字",
+            "description": "欄位留空則保留標準文字。大括號中的值會在傳送通知時替換。手機上的按鈕維持不變。",
+            "data": {
+              "print_started_title": "列印開始：標題",
+              "print_started_text": "列印開始：內容",
+              "print_done_title": "列印完成：標題",
+              "print_done_text": "列印完成：內容",
+              "low_title": "線材即將用完：標題",
+              "low_text": "線材即將用完：內容",
+              "pause_soon_title": "即將到達預定暫停：標題",
+              "pause_soon_text": "即將到達預定暫停：內容",
+              "paused_title": "列印已暫停：標題",
+              "paused_text": "列印已暫停：內容",
+              "error_title": "印表機錯誤：標題",
+              "error_text": "印表機錯誤：內容"
+            },
+            "data_description": {
+              "print_started_text": "可使用的值：{print_started_values}",
+              "print_done_text": "可使用的值：{print_done_values}。已停止的列印仍使用標準文字。",
+              "low_text": "可使用的值：{low_values}",
+              "pause_soon_text": "可使用的值：{pause_soon_values}",
+              "paused_text": "可使用的值：{paused_values}",
+              "error_text": "可使用的值：{error_values}"
+            }
           }
         }
       }
     },
     "error": {
-      "gcode_dir_invalid": "該資料夾不存在，或 Home Assistant 無權讀取。請將其加入 allowlist_external_dirs。"
+      "gcode_dir_invalid": "該資料夾不存在，或 Home Assistant 無權讀取。請將其加入 allowlist_external_dirs。",
+      "text_value_unknown": "某則通知文字包含未知的值：{bad}。請只使用欄位下方列出的值。"
     }
   },
   "selector": {
@@ -149,7 +182,11 @@
       "options": {
         "low": "線材即將用完",
         "not_enough": "線材不足以完成列印",
+        "print_started": "列印開始",
         "print_done": "列印完成",
+        "pause_soon": "即將到達預定暫停",
+        "paused": "列印已暫停",
+        "error": "印表機錯誤或列印失敗",
         "empty": "料盤已空",
         "unassigned": "未分配的線材用量",
         "slot": "AMS 中的料盤（未知或已自動分配）",

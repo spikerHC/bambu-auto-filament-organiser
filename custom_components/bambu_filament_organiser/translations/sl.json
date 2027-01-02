@@ -57,6 +57,7 @@
           "notify_targets": "Mobilna obvestila",
           "persistent_notification": "Obvestila v Home Assistantu",
           "notify_kinds": "Obvestila za pošiljanje",
+          "pause_soon_min": "Vnaprej javi načrtovan premor (minute)",
           "auto_assign": "Samodejno dodeli tuljave",
           "count_failed": "Štej neuspele in preklicane tiske",
           "check_before_print": "Preveri filament pred tiskanjem",
@@ -76,9 +77,10 @@
         },
         "data_description": {
           "low_threshold": "Skupni grami ene barve (vse tuljave istega materiala, barve in površine), pri katerih prejmete opozorilo.",
-          "notify_targets": "Kam gredo obvestila: v aplikacijo Home Assistant na vašem telefonu, npr. mobile_app_iphone, ali na entiteto za obveščanje, na primer klepet v Telegramu. Entitete za obveščanje prejmejo navadno besedilo brez gumbov.",
+          "notify_targets": "Kam gredo obvestila: v aplikacijo Home Assistant na vašem telefonu, npr. mobile_app_iphone, ali na entiteto za obveščanje, na primer klepet v Telegramu. Entitete za obveščanje ne prejmejo gumbov. Aplikacija in klepet v Telegramu prejmeta tudi sliko modela, ko se tiskanje začne ali konča.",
           "persistent_notification": "Prikaži opozorila na seznamu obvestil Home Assistanta.",
-          "notify_kinds": "Izberite želena obvestila. Tiskanje končano je izklopljeno, dokler ga ne vklopite.",
+          "notify_kinds": "Izberite želena obvestila. Tiskanje se je začelo in Tiskanje končano sta izklopljeni, dokler ju ne vklopite.",
+          "pause_soon_min": "Koliko minut pred premorom, načrtovanim v rezalniku (Bambu Studio ali OrcaSlicer), pride obvestilo. Premor se prebere iz razrezane datoteke, ki jo integracija Bambu Lab prenese iz tiskalnika (za to sta tam potrebna naslov IP in koda za dostop tiskalnika ter kartica SD ali ključek USB v tiskalniku), ali iz spodnje mape z razrezanimi datotekami. Pri ha-bambulab 3.0.3 ali novejšem v integraciji Bambu Lab omogočite tudi senzor tiskalnika „Gcode filename“. Čas je približen.",
           "auto_assign": "Ko AMS sporoči filament, ki se jasno ujema z eno tuljavo na zalogi, se ta tuljava sama postavi v režo.",
           "count_failed": "Odštej del filamenta, natisnjen pred ustavitvijo tiskanja, glede na napredek. Grami so ocena; za natančno vrednost stehtajte tuljavo.",
           "check_before_print": "Ko se tiskanje začne in ima tuljava manj filamenta, kot ga tisk potrebuje, takoj prejmete obvestilo.",
@@ -103,7 +105,11 @@
             "data": {
               "low": "Filamenta zmanjkuje",
               "not_enough": "Premalo filamenta za tisk",
+              "print_started": "Tiskanje se je začelo",
               "print_done": "Tiskanje končano",
+              "pause_soon": "Kmalu načrtovan premor",
+              "paused": "Tiskanje začasno ustavljeno",
+              "error": "Napaka tiskalnika ali neuspelo tiskanje",
               "empty": "Tuljava je prazna",
               "unassigned": "Poraba filamenta ni dodeljena",
               "slot": "Tuljava v AMS (neznana ali samodejno dodeljena)",
@@ -115,12 +121,39 @@
               "stock_check": "Čas je za tehtanje tuljav",
               "gcode": "Tisk brez gramov"
             }
+          },
+          "notify_texts": {
+            "name": "Lastna besedila obvestil",
+            "description": "Pustite polje prazno, da ostane standardno besedilo. Vrednosti v zavitih oklepajih se zamenjajo ob pošiljanju obvestila. Gumbi na telefonu ostanejo enaki.",
+            "data": {
+              "print_started_title": "Tiskanje se je začelo: naslov",
+              "print_started_text": "Tiskanje se je začelo: besedilo",
+              "print_done_title": "Tiskanje končano: naslov",
+              "print_done_text": "Tiskanje končano: besedilo",
+              "low_title": "Filamenta zmanjkuje: naslov",
+              "low_text": "Filamenta zmanjkuje: besedilo",
+              "pause_soon_title": "Kmalu načrtovan premor: naslov",
+              "pause_soon_text": "Kmalu načrtovan premor: besedilo",
+              "paused_title": "Tiskanje začasno ustavljeno: naslov",
+              "paused_text": "Tiskanje začasno ustavljeno: besedilo",
+              "error_title": "Napaka tiskalnika: naslov",
+              "error_text": "Napaka tiskalnika: besedilo"
+            },
+            "data_description": {
+              "print_started_text": "Vrednosti, ki jih lahko uporabite: {print_started_values}",
+              "print_done_text": "Vrednosti, ki jih lahko uporabite: {print_done_values}. Ustavljeno tiskanje obdrži standardno besedilo.",
+              "low_text": "Vrednosti, ki jih lahko uporabite: {low_values}",
+              "pause_soon_text": "Vrednosti, ki jih lahko uporabite: {pause_soon_values}",
+              "paused_text": "Vrednosti, ki jih lahko uporabite: {paused_values}",
+              "error_text": "Vrednosti, ki jih lahko uporabite: {error_values}"
+            }
           }
         }
       }
     },
     "error": {
-      "gcode_dir_invalid": "Mapa ne obstaja ali je Home Assistant ne sme brati. Dodajte jo v allowlist_external_dirs."
+      "gcode_dir_invalid": "Mapa ne obstaja ali je Home Assistant ne sme brati. Dodajte jo v allowlist_external_dirs.",
+      "text_value_unknown": "Besedilo obvestila vsebuje neznano vrednost: {bad}. Uporabite samo vrednosti, navedene pod poljem."
     }
   },
   "selector": {
@@ -149,7 +182,11 @@
       "options": {
         "low": "Filamenta zmanjkuje",
         "not_enough": "Premalo filamenta za tisk",
+        "print_started": "Tiskanje se je začelo",
         "print_done": "Tiskanje končano",
+        "pause_soon": "Kmalu načrtovan premor",
+        "paused": "Tiskanje začasno ustavljeno",
+        "error": "Napaka tiskalnika ali neuspelo tiskanje",
         "empty": "Tuljava je prazna",
         "unassigned": "Poraba filamenta ni dodeljena",
         "slot": "Tuljava v AMS (neznana ali samodejno dodeljena)",

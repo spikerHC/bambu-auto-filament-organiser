@@ -57,6 +57,7 @@
           "notify_targets": "Notificaciones al móvil",
           "persistent_notification": "Notificaciones en Home Assistant",
           "notify_kinds": "Notificaciones a enviar",
+          "pause_soon_min": "Avisar antes de una pausa programada (minutos)",
           "auto_assign": "Asignar bobinas automáticamente",
           "count_failed": "Contar impresiones fallidas y canceladas",
           "check_before_print": "Comprobar el filamento antes de imprimir",
@@ -76,9 +77,10 @@
         },
         "data_description": {
           "low_threshold": "Total en gramos de un color (todas las bobinas del mismo material, color y acabado) a partir del cual recibes un aviso.",
-          "notify_targets": "Adónde van las notificaciones: a la app Home Assistant del móvil, p. ej. mobile_app_iphone, o a una entidad notify, como un chat de Telegram. Las entidades notify reciben texto sin formato y sin botones.",
+          "notify_targets": "Adónde van las notificaciones: a la app Home Assistant del móvil, p. ej. mobile_app_iphone, o a una entidad notify, como un chat de Telegram. Las entidades notify no reciben botones. La app y un chat de Telegram reciben además la imagen del modelo cuando una impresión empieza o termina.",
           "persistent_notification": "Mostrar los avisos en la lista de notificaciones de Home Assistant.",
-          "notify_kinds": "Elige las notificaciones que quieres. Impresión terminada está desactivada hasta que la actives.",
+          "notify_kinds": "Elige las notificaciones que quieres. Impresión iniciada e Impresión terminada están desactivadas hasta que las actives.",
+          "pause_soon_min": "Cuántos minutos antes de una pausa programada en el laminador (Bambu Studio u OrcaSlicer) llega la notificación. La pausa se lee del archivo laminado que la integración Bambu Lab descarga de la impresora (para ello se necesitan allí la dirección IP y el código de acceso de la impresora, y una tarjeta SD o una memoria USB en la impresora) o de la carpeta con archivos laminados de más abajo. Con ha-bambulab 3.0.3 o posterior, activa además el sensor «Nombre del Gcode» de la impresora en la integración Bambu Lab. La hora es aproximada.",
           "auto_assign": "Cuando el AMS indica un filamento que coincide claramente con una bobina del inventario, la coloca sola en la ranura.",
           "count_failed": "Resta la parte del filamento impresa antes de que se detuviera la impresión, según el progreso. Los gramos son una estimación; pese la bobina para un valor exacto.",
           "check_before_print": "Cuando empieza una impresión y una bobina tiene menos filamento del necesario, recibes un aviso al momento.",
@@ -103,7 +105,11 @@
             "data": {
               "low": "Filamento escaso",
               "not_enough": "No hay suficiente filamento para una impresión",
+              "print_started": "Impresión iniciada",
               "print_done": "Impresión terminada",
+              "pause_soon": "Pausa programada en breve",
+              "paused": "Impresión en pausa",
+              "error": "Error de la impresora o impresión fallida",
               "empty": "Bobina vacía",
               "unassigned": "Consumo sin asignar",
               "slot": "Bobina en el AMS (desconocida o asignada automáticamente)",
@@ -115,12 +121,39 @@
               "stock_check": "Es hora de pesar las bobinas",
               "gcode": "Impresión sin gramos"
             }
+          },
+          "notify_texts": {
+            "name": "Tus propios textos de notificación",
+            "description": "Deja un campo vacío para mantener el texto estándar. Los valores entre llaves se sustituyen al enviar la notificación. Los botones del teléfono siguen siendo los mismos.",
+            "data": {
+              "print_started_title": "Impresión iniciada: título",
+              "print_started_text": "Impresión iniciada: texto",
+              "print_done_title": "Impresión terminada: título",
+              "print_done_text": "Impresión terminada: texto",
+              "low_title": "Filamento escaso: título",
+              "low_text": "Filamento escaso: texto",
+              "pause_soon_title": "Pausa programada en breve: título",
+              "pause_soon_text": "Pausa programada en breve: texto",
+              "paused_title": "Impresión en pausa: título",
+              "paused_text": "Impresión en pausa: texto",
+              "error_title": "Error de la impresora: título",
+              "error_text": "Error de la impresora: texto"
+            },
+            "data_description": {
+              "print_started_text": "Valores que puedes usar: {print_started_values}",
+              "print_done_text": "Valores que puedes usar: {print_done_values}. Una impresión detenida mantiene el texto estándar.",
+              "low_text": "Valores que puedes usar: {low_values}",
+              "pause_soon_text": "Valores que puedes usar: {pause_soon_values}",
+              "paused_text": "Valores que puedes usar: {paused_values}",
+              "error_text": "Valores que puedes usar: {error_values}"
+            }
           }
         }
       }
     },
     "error": {
-      "gcode_dir_invalid": "La carpeta no existe o Home Assistant no puede leerla. Añádala a allowlist_external_dirs."
+      "gcode_dir_invalid": "La carpeta no existe o Home Assistant no puede leerla. Añádala a allowlist_external_dirs.",
+      "text_value_unknown": "Un texto de notificación contiene un valor desconocido: {bad}. Usa solo los valores indicados debajo del campo."
     }
   },
   "selector": {
@@ -149,7 +182,11 @@
       "options": {
         "low": "Filamento escaso",
         "not_enough": "No hay suficiente filamento para una impresión",
+        "print_started": "Impresión iniciada",
         "print_done": "Impresión terminada",
+        "pause_soon": "Pausa programada en breve",
+        "paused": "Impresión en pausa",
+        "error": "Error de la impresora o impresión fallida",
         "empty": "Bobina vacía",
         "unassigned": "Consumo sin asignar",
         "slot": "Bobina en el AMS (desconocida o asignada automáticamente)",

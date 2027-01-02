@@ -13,14 +13,17 @@ import time
 from typing import Any, Callable
 import uuid
 
+import voluptuous as vol
+
 from homeassistant.components import persistent_notification
 from homeassistant.components.notify import NotifyEntityFeature
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import STATE_UNAVAILABLE, STATE_UNKNOWN
-from homeassistant.core import Event, EventStateChangedData, HomeAssistant, State, callback, valid_entity_id
-from homeassistant.exceptions import ServiceValidationError
+from homeassistant.core import Event, EventStateChangedData, HomeAssistant, State, SupportsResponse, callback, valid_entity_id
+from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
 from homeassistant.helpers import device_registry as dr, entity_registry as er
 from homeassistant.helpers.dispatcher import async_dispatcher_send
+from homeassistant.helpers.translation import async_translate_state
 from datetime import timedelta
 
 from homeassistant.helpers.event import async_call_later, async_track_state_change_event, async_track_time_change, async_track_time_interval
@@ -31,7 +34,17 @@ from homeassistant.util import slugify
 
 from . import logic, pictures
 from .const import (
+    ALERT_ROLES,
+    ALERT_WAIT,
     BAMBU_DOMAIN,
+    CANCEL_CODES,
+    START_LATE,
+    START_WAIT,
+    CONF_NOTIFY_TEXTS,
+    CONF_PAUSE_SOON,
+    DEFAULT_PAUSE_SOON,
+    PLAN_GIVE_UP,
+    PLAN_GRACE,
     BRANDS,
     NAME,
     PANEL_URL,
@@ -62,10 +75,8 @@ from .const import (
     CONF_ENTITIES,
     CONF_LOW_THRESHOLD,
     CONF_NOTIFY_BY_KIND,
-    CONF_NOTIFY_KINDS,
     CONF_NOTIFY_TARGETS,
     CONF_POWER_SENSOR,
-    DEFAULT_NOTIFY_KINDS,
     CONF_PERSISTENT,
     CONF_PRINTER_POWER,
     DEFAULT_AUTO_ASSIGN,
@@ -190,14 +201,18 @@ def _empty_data() -> dict[str, Any]:
 SHARED_KEYS = ("spools", "tares", "low_notified", "brands", "materials", "templates", "codes_v", "fm_last", "fm_seen", "fm_offer", "ordered", "low_snooze", "projects", "active_project", "stock_notified", "weighed_v", "shop", "ratings", "shelf_view")
 
 
-def _send_notice(hass: HomeAssistant, target: str, title: str, message: str, phone_data: dict | None = None) -> None:
+def _send_notice(
+    hass: HomeAssistant, target: str, title: str, message: str, phone_data: dict | None = None,
+    picture: tuple[str, str] | None = None,
+) -> None:
     """Send to one notify target: a notify.<name> action, else the notify entity of that name.
-    phone_data (buttons, tag) only goes to the Home Assistant app (mobile_app_* actions)."""
+    phone_data (buttons, tag) only goes to the Home Assistant app (mobile_app_* actions).
+    picture = (URL path for the app, stored .webp file): only the app and the entity of a Telegram bot get it."""
     name = target.split(".", 1)[-1]
     if hass.services.has_service("notify", name):
         data: dict[str, Any] = {"title": title, "message": message}
-        if phone_data and name.startswith("mobile_app_"):
-            data["data"] = phone_data
+        if (phone_data or picture) and name.startswith("mobile_app_"):
+            data["data"] = {**(phone_data or {}), **({"image": picture[0]} if picture else {})}
         hass.async_create_task(hass.services.async_call("notify", name, data, blocking=False))
         return
     entity_id = f"notify.{name}"
@@ -217,7 +232,51 @@ def _send_notice(hass: HomeAssistant, target: str, title: str, message: str, pho
         data = {"title": title, "message": message}
     else:  # Home Assistant would silently drop the title
         data = {"message": f"{title}\n{message}"}
-    hass.async_create_task(hass.services.async_call("notify", "send_message", data, target={"entity_id": entity_id}, blocking=False))
+
+    async def send_text() -> None:
+        await hass.services.async_call("notify", "send_message", data, target={"entity_id": entity_id}, blocking=False)
+
+    if picture and registered is not None and registered.platform == "telegram_bot":
+        hass.async_create_task(_send_photo(hass, registered, picture[1], f"{title}\n{message}", send_text))
+    else:
+        hass.async_create_task(send_text())
+
+
+async def _send_photo(hass: HomeAssistant, registered: er.RegistryEntry, source: str, caption: str, send_text: Callable) -> None:
+    """A Telegram bot entity: the picture with the text as its caption (the text on its own when it is too long for
+    one, or when the picture cannot be sent)."""
+    sent = False  # the text is out
+    writing = None
+    try:
+        if hass.services.has_service("telegram_bot", "send_photo"):
+            folders = list(hass.config.media_dirs.values())
+            writing = hass.async_add_executor_job(pictures.share, folders, source)
+            path = await asyncio.shield(writing)
+            if path and hass.config.is_allowed_path(path):
+                short = len(caption) <= 1024  # Telegram's limit
+                data = {"file": path, **({"caption": caption} if short else {})}
+                # only an answer makes a failure raise
+                answer = hass.services.supports_response("telegram_bot", "send_photo") is not SupportsResponse.NONE
+
+                async def send(to: dict) -> None:
+                    result = await hass.services.async_call("telegram_bot", "send_photo", {**to, **data}, blocking=True, return_response=answer)
+                    if answer and not (result or {}).get("chats"):
+                        raise HomeAssistantError("The photo was not sent")
+
+                try:
+                    await send({"entity_id": [registered.entity_id]})
+                except vol.Invalid:  # Home Assistant before mid 2026 wants the bot and the chat id
+                    bot = hass.config_entries.async_get_entry(registered.config_entry_id)
+                    chat = bot.subentries[registered.config_subentry_id].data["chat_id"]
+                    await send({"config_entry_id": bot.entry_id, "target": [chat]})
+                sent = short
+    except Exception as err:  # noqa: BLE001 - the text must still go out
+        _LOGGER.debug("Could not send the picture to %s: %s", registered.entity_id, err)
+    finally:
+        if writing is not None and (path := await writing):
+            await hass.async_add_executor_job(pictures.remove, path)
+    if not sent:
+        await send_text()
 
 
 class PrinterData(dict):
@@ -890,9 +949,15 @@ class FilamentManager:
         entities: dict[str, str] = dict(entry.data.get(CONF_ENTITIES, {}))
         shown = (*DISPLAY_ROLES, *PICTURE_ROLES, *CONTROL_ROLES)  # for the cards, never watched
         self.display = {k: v for k, v in entities.items() if k in shown and v}
+        self.alerts = {k: v for k, v in entities.items() if k in ALERT_ROLES and v}  # for the pause and error notices only
         self.entities = {
-            k: v for k, v in entities.items() if not k.startswith(TRAY_PREFIX) and k not in shown and v
+            k: v for k, v in entities.items() if not k.startswith(TRAY_PREFIX) and k not in (*shown, *ALERT_ROLES) and v
         }
+        self._alert_wait: Callable[[], None] | None = None  # cancel of the waiting pause / error check
+        self._failed_wait: Callable[[], None] | None = None  # the same for a print that just failed
+        self._failed: dict[str, Any] | None = None  # that print, kept apart: a new job may start meanwhile
+        self._starting: dict[str, Any] | None = None  # the job whose "print started" is waiting for its data
+        self._start_wait: Callable[[], None] | None = None  # cancel of that wait
         self.trays: dict[str, str] = {
             k[len(TRAY_PREFIX):]: v for k, v in entities.items() if k.startswith(TRAY_PREFIX) and v
         }
@@ -906,6 +971,8 @@ class FilamentManager:
         self._lock = asyncio.Lock()
         self._pic_lock = asyncio.Lock()  # one file operation on the print pictures at a time, in order
         self._pic_busy = False  # the running print's picture is being fetched
+        self._plan: dict[str, Any] | None = None  # planned pauses of the running print, from its G-code (memory only)
+        self._plan_busy = False  # its file is being looked for
         self._chip_sent: dict[str, Any] | None = None  # state of the printer chip when the cards were last told
         self.trace: deque[dict[str, Any]] = deque(maxlen=TRACE_LEN)  # last printer events, memory only (diagnostics)
 
@@ -1003,6 +1070,8 @@ class FilamentManager:
         # until that is known; the next tick of the same print catches the energy up (1.6.6)
         if job is None or job.get("gap"):
             return
+        self._want_plan()
+        self._check_soon()
         if self._printing():
             job["seen"] = time.time()
         self._energy_tick()
@@ -1293,6 +1362,10 @@ class FilamentManager:
             logic.backfill_outcomes(self.data["months"], self.data["days"], self.data["prints"], self.data["spools"], self._month, self._day)
             self.data["stats_v"] = 2
             self._save_own()
+        if remaining := self.display.get("remaining_time"):  # when a planned pause is near
+            self._unsubs.append(async_track_state_change_event(self.hass, [remaining], self._on_remaining))
+        if print_error := self.alerts.get("print_error"):
+            self._unsubs.append(async_track_state_change_event(self.hass, [print_error], self._on_print_error))
         await self._sync_pictures()
         cover = self.display.get(ROLE_COVER)
         if cover:
@@ -1310,6 +1383,11 @@ class FilamentManager:
                     await self._finish_job(state)
                 elif state == "idle" and self.data["job"] is not None:
                     await self._finish_job(late=True)
+                if (job := self.data["job"]) is not None:
+                    if state == "running":
+                        self._alert_over(job)
+                    elif state == "pause" or self._print_error()[0]:
+                        self._wait_alert()
         for slot in self.slots:
             self._check_tray(slot, notify=False)
         self._update()
@@ -1475,6 +1553,14 @@ class FilamentManager:
             self._unsub_hum = None
         for slot in list(self._unread):
             self._cancel_unread(slot)
+        self._cancel_alert_wait()
+        self._cancel_start()
+        if self._failed_wait:
+            self._failed_wait()
+            self._failed_wait = None
+            if self._failed and self._failed["done"]:  # the held "print finished" must not get lost
+                self._notify("print_done", *self._failed["done"], picture=self._picture(self._failed["record"]))
+            self._failed = None
         self.inv.remove(self)
         await self._store.async_save(self.data.own())
         await self.inv.store.async_save(self.inv.data)
@@ -1602,6 +1688,8 @@ class FilamentManager:
         self._start_job()
         if state in DONE_STATES:
             await self._finish_job(state)
+        elif state == "pause":
+            self._wait_alert()
         return True
 
     async def _on_status(self, old: State | None, new: State | None) -> None:
@@ -1615,6 +1703,10 @@ class FilamentManager:
             if self.data["job"] is None:
                 self._start_job()
             self._snapshot()
+            if state == "pause" and not (_usable(old) and old.state.lower() == "pause"):
+                self._wait_alert()
+            elif state == "running":
+                self._alert_over(self.data["job"])
         elif state in DONE_STATES and self.data["job"] is not None:
             await self._finish_job(state)
         elif state == "idle" and self.data["job"] is not None:
@@ -1638,6 +1730,7 @@ class FilamentManager:
         stale["gcode"] = last.get("gcode") if "gcode" in last else self._gcode_name()
         stale["progress"] = logic.num(last.get("progress")) if logic.num(last.get("progress")) is not None else 100.0
         self.data["job"] = {
+            "id": uuid.uuid4().hex[:10],  # the id of its record: the address of its picture stays when it ends
             # the cover entity may still show the last print's picture: remember what it shows now (see _picture_state)
             "pic_before": self._cover_state(),
             "prev_name": last.get("name"),
@@ -1656,6 +1749,7 @@ class FilamentManager:
             "e_kwh": 0.0,
             "e_cost": 0.0,
         }
+        self._plan = None
         self.trace.append({"time": time.time(), "role": "job", "state": "start"})
         self._picture_task(self._clear_job_picture())
         self._snapshot()
@@ -1753,7 +1847,17 @@ class FilamentManager:
             if isinstance(mapping, list) and mapping and mapping != job["mapping"]:
                 job["mapping"], changed, data_changed = list(mapping), True, True
         if printing and "progress" not in stale:
+            went = job.get("went")
+            if not went:
+                changed = True  # stored, so a restart does not announce the print again
+                try:
+                    if job["progress"] <= START_LATE and self.notify_on("print_started"):
+                        self._wait_start(job)
+                except Exception:  # noqa: BLE001 - a notice must never break the job
+                    _LOGGER.exception("Could not prepare the notice of the started print")
             job["went"] = True  # really printing: from now on the grams the sensor shows are this print's
+            if not went:
+                self._want_plan()
         gcode = self._gcode_name()
         if gcode and gcode != job.get("gcode") and (gcode != stale.get("gcode") or "progress" not in stale):
             job["gcode"], changed = gcode, True
@@ -1782,6 +1886,7 @@ class FilamentManager:
             self._save()
             self._update()
         self._want_picture()
+        self._check_start()
 
     def _job_data_fresh(self, job: dict, printing: bool) -> bool:
         """True once the grams and slots belong to this print, not to the last one the printer still shows."""
@@ -1933,7 +2038,19 @@ class FilamentManager:
         self.data["job"] = None
         if job is None:
             return
+        self._cancel_start()  # not told yet: it is not any more
         self.trace.append({"time": time.time(), "role": "job", "state": final_state, "late": late, "name": job.get("name")})
+        try:
+            self._end_alerts(job, final_state)
+            if job.get("start_told"):
+                self._dismiss(f"print_started_{self.entry.entry_id}")
+        except Exception:  # noqa: BLE001 - a notice must never stop the print from being recorded
+            _LOGGER.exception("Could not take back the notices of the print")
+        # a failed print is reported a moment later (the printer's error can arrive after the status), and its
+        # "print finished" waits for that, so the same phone is not told twice
+        hold = final_state == "failed" and not late and self.notify_on("error")
+        held: dict | None = None
+        done: tuple[str, str] | None = None  # "print finished": written now, sent once the picture is stored
         if final_state == "finish":
             factor = 1.0
         elif self.options.get(CONF_COUNT_FAILED, DEFAULT_COUNT_FAILED):
@@ -1998,9 +2115,12 @@ class FilamentManager:
             sp = self.data["spools"].get(part.get("spool_id") or "") or {}
             part["material"], part["brand"] = sp.get("material") or "", sp.get("brand") or ""
             part["color"], part["color_name"] = sp.get("color") or "", sp.get("color_name") or ""
+        pid = job.get("id")
+        if not pictures.valid_id(pid) or any(r.get("id") == pid for r in self.data["prints"]):  # older job, restored backup
+            pid = uuid.uuid4().hex[:10]
         record.update(
             {
-                "id": uuid.uuid4().hex[:10],
+                "id": pid,
                 "name": job.get("name") or "",
                 "started": job.get("started"),
                 "ended": ended,
@@ -2047,8 +2167,18 @@ class FilamentManager:
                     text(self.language, "unassigned_title"),
                     text(self.language, "unassigned_body", job=record["name"] or "?", grams=_g(record["unassigned_g"])),
                 )
-            self._notify_done(record)
+            if hold:
+                held = record
+            elif self.notify_on("print_done"):
+                done = self._done_message(record)
             self._check_low()
+        if hold:
+            try:
+                self._wait_failed(job, held)
+            except Exception:  # noqa: BLE001
+                _LOGGER.exception("Could not prepare the notice of the failed print")
+                if held and self.notify_on("print_done"):
+                    done = self._done_message(held)
         self._check_maint()
         self._save()
         self._update()
@@ -2057,11 +2187,14 @@ class FilamentManager:
             if any(r is record for r in self.data["prints"]):
                 # never fetched after a late close: the entity may show another print by now
                 wanted = None if late or job.get("pic") else self._picture_state(job)
-                self._picture_task(self._keep_picture(job, record, wanted))
+                self._picture_task(self._keep_picture(job, record, wanted, done))
+                done = None  # the task sends it
             else:
                 self._picture_task(self._clear_job_picture())
         except Exception:  # noqa: BLE001
             _LOGGER.exception("Could not keep the picture of the print")
+        if done:
+            self._notify("print_done", *done)
         if self.gcode_dir:
             self.hass.async_create_task(self._refresh_files())
 
@@ -2149,13 +2282,15 @@ class FilamentManager:
                 job["pic"] = value
                 if self.data["job"] is job:
                     self._save_own()
+                    self._check_start()
         except Exception:  # noqa: BLE001
             _LOGGER.debug("Could not store the picture of the print", exc_info=True)
         finally:
             self._pic_busy = False
 
-    async def _keep_picture(self, job: dict, record: dict, wanted: str | None) -> None:
-        """A print went into the history: job.webp (or, for a short print, one fetch now) becomes its picture."""
+    async def _keep_picture(self, job: dict, record: dict, wanted: str | None, done: tuple[str, str] | None = None) -> None:
+        """A print went into the history: job.webp (or, for a short print, one fetch now) becomes its picture.
+        `done` is its "print finished" notice, sent here with that picture, also when there is none or this fails."""
         try:
             async with self._pic_lock:
                 source = pictures.path(self.hass, self.entry.entry_id, pictures.JOB)
@@ -2181,6 +2316,20 @@ class FilamentManager:
             self._update()
         except Exception:  # noqa: BLE001
             _LOGGER.debug("Could not keep the picture of the print", exc_info=True)
+        finally:
+            if done:
+                self._notify("print_done", *done, picture=self._picture(record))
+
+    def _picture(self, record: dict | None = None) -> tuple[str, str] | None:
+        """Picture of a record, without one of the running print, for a notification: (URL path, stored file)."""
+        if record is None:
+            job = self.data["job"]
+            pid, name = (job.get("id"), pictures.JOB) if job and job.get("pic") else (None, "")
+        else:
+            pid = name = record.get("id") if record.get("pic") else None
+        path = pictures.path(self.hass, self.entry.entry_id, name) if pid else None
+        # a relative URL: the app adds its own server and login only to those
+        return (f"/api/{DOMAIN}/picture/{self.entry.entry_id}/{pid}.jpg", path) if path else None
 
     async def _clear_job_picture(self) -> None:
         await self._delete_pictures({pictures.JOB})
@@ -2395,23 +2544,471 @@ class FilamentManager:
         money = lambda v: f"{logic.num(v) or 0:.2f} {self.currency}"  # noqa: E731
         return text(self.language, "cost_line", total=money(cost["total"]), material=money(cost.get("material")), energy=money(cost.get("energy")))
 
-    def _notify_done(self, record: dict) -> None:
-        """Optional (off by default): what the print used, from which spools, what is left and what it cost."""
-        if not self.notify_on("print_done"):
+    # ------------------------------------------------------------ print started
+
+    @callback
+    def _wait_start(self, job: dict) -> None:
+        self._cancel_start()
+        self._starting = job
+        self._start_wait = async_call_later(self.hass, START_WAIT, self._on_start_wait)
+
+    def _cancel_start(self) -> None:
+        if self._start_wait:
+            self._start_wait()
+        self._start_wait = self._starting = None
+
+    @callback
+    def _on_start_wait(self, _now: Any) -> None:
+        self._start_wait = None
+        self._check_start(final=True)
+
+    @callback
+    def _check_start(self, final: bool = False) -> None:
+        """Tell the started print once everything about it has arrived; `final`: the wait is over, tell what there is."""
+        job = self._starting
+        if job is None:
             return
+        try:
+            if self.data["job"] is not job or (final and (job.get("gap") or not self._printing())):
+                self._cancel_start()
+                return
+            if job.get("gap") or not self._printing():
+                return
+            name, total = job.get("name"), job.get("total") or 0.0
+            fresh = self._job_data_fresh(job, True)
+            hours = self._remaining_hours()
+            if not final and not (
+                name
+                and total > 0
+                and fresh
+                and not job.get("from_stale")
+                and (hours or not self.display.get("remaining_time"))
+                and (job.get("pic") or not self.display.get(ROLE_COVER))
+            ):
+                return
+            self._cancel_start()
+            if self.notify_on("print_started"):
+                self._send_start(job, total if fresh else 0.0, hours, fresh)
+        except Exception:  # noqa: BLE001 - a notice must never break the job
+            self._cancel_start()
+            _LOGGER.exception("Could not tell that the print started")
+
+    def _send_start(self, job: dict, total: float, hours: float | None, fresh: bool) -> None:
+        lang = self.language
+        split = logic.split_print(job.get("total"), job.get("weights") or {}, job.get("mapping"), job.get("active"), 1.0, self.trays, self.rack, job.get("seg")) if fresh else {}
+        lines = []
+        for slot, grams in split.items():
+            if slot == UNASSIGNED or grams <= 0:
+                continue
+            spool = self.spool_in_slot(slot)
+            what = f"{_spool_name(spool)}, {_g(grams)} g" if spool else f"{_g(grams)} g"
+            lines.append(f"{self.slot_label(slot, lang)}: {what}")
+        values = {
+            "job": job.get("name") or "?",
+            "printer": self.printer_name,
+            "grams": _g(total) if total > 0 else "",
+            "time": logic.duration_text(hours * 3600) if hours else "",
+            "spools": "\n".join(lines),
+        }
+        facts = " · ".join(x for x in (f"{values['grams']} g" if values["grams"] else "", values["time"]) if x)
+        body = "\n".join(x for x in (text(lang, "started_body", job=values["job"], printer=values["printer"]), facts, *lines) if x)
+        picture = self._picture()
+        if picture is None and (name := job.get("name")) and name == job.get("prev_name"):
+            # the same file again: the cover entity never changes, its picture is the one stored for the last print
+            if (value := self._cover_state()) and value == self.data.get("last_pic"):
+                picture = next((self._picture(r) for r in self.data["prints"] if r.get("name") == name and r.get("pic")), None)
+        self._notify(
+            f"print_started_{self.entry.entry_id}",
+            *self._custom("print_started", values, text(lang, "started_title"), body),
+            tag=True,
+            actions=[self._open_action()],
+            picture=picture,
+        )
+        job["start_told"] = True
+        self._save_own()
+
+    def _done_message(self, record: dict) -> tuple[str, str]:
         lang = self.language
         took = (record.get("ended") or 0) - (record.get("started") or record.get("ended") or 0)
-        lines = [text(lang, "done_body", job=record.get("name") or "?", grams=_g(record["total_g"]), time=logic.duration_text(took))]
+        spools = []
         for part in record.get("parts", []):
             spool = self.data["spools"].get(part.get("spool_id") or "")
             if spool is not None:
-                lines.append(
+                spools.append(
                     text(lang, "done_line", slot=self.slot_label(part["slot"], lang), spool=_spool_name(spool), grams=f"{part['grams']:.1f}", left=_g(spool.get("remaining_g")))
                 )
-        if line := self._cost_line(record.get("cost")):
+        lines = [text(lang, "done_body", job=record.get("name") or "?", grams=_g(record["total_g"]), time=logic.duration_text(took)), *spools]
+        cost = record.get("cost")
+        if line := self._cost_line(cost):
             lines.append(line)
-        title = text(lang, "done_title" if record.get("state") == "finish" else "failed_title")
-        self._notify("print_done", title, "\n".join(lines))
+        finished = record.get("state") == "finish"
+        title, body = text(lang, "done_title" if finished else "failed_title"), "\n".join(lines)
+        if not finished:  # a stopped print keeps the standard text
+            return title, body
+        values = {
+            "job": record.get("name") or "?",
+            "printer": self.printer_name,
+            "grams": _g(record["total_g"]),
+            "time": logic.duration_text(took),
+            "cost": f"{logic.num(cost['total']) or 0:.2f} {self.currency}" if cost and cost.get("total") else "",
+            "spools": "\n".join(spools),
+        }
+        return self._custom("print_done", values, title, body)
+
+    def _custom(self, kind: str, values: dict[str, Any], title: str, body: str) -> tuple[str, str]:
+        """The user's own title and text for this type where set, else the standard ones."""
+        texts = self.options.get(CONF_NOTIFY_TEXTS) or {}
+        own_title, own_body = texts.get(f"{kind}_title"), texts.get(f"{kind}_text")
+        return (
+            logic.fill_text(own_title, values) if own_title else title,
+            logic.fill_text(own_body, values) if own_body else body,
+        )
+
+    # ------------------------------------------------------------ paused print and printer error
+
+    def _error_of(self, state: State | None) -> tuple[str, str]:
+        """(code, text) of the print_error sensor when it is on; the text is already in the user's language."""
+        if not _usable(state) or state.state != "on":
+            return "", ""
+        code = str(state.attributes.get("code") or "").strip()
+        return code, str(state.attributes.get("error") or "").strip() or code
+
+    def _print_error(self) -> tuple[str, str]:
+        """The error to report now; a print the user stopped is none."""
+        code, error = self._error_of(self.hass.states.get(self.alerts.get("print_error", "")))
+        return ("", "") if code.upper() in CANCEL_CODES else (code, error)
+
+    def _pause_reason(self) -> str:
+        """Why the printer paused, from its stage sensor in the user's language ("" = nothing sensible)."""
+        entity_id = self.alerts.get("stage", "")
+        stage = self.hass.states.get(entity_id)
+        if not _usable(stage) or not (stage.state.startswith("paused") or stage.state == "m400_pause"):
+            return ""
+        entry = er.async_get(self.hass).async_get(entity_id)
+        if entry is None:
+            return ""
+        reason = async_translate_state(self.hass, stage.state, "sensor", entry.platform, entry.translation_key, None)
+        if reason == stage.state:
+            return ""
+        reason = re.split(r": |：", reason, maxsplit=1)[-1].strip()  # "Paused: filament runout" -> "Filament runout"
+        return reason[:1].upper() + reason[1:]
+
+    def _wait_alert(self) -> None:
+        """Look at the pause or error a moment later; a wait already running is not restarted."""
+        if self._alert_wait is None:
+            self._alert_wait = async_call_later(self.hass, ALERT_WAIT, self._check_alert)
+
+    def _cancel_alert_wait(self) -> None:
+        if self._alert_wait:
+            self._alert_wait()
+            self._alert_wait = None
+
+    @callback
+    def _on_print_error(self, event: Event[EventStateChangedData]) -> None:
+        new = event.data["new_state"]
+        if not _usable(new):
+            return
+        code, error = self._error_of(new)
+        if code == self._error_of(event.data["old_state"])[0]:
+            return
+        stopped = code.upper() in CANCEL_CODES
+        job = self.data["job"]
+        if job is None:  # it can arrive after the "failed" status
+            if self._failed is not None and code:
+                self._failed.update({"stopped": True} if stopped else {"code": code, "error": error})
+        elif stopped:
+            job["user_stop"] = True  # the code may be gone again when the status says "failed"
+            self._save_own()
+        elif code:
+            self._wait_alert()
+        elif str(job.get("alert") or "").startswith("error:"):
+            self._dismiss(f"error_{self.entry.entry_id}")
+            status = self._state(ROLE_STATUS)
+            if _usable(status) and status.state.lower() == "running":
+                job.pop("alert")  # the same error later is news again
+                self._save_own()
+
+    def _alert_over(self, job: dict) -> None:
+        """The print runs again: take the notices back. An error that is still on keeps its notice."""
+        error_on = bool(self._print_error()[0])
+        if not error_on:
+            self._cancel_alert_wait()
+        alert = job.get("alert")
+        if alert and (alert == "pause" or not error_on):
+            self._dismiss(f"{'paused' if alert == 'pause' else 'error'}_{self.entry.entry_id}")
+            job.pop("alert")
+            self._save_own()
+
+    def _end_alerts(self, job: dict, final_state: str) -> None:
+        self._cancel_alert_wait()
+        self._drop_soon(job)
+        alert = str(job.get("alert") or "")
+        if alert == "pause":
+            self._dismiss(f"paused_{self.entry.entry_id}")
+        elif alert and final_state == "finish":
+            self._dismiss(f"error_{self.entry.entry_id}")
+
+    def _send_alert(self, kind: str, values: dict[str, Any], title: str, body: str) -> None:
+        self._notify(f"{kind}_{self.entry.entry_id}", *self._custom(kind, values, title, body), tag=True, actions=[self._open_action()])
+
+    def _send_error(self, job: str, progress: str, code: str, error: str) -> None:
+        lang = self.language
+        values = {"job": job, "printer": self.printer_name, "error": error, "code": code, "progress": progress}
+        self._send_alert("error", values, text(lang, "error_title"), text(lang, "error_body", **values))
+
+    @callback
+    def _check_alert(self, _now: Any = None) -> None:
+        """The open print is still paused or in error: tell it once (the key stays in the job, also over a restart)."""
+        self._alert_wait = None
+        job = self.data["job"]
+        if job is None or job.get("gap"):
+            return
+        status = self._state(ROLE_STATUS)
+        paused = _usable(status) and status.state.lower() == "pause"
+        code, error = self._print_error()
+        alert = job.get("alert") or ""
+        name, progress = job.get("name") or "?", f"{logic.num(job.get('progress')) or 0:.0f}"
+        if code and self.notify_on("error"):
+            if alert == f"error:{code}":
+                return
+            self._send_error(name, progress, code, error)
+            if alert == "pause":
+                self._dismiss(f"paused_{self.entry.entry_id}")
+            job["alert"] = f"error:{code}"
+        elif paused and not alert and self.notify_on("paused"):
+            lang = self.language
+            reason = error if code else self._pause_reason()
+            values = {"job": name, "printer": self.printer_name, "reason": reason, "progress": progress}
+            body = text(lang, "paused_body", **values)
+            if reason:
+                body += "\n" + text(lang, "paused_reason", reason=reason)
+            self._send_alert("paused", values, text(lang, "paused_title"), body)
+            job["alert"] = "pause"
+        else:
+            return
+        if paused:  # the pause is told: the advance notice has done its job (an error alone leaves it)
+            self._drop_soon(job)
+        self._save_own()
+
+    # ------------------------------------------------------------ planned pause
+
+    def _want_plan(self) -> None:
+        """Look for the G-code of the running print until it is found, to know the pauses planned in it."""
+        try:
+            if not self.notify_on("pause_soon"):
+                return
+            job = self.data["job"]
+            if job is None or job.get("gap") or not job.get("went"):
+                return
+            now = time.time()
+            key = job.get("id") or job.get("started")
+            plan = self._plan
+            if plan is None or plan["job"] != key:
+                plan = self._plan = {
+                    "job": key, "tries": 0, "at": 0.0, "since": now, "found": False,
+                    "src": "", "sure": False, "file": None, "stops": [], "marks": {}, "bad": {},
+                }
+            # an unsure file is used meanwhile, but this print's own may still arrive
+            if (plan["found"] and plan["sure"]) or self._plan_busy or now - plan["since"] >= PLAN_GIVE_UP or now - plan["at"] < 55:
+                return
+            plan["at"] = now
+            plan["tries"] += 1
+            self._plan_busy = True
+            # a background task: it must not delay a start, a stop or an unload
+            self.entry.async_create_background_task(self.hass, self._load_plan(plan, dict(job)), f"{DOMAIN}_plan")
+        except Exception:  # noqa: BLE001 - a notice must never break the job
+            _LOGGER.exception("Could not look for the planned pauses")
+
+    async def _load_plan(self, plan: dict, job: dict) -> None:
+        try:
+            serial = ""
+            bambu_id = self.entry.data.get(CONF_BAMBU_ENTRY)
+            bambu = self.hass.config_entries.async_get_entry(bambu_id) if bambu_id else None
+            if bambu is not None:
+                serial = str(bambu.data.get("serial") or "")
+            roots = [self.hass.data.get("bambu_lab_file_cache_root"), self.hass.config.path("www", "media", "ha-bambulab")]
+            if local := self.hass.config.media_dirs.get("local"):
+                roots.append(os.path.join(local, "ha-bambulab"))
+            roots.append(self.hass.config.path("media", "ha-bambulab"))
+            found = await self.hass.async_add_executor_job(self._find_plan, plan["bad"], plan["file"], job, roots, serial, self.gcode_dir)
+            if found and self._plan is plan:
+                plan.update(found, found=True)
+                self._check_soon()
+        except Exception:  # noqa: BLE001
+            _LOGGER.exception("Could not read the planned pauses")
+        finally:
+            self._plan_busy = False
+
+    def _find_plan(
+        self, bad: dict[str, tuple[float, int]], used: tuple[str, float] | None, job: dict, roots: list, serial: str, folder: str
+    ) -> dict[str, Any] | None:
+        """The first readable file of this print: ha-bambulab's cache, then the own folder (executor).
+
+        `bad` keeps the files that could not be read, by mtime and size (one written in place may keep its time), so they
+        are not read again until they change.
+        `used` is the (path, mtime) of the file in use: when it comes up again there is nothing better (None)."""
+        task, gcode = job.get("name") or "", job.get("gcode") or ""
+        started, now = float(job.get("started") or 0), time.time()
+
+        def read(path: str, mtime: float) -> dict[str, Any] | None:
+            try:
+                stamp = (mtime, os.path.getsize(path))
+            except OSError:
+                return None
+            if bad.get(path) == stamp:
+                return None
+            plan = logic.read_plan(path, (gcode, task, os.path.basename(path)))
+            if plan is None:
+                bad[path] = stamp
+            return plan
+
+        cache: dict[str, tuple[str, str, float]] = {}
+        if re.fullmatch(r"[A-Za-z0-9_-]+", serial):  # a plain name, never a path
+            for root in roots:
+                if not root:
+                    continue
+                for top, _dirs, names in os.walk(os.path.join(str(root), serial, "prints")):
+                    for name in names:
+                        if not name.lower().endswith((".3mf", ".gcode")):
+                            continue
+                        path = os.path.join(top, name)
+                        try:
+                            cache[os.path.realpath(path)] = (path, name, os.stat(path).st_mtime)
+                        except (OSError, ValueError):
+                            continue
+        mtimes = {path: mtime for path, _name, mtime in cache.values()}
+        for path, sure in logic.plan_files(list(cache.values()), task, gcode, started, now):
+            if (path, mtimes[path]) == used:
+                return None
+            if plan := read(path, mtimes[path]):
+                return {**plan, "sure": sure and plan["sure"], "src": "cache", "file": (path, mtimes[path])}
+        # with a working cache, give the download of this print's file time before taking one of the folder
+        if not folder or (cache and now - started < PLAN_GRACE):
+            return None
+        files = dict(self._scan_3mf(folder))
+        left = list(files)
+        for exact in (True, False):
+            for _ in range(5):
+                name = logic.match_3mf(left, task, gcode, exact_only=exact)
+                if not name:
+                    break
+                left.remove(name)
+                path = os.path.join(folder, name)
+                if (path, files[name]) == used:
+                    return None
+                if plan := read(path, files[name]):
+                    # changed after the start: sliced again meanwhile
+                    sure = exact and files[name] <= started + 60 and plan["sure"]
+                    return {**plan, "sure": sure, "src": "folder", "file": (path, files[name])}
+        return None
+
+    @callback
+    def _on_remaining(self, _event: Event) -> None:
+        self._check_soon()
+
+    def _check_soon(self) -> None:
+        """Announce a planned pause some minutes ahead, and take the notice back once the pause is past."""
+        try:
+            if not self.notify_on("pause_soon"):
+                return
+            job, plan = self.data["job"], self._plan
+            if job is None or job.get("gap") or not job.get("went") or plan is None or plan["job"] != (job.get("id") or job.get("started")):
+                return
+            status = self._state(ROLE_STATUS)
+            if not plan["stops"] or not _usable(status) or status.state.lower() != "running":
+                return
+            left = round((self._remaining_hours() or 0) * 60)
+            shown = self._state(ROLE_PROGRESS)
+            progress = logic.num(shown.state) if _usable(shown) else None
+            if left <= 0 or progress is None:
+                return
+            scale = logic.plan_scale(plan["marks"], progress, left, strict=not plan["sure"])
+            if scale is None:
+                return
+            soon = job.get("soon") or {"told": [], "open": None}
+            if soon["open"] is not None and left < soon["open"] * scale and self._drop_soon(job):
+                self._save_own()
+            ahead = logic.next_stop(plan["stops"], left, scale)
+            minutes = int(self.options.get(CONF_PAUSE_SOON) or DEFAULT_PAUSE_SOON)
+            if ahead is None or ahead[2] > minutes or ahead[0] in soon["told"]:
+                return
+            remaining, layer, wait = ahead
+            lang = self.language
+            values = {
+                "job": job.get("name") or "?",
+                "printer": self.printer_name,
+                "time": str(wait),
+                "layer": str(layer) if layer else "",
+                "progress": f"{progress:.0f}",
+            }
+            body = text(lang, "soon_body", **values)
+            if layer:
+                body += "\n" + text(lang, "soon_layer", layer=values["layer"])
+            self._notify(
+                f"pause_soon_{self.entry.entry_id}",
+                *self._custom("pause_soon", values, text(lang, "soon_title"), body),
+                tag=True,
+                actions=[self._open_action()],
+            )
+            soon["told"].append(remaining)  # in the job, so a restart does not tell it again
+            soon["open"] = remaining
+            job["soon"] = soon
+            self._save_own()
+        except Exception:  # noqa: BLE001 - a notice must never break the job
+            _LOGGER.exception("Could not check the planned pauses")
+
+    def _drop_soon(self, job: dict) -> bool:
+        """Take back the advance notice of a pause, if one is out."""
+        soon = job.get("soon")
+        if not soon or soon.get("open") is None:
+            return False
+        self._dismiss(f"pause_soon_{self.entry.entry_id}")
+        soon["open"] = None
+        return True
+
+    def _wait_failed(self, job: dict, record: dict | None) -> None:
+        """Keep what the notice of a failed print needs; `record` holds back its "print finished"."""
+        if self._failed_wait:  # an earlier failed print does not wait any longer
+            self._failed_wait()
+            self._check_failed()
+        code, error = self._error_of(self.hass.states.get(self.alerts.get("print_error", "")))
+        stopped = bool(job.get("user_stop")) or code.upper() in CANCEL_CODES
+        self._failed = {
+            "job": job.get("name") or "?",
+            "progress": f"{logic.num(job.get('progress')) or 0:.0f}",
+            "alert": str(job.get("alert") or ""),
+            "stopped": stopped,
+            "code": "" if stopped else code,
+            "error": "" if stopped else error,
+            "done": self._done_message(record) if record and self.notify_on("print_done") else None,
+            "record": record,
+        }
+        self._failed_wait = async_call_later(self.hass, ALERT_WAIT, self._check_failed)
+
+    @callback
+    def _check_failed(self, _now: Any = None) -> None:
+        self._failed_wait = None
+        failed, self._failed = self._failed, None
+        if failed is None:
+            return
+        told = False  # the error notice is out for this print
+        if not failed["stopped"] and self.notify_on("error"):
+            code, alert = failed["code"], failed["alert"]
+            if code:
+                if alert != f"error:{code}":
+                    self._send_error(failed["job"], failed["progress"], code, failed["error"])
+                told = True
+            elif not alert.startswith("error:"):  # a pause told before says nothing about the failure
+                lang = self.language
+                title = text(lang, "print_failed_title")
+                values = {"job": failed["job"], "printer": self.printer_name, "error": title, "code": "", "progress": failed["progress"]}
+                self._send_alert("error", values, title, text(lang, "print_failed_body", **values))
+                told = True
+            else:
+                told = True
+        if failed["done"]:
+            skip = self.notify_targets(f"error_{self.entry.entry_id}") if told else []
+            self._notify("print_done", *failed["done"], skip=skip, persistent=not told, picture=self._picture(failed["record"]))
 
     def _apply_usage(self, split: dict[str, float], swaps: list[dict]) -> dict[str, Any]:
         parts: list[dict] = []
@@ -2611,10 +3208,10 @@ class FilamentManager:
             if g["key"] in before:
                 continue
             name = " ".join(x for x in (g.get("color_name"), g.get("material")) if x)
+            values = {"name": name, "code": g.get("code") or "-", "grams": _g(g["total_g"]), "limit": _g(g["limit_g"])}
             self._notify(
                 f"low_{logic.code_key(g['key'])}",
-                text(self.language, "low_title"),
-                text(self.language, "low_body", name=name, code=g.get("code") or "-", grams=_g(g["total_g"]), limit=_g(g["limit_g"])),
+                *self._custom("low", values, text(self.language, "low_title"), text(self.language, "low_body", **values)),
                 tag=True,
                 actions=[
                     {"action": f"{ACT}|ordered|{g['key']}", "title": text(self.language, "act_ordered")},
@@ -2631,7 +3228,7 @@ class FilamentManager:
     def notify_on(self, notice_id: str) -> bool:
         """The type of this notice is turned on in the options (notices without a type always are)."""
         kind = logic.notice_kind(notice_id)
-        return kind is None or kind in (self.options.get(CONF_NOTIFY_KINDS, DEFAULT_NOTIFY_KINDS) or [])
+        return kind is None or kind in logic.notify_kinds(self.options)
 
     def notify_targets(self, notice_id: str) -> list[str]:
         """notify actions and entities for this notice: the ones set for its type, else the general ones."""
@@ -2653,20 +3250,28 @@ class FilamentManager:
         """Phone notification button that opens the Filament side panel."""
         return {"action": "URI", "title": text(self.language, "act_open"), "uri": f"/{PANEL_URL}"}
 
-    def _notify(self, notice_id: str, title: str, message: str, tag: bool = False, actions: list[dict] | None = None) -> None:
+    def _notify(
+        self, notice_id: str, title: str, message: str, tag: bool = False, actions: list[dict] | None = None,
+        skip: list[str] | tuple = (), persistent: bool = True, picture: tuple[str, str] | None = None,
+    ) -> None:
         """tag: phones replace the notification with the same id and it can be taken back (_dismiss).
-        actions: buttons on phones of the Home Assistant app (notify.mobile_app_*)."""
+        actions: buttons on phones of the Home Assistant app (notify.mobile_app_*).
+        skip: targets to leave out; persistent=False: not in the Home Assistant list either.
+        picture: see _send_notice (the Home Assistant list stays text only)."""
         if not self.notify_on(notice_id):
             return
-        if self.options.get(CONF_PERSISTENT, DEFAULT_PERSISTENT):
+        if persistent and self.options.get(CONF_PERSISTENT, DEFAULT_PERSISTENT):
             persistent_notification.async_create(
                 self.hass, message, title=title, notification_id=f"{DOMAIN}_{notice_id}"
             )
         phone_data: dict[str, Any] | None = {"tag": f"{DOMAIN}_{notice_id}"} if tag or actions else None
         if actions:
             phone_data["actions"] = actions
+        skipped = {t.split(".", 1)[-1] for t in skip}
         for target in self.notify_targets(notice_id):
-            _send_notice(self.hass, target, title, message, phone_data)
+            if target.split(".", 1)[-1] in skipped:
+                continue
+            _send_notice(self.hass, target, title, message, phone_data, picture)
 
     def _dismiss(self, notice_id: str) -> None:
         """Take back a notification sent with tag=True."""

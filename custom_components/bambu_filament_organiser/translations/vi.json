@@ -57,6 +57,7 @@
           "notify_targets": "Thông báo di động",
           "persistent_notification": "Thông báo trong Home Assistant",
           "notify_kinds": "Thông báo cần gửi",
+          "pause_soon_min": "Báo trước điểm tạm dừng đã đặt (phút)",
           "auto_assign": "Tự động gán cuộn",
           "count_failed": "Tính cả lần in thất bại và bị hủy",
           "check_before_print": "Kiểm tra sợi nhựa trước khi in",
@@ -76,9 +77,10 @@
         },
         "data_description": {
           "low_threshold": "Tổng số gam của một màu (mọi cuộn cùng vật liệu, màu và bề mặt) mà khi đạt tới bạn sẽ nhận cảnh báo.",
-          "notify_targets": "Nơi nhận thông báo: ứng dụng Home Assistant trên điện thoại, ví dụ mobile_app_iphone, hoặc một thực thể thông báo như cuộc trò chuyện Telegram. Thực thể thông báo nhận văn bản thuần, không có nút.",
+          "notify_targets": "Nơi nhận thông báo: ứng dụng Home Assistant trên điện thoại, ví dụ mobile_app_iphone, hoặc một thực thể thông báo như cuộc trò chuyện Telegram. Thực thể thông báo không có nút. Ứng dụng và cuộc trò chuyện Telegram còn nhận được hình mô hình khi bắt đầu hoặc in xong.",
           "persistent_notification": "Hiển thị cảnh báo trong danh sách thông báo của Home Assistant.",
-          "notify_kinds": "Chọn các thông báo bạn muốn. In xong sẽ tắt cho đến khi bạn bật.",
+          "notify_kinds": "Chọn các thông báo bạn muốn. Bắt đầu in và In xong sẽ tắt cho đến khi bạn bật.",
+          "pause_soon_min": "Thông báo đến trước điểm tạm dừng đã đặt trong phần mềm cắt lớp (Bambu Studio hoặc OrcaSlicer) bao nhiêu phút. Điểm tạm dừng được đọc từ tệp đã cắt lớp mà tích hợp Bambu Lab tải về từ máy in (cần khai báo địa chỉ IP và mã truy cập của máy in trong tích hợp đó, và có thẻ SD hoặc ổ USB trong máy in) hoặc từ thư mục chứa tệp đã cắt lớp bên dưới. Với ha-bambulab 3.0.3 trở lên, hãy bật thêm cảm biến “Gcode filename” của máy in trong tích hợp Bambu Lab. Thời gian chỉ là ước tính.",
           "auto_assign": "Khi AMS báo một sợi nhựa khớp rõ ràng với một cuộn trong kho, cuộn đó sẽ tự được đặt vào khe.",
           "count_failed": "Trừ phần sợi nhựa đã in trước khi lần in dừng, theo tiến độ. Số gam là ước tính; hãy cân cuộn để có giá trị chính xác.",
           "check_before_print": "Khi lần in bắt đầu mà một cuộn có ít sợi nhựa hơn mức cần, bạn sẽ nhận thông báo ngay.",
@@ -103,7 +105,11 @@
             "data": {
               "low": "Sợi nhựa sắp hết",
               "not_enough": "Không đủ sợi nhựa cho lần in",
+              "print_started": "Bắt đầu in",
               "print_done": "In xong",
+              "pause_soon": "Sắp đến điểm tạm dừng đã đặt",
+              "paused": "Lần in đang tạm dừng",
+              "error": "Lỗi máy in hoặc lần in thất bại",
               "empty": "Cuộn đã hết",
               "unassigned": "Lượng sợi dùng chưa được gán",
               "slot": "Cuộn trong AMS (không xác định hoặc được gán tự động)",
@@ -115,12 +121,39 @@
               "stock_check": "Đến lúc cân các cuộn",
               "gcode": "Bản in không có số gam"
             }
+          },
+          "notify_texts": {
+            "name": "Nội dung thông báo của riêng bạn",
+            "description": "Để trống ô để giữ nội dung mặc định. Các giá trị trong dấu ngoặc nhọn được thay thế khi gửi thông báo. Các nút trên điện thoại vẫn giữ nguyên.",
+            "data": {
+              "print_started_title": "Bắt đầu in: tiêu đề",
+              "print_started_text": "Bắt đầu in: nội dung",
+              "print_done_title": "In xong: tiêu đề",
+              "print_done_text": "In xong: nội dung",
+              "low_title": "Sợi nhựa sắp hết: tiêu đề",
+              "low_text": "Sợi nhựa sắp hết: nội dung",
+              "pause_soon_title": "Sắp đến điểm tạm dừng đã đặt: tiêu đề",
+              "pause_soon_text": "Sắp đến điểm tạm dừng đã đặt: nội dung",
+              "paused_title": "Lần in đang tạm dừng: tiêu đề",
+              "paused_text": "Lần in đang tạm dừng: nội dung",
+              "error_title": "Lỗi máy in: tiêu đề",
+              "error_text": "Lỗi máy in: nội dung"
+            },
+            "data_description": {
+              "print_started_text": "Các giá trị có thể dùng: {print_started_values}",
+              "print_done_text": "Các giá trị có thể dùng: {print_done_values}. Lần in đã dừng vẫn giữ nội dung mặc định.",
+              "low_text": "Các giá trị có thể dùng: {low_values}",
+              "pause_soon_text": "Các giá trị có thể dùng: {pause_soon_values}",
+              "paused_text": "Các giá trị có thể dùng: {paused_values}",
+              "error_text": "Các giá trị có thể dùng: {error_values}"
+            }
           }
         }
       }
     },
     "error": {
-      "gcode_dir_invalid": "Thư mục không tồn tại hoặc Home Assistant không được phép đọc. Hãy thêm nó vào allowlist_external_dirs."
+      "gcode_dir_invalid": "Thư mục không tồn tại hoặc Home Assistant không được phép đọc. Hãy thêm nó vào allowlist_external_dirs.",
+      "text_value_unknown": "Một nội dung thông báo có giá trị không xác định: {bad}. Chỉ dùng các giá trị được liệt kê bên dưới ô nhập."
     }
   },
   "selector": {
@@ -149,7 +182,11 @@
       "options": {
         "low": "Sợi nhựa sắp hết",
         "not_enough": "Không đủ sợi nhựa cho lần in",
+        "print_started": "Bắt đầu in",
         "print_done": "In xong",
+        "pause_soon": "Sắp đến điểm tạm dừng đã đặt",
+        "paused": "Lần in đang tạm dừng",
+        "error": "Lỗi máy in hoặc lần in thất bại",
         "empty": "Cuộn đã hết",
         "unassigned": "Lượng sợi dùng chưa được gán",
         "slot": "Cuộn trong AMS (không xác định hoặc được gán tự động)",
