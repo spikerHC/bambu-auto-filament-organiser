@@ -80,7 +80,7 @@
           "notify_targets": "通知的傳送目標：手機上的 Home Assistant App（例如 mobile_app_iphone），或通知實體（如 Telegram 聊天）。通知實體不會收到按鈕。列印開始或完成時，App 和 Telegram 聊天還會收到模型圖片。",
           "persistent_notification": "在 Home Assistant 通知清單中顯示警告。",
           "notify_kinds": "選擇需要的通知。「列印開始」和「列印完成」預設關閉，需手動開啟。",
-          "pause_soon_min": "在切片軟體（Bambu Studio 或 OrcaSlicer）中設定的暫停之前多少分鐘傳送通知。暫停位置會從 Bambu Lab 整合由印表機下載的已切片檔案讀取（需要在該整合中填寫印表機的 IP 位址和存取碼，並在印表機中插入 SD 卡或隨身碟），或從下方的已切片檔案資料夾讀取。時間為約略值。",
+          "pause_soon_min": "在切片軟體（Bambu Studio 或 OrcaSlicer）中設定的暫停之前多少分鐘傳送通知。暫停位置會從 Bambu Lab 整合由印表機下載的已切片檔案讀取（需要在該整合中填寫印表機的 IP 位址和存取碼，並在印表機中插入 SD 卡或隨身碟），或從下方的已切片檔案資料夾讀取。使用 ha-bambulab 3.0.3 或更新版本時，還需在 Bambu Lab 整合中啟用印表機的感測器「G-code 檔名」。時間為約略值。",
           "auto_assign": "當 AMS 回報的線材明確符合庫存中的某一個料盤時，自動將該料盤放入槽位。",
           "count_failed": "依列印進度扣除列印停止前已列印的線材。克數為估計值，若需準確值請秤重料盤。",
           "check_before_print": "列印開始時，若料盤上的線材少於列印所需，會立即收到通知。",

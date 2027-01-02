@@ -2163,6 +2163,7 @@ def custom_title(title: str, stored: str, name: str) -> str:
 # comment "; machine_pause_gcode = M400 U1" is no pause.
 _STOP_RE = re.compile(rb"\n(?:M73 (?:P(\d+) R(\d+)|L(\d+))|(; ?PAUSE_PRINTING\b|M400 U1\b|M60[01]\b))")
 _PLATE_GCODE_RE = re.compile(r"Metadata/plate_(\d+)\.gcode")
+_CACHE_PLATE_RE = re.compile(r"\.plate\.(\d+)(?=\.gcode$)", re.I)  # "<name>.plate.2.gcode", ha-bambulab 3.0.3
 PLAN_CHUNK = 256 * 1024  # each chunk holds the GIL only for a moment
 PLAN_MAX = 1024**3  # bytes unpacked
 PLAN_LINE_MAX = 1024 * 1024  # no G-code line is this long: not a text file
@@ -2205,21 +2206,29 @@ def scan_gcode(chunks: Iterable[bytes]) -> dict[str, Any]:
     return {"stops": stops, "marks": marks}
 
 
+def _cache_plate(name: Any) -> int | None:
+    """2 from "Benchy.plate.2.gcode" (`plate_from_name` does not read this spelling)."""
+    m = _CACHE_PLATE_RE.search(str(name or ""))
+    return int(m.group(1)) if m else None
+
+
 def read_plan(path: Any, names: Iterable[Any]) -> dict[str, Any] | None:
     """scan_gcode of the plate printed, from a .gcode or a sliced .3mf, plus "plate" and "sure" (of the plate).
 
-    None without G-code or M73 marks, when too big or on any problem."""
+    None without G-code or M73 marks, when too big or on any problem, and for a .gcode not (yet) written to the end."""
     try:
         chunked = lambda f: iter(lambda: f.read(PLAN_CHUNK), b"")  # noqa: E731
         names = list(names)
         sure = True
         if str(path).lower().endswith(".gcode"):
-            plate = next((n for n in map(plate_from_name, [*names, path]) if n), 1)
+            plate = _cache_plate(path) or next((n for n in map(plate_from_name, [*names, path]) if n), 1)
             with open(path, "rb") as f:
                 if f.seek(0, 2) > PLAN_MAX:
                     return None
                 f.seek(0)
                 plan = scan_gcode(chunked(f))
+            if 100 not in plan["marks"]:  # the slicers end with "M73 P100 R0": the file may still be being written
+                return None
         else:
             with zipfile.ZipFile(path) as zf:
                 plates = {int(m.group(1)): i for i in zf.infolist() if (m := _PLATE_GCODE_RE.fullmatch(i.filename))}
@@ -2246,17 +2255,23 @@ def plan_files(
     """Which files of ha-bambulab's cache, as (path, name, mtime), may be this print's: (path, sure), best first.
 
     A file touched since the print started counts; one of the same name from before only after PLAN_GRACE,
-    because a newer one may still be downloading."""
+    because a newer one may still be downloading. A .gcode of another plate than the printed one never counts."""
     names = [task_name, None if _generic_gcode_name(gcode_name) else gcode_name]
     keys = {k for n in names if n and (k := _file_key(n, False))}
-    newest = sorted(files, key=lambda f: -f[2])
-    matches = [(path, mtime) for path, name, mtime in newest if _file_key(re.sub(r"^\d+-", "", name), False) in keys]
-    matched = {path for path, _ in matches}
+    plate = next((n for n in map(plate_from_name, (gcode_name, task_name)) if n), None)
+    newest = sorted((f for f in files if plate is None or _cache_plate(f[1]) in (None, plate)), key=lambda f: -f[2])
+    matches = [f for f in newest if _file_key(_CACHE_PLATE_RE.sub("", re.sub(r"^\d+-", "", f[1])), False) in keys]
+    matches.sort(key=lambda f: f[1].lower().endswith(".gcode"))  # a .3mf first, else still newest first
+    matched = {f[0] for f in matches}
     fresh = started - 60
-    out = [(path, True) for path, mtime in matches if mtime >= fresh]
+
+    def of(name: str) -> bool:  # without a known plate only plate 1 is taken for sure
+        return plate is not None or _cache_plate(name) in (None, 1)
+
+    out = [(path, of(name)) for path, name, mtime in matches if mtime >= fresh]
     out += [(path, False) for path, _name, mtime in newest if mtime >= fresh and path not in matched][:1]
     if now - started >= PLAN_GRACE:
-        out += [(path, True) for path, mtime in matches if mtime < fresh]
+        out += [(path, of(name)) for path, name, mtime in matches if mtime < fresh]
     return out
 
 

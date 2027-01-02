@@ -164,6 +164,31 @@ def test_plan_files() -> None:
     assert logic.plan_files(files[2:], "", "Benchy.gcode.3mf", 1000.0, late) == [("old", True)]
 
 
+def test_plan_files_gcode_names() -> None:
+    start, late = 1000.0, 1000.0 + const.PLAN_GRACE
+    files = [("p1", "12-Benchy.plate.1.gcode", 1000.0), ("p2", "12-Benchy.PLATE.2.GCODE", 1001.0), ("plain", "12-Benchy.gcode", 999.0)]
+    # plate unknown: only plate 1 (or none) is sure
+    assert logic.plan_files(files, "Benchy", "", start, start) == [("p2", False), ("p1", True), ("plain", True)]
+    # known, from the printer's gcode name before the task name: another plate is no candidate at all
+    assert logic.plan_files(files, "Benchy", "/data/Metadata/plate_2.gcode", start, start) == [("p2", True), ("plain", True)]
+    assert logic.plan_files([("p1", "1-Benchy plate 3.plate.1.gcode", 1000.0)], "Benchy plate 3", "plate_1.gcode", start, start) == [("p1", True)]
+    assert logic.plan_files([("o", "7-Vase.plate.1.gcode", 1000.0)], "Benchy", "plate_2.gcode", start, start) == []
+    assert logic.plan_files([("o", "7-Vase.plate.2.gcode", 1000.0)], "Benchy", "plate_2.gcode", start, start) == [("o", False)]
+    assert logic.plan_files([("old", "12-Benchy.plate.2.gcode", 10.0)], "Benchy", "", start, late) == [("old", False)]
+    # a .3mf before a .gcode, among the fresh ones and among the older ones
+    files += [("3mf", "11-Benchy.gcode.3mf", 990.0), ("oldg", "1-Benchy.gcode", 20.0), ("old3", "Benchy.3mf", 10.0)]
+    assert [p for p, _ in logic.plan_files(files, "Benchy", "", start, late)] == ["3mf", "p2", "p1", "plain", "old3", "oldg"]
+
+
+def test_read_plan_plain_gcode_of_the_cache(tmp_path) -> None:
+    path = tmp_path / "9-Benchy plate 3.plate.2.gcode"
+    whole = gcode((40,))
+    path.write_bytes(whole[: len(whole) // 2])
+    assert logic.read_plan(path, ("plate_4.gcode",)) is None  # not written to the end yet
+    path.write_bytes(whole)
+    assert logic.read_plan(path, ("plate_4.gcode",))["plate"] == 2  # the file's own number wins
+
+
 # ---------------------------------------------------------------- with Home Assistant
 
 
@@ -348,6 +373,56 @@ async def test_old_file_of_the_same_name_waits(hass: HomeAssistant, bambu, cache
     later(entry, const.PLAN_GRACE)
     await minute(hass, entry)
     assert len(sent) == 1
+
+
+def make_gcode(path: Path, data: bytes, age: float = 0) -> Path:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_bytes(data)
+    os.utime(path, (time.time() - age, time.time() - age))
+    return path
+
+
+async def test_gcode_in_the_cache(hass: HomeAssistant, bambu, cache) -> None:
+    make_gcode(cache / "123-Benchy.plate.1.gcode", gcode((40,)))
+    entry, sent = await _setup(hass, bambu)
+    await printing(hass)
+    await at(hass, 45)
+    assert len(sent) == 1 and entry.runtime_data._plan["sure"]
+
+
+async def test_gcode_written_before_the_start_waits(hass: HomeAssistant, bambu, cache) -> None:
+    make_gcode(cache / "123-Benchy.plate.1.gcode", gcode((40,)), age=180)
+    entry, sent = await _setup(hass, bambu)
+    await printing(hass)
+    await at(hass, 45)
+    await minute(hass, entry)
+    assert not sent
+    later(entry, const.PLAN_GRACE)
+    await minute(hass, entry)
+    assert len(sent) == 1
+
+
+async def test_half_written_gcode_with_the_same_time(hass: HomeAssistant, bambu, cache) -> None:
+    whole, stamp = gcode((40,)), time.time()
+    path = make_gcode(cache / "123-Benchy.plate.1.gcode", whole[: len(whole) // 2])
+    os.utime(path, (stamp, stamp))
+    entry, sent = await _setup(hass, bambu)
+    await printing(hass)
+    await at(hass, 45)
+    assert not sent and not entry.runtime_data._plan["found"]
+    path.write_bytes(whole)
+    os.utime(path, (stamp, stamp))
+    await minute(hass, entry)
+    assert len(sent) == 1
+
+
+async def test_gcode_of_another_plate_tells_nothing(hass: HomeAssistant, bambu, cache) -> None:
+    make_gcode(cache / "123-Benchy.plate.1.gcode", gcode((40,)))
+    entry, sent = await _setup(hass, bambu)
+    await printing(hass, name="Benchy plate 2")
+    await at(hass, 45)
+    await minute(hass, entry)
+    assert not sent and not entry.runtime_data._plan["found"]
 
 
 async def test_another_file_tells_nothing(hass: HomeAssistant, bambu, cache) -> None:

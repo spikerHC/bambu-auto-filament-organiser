@@ -446,7 +446,7 @@ The phone that scans a spool label always gets its question, whatever the settin
 
 The pauses are read from the sliced file of the running print, so Home Assistant needs that file. One of these is enough:
 
-- **From the printer.** ha-bambulab downloads the file of every print when the printer has an SD card or USB drive and ha-bambulab knows its IP address and access code. Nothing to set here.
+- **From the printer.** The printer needs an SD card or USB drive, and ha-bambulab its IP address and access code. Up to ha-bambulab 3.0.2 there is nothing else to set. Since 3.0.3 ha-bambulab no longer downloads the whole file, so enable its sensor *Gcode filename* on the printer's device page (it is disabled by default); ha-bambulab then keeps the G-code of the newest print. Limits since 3.0.3: when an older file is printed again, the pause is usually not known. On A1 and P1 printers ha-bambulab cannot keep G-code over 128 MB, and then it may also report no grams for prints not sent through the cloud. The folder below has none of these limits.
 - **From your folder.** Export the sliced file to the folder set under *Folder with sliced files* (see [Prints without grams](#prints-without-grams)). The file must have the name of the print.
 
 It works with files from Bambu Studio and OrcaSlicer: pauses added to a layer, and `M400 U1`, `M600` or `M601` in your own G-code. The time is the slicer's estimate, so it can be off by a minute or more, and a pause in the first minutes of a print may come before the file is read. When no file is found, no notification comes. A pause nobody planned (filament ran out, an error) cannot be told ahead; *Print paused* tells you about it.
