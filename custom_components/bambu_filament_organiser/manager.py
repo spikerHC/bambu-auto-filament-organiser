@@ -2840,21 +2840,26 @@ class FilamentManager:
             self._plan_busy = False
 
     def _find_plan(
-        self, bad: dict[str, float], used: tuple[str, float] | None, job: dict, roots: list, serial: str, folder: str
+        self, bad: dict[str, tuple[float, int]], used: tuple[str, float] | None, job: dict, roots: list, serial: str, folder: str
     ) -> dict[str, Any] | None:
         """The first readable file of this print: ha-bambulab's cache, then the own folder (executor).
 
-        `bad` keeps the files that could not be read, by mtime, so they are not read again until they change.
+        `bad` keeps the files that could not be read, by mtime and size (one written in place may keep its time), so they
+        are not read again until they change.
         `used` is the (path, mtime) of the file in use: when it comes up again there is nothing better (None)."""
         task, gcode = job.get("name") or "", job.get("gcode") or ""
         started, now = float(job.get("started") or 0), time.time()
 
         def read(path: str, mtime: float) -> dict[str, Any] | None:
-            if bad.get(path) == mtime:
+            try:
+                stamp = (mtime, os.path.getsize(path))
+            except OSError:
+                return None
+            if bad.get(path) == stamp:
                 return None
             plan = logic.read_plan(path, (gcode, task, os.path.basename(path)))
             if plan is None:
-                bad[path] = mtime
+                bad[path] = stamp
             return plan
 
         cache: dict[str, tuple[str, str, float]] = {}
@@ -2864,7 +2869,7 @@ class FilamentManager:
                     continue
                 for top, _dirs, names in os.walk(os.path.join(str(root), serial, "prints")):
                     for name in names:
-                        if not name.lower().endswith(".3mf"):
+                        if not name.lower().endswith((".3mf", ".gcode")):
                             continue
                         path = os.path.join(top, name)
                         try:

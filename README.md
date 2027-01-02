@@ -33,13 +33,18 @@ No helpers, no automations, no YAML: install it from HACS, pick your printer, ad
 - **Humidity per AMS.** Each AMS can have its own sensor and limit, with its own notification.
 - **Same filters on every screen, and a shelf to hang on the wall** (both off by default). The shelf filters can be shared by all devices and set from automations, and the shelf can be shown without any buttons. See [Same filters on every screen](#same-filters-on-every-screen).
 
-## New in 1.10.0
+![The Printer tab of the Filament panel: a P2S with its AMS 2 Pro and the temperatures, the running print at 62 %, the model filling up and the grams of both filaments](https://raw.githubusercontent.com/spikerHC/bambu-auto-filament-organiser/main/docs/images/panel-printer.png)
+
+<details>
+<summary><b>New in 1.10.0 and 1.7.0</b></summary>
+
+### New in 1.10.0
 
 - **A small card for your dashboards.** The running print and the AMS slots with their grams in one row; a tap opens the *Filament* panel. See [Small card](#small-card).
 - **Spools on the shelf come alive too.** Point at one, or tap it on the phone: it grows, turns and glows like the spools in the AMS. On a touch screen the first tap turns the spool and the second opens its details.
 - **A clearer ☰ menu.** The section names stand out from the options.
 
-## New in 1.7.0
+### New in 1.7.0
 
 - **A new look for the card.** What is printing comes first: the spool that feeds the print gets smaller as you print, and the picture of your model fills up with the percentage. Spools are drawn as transparent 3D spools in the real colour of your filament.
 - **The old look stays.** Switch between the new and the classic look any time, both do the same things. See [New or classic look](#new-or-classic-look).
@@ -47,6 +52,8 @@ No helpers, no automations, no YAML: install it from HACS, pick your printer, ad
 - **Several printers at a glance.** A printing printer glows in the colour of its filament and shows the percent; paused and failed ones are marked.
 - **Gallery of prints.** A wall of model pictures with the spools, grams and price of each print.
 - **Every function in one menu** behind the **☰** button, and **+** adds a spool in one tap.
+
+</details>
 
 What changed in older versions is in the [releases](https://github.com/spikerHC/bambu-auto-filament-organiser/releases).
 
@@ -152,7 +159,7 @@ It is tested on an A1 with AMS Lite; reports from other printers are welcome.
 
 The integration brings its own card, nothing else to install. **Edit dashboard → Add card → Bambu Auto Filament Organiser**. The card has a visual editor for the title, the look, the colour scheme, the sections, hiding the external spool, and the progress and printing spool colours.
 
-![Dashboard card on a wide screen: overview tiles, live print with cost and grams per slot, AMS slots, spool code, colours running low, prints of the month and the spool shelf, with every section turned on](https://raw.githubusercontent.com/spikerHC/bambu-auto-filament-organiser/main/docs/images/card-wide.png)
+![Dashboard card on a wide screen: overview tiles, live print with cost and grams per slot, two AMS with their humidity, spool code, colours running low, prints of the month and the spool shelf with the stars of rated filaments, with every section turned on](https://raw.githubusercontent.com/spikerHC/bambu-auto-filament-organiser/main/docs/images/card-wide.png)
 
 In the AMS section, point at a spool (or tap it; slide a finger to the next one) and it grows, turns and glows in its filament colour with its name and grams; click or tap it again for its details. An AMS with more than four slots shows them all at once. With several printers, the chips at the top show which ones print (in the colour of the filament, with the percent), and which are paused or failed.
 
@@ -204,6 +211,10 @@ With `active_spool_color: filament` a very light (white) or very dark (black) fi
 | Statistics | Drying reminder and humidity |
 |---|---|
 | <img src="https://raw.githubusercontent.com/spikerHC/bambu-auto-filament-organiser/main/docs/images/stats.png" alt="Statistics: grams and cost per material for one month" width="380"> | <img src="https://raw.githubusercontent.com/spikerHC/bambu-auto-filament-organiser/main/docs/images/ams-dry.png" alt="AMS slots with a Dry it mark on a spool dried long ago and the humidity in red" width="420"> |
+
+| Build plates and maintenance | Humidity per AMS |
+|---|---|
+| <img src="https://raw.githubusercontent.com/spikerHC/bambu-auto-filament-organiser/main/docs/images/maintenance.png" alt="Printer maintenance: two build plates, each with its own print hours and cleaning reminder, one of them in the printer" width="400"> | <img src="https://raw.githubusercontent.com/spikerHC/bambu-auto-filament-organiser/main/docs/images/humidity.png" alt="A humidity sensor and a limit for each AMS, AMS 2 is above its limit" width="400"> |
 
 The *Filament* side panel shows all of this in tabs, see [The Filament panel](#the-filament-panel).
 
@@ -377,6 +388,8 @@ On the shelf, **Group by → Brand + type** puts the spools into groups like *Ba
 
 ## Filament ratings
 
+<img src="https://raw.githubusercontent.com/spikerHC/bambu-auto-filament-organiser/main/docs/images/rating.png" alt="Spool details with a rating of four stars, stars for colour, surface, bed adhesion and stringing, would you buy it again and a note" width="340" align="right">
+
 Open a spool and tap the stars. The rating belongs to the filament, meaning its brand, type and colour, not to that one spool: every spool of it shows the rating, and a new one you buy later has it from the start, even when the old spools are deleted.
 
 - **Rating**: 1 to 5 stars. Tap the same star again to remove it.
@@ -385,6 +398,8 @@ Open a spool and tap the stars. The rating belongs to the filament, meaning its 
 - **On the shopping list** the row shows the stars and whether you would buy the filament again.
 
 If you correct the brand, type or colour name of the only spool of a filament, its rating moves along. The action `rate_filament` does the same from automations.
+
+<br clear="right">
 
 ## Colour from the camera
 
@@ -446,7 +461,7 @@ The phone that scans a spool label always gets its question, whatever the settin
 
 The pauses are read from the sliced file of the running print, so Home Assistant needs that file. One of these is enough:
 
-- **From the printer.** ha-bambulab downloads the file of every print when the printer has an SD card or USB drive and ha-bambulab knows its IP address and access code. Nothing to set here.
+- **From the printer.** The printer needs an SD card or USB drive, and ha-bambulab its IP address and access code. Up to ha-bambulab 3.0.2 there is nothing else to set. Since 3.0.3 ha-bambulab no longer downloads the whole file, so enable its sensor *Gcode filename* on the printer's device page (it is disabled by default); ha-bambulab then keeps the G-code of the newest print. Limits since 3.0.3: when an older file is printed again, the pause is usually not known. On A1 and P1 printers ha-bambulab cannot keep G-code over 128 MB, and then it may also report no grams for prints not sent through the cloud. The folder below has none of these limits.
 - **From your folder.** Export the sliced file to the folder set under *Folder with sliced files* (see [Prints without grams](#prints-without-grams)). The file must have the name of the print.
 
 It works with files from Bambu Studio and OrcaSlicer: pauses added to a layer, and `M400 U1`, `M600` or `M601` in your own G-code. The time is the slicer's estimate, so it can be off by a minute or more, and a pause in the first minutes of a print may come before the file is read. When no file is found, no notification comes. A pause nobody planned (filament ran out, an error) cannot be told ahead; *Print paused* tells you about it.
